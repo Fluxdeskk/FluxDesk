@@ -84,7 +84,8 @@ std::unique_ptr<Capture> noise(const flux::Display &d,int,Sound) {return std::ma
 // A connected pair on this computer, with the viewer's windows.
 struct Pair {
     QList<std::pair<QString,Input>> input;
-    Link host{&pattern,{},[this](const flux::Display &d,Input e){input.append({d.id,e});}};
+    // On Windows a window with the focus also tells which lock keys are on here.
+    Link host{&pattern,{},[this](const flux::Display &d,Input e){if (e.action!=Action::Locks) input.append({d.id,e});}};
     Link viewer;
     ViewingSession session{&viewer,"Local",nullptr};
     QMap<int,QRgb> shown;

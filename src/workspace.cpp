@@ -1020,8 +1020,8 @@ void Library::history(QVBoxLayout *v) {
     },"danger")->setEnabled(!rows.isEmpty());
 }
 void Library::recordings(QVBoxLayout *v) {
-    auto *index=new QCheckBox(tr("Index the last 500 new recordings on this device"));
-    index->setChecked(QSettings().value("indexRecordings",false).toBool());v->addWidget(index);
+    auto *index=new ui::Switch({});index->setChecked(QSettings().value("indexRecordings",false).toBool());
+    v->addWidget(parts::option(tr("Index the last 500 new recordings on this device"),{},index));
     if (Managed::locked("indexRecordings")) {index->setEnabled(false);index->setToolTip(tr("Set by your workspace."));}
     connect(index,&QCheckBox::toggled,this,[](bool on){QSettings().setValue("indexRecordings",on);});
     if (auto *uploads=ArchiveQueue::controls(team)) v->addWidget(uploads);

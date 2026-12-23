@@ -2,6 +2,7 @@
 #include "language.h"
 #include "log.h"
 #include "managed.h"
+#include "parts.h"
 #include "team.h"
 #include <QCheckBox>
 #include <QCryptographicHash>
@@ -98,7 +99,8 @@ QWidget *ArchiveQueue::controls(Team *team) {
     auto *queue=of(team);
     auto *box=new QWidget;
     auto *v=new QVBoxLayout(box);v->setContentsMargins(0,0,0,0);v->setSpacing(6);
-    auto *upload=new QCheckBox(tr("Upload each new recording to the %1 archive").arg(team->title()));
+    auto *upload=new ui::Switch({});
+    v->addWidget(parts::option(tr("Upload each new recording to the %1 archive").arg(team->title()),{},upload));
     upload->setObjectName("archiveRecordings");
     upload->setChecked(QSettings().value("archiveRecordings",false).toBool());
     upload->setToolTip(tr("Your workspace collects the recordings of your group. People with archive access can download them."));
@@ -110,7 +112,7 @@ QWidget *ArchiveQueue::controls(Team *team) {
         if (!on) queue->stop();
     });
     QObject::connect(queue,&ArchiveQueue::changed,state,show);
-    v->addWidget(upload);v->addWidget(state);show();
+    v->addWidget(state);show();
     return box;
 }
 int ArchiveQueue::backoff(int failures) {return int(qMin<qint64>(3600,qint64(30)<<qBound(1,failures,8)));}
