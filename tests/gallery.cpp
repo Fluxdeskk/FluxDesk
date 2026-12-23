@@ -5,9 +5,7 @@
 // is anything cut off, or wider than its place?
 // FLUXDESK_LANGUAGE=de in the environment takes them in German.
 // It uses settings of its own, made-up computers and no network.
-#define private public // It puts the window into states that need another computer.
 #include "home.h"
-#undef private
 #include "code.h"
 #include "guide.h"
 #include "language.h"
@@ -63,7 +61,8 @@ static void computer(const char *name,char key) {
     Saved::save(d,false);
 }
 // Every moment on the way to a session, without another computer.
-static void eachMoment(Home &w,const std::function<void(const QString &)> &then) {
+namespace flux { struct GalleryTest {static void eachMoment(Home &w,const std::function<void(const QString &)> &then);}; }
+void flux::GalleryTest::eachMoment(Home &w,const std::function<void(const QString &)> &then) {
     w.online=true;w.desk=std::make_unique<CodeDesk>(RelayAccess::Disabled);
     auto *link=new Link;w.setup(Home::Role::Host,link);
     if (!w.desk) w.desk=std::make_unique<CodeDesk>(RelayAccess::Disabled);
@@ -103,7 +102,7 @@ static int checkSizes(const QString &only) {
         look("home");w.showPage(1);look("share");w.showPage(2);
         for (auto *b:w.findChildren<QPushButton *>("section")) {b->click();look("settings "+b->text().toLower());}
         for (auto *b:w.findChildren<QPushButton *>("library")) {b->click();look("library "+b->text().toLower());}
-        w.showPage(0);eachMoment(w,look);
+        w.showPage(0);GalleryTest::eachMoment(w,look);
     }
     ui::setTextSize(100);
     qInfo()<<found<<"places are too small";

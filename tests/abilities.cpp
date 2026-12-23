@@ -742,7 +742,7 @@ void realDesktop() {
         RegisterClassW(&type);
         auto window=CreateWindowExW(WS_EX_TOPMOST,type.lpszClassName,L"",WS_POPUP|WS_VISIBLE,screen.bounds.x(),screen.bounds.y(),
             screen.bounds.width(),screen.bounds.height(),nullptr,nullptr,type.hInstance,nullptr);
-        UpdateWindow(window);SetForegroundWindow(window);SetFocus(window);
+        ::UpdateWindow(window);SetForegroundWindow(window);SetFocus(window);
         shown=true;
         MSG m;
         while (GetMessageW(&m,nullptr,0,0)>0) {TranslateMessage(&m);DispatchMessageW(&m);}

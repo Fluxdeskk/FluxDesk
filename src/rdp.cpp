@@ -356,10 +356,12 @@ QString clipboardText(const QByteArray &data) {
     QString text;
     text.reserve(end);
     for (qsizetype i=0;i<end;++i) if (at(i)!='\r' || i+1==end || at(i+1)!='\n') text+=at(i);
-    const auto utf8=text.toUtf8();
-    if (utf8.size()>ClipboardContents::maxText) return {};
-    // Half of a surrogate pair becomes a question mark.
-    return text.isValidUtf16()?text:QString::fromUtf8(utf8);
+    // Half of a surrogate pair becomes a question mark. What toUtf8() makes of one depends on Qt's version.
+    if (!text.isValidUtf16()) for (qsizetype i=0;i<text.size();++i) {
+        if (text[i].isHighSurrogate() && i+1<text.size() && text[i+1].isLowSurrogate()) ++i;
+        else if (text[i].isSurrogate()) text[i]='?';
+    }
+    return text.toUtf8().size()>ClipboardContents::maxText?QString():text;
 }
 }
 

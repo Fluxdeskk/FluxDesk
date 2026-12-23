@@ -59,6 +59,7 @@ struct Launch {
 class Home final : public QWidget {
     Q_OBJECT
     friend class McpTools; // AI agents operate this window, see mcp.h.
+    friend struct GalleryTest; // tests/gallery.cpp puts it into states that need another computer.
 public:
     Home();
     ~Home() override;

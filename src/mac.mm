@@ -13,6 +13,7 @@
 #include "virtualscreen.h"
 #include "macprivacy.h"
 #include "macpen.h"
+#include "macclicks.h"
 #include "machdr.h"
 #include "log.h"
 #include <QThread>
@@ -517,11 +518,21 @@ void post(CGEventRef e) {
     CGEventPost(kCGHIDEventTap,e);CFRelease(e);
 }
 TabletPen &tablet() {static TabletPen pen;return pen;}
-void post(const std::vector<TabletStep> &steps) {for (const auto &step:steps) post(tabletEvent(step));}
+ClickCounter clicks;
+void press(int button,CGPoint at,double reach) {
+    // As fast as this Mac's settings ask for. The network can hold the second one back a little.
+    clicks.press(button,at,micros()/1000,int64_t(NSEvent.doubleClickInterval*1000)+150,reach);
+}
+void post(const std::vector<TabletStep> &steps) {
+    for (const auto &step:steps) {
+        // A pen lands less exactly than a mouse stays.
+        if (step.kind==TabletStep::Down) press(step.right?2:1,step.at,16);
+        post(tabletEvent(step,clicks.count()));
+    }
+}
 void mouse(int button,bool down) {
-    CGEventType types[][2]={{kCGEventLeftMouseUp,kCGEventLeftMouseDown},
-        {kCGEventRightMouseUp,kCGEventRightMouseDown},{kCGEventOtherMouseUp,kCGEventOtherMouseDown}};
-    post(CGEventCreateMouseEvent(nullptr,types[qMin(button,3)-1][down],lastPoint,CGMouseButton(button-1)));
+    if (down) press(button,lastPoint,8);
+    post(clickEvent(button,down,lastPoint,clicks.count()));
 }
 }
 QVector<Display> displays() {
@@ -1015,6 +1026,7 @@ void inject(const Display &d,Input e) {
         int b=buttons.isEmpty() ? 0 : *buttons.cbegin();
         CGEventType t[]={kCGEventMouseMoved,kCGEventLeftMouseDragged,kCGEventRightMouseDragged,kCGEventOtherMouseDragged};
         auto moved=CGEventCreateMouseEvent(nullptr,t[qMin(b,3)],lastPoint,CGMouseButton(qMax(b-1,0)));
+        if (moved && b) CGEventSetIntegerValueField(moved,kCGMouseEventClickState,clicks.count());
         if (moved && e.free) {
             CGEventSetIntegerValueField(moved,kCGMouseEventDeltaX,distance.x());
             CGEventSetIntegerValueField(moved,kCGMouseEventDeltaY,distance.y());

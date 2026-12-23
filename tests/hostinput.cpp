@@ -5,6 +5,7 @@
 #include "linuxinput.h"
 #ifdef __APPLE__
 #include "macpen.h"
+#include "macclicks.h"
 #include "macprivacy.h"
 #include <QApplication>
 #include <QElapsedTimer>
@@ -160,6 +161,29 @@ void macPen() {
         CFRelease(event);
     }
     qInfo()<<"Pen steps, pressure, tilt, rotation, barrel button and eraser on macOS passed";
+}
+// Finder opens a folder only for a press that says it is the second one.
+void macClicks() {
+    ClickCounter clicks;
+    const auto press=[&](int button,double x,double y,int64_t now){return clicks.press(button,{x,y},now,650,8);};
+    check(clicks.count()==1 && press(1,100,100,1000)==1,"a first click");
+    check(press(1,103,98,1400)==2 && clicks.count()==2,"a double click that moves a little");
+    check(press(1,103,98,1800)==3,"a triple click");
+    check(press(1,103,98,2451)==1,"a click that comes too late");
+    check(press(1,115,98,2500)==1 && press(1,115,98,2600)==2,"a click beside the one before");
+    check(press(2,115,98,2700)==1 && press(1,115,98,2800)==1 && clicks.count()==1,"another button in between");
+    for (const auto [button,down,type]:{std::tuple{1,true,kCGEventLeftMouseDown},{1,false,kCGEventLeftMouseUp},{2,true,kCGEventRightMouseDown},
+                                        {2,false,kCGEventRightMouseUp},{3,true,kCGEventOtherMouseDown},{5,false,kCGEventOtherMouseUp}}) {
+        auto event=clickEvent(button,down,{7,9},2);
+        check(event && CGEventGetType(event)==type && CGEventGetLocation(event).x==7 &&
+              CGEventGetIntegerValueField(event,kCGMouseEventButtonNumber)==button-1 &&
+              CGEventGetIntegerValueField(event,kCGMouseEventClickState)==2,"the second click of a mouse");
+        CFRelease(event);
+    }
+    auto event=tabletEvent({TabletStep::Down},2);
+    check(event && CGEventGetIntegerValueField(event,kCGMouseEventClickState)==2,"the second tap of a pen");
+    CFRelease(event);
+    qInfo()<<"Double and triple clicks on macOS passed";
 }
 qint64 clock=0;
 CGEventRef ours(CGEventRef event) {CGEventSetIntegerValueField(event,kCGEventSourceUserData,qint64(injectionTag()));return event;}
@@ -436,7 +460,7 @@ int main(int argc,char **argv) {
     try {
         keysyms();scratchKeys();linuxTablet();
 #ifdef __APPLE__
-        macPen();gate();hiddenWindows();curtain();
+        macPen();macClicks();gate();hiddenWindows();curtain();
 #endif
     } catch (const std::exception &e) {qCritical()<<e.what();return 1;}
     return 0;

@@ -1464,7 +1464,7 @@ void realScreens(int count) {
     auto paint=[](const QRect &area){
         auto window=CreateWindowExW(WS_EX_TOPMOST|WS_EX_NOACTIVATE|WS_EX_TOOLWINDOW,L"STATIC",L"",WS_POPUP|WS_VISIBLE|SS_WHITERECT,
                                     area.x()+80,area.y()+80,200,200,nullptr,nullptr,nullptr,nullptr);
-        UpdateWindow(window);
+        ::UpdateWindow(window);
         return window;
     };
     std::vector<Extra> extras;

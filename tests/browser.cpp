@@ -31,6 +31,7 @@
 #include <stdexcept>
 
 using namespace flux;
+namespace flux { struct BrowserTest; } // browser.h only names it as a friend.
 // Polls as BrowserShare does, but without a screen to capture or a system
 // dialog to answer. The workspace is on loopback.
 struct flux::BrowserTest {
@@ -427,7 +428,8 @@ void grants() {
         test.begin(id,key);
         int number=0;
         const auto paste=[&](const char *text,int seen){
-            const auto plain=QJsonDocument(QJsonArray{QJsonArray{"paste","KeyV",seen,text}}).toJson(QJsonDocument::Compact);
+            // As a value, because some compilers take an array alone in these braces for a copy of it.
+            const auto plain=QJsonDocument(QJsonArray{QJsonValue(QJsonArray{"paste","KeyV",seen,text})}).toJson(QJsonDocument::Compact);
             ++number;
             return QJsonArray{QJsonObject{{"seq",number},{"data",QString::fromLatin1(
                 web::seal(plain,key,web::label(id,"input",number),web::Guest))}}};

@@ -252,7 +252,7 @@ void cover() {
         if (on) {
             window=CreateWindowExW(WS_EX_NOACTIVATE|WS_EX_TOOLWINDOW|WS_EX_TOPMOST,L"STATIC",L"",WS_POPUP|WS_VISIBLE|SS_WHITERECT,
                                    screen.bounds.x()+200,screen.bounds.y()+200,900,500,nullptr,nullptr,nullptr,nullptr);
-            UpdateWindow(window);
+            ::UpdateWindow(window);
         } else DestroyWindow(window);
     };
     struct Sheets {QList<RECT> areas;int above=0;bool bar=false;};
@@ -414,7 +414,7 @@ void run() {
         RegisterClassW(&type);
         auto window=CreateWindowExW(WS_EX_TOPMOST,type.lpszClassName,L"",WS_POPUP|WS_VISIBLE,0,0,GetSystemMetrics(SM_CXSCREEN),
                                     GetSystemMetrics(SM_CYSCREEN),nullptr,nullptr,type.hInstance,nullptr);
-        UpdateWindow(window);shown=true;
+        ::UpdateWindow(window);shown=true;
         MSG m;
         while (GetMessageW(&m,nullptr,0,0)>0) DispatchMessageW(&m);
         DestroyWindow(window);

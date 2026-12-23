@@ -57,7 +57,7 @@ std::vector<TabletStep> TabletPen::lift() {
     if (last.flags&PenState::Near) leave(steps);
     return steps;
 }
-CGEventRef tabletEvent(const TabletStep &s) {
+CGEventRef tabletEvent(const TabletStep &s,int clicks) {
     if (s.kind==TabletStep::Enter || s.kind==TabletStep::Leave) {
         auto e=CGEventCreate(nullptr);
         if (!e) return nullptr;
@@ -78,7 +78,7 @@ CGEventRef tabletEvent(const TabletStep &s) {
     const int i=s.kind==TabletStep::Down?1:s.kind==TabletStep::Drag?2:s.kind==TabletStep::Up?3:0;
     auto e=CGEventCreateMouseEvent(nullptr,(s.right?right:left)[i],s.at,s.right?kCGMouseButtonRight:kCGMouseButtonLeft);
     if (!e) return nullptr;
-    if (i) CGEventSetIntegerValueField(e,kCGMouseEventClickState,1);
+    if (i) CGEventSetIntegerValueField(e,kCGMouseEventClickState,clicks);
     CGEventSetDoubleValueField(e,kCGMouseEventPressure,s.pressure);
     // The tablet fields exist only once the subtype says so.
     CGEventSetIntegerValueField(e,kCGMouseEventSubtype,kCGEventMouseSubtypeTabletPoint);

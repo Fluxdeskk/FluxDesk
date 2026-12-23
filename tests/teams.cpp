@@ -277,8 +277,9 @@ void testPackages(QString root) {
     if (Packages::administrator()) {qInfo()<<"Package checks skipped as root";return;}
     const auto folder=root+"/packages",library=folder+"/library",bin=folder+"/bin",log=folder+"/tools.log";
     check(QDir().mkpath(library) && QDir().mkpath(bin),"package fixture");
-    const QByteArray fake="#!/bin/sh\nlog='"+log.toUtf8()+"'\nprintf '%s' \"$(basename \"$0\")\" >> \"$log\"\n"
-        "for a in \"$@\"; do printf ' %s' \"$a\" >> \"$log\"; done\nprintf '\\n' >> \"$log\"\n"
+    // Jobs run at the same time, so each tool writes its whole line at once.
+    const QByteArray fake="#!/bin/sh\nlog='"+log.toUtf8()+"'\nline=$(basename \"$0\")\n"
+        "for a in \"$@\"; do line=\"$line $a\"; done\nprintf '%s\\n' \"$line\" >> \"$log\"\n"
         "for a in \"$@\"; do [ \"$a\" = fail-tool ] && exit 3; case \"$a\" in *.pkg) cat \"$a\";; esac; done\nexit 0\n";
     for (const auto *tool:{"brew","installer","sudo","apt-get"}) {
         QFile file(bin+"/"+tool);

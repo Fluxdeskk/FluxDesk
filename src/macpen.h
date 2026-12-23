@@ -33,6 +33,6 @@ private:
     CGPoint at{};
     bool right=false;
 };
-// The event for one step. The caller posts and releases it.
-CGEventRef tabletEvent(const TabletStep &step);
+// The event for one step, of which click in a row. The caller posts and releases it.
+CGEventRef tabletEvent(const TabletStep &step,int clicks=1);
 }
