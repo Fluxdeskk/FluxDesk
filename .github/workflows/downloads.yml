@@ -1,0 +1,42 @@
+name: Download counts
+
+# GitHub keeps only running totals. This adds each day's to downloads.csv on the
+# branch "stats", which shares no history with the source. See packaging/downloads.py.
+on:
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: download-counts
+
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      # Keeps its credentials for the push below. No other code runs here.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Add today's counts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          history="$RUNNER_TEMP/stats"
+          if [[ -n "$(git ls-remote --heads origin stats)" ]]; then
+            git fetch --depth 1 origin stats
+            git worktree add -B stats "$history" FETCH_HEAD
+          else
+            git worktree add --orphan -b stats "$history"
+          fi
+          python3 packaging/downloads.py --record "$history/downloads.csv" | tee -a "$GITHUB_STEP_SUMMARY"
+          cd "$history"
+          git add downloads.csv
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "Download counts of $(date -u +%F)"
+          git push origin stats

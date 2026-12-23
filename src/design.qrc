@@ -1,0 +1,17 @@
+<RCC>
+  <qresource prefix="/ui">
+    <file alias="alpine.png">assets/alpine.png</file>
+    <file alias="alpine-night.png">assets/alpine-night.png</file>
+    <file alias="theme.qss">assets/theme.qss</file>
+    <file alias="fonts/Geist-Regular.ttf">assets/fonts/Geist-Regular.ttf</file>
+    <file alias="fonts/Geist-Medium.ttf">assets/fonts/Geist-Medium.ttf</file>
+    <file alias="fonts/Geist-SemiBold.ttf">assets/fonts/Geist-SemiBold.ttf</file>
+    <file alias="fonts/Geist-Bold.ttf">assets/fonts/Geist-Bold.ttf</file>
+    <file alias="fonts/GeistMono-Regular.ttf">assets/fonts/GeistMono-Regular.ttf</file>
+    <file alias="fonts/GeistMono-SemiBold.ttf">assets/fonts/GeistMono-SemiBold.ttf</file>
+  </qresource>
+  <qresource prefix="/guides">
+    <file alias="desktop.md">../guides/desktop.md</file>
+    <file alias="teams.md">../guides/teams.md</file>
+  </qresource>
+</RCC>

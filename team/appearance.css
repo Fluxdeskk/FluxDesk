@@ -1,0 +1,64 @@
+/* The same look as the app, see src/design.cpp: square, deep colors, white text on fills. */
+@font-face { font-family:Geist; src:url(/geist.woff2) format("woff2"); font-weight:100 900; font-display:swap }
+* { box-sizing:border-box; border-radius:0 }
+[hidden] { display:none !important }
+:root {
+    color-scheme:light;
+    --canvas:#c6cfdd; --surface:#fff; --field:#fff; --ink:#03060d; --muted:#33415a;
+    --border:#93a2b8; --outline:#56657d; --accent:#0a3bb0; --tint:#dbe3f0;
+    --primary:#0c3fbe; --hover:#0a359f; --pressed:#07266f; --edge:#051c55; --danger:#971026;
+    --on-accent:white; --rollover:#d3dcea; --row-hover:#edf0f5; --well:#e3e8f0; --stage:#070b12;
+    --logo:#0b0f14; --logo-rest:#0a8fad;
+    --lift:0 1px 3px #09122855,0 12px 26px -8px #0912284d;
+    font:15px/1.5 Geist,"Segoe UI",system-ui,sans-serif;
+    background:var(--canvas); color:var(--ink);
+}
+/* The saved "dark" preference continues to work. */
+:root[data-theme=dark] {
+    color-scheme:dark;
+    --canvas:#08080a; --surface:#17171a; --field:#050506; --ink:#fff; --muted:#c0c0c8;
+    --border:#3d3d43; --outline:#8b8b95; --accent:#fff; --tint:rgba(255,255,255,.12);
+    --primary:#fff; --hover:#dedee4; --pressed:#bdbdc6; --edge:#8b8b95; --danger:#ff97a6;
+    --on-accent:#000; --rollover:#3a3a40; --row-hover:#212124; --well:#0d0d0f; --stage:#000;
+    --logo:#fff; --logo-rest:#fff;
+    --lift:0 1px 3px #000b,0 14px 30px -8px #000c;
+    accent-color:var(--accent); scrollbar-color:#5a5a62 var(--canvas);
+}
+/* The header is dark in every theme. The logo of someone else was drawn for a light one. */
+header:not(:has(.brand)) {
+    --surface:#050507; --field:#1b1b1f; --ink:#fff; --muted:#b9b9c2; --border:#2c2c30; --outline:#8b8b95;
+    --accent:#fff; --tint:#303035; --danger:#ff97a6; --rollover:#3a3a40; --logo:#fff; --logo-rest:#22d3ee;
+}
+:root[data-theme=dark] header:not(:has(.brand)) { --logo-rest:#fff }
+:root[data-theme=dark] ::selection { background:var(--primary); color:var(--on-accent) }
+:root[data-theme=dark] ::placeholder { color:#9b9ba5 }
+body { margin:0 }
+header,nav,.row { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+header { background:var(--surface); color:var(--ink); border-bottom:1px solid var(--border); padding:15px max(4vw,16px) }
+.logo { fill:var(--logo) }
+.logo .rest { fill:var(--logo-rest) }
+img.logo.brand { height:30px; width:auto; max-width:240px; object-fit:contain }
+strong.logo.brand { font-size:20px; letter-spacing:-.4px; color:var(--ink) }
+section { background:var(--surface); border:1px solid var(--border); box-shadow:var(--lift) }
+h1,h2 { margin:0; line-height:1.2; letter-spacing:-.8px; font-weight:700; overflow-wrap:anywhere }
+a { color:var(--accent); text-underline-offset:3px }
+input,select,button {
+    border:1px solid var(--outline); padding:10px 12px; font:inherit; background:var(--field);
+    color:inherit; min-width:0;
+}
+input::placeholder { color:var(--muted); opacity:1 }
+button { font-weight:600; cursor:pointer; font-size:14px; background:var(--field); padding:8px 14px; border-bottom-width:2px }
+button:hover { background:var(--rollover); color:var(--accent); border-color:var(--accent) }
+button:disabled { opacity:.55; cursor:wait }
+:focus-visible { outline:2px solid var(--accent); outline-offset:3px }
+.primary,#join { background:var(--primary); border:1px solid var(--edge,var(--hover)); border-bottom-width:3px; color:var(--on-accent); padding:12px 20px 10px; font-size:15px }
+.primary:hover,#join:hover { background:var(--hover); color:var(--on-accent) }
+.primary:active,#join:active { background:var(--pressed,var(--hover)) }
+#theme { color:var(--accent); background:var(--tint); border:1px solid transparent }
+#theme:hover { border-color:var(--accent) }
+.eyebrow,.label { color:var(--accent); letter-spacing:1.4px; font-size:12px; font-weight:650; margin:0 0 12px }
+@media(max-width:600px) {
+    header { gap:8px; padding:12px 14px }
+    .logo { width:112px; height:24px }
+    button { padding:8px 10px }
+}

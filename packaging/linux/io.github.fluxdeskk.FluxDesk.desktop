@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=FluxDesk
+Comment=Share a screen or connect to another desktop by invitation
+Exec=FluxDesk %u
+Icon=io.github.fluxdeskk.FluxDesk
+Terminal=false
+Categories=Network;RemoteAccess;
+MimeType=x-scheme-handler/flux;
+Keywords=desktop;screen;share;assistance;remote;
+StartupNotify=true

@@ -1,0 +1,80 @@
+/* On top of src/assets/theme.qss, for fingers instead of a mouse. Surfaces
+   differ in tone, and every corner is square. Rows, switches and cards draw themselves
+   in mobile/phonewidgets.cpp. */
+QWidget { font-size:15px; }
+QPushButton, QLineEdit, QPlainTextEdit, QMenu, QFrame, QLabel { border-radius:0; }
+QLabel#title { font-size:30px; font-weight:600; letter-spacing:-0.7px; }
+QLabel#welcome { font-size:26px; font-weight:600; letter-spacing:-0.6px; }
+QLabel#connectTitle { font-size:22px; font-weight:600; letter-spacing:-0.4px; }
+QLabel#pageTitle, QLabel#sheetTitle { font-size:20px; font-weight:600; letter-spacing:-0.3px; }
+QLabel#computerName { font-size:19px; font-weight:600; letter-spacing:-0.2px; }
+QLabel#rowTitle { font-size:16px; font-weight:500; color:@ink; }
+QLabel#body { font-size:15px; color:@muted; }
+QLabel#step { font-size:16px; font-weight:400; color:@ink; background:transparent; }
+QLabel#note, QLabel#presence { font-size:14px; }
+QLabel#presence { font-weight:500; }
+QLabel#presence[status="2"] { color:@muted; } /* Off is no fault. */
+QLabel#note { color:@muted; }
+QLabel#maker { font-size:13px; color:@muted; }
+QLabel#field { font-size:14px; color:@muted; font-weight:500; }
+QLabel#problem { font-size:16px; font-weight:600; color:@red; }
+QLabel#toast { background:#1d232b; color:#f4f4f5; padding:12px 18px; font-size:14px; font-weight:500; }
+
+QPushButton { font-size:16px; }
+QPushButton[weight="primary"] { background:@primary; color:@onAccent; border:none; font-weight:600; padding:0 20px; }
+QPushButton[weight="primary"]:pressed { background:@pressed; }
+QPushButton[weight="primary"]:disabled { background:@soft; color:@disabled; }
+QPushButton[weight="soft"] { background:@soft; color:@ink; border:none; font-weight:600; padding:0 16px; }
+QPushButton[weight="soft"]:pressed { background:@press; }
+QPushButton[weight="soft"]:disabled { color:@disabled; }
+QPushButton[weight="quiet"] { background:transparent; color:@accent; border:none; font-weight:600; padding:0 8px; }
+QPushButton[weight="quiet"]:pressed { background:@soft; }
+QPushButton[weight="danger"] { background:@dangerTint; color:@red; border:none; font-weight:600; padding:0 16px; }
+QPushButton[weight="danger"]:pressed { background:@red; color:@surface; }
+QPushButton[weight="round"], QPushButton[weight="bare"], QPushButton[weight="send"] { border:none; padding:0; background:transparent; }
+QPushButton[weight="round"] { background:@soft; }
+QPushButton[weight="round"]:pressed { background:@press; }
+QPushButton[weight="bare"]:pressed { background:@press; }
+QPushButton[weight="send"] { background:@primary; }
+QPushButton[weight="send"]:pressed { background:@pressed; }
+QPushButton[compact="true"] { font-size:15px; padding:0 16px; }
+QPushButton[framed="true"] { border:2px solid @accent; }
+
+QLineEdit, QPlainTextEdit { font-size:16px; background:@field; border:1px solid @outline; }
+QLineEdit { padding:0 14px; }
+QPlainTextEdit { padding:6px 8px; }
+QLineEdit:focus, QPlainTextEdit:focus { border:1px solid @accent; }
+QPlainTextEdit[wrong="true"] { border-color:@red; }
+QTextEdit#notices { background:@canvas; border:none; border-radius:0; padding:8px 14px; font-size:13px; }
+
+QFrame#speech { background:@canvas; border:0; border-top:1px solid @border; }
+QFrame#sheetPanel { background:@surface; border:none; }
+QFrame#grabber { background:@outline; border:none; }
+
+/* A session is dark in every theme. */
+QFrame#sessionMenu { background:transparent; border:none; }
+QFrame#sessionMenu QFrame#grabber { background:#47474f; }
+QWidget#menuRows, QScrollArea#menuScroll { background:transparent; }
+QLabel#sessionHeading { font-size:20px; font-weight:600; letter-spacing:-0.3px; color:@nightInk; background:transparent; padding:0; }
+QLabel#sessionStatus { font-size:14px; color:@nightMuted; background:transparent; padding:0; }
+QFrame#sessionMenu QLabel#maker { color:@nightMuted; }
+QLabel#nightField { font-size:14px; font-weight:500; color:@nightMuted; }
+QFrame#sessionMenu QPushButton[weight="danger"] { background:@nightRedTint; color:@nightRed; }
+QFrame#sessionMenu QPushButton[weight="danger"]:pressed { background:@nightRed; color:@nightSheet; }
+QFrame#sessionMenu QPushButton[weight="bare"]:pressed { background:@nightKey; }
+QFrame#stallNotice { background:@nightSheet; border:none; }
+QFrame#stallNotice QLabel { color:@nightInk; font-size:15px; }
+QDialog#composer { background:@nightSheet; }
+QDialog#composer QLabel#sheetTitle { color:@nightInk; }
+QDialog#composer QLabel#body { color:@nightMuted; }
+QDialog#composer QPlainTextEdit { background:@nightRow; color:@nightInk; border:none; }
+QDialog#composer QPushButton[weight="soft"], QDialog#composer QPushButton[weight="round"] { background:@nightKey; color:@nightInk; }
+QDialog#composer QPushButton[weight="primary"] { background:@nightAccent; color:@nightOnAccent; }
+QPushButton#mirrorBadge, QPushButton#micBadge, QPushButton#userBadge { padding:6px 12px; font-size:13px; font-weight:500; }
+
+QMenu { padding:6px; }
+QMenu::item { padding:13px 34px 13px 34px; font-size:16px; }
+QMessageBox QPushButton { min-height:44px; padding:0 18px; font-weight:600; }
+QScrollBar:vertical { width:3px; background:transparent; }
+QProgressBar { min-height:6px; max-height:6px; border:none; background:@soft; }
+QProgressBar::chunk { background:@primary; }

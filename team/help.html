@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Support request</title>
+  <link rel="stylesheet" href="/appearance.css">
+  <link rel="stylesheet" href="/help.css">
+  <link rel="stylesheet" href="/brand.css">
+  <script src="/appearance.js"></script>
+  <script defer src="/help.js"></script>
+  <script defer src="/brand.js"></script>
+</head>
+<body>
+  <header>
+    <div class="row">
+      <svg class="logo" width="140" height="30" viewBox="0 0 448 96" role="img" aria-label="FluxDesk">
+        <path d="M0 0H48A48 48 0 0 1 88.976 23H25V30H57V52.5H25V96H0Z"/><path class="rest" d="M64 30H92.497A48 48 0 0 1 48 96H32V59.5H64Z"/>
+      </svg>
+      <span class="divider">Support</span>
+    </div>
+    <div class="row">
+      <button id="theme" type="button" hidden></button>
+      <button id="close" type="button" hidden>Close</button>
+    </div>
+  </header>
+  <main>
+    <section id="request">
+      <p class="eyebrow">REQUEST HELP</p>
+      <h1>How can we help?</h1>
+      <p>Describe the problem in a few sentences. Never include passwords, invitation links or other secrets.</p>
+      <form id="ask" autocomplete="on">
+        <label for="name">Your name</label>
+        <input id="name" maxlength="48" required autocomplete="name">
+        <label for="email">Email address</label>
+        <input id="email" type="email" maxlength="254" required autocomplete="email">
+        <label for="subject">Topic</label>
+        <input id="subject" maxlength="48" required autocomplete="off">
+        <label for="message">What happened?</label>
+        <textarea id="message" maxlength="500" rows="5" required></textarea>
+        <label for="priority">Priority</label>
+        <select id="priority"><option>Normal</option><option>High</option><option>Low</option></select>
+        <div class="trap" aria-hidden="true">
+          <label for="website">Leave this field empty</label>
+          <input id="website" tabindex="-1" autocomplete="off">
+        </div>
+        <button class="primary" id="send">Send request</button>
+      </form>
+      <small>Your browser does a short calculation before sending, which keeps automated spam out.</small>
+    </section>
+    <section id="confirm" hidden>
+      <p class="eyebrow">CONFIRM YOUR EMAIL</p>
+      <h1>Check your inbox</h1>
+      <p>Enter the six-digit code we sent. It expires in 15 minutes.</p>
+      <form id="verify">
+        <label for="code">Code</label>
+        <input id="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code">
+        <button class="primary">Confirm request</button>
+      </form>
+    </section>
+    <section id="ticket" hidden>
+      <p class="eyebrow" id="number"></p>
+      <h1 id="topic"></h1>
+      <p id="state"></p>
+      <div id="saved">
+        <p>Keep this private link to return to your request. Anyone who has it can read and answer.</p>
+        <div class="row">
+          <input id="link" readonly aria-label="Private link to this request">
+          <button id="copy" type="button">Copy link</button>
+        </div>
+      </div>
+      <ol id="thread" aria-live="polite"></ol>
+      <form id="reply" class="row">
+        <label class="hidden" for="answer">Reply</label>
+        <input id="answer" maxlength="500" required placeholder="Write a reply without secrets">
+        <button>Send reply</button>
+      </form>
+      <form id="rate" hidden>
+        <label for="rating">How helpful was the support?</label>
+        <select id="rating"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select>
+        <label for="comment">Comment <span>optional</span></label>
+        <input id="comment" maxlength="500">
+        <button class="primary">Send rating</button>
+      </form>
+      <button id="refresh" type="button">Refresh</button>
+    </section>
+    <p id="notice" role="status" aria-live="polite"></p>
+  </main>
+  <footer><small>Made by TLK Industries. FluxDesk is free software under AGPL 3.0, without warranty. <a href="https://github.com/Fluxdeskk/FluxDesk" target="_blank" rel="noopener noreferrer">Source and license</a></small></footer>
+</body>
+</html>

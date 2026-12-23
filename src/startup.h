@@ -1,0 +1,31 @@
+#pragma once
+#include "unattended.h"
+#include <QString>
+#include <functional>
+class QWidget;
+// Opening at sign-in, on by default. Each launch adds or repairs the entry
+// that starts this copy when the person signs in, unless they turned it off
+// here or in the system's own startup settings. That start carries
+// `background`, so FluxDesk waits in the tray for allowed devices.
+namespace flux::Startup {
+inline constexpr char background[]="--background";
+// Whether the entry starts this copy, and the system lets it.
+bool enabled();
+bool setEnabled(bool on);
+// Whether the person turned this app's entry off in the system, such as
+// Login Items on a Mac or Task Manager on Windows. Only they can undo that there.
+bool turnedOffInSystem();
+// The person's choice in Startup and sign-in. On until they turn it off.
+bool wanted();
+void setWanted(bool on);
+// Adds the entry quietly when it is wanted and missing, also after the app
+// moved. An entry the person removed since stays removed.
+void applyDefault();
+// Starts this copy again, once the profile is free.
+void reopen();
+// `service` is called before access before sign-in changes, and again after.
+void settings(QWidget *parent,bool personal,const Unattended::Settings &stream={},std::function<void(bool changing)> service={});
+#ifdef Q_OS_MACOS
+bool openWindows(const QString &target);
+#endif
+}

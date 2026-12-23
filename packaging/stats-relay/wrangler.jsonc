@@ -1,0 +1,12 @@
+{
+  // Deploy from this folder: see guides/distribution.md, "Usage and download numbers".
+  // The Aptabase key never goes in this file. Set it with: npx wrangler secret put APTABASE_KEY
+  "name": "fluxdesk-stats",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": {"enabled": false},
+  // Reports from one IP address per minute. An office shares one, and each computer sends about one a day.
+  "ratelimits": [{"name": "LIMIT", "namespace_id": "23589", "simple": {"limit": 500, "period": 60}}]
+}

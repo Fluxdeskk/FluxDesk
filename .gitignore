@@ -1,0 +1,37 @@
+# Build trees, downloaded SDKs and local packages
+/build*/
+/dist/
+/net/target/
+/third_party/ffmpeg*
+/third_party/release.json
+/CMakeCache.txt
+/CMakeFiles/
+/CMakeUserPresets.json
+/Testing/
+
+# Local developer settings and caches
+.DS_Store
+Thumbs.db
+.vs/
+.vscode/
+.idea/
+*.user
+*.log
+__pycache__/
+*.py[cod]
+.venv/
+
+# Workspace data, local secrets and signing material
+*.sqlite*
+*.db
+*.db-*
+*.fluxpart
+.env
+.env.*
+!.env.example
+.dev.vars*
+.wrangler/
+*.pem
+*.key
+*.pfx
+*.p12

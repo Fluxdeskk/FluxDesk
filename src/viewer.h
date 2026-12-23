@@ -1,0 +1,203 @@
+#pragma once
+#include <functional>
+#include "media.h"
+#include "performance.h"
+#include "micmenu.h"
+#include "hostcontrol.h"
+#include <QSet>
+#include <QFrame>
+#include <QLabel>
+#include <QWidget>
+#include <QElapsedTimer>
+class QMenu;
+class QPushButton;
+class QTimer;
+namespace flux {
+class Canvas;
+class SessionMenu;
+class TouchBar;
+class Viewer final : public QWidget {
+    Q_OBJECT
+    friend class McpTools; // AI agents use the session menu's features, see mcptools.h.
+public:
+    enum Layout { Focus, Tile, Spread, ToggleDisplay };
+    Viewer(int index,const Config &cfg,int sessionNumber=1);
+    ~Viewer() override;
+    static void arrange(const QList<Viewer *> &windows,Viewer *origin,Layout layout,int target=0,QScreen *screen=nullptr);
+    static QString screenLabel(QScreen *screen,int number);
+    // Viewer windows shown on a monitor here, leaving out `except`.
+    static int windowsOn(QScreen *screen,const QList<Viewer *> &except={});
+    // The monitors here, those with the fewest viewer windows first, apart
+    // from `moving`. A new window goes to the first. `gone` is going away.
+    static QList<QScreen *> freeMonitors(const QList<Viewer *> &moving={},QScreen *gone=nullptr);
+    void moveToMonitor(QScreen *screen);
+    // Shows a new window on that monitor, or where the system puts it.
+    void openOn(QScreen *screen,bool fullScreen=false);
+    void setVisibleDisplays(const QList<int> &ids);
+    // On a phone another app is in front, so the host need not send pictures.
+    void setAway(bool on) {away=on;updateRate();}
+#ifdef FLUX_MOBILE
+    void setComputer(const QString &name) {computer=name;updateMenu();}
+    // What is on the display now. The rest of the work can be on another thread.
+    std::function<QImage()> snapshot() const;
+#endif
+    void setDisplays(const Config &cfg);
+    void setVirtualAction(const QString &text,bool enabled);
+    // What the host offers now and this version understands.
+    void setAbilities(quint32 allowed);
+    void setMirrored(int peers);
+    void setFileAction(const QString &action);
+    void setMicrophones(MicSelection state,bool revoked);
+    int displayIndex() const {return index;}
+    // A point in this window as a position on the remote display.
+    bool locate(QPoint point,quint16 &x,quint16 &y) const;
+    // The same, and the nearest position for a point beside the picture.
+    void approach(QPoint point,quint16 &x,quint16 &y) const;
+    // Takes a drag that may go on in another window or on another display.
+    // `part` is where the pointer is in the picture, 0 to 1, or beyond it.
+    // `held` is whether another button stays down. Also hears when a button
+    // goes down, and Release when it came up unseen.
+    // Says whether it passed the action on. See displaydrag.cpp.
+    using Carry=std::function<bool(Action action,QPoint global,QPointF part,int button,bool held)>;
+    void setCarry(Carry carry);
+    // The host says where its displays are and lets this viewer move them.
+    void setArrangeable(bool on);
+    void receive(Picture p);
+    void cursorAt(QPoint pos);
+    void setPing(double value);
+    // The host's own pointer, drawn at the local mouse position.
+    void setPointer(int system,const QImage &image,QPoint hot);
+    // A program there turns its view with the mouse, or stopped doing so.
+    void setPointerHeld(bool held);
+    // The picture is not live: say so, offer a way out, and give keys and mouse back.
+    // `returns` tells whether the session could be opened again.
+    void setStalled(bool on,bool returns=false);
+    bool isStalled() const {return stalled;}
+    // Someone else uses this display now, or nobody else when empty.
+    void setDisplayUser(const QString &name);
+    quint32 allowed() const {return abilities;}
+    bool automaticHold() const {return holdMouse;}
+    bool menuOpen() const;
+    void tellHeld();
+    // The key that was just passed on is number `count` of this session.
+    void keySent(quint32 count);
+    void setRoute(const QString &name);
+    void setTiming(int medianUs,int p95Us,int mbps);
+    void setMuted(bool enabled);
+    void revokeControl();
+    void setInk(int mode);
+    int inkMode() const;
+    void inputMenu(QMenu *);
+    void setKeyboard(int profile);
+    // What the colors of the host's display mean, and whether to show them
+    // here the way they look there.
+    void setHostColors(const QByteArray &icc);
+    void setColorMatching(bool on);
+    // The modes the host offers for this display, and the size it shows now.
+    void setModes(const QVector<flux::DisplayMode> &modes,int current,bool changed);
+    void resizeSource(QSize pixels);
+signals:
+    void fileRequested();
+    void toolsRequested();
+    void controlLost();
+    void keyboardChanged(int profile);
+    void gamepadsChanged();
+    void ink(int mode,quint16 x,quint16 y);
+    void input(flux::Input event);
+    void displayed(quint32 sequence);
+    void ended();
+    void reconnectWanted();
+    void muted(bool enabled);
+    void frameRate(int fps);
+    void layoutRequested(Layout layout,int target);
+    void sessionsRequested(QMenu *menu);
+    void displaysRequested();
+    void arrangeRequested();
+    // Where its window should open. Nothing means wherever there is room.
+    void virtualScreenRequested(QScreen *target);
+    void virtualScreenRemoval(int id);
+    void stopMirroring();
+    void microphoneRequested(flux::MicSelection state);
+    void modeRequested(flux::DisplayMode mode);
+    void modeRestore();
+protected:
+    void closeEvent(QCloseEvent *) override;
+    void resizeEvent(QResizeEvent *) override;
+    void showEvent(QShowEvent *) override;
+    void hideEvent(QHideEvent *) override;
+    void changeEvent(QEvent *) override;
+    void keyPressEvent(QKeyEvent *) override;
+    void keyReleaseEvent(QKeyEvent *) override;
+    void focusOutEvent(QFocusEvent *) override;
+    void focusInEvent(QFocusEvent *) override;
+    bool event(QEvent *) override;
+    QVariant inputMethodQuery(Qt::InputMethodQuery query) const override;
+private:
+    void windowsSecurity();
+    void touchKeyboard(bool shown);
+    TouchBar *touchBar=nullptr;
+    void toggle();
+    void layoutParts();
+    void key(QKeyEvent *,bool);
+    bool typeText(const QString &text);
+    bool sendText(const QString &text);
+    // Keys that the system here would take go to the other computer in full
+    // screen, always or never, as chosen.
+    void settleSystemKeys();
+    void systemKey(int key,quint32 scan,bool down);
+    void sendLocks();
+    KeyboardKind keyboardKind() const;
+    bool composing=false;   // Accents here wait for their letter.
+    void refreshStats();
+    void updateRate();
+    void releaseKeys();
+    void updateTitle();
+    void updateMenu();
+    void listMonitors();
+    Canvas *canvas=nullptr;
+    QString computer; // Its name on a phone, whose menu says whose screen this is.
+    SessionMenu *controls;
+    QPushButton *full,*metrics,*sound=nullptr,*files=nullptr;
+    QMenu *rate=nullptr;
+    QMenu *displayMenu,*monitors=nullptr,*visibility=nullptr,*micMenu=nullptr;
+    QAction *virtualAction;
+    QMenu *virtualTargets=nullptr; // Where a new virtual screen opens, with several monitors.
+    QVector<DisplayMode> modes;
+    int currentMode=-1;
+    bool modeChanged=false;
+    void fillModes(QMenu *menu);
+    QMenu *virtualList=nullptr;
+    bool arrangeable=false;
+    quint32 abilities=0;
+    Config config;          // With the displays as last announced.
+    QPushButton *inputBadge,*micBadge,*userBadge;
+    QFrame *stallNotice=nullptr;
+    QLabel *stallText=nullptr;
+    QPushButton *stallAgain=nullptr;
+    void ask(const QString &question,std::function<void()> yes);
+    bool stalled=false;
+    int mirrored=0;
+    MicSelection microphones;
+    Performance *panel;
+    QTimer *meter;
+    ViewSample sample;
+    bool audioMuted=false,away=false;
+    bool textSupported=false, textMode=false;
+    const int index;
+    int count;
+    const int session;
+    int fps,requested;
+    KeyboardHost keyboardHost=KeyboardHost::Legacy;
+    bool securityKeys=false;
+    int keyboardProfile=0;
+    QHash<quint64,int> keys;
+    QString typing;         // What the key being passed on should write.
+    bool instant=true,holdMouse=true;
+    QElapsedTimer toldHeld;
+    QHash<int,int> remap;
+    QElapsedTimer clock;
+    int frames=0;
+    qint64 bytes=0;
+    double encode=0,decode=0;
+};
+}

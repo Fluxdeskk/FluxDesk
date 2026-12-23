@@ -1,0 +1,138 @@
+OK
+&No
+&Yes
+Help
+Open
+Save
+Abort
+Apply
+Close
+Reset
+Retry
+Restore Defaults
+Cancel
+Ignore
+N&o to All
+Save All
+Discard
+Yes to &All
+Show Details...
+Hide Details...
+Hide Others
+Quit %1
+About %1
+Preferences...
+Services
+Hide %1
+Show All
+Cu&t
+&Copy
+&Redo
+&Undo
+&Paste
+Delete
+Select All
+Copy &Link Location
+Step &down
+&Step up
+&Select All
+Enter a value:
+Back
+&Open
+&Save
+Files
+Show 
+Are you sure you want to delete '%1'?
+List of places and bookmarks
+File &name:
+New Folder
+Parent Directory
+&New Folder
+Remove
+Look in:
+Create a New Folder
+Files of type:
+Find Directory
+Show &hidden files
+Save As
+Sidebar
+List View
+&Choose
+&Delete
+All files (*)
+All Files (*)
+Directories
+&Rename
+Could not delete directory.
+Directory:
+Forward
+Go forward
+Go to the parent directory
+Recent Places
+Go back
+Change to detail view mode
+Create New Folder
+Detail View
+Change to list view mode
+Kind
+Name
+Size
+Type
+My Computer
+Computer
+Date Modified
+Print Preview
+Print
+Fit page
+Zoom in
+Landscape
+Zoom out
+Fit width
+Portrait
+Page Setup
+Page setup
+Show overview of all pages
+First page
+Last page
+Show single page
+Export to PDF
+Previous page
+Next page
+Show facing pages
+Host not found
+Connection refused
+Connection timed out
+Trying to connect while connection is in progress
+Socket is not connected
+Socket operation timed out
+Network unreachable
+Operation on socket is not supported
+The proxy type is invalid for this operation
+Network operation timed out
+The remote host closed the connection
+Invalid socket descriptor
+Host unreachable
+Protocol type not supported
+Datagram was too large to send
+Network dropped connection on reset
+Attempt to use IPv6 socket on a platform with no IPv6 support
+Unable to receive a message
+Permission denied
+Unable to write
+Another socket is already listening on the same port
+Unable to send a message
+The bound address is already in use
+Network error
+Unsupported socket operation
+Operation on non-socket
+Unable to initialize broadcast socket
+Unknown error
+Unable to initialize non-blocking socket
+The address is protected
+The address is not available
+Temporary error
+Out of resources
+Connection reset by peer
+No host name given
+Unknown address type
+Invalid hostname

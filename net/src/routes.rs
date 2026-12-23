@@ -1,0 +1,366 @@
+//! Gets a session onto a fast route sooner than iroh does by itself.
+//!
+//! iroh ranks relays by how fast they answer its address probes. A relay that
+//! doesn't answer those is timed over HTTPS instead, which takes about four
+//! round trips, so a server on another continent can beat one next door. A
+//! session then starts at half a second per round trip. And when the first
+//! attempt at a direct path fails, iroh waits up to a minute for the next.
+use iroh::{Endpoint, EndpointAddr, RelayUrl, SecretKey, endpoint::Connection};
+use std::{
+    convert::Infallible,
+    net::{IpAddr, SocketAddr},
+    time::Duration,
+};
+use tokio::{
+    net::{TcpStream, lookup_host},
+    task::JoinSet,
+    time::{Instant, sleep, timeout, timeout_at},
+};
+
+/// iroh closes a relay nothing was sent through for a minute.
+const KEEP_OPEN: Duration = Duration::from_secs(40);
+/// How long a comparison of the relays is good for.
+const MEASURED: Duration = Duration::from_secs(600);
+/// The first and the longest pause between attempts while no relay answers.
+const OFFLINE: [Duration; 2] = [Duration::from_secs(5), Duration::from_secs(60)];
+
+/// The relay with the shortest round trip. A TCP handshake takes exactly one,
+/// whatever else a server offers.
+pub async fn nearest(relays: &[RelayUrl]) -> Option<(RelayUrl, Duration)> {
+    let mut checks = JoinSet::new();
+    for url in relays.iter().cloned() {
+        checks.spawn(async move {
+            let host = url.host_str()?.trim_end_matches('.').to_owned();
+            let port = url.port_or_known_default()?;
+            let addrs: Vec<_> = lookup_host((host, port)).await.ok()?.collect();
+            let addr = addrs.iter().find(|a| a.is_ipv4()).or(addrs.first())?;
+            let mut trip = Duration::MAX;
+            for _ in 0..2 {
+                let start = Instant::now();
+                TcpStream::connect(addr).await.ok()?;
+                trip = trip.min(start.elapsed());
+            }
+            Some((url, trip))
+        });
+    }
+    let limit = Instant::now() + Duration::from_secs(3);
+    let mut best: Option<(RelayUrl, Duration)> = None;
+    while let Ok(Some(done)) = timeout_at(limit, checks.join_next()).await {
+        if let Ok(Some(found)) = done
+            && best.as_ref().is_none_or(|b| found.1 < b.1)
+        {
+            best = Some(found);
+        }
+    }
+    best
+}
+
+/// While a host waits for its devices, keep the nearest relay open beside the
+/// one iroh chose. Viewers try every relay at once, and the first to reach the
+/// host carries the session until there is a direct path. A relay stays open
+/// as long as something is sent through it, so knock for nobody now and then.
+pub async fn stay_near(
+    ep: &Endpoint,
+    relays: &[RelayUrl],
+    found: impl Fn(&RelayUrl, Duration),
+) -> Infallible {
+    let nobody = SecretKey::generate().public();
+    let mut near: Option<(RelayUrl, Instant)> = None;
+    let mut pause = OFFLINE[0];
+    loop {
+        if near.as_ref().is_none_or(|n| n.1.elapsed() > MEASURED) {
+            let measured = nearest(relays).await;
+            if let Some((url, trip)) = &measured
+                && near.as_ref().is_none_or(|n| n.0 != *url)
+            {
+                found(url, *trip);
+            }
+            near = measured.map(|(url, _)| (url, Instant::now()));
+        }
+        let Some((url, _)) = &near else {
+            // Probably offline, perhaps for days.
+            sleep(pause).await;
+            pause = (pause * 2).min(OFFLINE[1]);
+            continue;
+        };
+        pause = OFFLINE[0];
+        if ep.addr().relay_urls().all(|home| home != url) {
+            let addr = EndpointAddr::new(nobody).with_relay_url(url.clone());
+            let knock = ep.connect(addr, b"fluxdesk/nobody");
+            let _ = timeout(Duration::from_secs(2), knock).await;
+        }
+        sleep(KEEP_OPEN).await;
+    }
+}
+
+pub fn direct(conn: &Connection) -> bool {
+    conn.paths().iter().any(|p| p.is_selected() && p.is_ip())
+}
+
+/// Addresses that may lead here although nothing confirmed them: many routers
+/// keep the port number, and others hand out the next one. The endpoint also
+/// lists the guesses `made` so far, which say nothing about the router.
+fn guesses(listed: &[SocketAddr], bound: &[SocketAddr], made: &[SocketAddr]) -> [SocketAddr; 2] {
+    let outside = |a: &&SocketAddr| match a.ip() {
+        IpAddr::V4(ip) => !(ip.is_private() || ip.is_loopback() || ip.is_link_local()),
+        IpAddr::V6(_) => false,
+    };
+    let real = || listed.iter().filter(|a| !made.contains(a));
+    let known = real().find(outside).or(real().find(|a| a.is_ipv4()));
+    let known = known.copied().unwrap_or(([127, 0, 0, 1], 9).into());
+    let own = bound.iter().find(|a| a.is_ipv4());
+    near_misses(known, own.map_or(known.port(), |a| a.port()))
+}
+fn near_misses(known: SocketAddr, own: u16) -> [SocketAddr; 2] {
+    let next = |n: u16| known.port().checked_add(n).unwrap_or(1023 + n);
+    let kept = if own == known.port() { next(2) } else { own };
+    let after = if next(1) == kept { next(2) } else { next(1) };
+    [kept, after].map(|port| SocketAddr::new(known.ip(), port))
+}
+
+/// Until a connection has a direct path, keep looking for one. iroh tries
+/// again as soon as the addresses of either side change, so one side is
+/// enough, and the other may run an earlier version.
+pub async fn seek_direct(ep: &Endpoint, conn: &Connection) -> Infallible {
+    let pauses = [1000, 1500, 5500, 5500, 5500, 10_000, 10_000, 20_000];
+    let mut extra: Vec<SocketAddr> = Vec::new();
+    let mut tries = 0;
+    loop {
+        sleep(Duration::from_millis(*pauses.get(tries).unwrap_or(&30_000))).await;
+        if direct(conn) {
+            for addr in extra.drain(..) {
+                ep.remove_external_addr(&addr).await;
+            }
+            // It may be lost later, for example with a change of network.
+            tries = 0;
+            continue;
+        }
+        tries += 1;
+        // An address that is new counts at once. Taking one away counts when
+        // the last attempt was more than five seconds ago.
+        let listed: Vec<_> = ep.addr().ip_addrs().copied().collect();
+        let guesses = guesses(&listed, &ep.bound_sockets(), &extra);
+        match guesses.iter().find(|a| !extra.contains(a)) {
+            Some(addr) if extra.len() < 2 => {
+                extra.push(*addr);
+                ep.add_external_addr(*addr).await;
+            }
+            _ => {
+                let addr = extra.remove(0);
+                ep.remove_external_addr(&addr).await;
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use iroh::{
+        RelayMode,
+        defaults::prod,
+        endpoint::{PortmapperConfig, presets},
+    };
+    use std::{
+        net::UdpSocket,
+        sync::{
+            Arc, Mutex,
+            atomic::{AtomicBool, Ordering::Relaxed},
+        },
+    };
+
+    fn runtime() -> tokio::runtime::Runtime {
+        tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap()
+    }
+
+    #[test]
+    fn the_nearest_relay_is_one_that_answers() {
+        let open = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let closed = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = |l: &std::net::TcpListener| -> RelayUrl {
+            format!("https://{}", l.local_addr().unwrap())
+                .parse()
+                .unwrap()
+        };
+        let (here, gone) = (url(&open), url(&closed));
+        drop(closed);
+        runtime().block_on(async {
+            let found = nearest(&[gone.clone(), here.clone()]).await.unwrap();
+            assert_eq!(found.0, here);
+            assert!(nearest(&[gone]).await.is_none());
+            assert!(nearest(&[]).await.is_none());
+        });
+    }
+
+    #[test]
+    fn guesses_are_two_new_addresses() {
+        for (known, own) in [("198.51.100.7:40000", 52000), ("198.51.100.7:52000", 52000)] {
+            let known: SocketAddr = known.parse().unwrap();
+            let [a, b] = near_misses(known, own);
+            assert!(a != b && a != known && b != known);
+            assert!(a.ip() == known.ip() && b.ip() == known.ip());
+        }
+        // The first guess joins the list, and may sort before the real address.
+        let at = |a: &str| -> SocketAddr { a.parse().unwrap() };
+        let (inside, real) = (at("192.168.1.5:50000"), at("198.51.100.7:60000"));
+        let bound = [at("0.0.0.0:50000")];
+        let first = guesses(&[inside, real], &bound, &[]);
+        assert_eq!(first, [at("198.51.100.7:50000"), at("198.51.100.7:60001")]);
+        let made = [first[0]];
+        assert_eq!(guesses(&[inside, first[0], real], &bound, &made), first);
+        let top = near_misses("198.51.100.7:65535".parse().unwrap(), 65535);
+        assert!(top.iter().all(|a| a.port() >= 1024) && top[0] != top[1]);
+    }
+
+    /// The only direct way to `target`. It drops everything until it opens.
+    fn gate(target: SocketAddr, open: Arc<AtomicBool>) -> SocketAddr {
+        let front = UdpSocket::bind("127.0.0.1:0").unwrap();
+        let back = UdpSocket::bind("[::1]:0").unwrap();
+        let address = front.local_addr().unwrap();
+        let viewer = Arc::new(Mutex::new(None));
+        let (out, answers) = (front.try_clone().unwrap(), back.try_clone().unwrap());
+        let (to, opened) = (viewer.clone(), open.clone());
+        std::thread::spawn(move || {
+            let mut buffer = [0; 65536];
+            while let Ok((n, from)) = front.recv_from(&mut buffer) {
+                *viewer.lock().unwrap() = Some(from);
+                if open.load(Relaxed) {
+                    let _ = back.send_to(&buffer[..n], target);
+                }
+            }
+        });
+        std::thread::spawn(move || {
+            let mut buffer = [0; 65536];
+            while let Ok((n, _)) = answers.recv_from(&mut buffer) {
+                let to = *to.lock().unwrap();
+                if let (Some(to), true) = (to, opened.load(Relaxed)) {
+                    let _ = out.send_to(&buffer[..n], to);
+                }
+            }
+        });
+        address
+    }
+
+    /// Two endpoints as in FluxDesk that reach each other through the public
+    /// relays, and directly only while the gate is open.
+    async fn pair(open: Arc<AtomicBool>) -> (Endpoint, Endpoint, EndpointAddr) {
+        let relays: Vec<RelayUrl> = [
+            prod::NA_EAST_RELAY_HOSTNAME,
+            prod::NA_WEST_RELAY_HOSTNAME,
+            prod::EU_RELAY_HOSTNAME,
+            prod::AP_RELAY_HOSTNAME,
+        ]
+        .iter()
+        .map(|host| format!("https://{host}").parse().unwrap())
+        .collect();
+        let bind = |at: &'static str| {
+            Endpoint::builder(presets::Minimal)
+                .relay_mode(RelayMode::custom(relays.clone()))
+                .portmapper_config(PortmapperConfig::Disabled)
+                .transport_config(crate::transport_config(true, &crate::pilot::Gauge::new()))
+                .clear_ip_transports()
+                .bind_addr(at)
+                .unwrap()
+                .alpns(vec![b"test".to_vec()])
+                .bind()
+        };
+        let (host, viewer) = (
+            bind("[::1]:0").await.unwrap(),
+            bind("127.0.0.1:0").await.unwrap(),
+        );
+        host.add_external_addr(gate(host.bound_sockets()[0], open))
+            .await;
+        host.online().await;
+        let mut addr = EndpointAddr::new(host.id());
+        for url in host.addr().relay_urls() {
+            addr = addr.with_relay_url(url.clone());
+        }
+        (host, viewer, addr)
+    }
+    /// Answers every byte on the first stream, and looks for a direct path.
+    async fn serve(host: &Endpoint) -> Infallible {
+        let conn = host.accept().await.unwrap().await.unwrap();
+        let echo = async {
+            let (mut send, mut recv) = conn.accept_bi().await.unwrap();
+            let mut byte = [0; 1];
+            while recv.read_exact(&mut byte).await.is_ok() {
+                send.write_all(&byte).await.unwrap();
+            }
+            std::future::pending().await
+        };
+        tokio::select! {
+            never = echo => never,
+            never = seek_direct(host, &conn) => never,
+        }
+    }
+    async fn until_direct(conn: &Connection) -> Duration {
+        let start = Instant::now();
+        while !direct(conn) {
+            sleep(Duration::from_millis(20)).await;
+        }
+        start.elapsed()
+    }
+
+    // Run these with `cargo test --release -- --ignored direct_path --nocapture`.
+    // They take 60 and 15 seconds without what they test.
+    #[test]
+    #[ignore = "contacts the public relays"]
+    fn a_direct_path_is_used_soon_after_it_opens() {
+        runtime().block_on(async {
+            let open = Arc::new(AtomicBool::new(false));
+            let (host, viewer, addr) = pair(open.clone()).await;
+            let test = async {
+                let start = Instant::now();
+                let conn = viewer.connect(addr, b"test").await.unwrap();
+                let connected = start.elapsed();
+                let _stream = conn.open_bi().await.unwrap();
+                sleep(Duration::from_secs(12)).await;
+                assert!(!direct(&conn));
+                open.store(true, Relaxed);
+                let took = until_direct(&conn).await;
+                println!("connected after {connected:?}, direct {took:?} after it was possible");
+                assert!(took < Duration::from_secs(15));
+            };
+            tokio::select! {
+                _ = test => {}
+                never = serve(&host) => match never {},
+            }
+        });
+    }
+    #[test]
+    #[ignore = "contacts the public relays"]
+    fn a_dead_direct_path_gives_way_to_the_relay() {
+        runtime().block_on(async {
+            let open = Arc::new(AtomicBool::new(true));
+            let (host, viewer, addr) = pair(open.clone()).await;
+            let test = async {
+                let conn = viewer.connect(addr, b"test").await.unwrap();
+                let (mut send, mut recv) = conn.open_bi().await.unwrap();
+                let mut ask = async || {
+                    let start = Instant::now();
+                    send.write_all(&[7]).await.unwrap();
+                    recv.read_exact(&mut [0; 1]).await.unwrap();
+                    start.elapsed()
+                };
+                ask().await;
+                until_direct(&conn).await;
+                sleep(Duration::from_secs(1)).await;
+                let usual = ask().await;
+                open.store(false, Relaxed);
+                let gap = ask().await;
+                assert!(!direct(&conn));
+                open.store(true, Relaxed);
+                let back = until_direct(&conn).await;
+                println!("answers took {usual:?}, then {gap:?} as the path died, direct again after {back:?}");
+                assert!(gap < Duration::from_secs(6) && back < Duration::from_secs(15));
+            };
+            tokio::select! {
+                _ = test => {}
+                never = serve(&host) => match never {},
+            }
+        });
+    }
+}

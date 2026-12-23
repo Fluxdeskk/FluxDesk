@@ -1,0 +1,12 @@
+<RCC>
+  <qresource prefix="/phone">
+    <file>phone.qss</file>
+    <file alias="Geist-Regular.ttf">../src/assets/fonts/Geist-Regular.ttf</file>
+    <file alias="Geist-Medium.ttf">../src/assets/fonts/Geist-Medium.ttf</file>
+    <file alias="Geist-SemiBold.ttf">../src/assets/fonts/Geist-SemiBold.ttf</file>
+    <file alias="Geist-Bold.ttf">../src/assets/fonts/Geist-Bold.ttf</file>
+  </qresource>
+  <qresource prefix="/ui">
+    <file alias="theme.qss">../src/assets/theme.qss</file>
+  </qresource>
+</RCC>

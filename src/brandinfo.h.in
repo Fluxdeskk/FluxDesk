@@ -1,0 +1,24 @@
+#pragma once
+// Generated from src/brandinfo.h.in when CMake configures. -DFLUX_BRAND_FILE
+// with a file checked by packaging/brand.py renames the client. Without it
+// these are FluxDesk's own values and nothing changes.
+#include <QString>
+
+namespace flux::brand {
+inline constexpr bool branded=@flux_branded@;
+inline constexpr char name[]="@FLUX_BRAND_NAME@";
+inline constexpr char id[]="@FLUX_BRAND_ID@";
+inline constexpr char organization[]="@FLUX_BRAND_ORGANIZATION@";
+inline constexpr char accent[]="@FLUX_BRAND_ACCENT@"; // #rrggbb. Empty keeps the theme colors.
+inline constexpr char workspace[]="@FLUX_BRAND_WORKSPACE@"; // Teams origin to preset, or empty.
+inline constexpr bool lockWorkspace=@flux_brand_lock@;
+// The PNG named in the brand file, followed by a zero so the array is never empty.
+inline constexpr unsigned char icon[]={@flux_brand_icon@0};
+inline constexpr int iconSize=int(sizeof icon)-1;
+// Who makes FluxDesk. Every build says so, and a renamed one that it builds on it.
+inline constexpr char maker[]="TLK Industries";
+inline QString madeBy() {return QString(branded?"Based on FluxDesk by %1":"Made by %1").arg(QString::fromUtf8(maker));}
+// Like the WorkspaceOrigin policy: a locked brand requires its own Teams
+// server and has no Personal workspace. Null otherwise.
+inline QString policyOrigin() {return lockWorkspace?QString::fromUtf8(workspace):QString();}
+}

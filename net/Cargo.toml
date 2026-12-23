@@ -1,0 +1,46 @@
+[package]
+name = "fluxnet"
+version = "0.3.0"
+edition = "2024"
+license = "AGPL-3.0-only"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+# "emulate" is for tests only. It puts an artificial slow link between two endpoints.
+[features]
+default = ["ssh"]
+emulate = []
+# SSH connections, their terminals, and the way to them through FluxDesk. The
+# phone app builds without it.
+ssh = ["dep:alacritty_terminal", "dep:futures-util", "dep:hmac", "dep:rand", "dep:russh", "dep:russh-sftp",
+    "dep:serde_json", "dep:sha1", "dep:zeroize", "tokio/fs", "tokio/io-std", "tokio/io-util"]
+
+[dependencies]
+iroh = { version = "=1.7.0", default-features = false, features = ["tls-ring", "fast-apple-datapath"] }
+tokio = { version = "1", features = ["io-util", "macros", "net", "rt", "sync", "time"] }
+subtle = "2.6"
+alacritty_terminal = { version = "=0.26.0", default-features = false, optional = true }
+futures-util = { version = "0.3", default-features = false, features = ["std"], optional = true }
+hmac = { version = "0.13", optional = true }
+rand = { version = "0.10", optional = true }
+russh = { version = "=0.66.2", default-features = false, optional = true, features = ["cipher-aes-ctr", "cipher-aes-gcm",
+    "flate2", "hash-sha1", "kex-dh", "kex-ecdh", "kex-mlkem", "key-ecdsa", "key-encryption", "key-rsa", "ring"] }
+russh-sftp = { version = "=4.0.0", features = ["raw-string"], optional = true }
+serde_json = { version = "1", optional = true }
+sha1 = { version = "0.11", optional = true }
+zeroize = { version = "1", optional = true }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt-multi-thread"] }
+
+# With a change of ours. See third_party/russh/FLUXDESK.md.
+[patch.crates-io]
+russh = { path = "../third_party/russh" }
+
+[profile.release]
+opt-level = 3
+strip = "symbols"
+debug = false
+codegen-units = 12

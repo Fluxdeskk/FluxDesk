@@ -1,0 +1,520 @@
+//! SSH through FluxDesk: a saved computer is reached the way its desktop is,
+//! without an open port or a public address. The host's door leads to its
+//! own SSH server and nowhere else, and that server still asks who comes.
+//!
+//! A relay keeps one connection per identity, so the door has an identity
+//! apart from the one that shares the desktop. Visitors come with a new
+//! identity each time and prove that they are a saved device by signing the
+//! secret of this very connection. That way SSH and the desktop, and several
+//! windows, never displace each other.
+use super::{Value, lock, number};
+use crate::{
+    Directory, NOTE, Pairing, SAVED_LIMIT, alternate_port, directory, note, reach_saved, routes, saved_ticket,
+};
+use iroh::{
+    Endpoint, EndpointId, PublicKey, SecretKey, Signature,
+    endpoint::{Connection, Incoming, NetReportConfig, PortmapperConfig, QuicTransportConfig, RecvStream, SendStream, presets},
+};
+use std::{
+    pin::Pin,
+    slice,
+    sync::{Arc, Mutex},
+    task::{Context, Poll},
+    thread,
+    time::Duration,
+};
+use tokio::{
+    io::{self, AsyncRead, AsyncWrite, AsyncWriteExt, ReadBuf, copy_bidirectional, join},
+    net::TcpStream,
+    sync::oneshot,
+    task::JoinSet,
+    time::timeout,
+};
+
+pub const DOOR: &[u8] = b"fluxdesk/ssh/1";
+const LABEL: &[u8] = b"EXPORTER-FluxDesk-SSH-Door-v1";
+const STATEMENT: &[u8] = b"FluxDesk SSH visitor v1\n";
+const OPEN: u8 = 1;
+const STRANGER: u8 = 2;
+const NO_SERVER: u8 = 3;
+const CLOSED: &[u8] = b"closed";
+const VISITORS: usize = 32;
+const UNPROVEN: usize = 64;
+
+/// What a visitor signs: this connection, on both ends the same and new each
+/// time, and the door it leads to.
+fn statement(conn: &Connection, door: &EndpointId, visitor: &PublicKey) -> Option<Vec<u8>> {
+    let mut secret = [0u8; 32];
+    conn.export_keying_material(&mut secret, LABEL, DOOR).ok()?;
+    Some([STATEMENT, &secret, door.as_bytes(), visitor.as_bytes()].concat())
+}
+fn transport() -> QuicTransportConfig {
+    QuicTransportConfig::builder()
+        .max_concurrent_bidi_streams(1u32.into())
+        .max_concurrent_uni_streams(0u32.into())
+        .stream_receive_window((8u32 * 1024 * 1024).into())
+        .send_window(8 * 1024 * 1024)
+        // As for the desktop: give up a dead path while another one works.
+        .default_path_max_idle_timeout(Duration::from_secs(3))
+        .default_path_keep_alive_interval(Duration::from_secs(1))
+        .build()
+}
+async fn bind(dir: &Directory, relay_only: bool, key: SecretKey, port: Option<u16>) -> Result<Endpoint, String> {
+    let mut last = String::new();
+    let ports: Vec<u16> = match port {
+        Some(port) if !relay_only => [Some(port), alternate_port(port)].into_iter().flatten().collect(),
+        _ => vec![0],
+    };
+    for at in ports {
+        let mut b = Endpoint::builder(presets::Minimal)
+            .relay_mode(dir.mode.clone())
+            .portmapper_config(PortmapperConfig::Disabled)
+            .transport_config(transport())
+            .secret_key(key.clone());
+        if dir.entries.is_empty() {
+            b = b.net_report_config(NetReportConfig::minimal());
+        }
+        if port.is_some() {
+            b = b.alpns(vec![DOOR.to_vec()]);
+        }
+        if at != 0 {
+            b = b
+                .bind_addr((std::net::Ipv4Addr::UNSPECIFIED, at))
+                .map_err(|e| format!("Port {at} cannot be used: {e}."))?;
+        }
+        if relay_only {
+            b = b.clear_ip_transports();
+        }
+        match b.bind().await {
+            Ok(endpoint) => return Ok(endpoint),
+            Err(e) => last = format!("Port {at} cannot be used: {e}."),
+        }
+    }
+    Err(last)
+}
+
+/// Both directions of a QUIC stream, as SSH wants them.
+pub struct Passage {
+    conn: Connection,
+    seek: tokio::task::JoinHandle<()>,
+    endpoint: Endpoint,
+}
+impl Drop for Passage {
+    fn drop(&mut self) {
+        self.seek.abort();
+        self.conn.close(0u32.into(), CLOSED);
+        let endpoint = self.endpoint.clone();
+        if let Ok(runtime) = tokio::runtime::Handle::try_current() {
+            runtime.spawn(async move { endpoint.close().await });
+        }
+    }
+}
+type Both = io::Join<RecvStream, SendStream>;
+pub struct Stream(Both);
+impl AsyncRead for Stream {
+    fn poll_read(mut self: Pin<&mut Self>, cx: &mut Context<'_>, buf: &mut ReadBuf<'_>) -> Poll<io::Result<()>> {
+        Pin::new(&mut self.0).poll_read(cx, buf)
+    }
+}
+impl AsyncWrite for Stream {
+    fn poll_write(mut self: Pin<&mut Self>, cx: &mut Context<'_>, buf: &[u8]) -> Poll<io::Result<usize>> {
+        AsyncWrite::poll_write(Pin::new(&mut self.0), cx, buf)
+    }
+    fn poll_flush(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<io::Result<()>> {
+        Pin::new(&mut self.0).poll_flush(cx)
+    }
+    fn poll_shutdown(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<io::Result<()>> {
+        Pin::new(&mut self.0).poll_shutdown(cx)
+    }
+}
+
+fn bytes<const N: usize>(value: &Value) -> Option<[u8; N]> {
+    unhex(value.as_str()?)?.try_into().ok()
+}
+fn unhex(text: &str) -> Option<Vec<u8>> {
+    if !text.is_ascii() || text.len() % 2 != 0 {
+        return None;
+    }
+    (0..text.len() / 2).map(|i| u8::from_str_radix(&text[2 * i..2 * i + 2], 16).ok()).collect()
+}
+/// A viewer's way to the door of one saved computer.
+pub struct Visit {
+    /// The viewer's key for that computer, as its desktop knows it.
+    secret: SecretKey,
+    /// The door's key, then up to four addresses on the local network.
+    peer: Vec<u8>,
+    options: i32,
+    name: String,
+}
+impl Visit {
+    pub fn read(value: &Value) -> Option<Self> {
+        let peer = unhex(value["peer"].as_str()?)?;
+        let options: u8 = number(&value["options"])?;
+        ((32..=56).contains(&peer.len()) && (peer.len() - 32) % 6 == 0 && matches!(options, 1 | 3 | 5)).then_some(())?;
+        Some(Self {
+            secret: SecretKey::from_bytes(&bytes(&value["seed"])?),
+            peer,
+            options: options.into(),
+            name: value["name"].as_str().unwrap_or("That computer").to_owned(),
+        })
+    }
+    pub fn title(&self) -> String {
+        let key: String = self.peer[..8].iter().map(|b| format!("{b:02x}")).collect();
+        format!("fluxdesk-{key}")
+    }
+    /// Or why not, and whether trying again could help.
+    pub async fn enter(&self) -> Result<(Stream, Passage), (String, bool)> {
+        let name = &self.name;
+        let mut ticket = saved_ticket(&self.peer);
+        let (dir, relay_only) = directory(false, &mut ticket, self.options, true).map_err(|e| (e.to_owned(), false))?;
+        let endpoint = bind(&dir, relay_only, SecretKey::generate(), None).await.map_err(|e| (e, true))?;
+        let enter = async {
+            let conn = reach_saved(&endpoint, &dir, &ticket, DOOR).await.map_err(|_| {
+                (format!("{name} did not answer. It has to be on with FluxDesk open there, and SSH access must be allowed."), true)
+            })?;
+            let door = conn.remote_id();
+            let me = self.secret.public();
+            let proof = statement(&conn, &door, &me).ok_or(("This connection could not be verified.".to_owned(), true))?;
+            let (mut send, mut recv) = conn.open_bi().await.map_err(|e| (format!("{name} closed the connection: {e}."), true))?;
+            let hello = [&[1][..], me.as_bytes(), &self.secret.sign(&proof).to_bytes()].concat();
+            let closed = |()| (format!("{name} closed the connection."), true);
+            send.write_all(&hello).await.map_err(|_| closed(()))?;
+            let mut answer = [0u8; 1];
+            recv.read_exact(&mut answer).await.map_err(|_| closed(()))?;
+            match answer[0] {
+                OPEN => Ok((conn, send, recv)),
+                STRANGER => Err((format!("{name} does not allow SSH from this computer. Connect to its desktop once with keyboard and mouse, and check its allowed devices."), false)),
+                NO_SERVER => Err((format!("The SSH server of {name} is off. Turn it on there: on a Mac in System Settings → General → Sharing → Remote Login, on Windows under Optional features → OpenSSH Server."), true)),
+                _ => Err((format!("{name} uses another version of FluxDesk. Update both."), false)),
+            }
+        };
+        let entered = timeout(SAVED_LIMIT + Duration::from_secs(15), enter).await;
+        match entered.unwrap_or_else(|_| Err((format!("{name} did not answer in time."), true))) {
+            Ok((conn, send, recv)) => {
+                let (from, to) = (endpoint.clone(), conn.clone());
+                let seek = tokio::spawn(async move {
+                    if !from.bound_sockets().is_empty() {
+                        match routes::seek_direct(&from, &to).await {}
+                    }
+                });
+                Ok((Stream(join(recv, send)), Passage { conn, seek, endpoint }))
+            }
+            Err(why) => {
+                let _ = timeout(Duration::from_millis(250), endpoint.close()).await;
+                Err(why)
+            }
+        }
+    }
+}
+
+/// The host's side.
+pub struct Door {
+    stop: Option<oneshot::Sender<()>>,
+    thread: Option<thread::JoinHandle<()>>,
+    guests: Arc<Guests>,
+}
+struct Guests {
+    allowed: Mutex<Vec<PublicKey>>,
+    inside: Mutex<Vec<(PublicKey, Connection)>>,
+    server: Mutex<u16>,
+}
+fn keys(data: &[u8]) -> Vec<PublicKey> {
+    data.chunks_exact(32).filter_map(|k| PublicKey::from_bytes(k.try_into().ok()?).ok()).collect()
+}
+impl Guests {
+    /// Who may come from now on. Whoever may not anymore leaves at once.
+    fn allow(&self, list: Vec<PublicKey>) {
+        *lock(&self.allowed) = list.clone();
+        lock(&self.inside).retain(|(who, conn)| {
+            let stays = conn.close_reason().is_none() && list.contains(who);
+            if !stays {
+                conn.close(1u32.into(), CLOSED);
+            }
+            stays
+        });
+    }
+}
+/// A visitor who proved to be allowed, with the connection and its stream.
+type Visitor = (Connection, SendStream, RecvStream, PublicKey);
+async fn check(incoming: Incoming, me: EndpointId, guests: Arc<Guests>) -> Option<Visitor> {
+    let checked = timeout(Duration::from_secs(5), async {
+        let conn = incoming.await.ok()?;
+        let (mut send, mut recv) = conn.accept_bi().await.ok()?;
+        let mut hello = [0u8; 97];
+        recv.read_exact(&mut hello).await.ok()?;
+        let who = PublicKey::from_bytes(hello[1..33].try_into().ok()?).ok()?;
+        let signed = Signature::from_bytes(hello[33..].try_into().ok()?);
+        let proof = statement(&conn, &me, &who)?;
+        let known = hello[0] == 1 && who.verify(&proof, &signed).is_ok() && lock(&guests.allowed).contains(&who);
+        if !known {
+            note(NOTE, format_args!("Turned away an SSH visitor that is not allowed here."));
+            let _ = send.write_all(&[STRANGER]).await;
+            let _ = send.finish();
+            // The answer arrives before the connection ends.
+            let _ = timeout(Duration::from_secs(1), conn.closed()).await;
+            conn.close(1u32.into(), CLOSED);
+            return None;
+        }
+        Some((conn, send, recv, who))
+    });
+    checked.await.ok()?
+}
+async fn guide((conn, mut send, recv, who): Visitor, guests: Arc<Guests>, room: bool) -> Option<()> {
+    let port = *lock(&guests.server);
+    let server = timeout(Duration::from_secs(5), TcpStream::connect((std::net::Ipv4Addr::LOCALHOST, port))).await;
+    let (Ok(Ok(mut server)), true) = (server, room) else {
+        let _ = send.write_all(&[NO_SERVER]).await;
+        let _ = send.finish();
+        let _ = timeout(Duration::from_secs(2), conn.closed()).await;
+        return None;
+    };
+    let _ = server.set_nodelay(true);
+    {
+        // Access may have ended since the check.
+        let allowed = lock(&guests.allowed);
+        if !allowed.contains(&who) {
+            conn.close(1u32.into(), CLOSED);
+            return None;
+        }
+        let mut inside = lock(&guests.inside);
+        inside.retain(|(_, c)| c.close_reason().is_none());
+        inside.push((who, conn.clone()));
+    }
+    send.write_all(&[OPEN]).await.ok()?;
+    note(NOTE, format_args!("A saved device opened an SSH connection."));
+    let mut stream = Stream(join(recv, send));
+    let _ = copy_bidirectional(&mut stream, &mut server).await;
+    let _ = stream.shutdown().await;
+    // Let the last bytes arrive. The visitor closes once it has them.
+    let _ = timeout(Duration::from_secs(5), conn.closed()).await;
+    conn.close(0u32.into(), CLOSED);
+    note(NOTE, format_args!("The SSH connection of a saved device ended."));
+    Some(())
+}
+async fn tend(keys: Pairing, options: i32, guests: Arc<Guests>, mut stop: oneshot::Receiver<()>) -> Result<(), String> {
+    let mut ticket = vec![0; crate::TICKET];
+    let (dir, relay_only) = directory(true, &mut ticket, options, true)?;
+    let mut pause = Duration::from_secs(5);
+    let endpoint = loop {
+        match bind(&dir, relay_only, keys.identity.clone(), Some(keys.port)).await {
+            Ok(endpoint) => break endpoint,
+            // An earlier run of the app may take a moment to let go of it.
+            Err(why) => {
+                note(NOTE, format_args!("The door for SSH stays closed for now. {why}"));
+                tokio::select! {
+                    _ = tokio::time::sleep(pause) => {}
+                    _ = &mut stop => return Ok(()),
+                }
+                pause = (pause * 2).min(Duration::from_secs(300));
+            }
+        }
+    };
+    let relays: Vec<_> = dir.entries.iter().map(|(_, url)| url.clone()).collect();
+    let nearby = async {
+        if relays.len() < 2 {
+            return std::future::pending().await;
+        }
+        routes::stay_near(&endpoint, &relays, |_, _| {}).await
+    };
+    tokio::pin!(nearby);
+    // Those who still have to prove who they are cannot take the places of
+    // those who did.
+    let (mut checks, mut visits) = (JoinSet::new(), JoinSet::new());
+    loop {
+        tokio::select! {
+            next = endpoint.accept(), if checks.len() < UNPROVEN => match next {
+                Some(incoming) => {checks.spawn(check(incoming, endpoint.id(), guests.clone()));}
+                None => return Err("The door for SSH closed by itself.".into()),
+            },
+            Some(done) = checks.join_next(), if !checks.is_empty() => if let Ok(Some(visitor)) = done {
+                let room = visits.len() < VISITORS;
+                visits.spawn(guide(visitor, guests.clone(), room));
+            },
+            Some(_) = visits.join_next(), if !visits.is_empty() => {}
+            never = &mut nearby => match never {},
+            _ = &mut stop => break,
+        }
+    }
+    // Tell everyone inside. Otherwise they would wait for a timeout.
+    guests.allow(Vec::new());
+    let _ = timeout(Duration::from_secs(2), endpoint.close()).await;
+    Ok(())
+}
+/// Open the door of this computer for the devices with these public keys. The
+/// arguments match fx_open_saved. `server` is the port of the SSH server.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn fx_door_open(
+    port: u16,
+    seed: *const [u8; 32],
+    peers: *const u8,
+    len: usize,
+    options: i32,
+    server: u16,
+) -> *mut Door {
+    if seed.is_null() || peers.is_null() || port < 1024 || server == 0 || len % 32 != 0 || len > 32 * 32 || !matches!(options, 1 | 3 | 5) {
+        return std::ptr::null_mut();
+    }
+    let guests = Arc::new(Guests {
+        allowed: Mutex::new(keys(unsafe { slice::from_raw_parts(peers, len) })),
+        inside: Default::default(),
+        server: Mutex::new(server),
+    });
+    let pairing = Pairing {
+        identity: SecretKey::from_bytes(unsafe { &*seed }),
+        allowed: Vec::new(),
+        port,
+    };
+    let (stop, stopped) = oneshot::channel();
+    let ours = guests.clone();
+    let worker = thread::Builder::new().name("FluxDesk SSH door".into()).spawn(move || {
+        let Ok(runtime) = tokio::runtime::Builder::new_current_thread().enable_all().build() else {
+            return;
+        };
+        runtime.block_on(async {
+            if let Err(why) = tend(pairing, options, ours, stopped).await {
+                note(NOTE, format_args!("{why}"));
+            }
+        });
+        runtime.shutdown_timeout(Duration::from_millis(200));
+    });
+    let Ok(thread) = worker else {
+        return std::ptr::null_mut();
+    };
+    Box::into_raw(Box::new(Door {
+        stop: Some(stop),
+        thread: Some(thread),
+        guests,
+    }))
+}
+/// Devices that may use an open door from now on. Others are cut off.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn fx_door_allow(door: *const Door, peers: *const u8, len: usize, server: u16) {
+    let door = unsafe { &*door };
+    *lock(&door.guests.server) = server;
+    let list = if len == 0 { Vec::new() } else { keys(unsafe { slice::from_raw_parts(peers, len) }) };
+    door.guests.allow(list);
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn fx_door_close(door: *mut Door) {
+    if door.is_null() {
+        return;
+    }
+    let mut door = unsafe { Box::from_raw(door) };
+    drop(door.stop.take());
+    if let Some(thread) = door.thread.take() {
+        let _ = thread.join();
+    }
+}
+
+/// Stand in for `ssh`'s connection: standard input and output lead to the
+/// door of a saved computer. JSON as in "door" of fx_ssh_open. Returns the
+/// exit code, with any trouble on standard error.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn fx_door_pipe(data: *const u8, len: usize) -> i32 {
+    let visit = unsafe { super::json_from(data, len) }.as_ref().and_then(Visit::read);
+    let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build();
+    let (Some(visit), Ok(runtime)) = (visit, runtime) else {
+        return 2;
+    };
+    let code = runtime.block_on(async {
+        let (stream, passage) = match visit.enter().await {
+            Ok(entered) => entered,
+            Err((why, _)) => {
+                eprintln!("{why}");
+                return 1;
+            }
+        };
+        let (mut from, mut to) = io::split(stream);
+        // ssh closes its end when it is done, and then nothing is left to do.
+        let _ = tokio::select! {
+            sent = async {
+                io::copy(&mut io::stdin(), &mut to).await?;
+                to.shutdown().await?;
+                std::future::pending::<io::Result<u64>>().await
+            } => sent,
+            got = async {
+                let (mut out, mut piece) = (io::stdout(), vec![0u8; 64 * 1024]);
+                loop {
+                    let n = io::AsyncReadExt::read(&mut from, &mut piece).await?;
+                    if n == 0 { return Ok(0); }
+                    out.write_all(&piece[..n]).await?;
+                    out.flush().await?;
+                }
+            } => got,
+        };
+        drop(passage);
+        tokio::time::sleep(Duration::from_millis(100)).await;
+        0
+    });
+    runtime.shutdown_background();
+    code
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tokio::{io::AsyncReadExt, net::TcpListener};
+    fn seed(n: u8) -> SecretKey {
+        SecretKey::from_bytes(&[n; 32])
+    }
+    fn visit(who: u8, door: &SecretKey, port: u16) -> Visit {
+        let local = std::net::UdpSocket::bind("0.0.0.0:0").and_then(|s| s.connect("192.0.2.1:9").and_then(|_| s.local_addr()));
+        let mut peer = door.public().as_bytes().to_vec();
+        if let Ok(std::net::SocketAddr::V4(a)) = local {
+            peer.extend(a.ip().octets());
+            peer.extend(port.to_be_bytes());
+        }
+        Visit { secret: seed(who), peer, options: 5, name: "Box".into() }
+    }
+    fn port() -> u16 {
+        std::net::UdpSocket::bind("0.0.0.0:0").unwrap().local_addr().unwrap().port()
+    }
+    /// Over the real network interface, with a stand-in for the SSH server.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn only_allowed_devices_get_in_and_leave_when_removed() {
+        let echo = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let server = echo.local_addr().unwrap().port();
+        tokio::spawn(async move {
+            while let Ok((mut s, _)) = echo.accept().await {
+                tokio::spawn(async move {
+                    let (mut r, mut w) = s.split();
+                    let _ = io::copy(&mut r, &mut w).await;
+                });
+            }
+        });
+        let (key, at) = (seed(9), port());
+        let list = [seed(1).public(), seed(2).public()].map(|k| *k.as_bytes()).concat();
+        let door = unsafe { fx_door_open(at, &key.to_bytes(), list.as_ptr(), list.len(), 5, server) };
+        assert!(!door.is_null());
+        let door = door as usize;
+        let (mut one, _way) = visit(1, &key, at).enter().await.unwrap();
+        let (mut two, _other) = visit(2, &key, at).enter().await.unwrap();
+        let data: Vec<u8> = (0..3_000_000u32).map(|i| (i * 7 >> 3) as u8).collect();
+        let sent = data.clone();
+        let (mut r, mut w) = io::split(one);
+        let writer = tokio::spawn(async move { w.write_all(&sent).await.unwrap(); w });
+        let mut back = vec![0; data.len()];
+        r.read_exact(&mut back).await.unwrap();
+        assert!(back == data);
+        one = r.unsplit(writer.await.unwrap());
+        let why = visit(3, &key, at).enter().await.err().unwrap().0;
+        assert!(why.contains("does not allow"), "{why}");
+        // Take one away. The other stays.
+        let less = *seed(2).public().as_bytes();
+        unsafe { fx_door_allow(door as *const Door, less.as_ptr(), 32, server) };
+        let mut byte = [0u8; 1];
+        let ended = timeout(Duration::from_secs(5), one.read(&mut byte)).await.expect("cut off");
+        assert!(!matches!(ended, Ok(1)));
+        two.write_all(b"x").await.unwrap();
+        two.read_exact(&mut byte).await.unwrap();
+        assert!(visit(1, &key, at).enter().await.is_err());
+        // Without an SSH server the visitor learns why.
+        unsafe { fx_door_allow(door as *const Door, less.as_ptr(), 32, 1) };
+        let why = visit(2, &key, at).enter().await.err().unwrap().0;
+        assert!(why.contains("SSH server"), "{why}");
+        // Closing the door itself cuts off whoever is still inside, at once.
+        tokio::task::spawn_blocking(move || unsafe { fx_door_close(door as *mut Door) }).await.unwrap();
+        let ended = timeout(Duration::from_secs(3), two.read(&mut byte)).await.expect("told");
+        assert!(!matches!(ended, Ok(1)));
+    }
+}

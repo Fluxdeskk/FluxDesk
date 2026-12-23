@@ -1,0 +1,26 @@
+{
+  "about": "The packages of every release and their file names. {version} is the version without a v. The first name that exists counts. The app (src/update.cpp) and the website offer these files by name, so change a name only together with them. release-check.py enforces the list before a release is made.",
+  "packages": {
+    "windows-x64-full": ["FluxDesk-win64.zip"],
+    "windows-x64-lite": ["FluxDesk-Lite-win64.zip"],
+    "windows-arm64-full": ["FluxDesk-win-arm64.zip"],
+    "windows-arm64-lite": ["FluxDesk-Lite-win-arm64.zip"],
+    "macos-arm64-full": ["FluxDesk-{version}-mac-arm64-notarized.zip", "FluxDesk-{version}-mac-arm64-local.zip"],
+    "macos-arm64-lite": ["FluxDesk-{version}-lite-mac-arm64-notarized.zip", "FluxDesk-{version}-lite-mac-arm64-local.zip"],
+    "macos-x64-full": ["FluxDesk-{version}-mac-x86_64-notarized.zip", "FluxDesk-{version}-mac-x86_64-local.zip"],
+    "macos-x64-lite": ["FluxDesk-{version}-lite-mac-x86_64-notarized.zip", "FluxDesk-{version}-lite-mac-x86_64-local.zip"],
+    "linux-x64-flatpak": ["FluxDesk-{version}-linux-x86_64.flatpak"],
+    "linux-x64-full": ["FluxDesk-{version}-full-linux-x86_64.tar.gz"],
+    "linux-x64-lite": ["FluxDesk-{version}-lite-linux-x86_64.tar.gz"],
+    "linux-arm64-flatpak": ["FluxDesk-{version}-linux-aarch64.flatpak"],
+    "linux-arm64-full": ["FluxDesk-{version}-full-linux-aarch64.tar.gz"],
+    "linux-arm64-lite": ["FluxDesk-{version}-lite-linux-aarch64.tar.gz"]
+  },
+  "others": [
+    "SHA256SUMS.txt", "FluxDesk-source-{version}.zip", "FluxDesk-team-server-{version}.zip",
+    "FluxDesk-{version}-win64-unsigned.msix", "FluxDesk-{version}-win-arm64-unsigned.msix",
+    "FluxDesk-Lite-{version}-win64-unsigned.msix", "FluxDesk-Lite-{version}-win-arm64-unsigned.msix",
+    "win64-build-info.json", "win64-release.json", "win64-SHA256SUMS.txt",
+    "win-arm64-build-info.json", "win-arm64-release.json", "win-arm64-SHA256SUMS.txt"
+  ]
+}

@@ -1,0 +1,69 @@
+FluxDesk 1.0.0 dependency notices
+
+The binary versions below describe the Windows x64 reference build.
+Other kits and operating systems can supply different builds of Qt,
+OpenSSL and FFmpeg. Check the actual libraries before redistribution.
+
+fluxnet uses iroh 1.7.0 with Tokio, subtle and their dependencies.
+See Internet.txt for versions, source links, notices and license texts.
+On a desktop it also contains russh 0.66.2 (Apache 2.0, changed for FluxDesk),
+russh-sftp 4.0.0 and alacritty_terminal 0.26.0 (both Apache 2.0) for SSH.
+
+Qt 6.8.3, dynamically linked under LGPL version 3
+Copyright The Qt Company Ltd. and other contributors
+https://download.qt.io/archive/qt/6.8/6.8.3/submodules/qtbase-everywhere-src-6.8.3.tar.xz
+https://code.qt.io/cgit/qt/qtbase.git/tree/?h=v6.8.3
+https://download.qt.io/archive/qt/6.8/6.8.3/submodules/qtmultimedia-everywhere-src-6.8.3.tar.xz
+https://download.qt.io/archive/qt/6.8/6.8.3/submodules/qtimageformats-everywhere-src-6.8.3.tar.xz
+
+OpenSSL 3.6.4, dynamically linked, Apache 2.0
+https://github.com/openssl/openssl/releases/tag/openssl-3.6.4
+
+AndroidX Core 1.13.1, in the Android app only, Apache 2.0 (the text is in OpenSSL.txt)
+https://developer.android.com/jetpack/androidx/releases/core
+
+Geist and Geist Mono 1.8, in every app and in the Teams console, SIL Open Font License 1.1
+Copyright 2026 The Geist Project Authors
+https://github.com/vercel/geist-font
+See Geist.txt.
+
+miniaudio 0.11.23, MIT-0 or public domain, with one line changed for MSVC on ARM64 (marked FluxDesk)
+https://github.com/mackron/miniaudio/tree/0.11.23
+LZ4 1.10.0, BSD 2-Clause
+https://github.com/lz4/lz4/tree/v1.10.0
+
+Builds configured with -DFLUX_FREERDP=ON only, such as packaging/mac.sh --rdp,
+not the release packages
+FreeRDP 3.35.0, dynamically linked, Apache 2.0
+https://github.com/FreeRDP/FreeRDP/releases/tag/3.35.0
+See FreeRDP.txt for the license and notices.
+
+Builds configured with -DFLUX_LIBUSB=ON only, not the release packages
+libusb 1.0, tested with 1.0.29, dynamically linked, LGPL 2.1 or later
+https://github.com/libusb/libusb
+See libusb.txt for the license and notices.
+
+Full edition only
+FFmpeg n8.1.4-42-g989534991c-20261217, shared LGPL version 3 build
+Copyright FFmpeg developers and contributors
+https://github.com/FFmpeg/FFmpeg/tree/989534991c
+https://github.com/FFmpeg-Builds/FFmpeg-Builds
+https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/tag/autobuild-2026-12-17-12-44
+win64 shared LGPL 8.1 archive SHA-256 330d6bb675635c53b0299469906856aa063ee1fc353b285898003f571ee6d2db
+winarm64 shared LGPL 8.1 archive SHA-256 bcd1042f07abc3dc2f829f97f5e09cd9ac10ab0905799e15cfa4d0b0d4953b04
+This build contains Opus, BSD 3-Clause, which carries system sound on slow connections.
+Copyright Xiph.Org, Skype Limited and other contributors
+https://opus-codec.org/license/
+
+Virtual Display Driver 26.12.3, Windows x64 and ARM64, MIT
+Copyright (c) 2024 Virtual Display
+https://github.com/VirtualDrivers/Virtual-Display-Driver/releases/tag/26.12.3
+See VirtualDisplayDriver.txt for the license.
+
+ViGEmBus 1.22.0, Windows x64 and ARM64, BSD 3-Clause
+Copyright (c) 2016-2020, Nefarius Software Solutions e.U.
+https://github.com/nefarius/ViGEmBus/releases/tag/v1.22.0
+The driver files come unchanged from the signed setup program. Their project
+has ended, and this is its last version. See ViGEmBus.txt for the license.
+
+The shared Qt and FFmpeg libraries are replaceable. Debugging modifications to these libraries by reverse engineering is permitted. See the enclosed LGPL and GPL texts. The Visual C++ runtime is supplied under Microsoft's redistributable terms. The project source includes miniaudio and LZ4. See the accompanying notices for their license texts.

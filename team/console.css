@@ -1,0 +1,65 @@
+header { justify-content:space-between }
+.divider { padding-left:16px; border-left:1px solid var(--border) }
+main { width:min(1160px,92%); margin:36px auto }
+#entry { max-width:488px; padding:clamp(22px,4vw,42px); margin:8vh auto 0 }
+#entry h1 { font-size:clamp(26px,5vw,32px) }
+h2 { font-size:21px }
+label { font-weight:600; font-size:14px; margin:16px 0 6px }
+span,p,small { color:var(--muted); font-weight:400 }
+small { display:block; margin-top:20px; font-size:13px }
+footer { padding:0 16px 24px; text-align:center }
+p { margin:12px 0 }
+form { display:grid }
+#subject,#message { flex:1; min-width:min(240px,100%) }
+#messages { max-height:35vh; overflow:auto; overflow-wrap:anywhere; margin:20px 0 }
+#messages small { font-weight:600; color:var(--accent) }
+#messages p { margin:5px 0; color:var(--ink) }
+#thread,#newcase { margin-bottom:16px }
+.primary { margin-top:24px }
+#notice { text-align:center; color:var(--danger) }
+#counts { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:24px 0 }
+#counts button { border-color:var(--border); text-align:left; padding:16px 22px; }
+#counts button:hover { border-color:var(--accent) }
+#counts strong { display:block; font-size:28px; letter-spacing:-.8px }
+nav { gap:4px; margin:20px 0 14px }
+nav button { padding:10px 15px; background:transparent; border:none; color:var(--muted) }
+nav button[aria-pressed=true] { color:var(--accent); background:var(--tint); box-shadow:inset 0 -3px var(--accent) }
+.data { padding:24px }
+.data .row { justify-content:space-between }
+.scroll { overflow:auto; max-height:57vh; margin-top:20px; border:1px solid var(--border); }
+table { border-collapse:collapse; width:100%; text-align:left; font-size:14px }
+th,td { padding:12px; vertical-align:middle; max-width:460px; overflow-wrap:break-word }
+tr+tr { border-top:1px solid var(--border) }
+tr:hover { background:var(--row-hover) }
+th { position:sticky; top:0; background:var(--well); color:var(--ink); font-size:13px; white-space:nowrap }
+td button { padding:5px 12px; margin:3px 5px 3px 0; white-space:nowrap }
+#empty { text-align:center; padding:22px }
+#department { font-weight:600; color:var(--accent) }
+.data #parts,.data #lookup { justify-content:flex-start; margin-top:16px }
+#parts { gap:4px }
+#parts button { padding:6px 12px; border-color:var(--border) }
+#parts button[aria-pressed=true] { color:var(--accent); border-color:var(--accent); background:var(--tint) }
+#query { flex:1; min-width:min(240px,100%) }
+td select { padding:4px 8px; margin:3px 5px 3px 0 }
+#summary { margin:0 0 20px; padding:12px 16px; border:1px dashed var(--border); border-left:3px solid var(--accent) }
+#summary strong { color:var(--accent); font-size:13px }
+#summary small { margin-top:8px }
+#digest { white-space:pre-wrap; overflow-wrap:anywhere; color:var(--ink) }
+#player { margin-bottom:16px }
+#screen { display:block; width:100%; height:auto; max-height:68vh; object-fit:contain; margin-top:16px; background:#000 }
+#position { flex:1; min-width:min(240px,100%) }
+@media(max-width:720px) {
+    main { margin:22px auto }
+    .data { padding:14px }
+    nav button { padding:8px 10px }
+    #entry { margin:26px auto }
+    #counts { grid-template-columns:repeat(2,1fr); gap:8px }
+    #counts button { padding:12px 14px }
+    #counts strong { font-size:23px }
+    #search { width:100% }
+}
+@media(max-width:460px) {
+    header .row { gap:8px }
+    .divider { padding-left:8px; font-size:13px }
+    header:has(#account[hidden]) { justify-content:center }
+}

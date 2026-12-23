@@ -1,0 +1,44 @@
+// CMake writes brand/brandrc.h. A renamed client names itself there, in UTF-8, and has its
+// own icon or none, never the FluxDesk logo (TRADEMARKS.md). FluxDesk uses the defaults below.
+#pragma code_page(65001)
+#include <winver.h>
+#include "brandrc.h"
+#ifndef FLUX_RC_PRODUCT
+#define FLUX_RC_PRODUCT "FluxDesk"
+#define FLUX_RC_PRODUCT_LITE "FluxDesk Lite"
+#define FLUX_RC_ICON "FluxDesk.ico"
+#define FLUX_RC_COMPANY "TLK Industries"
+#endif
+#ifdef FLUX_RC_ICON
+1 ICON FLUX_RC_ICON
+#endif
+1 VERSIONINFO
+ FILEVERSION FLUX_MAJOR,FLUX_MINOR,FLUX_PATCH,0
+ PRODUCTVERSION FLUX_MAJOR,FLUX_MINOR,FLUX_PATCH,0
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+#ifdef FLUX_LITE
+            VALUE "FileDescription", FLUX_RC_PRODUCT_LITE
+#else
+            VALUE "FileDescription", FLUX_RC_PRODUCT
+#endif
+#ifdef FLUX_RC_COMPANY
+            VALUE "CompanyName", FLUX_RC_COMPANY
+#endif
+            VALUE "FileVersion", FLUX_VERSION
+            VALUE "LegalCopyright", "Copyright (C) 2026 The FluxDesk authors. AGPL-3.0-only"
+            VALUE "ProductName", FLUX_RC_PRODUCT
+            VALUE "ProductVersion", FLUX_VERSION
+            VALUE "OriginalFilename", "FluxDesk.exe"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END

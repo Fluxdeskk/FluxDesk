@@ -1,0 +1,60 @@
+FluxDesk
+Copyright (C) 2026 The FluxDesk authors
+https://github.com/Fluxdeskk/FluxDesk
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of version 3 of the GNU Affero General Public License as published by
+the Free Software Foundation, together with the additional permission and terms
+below.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+
+The full license is in the LICENSE file next to this notice. If it is missing,
+see <https://www.gnu.org/licenses/>.
+
+SPDX-License-Identifier: AGPL-3.0-only
+
+
+What this covers
+----------------
+
+Every file in the FluxDesk repository and every package built from it, except
+third-party work. Files in third_party/ and the components described in
+packaging/licenses/ (the licenses folder of a package) keep their own licenses.
+
+
+Additional permission for internal use
+--------------------------------------
+
+This is an additional permission under section 7 of the license.
+
+You may run a modified version of FluxDesk for your own use, or for the internal
+use of your organization, without offering its source code under section 13.
+Internal use covers your staff, contractors working for you, and the people they
+invite to a session. It does not cover providing FluxDesk, or a product or
+service based on it, to customers or to the public as a hosted or managed
+service.
+
+The other conditions of the license still apply whenever you give a copy to
+someone else.
+
+
+Additional terms
+----------------
+
+These terms supplement the license under section 7, paragraphs (b), (c) and (e).
+
+1. Attribution. Keep this notice and all copyright notices in every copy, in
+   source and binary form. If your version has a user interface, its Appropriate
+   Legal Notices must include this line:
+
+   Based on FluxDesk, Copyright (C) 2026 The FluxDesk authors,
+   https://github.com/Fluxdeskk/FluxDesk
+
+2. Origin. Do not misrepresent where this software comes from. Mark a modified
+   version clearly as changed and as different from the original FluxDesk.
+
+3. Names and logos. The license grants no rights under trademark law to the
+   FluxDesk name or logo. TRADEMARKS.md lists the uses that are allowed.

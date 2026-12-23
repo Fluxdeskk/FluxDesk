@@ -1,0 +1,2878 @@
+Sie: 
+Der andere Computer: 
+Noch nichts geschrieben. Nachrichten bleiben nur, solange diese Verbindung besteht.
+Zwischenablage, Dateien, Nachrichten
+Solange diese Verbindung besteht.
+Zwischenablage
+Zwischenablage teilen
+Dateien
+Dateien senden
+Dateien vom anderen Computer landen unter Downloads > FluxDesk
+Stopp
+Nachrichten
+Kopiert
+Nachricht an den anderen Computer
+Nachricht
+Senden
+Die Datei ist auf dem anderen Computer.
+Dateiübertragung
+Datei senden…
+Weitere Dateien senden
+Dateien an den anderen Computer senden
+%1%2 wird gelesen
+Es ist kein Platz für eine Kopie von %1.
+%1 konnte nicht gelesen werden. Dateien bis 1 GB können gesendet werden.
+%1 konnte nicht gesendet werden.
+Es ist kein Platz für %1.
+%1 wird empfangen (%2)
+Die Datei ist angekommen, konnte aber nicht in „Downloads“ gespeichert werden. Prüfen Sie den freien Speicherplatz dieses Geräts.
+Gespeichert in %1.
+Eine Datei vom anderen Computer liegt in %1.
+Dateien vom anderen Computer (%1) liegen in %2.
+Die andere Person hat die Steuerung zurückgenommen, daher wird nichts von selbst kopiert.
+Der andere Computer teilt seine Zwischenablage nicht von selbst.
+Was Sie kopieren, bleibt auf dem Gerät, auf dem Sie es kopieren.
+Warten auf den anderen Computer.
+Was Sie auf einem Gerät kopieren, kann auf dem anderen eingefügt werden. Kopieren Sie möglichst keine Passwörter und privaten Daten.
+Text vom anderen Computer ist in Ihrer Zwischenablage.
+Ein Bild vom anderen Computer ist in Ihrer Zwischenablage.
+Kopierte Dateien bleiben auf dem anderen Computer. Senden Sie sie über seine Sitzungswerkzeuge.
+Was dort kopiert wurde, ist zu groß für die geteilte Zwischenablage.
+Was dort kopiert wurde, ist als privat markiert und bleibt dort.
+Verbinden mit 
+Neue Einladung nötig
+Mehr zu %1
+Verbinden
+Ihre Computer auf diesem Gerät
+Verbinden Sie sich einmal mit der Einladung eines Computers. Erlaubt er dieses Gerät dauerhaft, erscheint er hier und öffnet sich mit einem Tippen.
+Mit einem Computer verbinden
+%1 für Ihren Computer holen
+Computer
+Teams
+Einstellungen
+Mit einem anderen Computer verbinden
+Verbindung mit %1 wird hergestellt
+Der beste Verbindungsweg wird gesucht…
+Versuch beenden
+Abbrechen
+Sie sind bei einem Team angemeldet
+Seine Computer finden Sie unter „Teams“. Die auf diesem Gerät gespeicherten erscheinen wieder, wenn Sie sich abmelden.
+%1 braucht eine neue Einladung
+Die Person dort kann dann dieses Gerät dauerhaft erlauben.
+Ein anderer Computer
+Andere Computer
+Zuletzt verwendet: %1
+Diesen Computer vergessen
+Sprache
+Wie dieses Gerät
+%1 vergessen?
+Um sich wieder damit zu verbinden, brauchen Sie eine neue Einladung.
+Vergessen
+Behalten
+Konnte nicht vergessen werden. Prüfen Sie den freien Speicherplatz dieses Geräts.
+Automatisch
+Lokales Netzwerk
+Stimmen die Ziffern überein?
+Lesen Sie sie der Person dort vor. Sie erlaubt die Verbindung, wenn sie dieselben sieht.
+Warten auf Bestätigung
+Die Person dort hat eine Minute Zeit, diese Verbindung zu bestätigen.
+Zuerst beim Team abmelden
+Für Einladungen von außerhalb Ihres Teams ist die private Nutzung nötig. Team-Einladungen finden Sie unter „Teams“.
+Prüfen Sie die Einladung
+Die Signatur des Hosts passt nicht. Bitten Sie um eine neue Einladung.
+Geben Sie den Code ein, den der andere Computer anzeigt, oder fügen Sie eine Einladung ein.
+Geben Sie die 12 Ziffern des Codes ein oder fügen Sie die vollständige Einladung ein. Sie beginnt mit flux://.
+Prüfen Sie den Code
+Ein Code hat %1 Ziffern. Noch %2.
+Dieser Code enthält einen Tippfehler. Vergleichen Sie ihn mit dem anderen Bildschirm.
+Der andere Computer wird gesucht
+Lassen Sie seinen Code auf dem Bildschirm. Das dauert ein paar Sekunden.
+Diese Einladung kann nicht verwendet werden
+Aktualisieren Sie %1 auf beiden Geräten und versuchen Sie es erneut.
+Niemand zeigt diesen Code
+Dieses Gerät hat keine Internetverbindung, und nichts in diesem Netzwerk zeigt diesen Code.
+Nichts in diesem Netzwerk zeigt diesen Code. Um weiter zu suchen, erlauben Sie in den Einstellungen ein Relay.
+Prüfen Sie, ob der Code noch auf dem Bildschirm des anderen Computers steht, oder wählen Sie dort erneut „Code anzeigen“.
+Erneut versuchen
+Bitten Sie um eine andere Einladung
+Dieses Gerät kann keine Einladungen für eine einzelne Netzwerkadresse öffnen. Wählen Sie am anderen Computer unter „Freigeben“ die Option „Automatisch“ oder „Nur im selben Netzwerk“ und senden Sie eine neue Einladung.
+Verbindung wird hergestellt
+Der andere Computer wird in diesem Netzwerk gesucht…
+Bitten Sie um eine neue Einladung
+Dieses Gerät hat seinen Zugriff auf %1 verloren. Vergessen Sie den Computer und verbinden Sie sich mit einer Einladung.
+Neue Verbindung
+Gespeicherter Zugriff wird geprüft…
+Verbindung wird wiederhergestellt
+Die Verbindung wurde unterbrochen. Die Sitzung geht von selbst weiter, sobald der Host antwortet.
+Verbindung mit %1 wird wiederhergestellt
+Er startet neu, oder dort meldet sich jemand an oder ab. Die Sitzung öffnet sich von selbst wieder.
+Die Verbindung wurde unterbrochen. Die Sitzung öffnet sich wieder, sobald der Computer antwortet.
+Die Verbindung wurde beendet
+Verbindung nicht möglich
+Verbindung mit %1 nicht möglich
+Neue Einladung
+Getrennt
+Der Host hat nicht rechtzeitig geantwortet. Bitten Sie um eine neue Einladung.
+%1 konnte nicht wieder erreicht werden. Verbinden Sie sich, wenn der Computer wieder da ist.
+%1 erlaubt dieses Gerät nicht mehr. Bitten Sie um eine neue Einladung.
+Öffnen Sie auf dem anderen Computer %1 und wählen Sie „Code anzeigen“.
+Geben Sie hier die 12 Ziffern ein. Ein Einladungslink geht auch.
+Wählen Sie am anderen Computer „Erlauben“.
+Code oder Einladungslink
+Leeren
+Einfügen
+Die Person dort bestätigt die Verbindung und kann dieses Gerät dauerhaft erlauben. Diese App gibt nie den Bildschirm dieses Geräts frei.
+Nichts zum Einfügen
+Kopieren Sie zuerst die Einladung, zum Beispiel aus einer Nachricht.
+Ziffern: %1
+Schließen
+Gerade eben
+vor %1 Min.
+Heute, %1
+Gestern
+Sitzungssteuerung
+Sitzungssteuerung öffnen oder an eine Seite des Bildschirms ziehen
+ (Ton)
+Einschalten (Ton)
+Öffnet ein Untermenü
+Zurück
+Ausgewählt
+Diese App zeigt und steuert andere Computer. Den Bildschirm dieses Geräts kann sie nicht freigeben.
+Diese App kann keine Bildschirme hinzufügen.
+Diese App kann anderen Apps kein Mikrofon anbieten.
+Mikrofon von %1
+Gamepads sind auf diesem Gerät nicht verfügbar.
+Kopieren
+Ausschneiden
+Rückgängig
+Alles auswählen
+Esc
+Eingabe
+Entf
+App wechseln
+App beenden
+Start
+Desktop
+App schließen
+Task-Manager
+Text schreiben
+Er wird dort eingegeben, wo auf dem anderen Computer der Cursor steht.
+Einzugebender Text
+Eingeben
+Bis zu %1 Zeichen auf einmal. Hier sind es %2.
+Touch
+Ein Finger
+Bewegt den Zeiger
+Berührt direkt
+Ein Tippen klickt genau dort, wo Sie berühren. Gut für große Tasten und Tablets.
+Der Bildschirm funktioniert wie das Touchpad eines Laptops, und ein Tippen klickt dort, wo der Zeiger ist.
+Tasten unter dem Bild
+Ctrl, Alt, Esc, Pfeile, F1 bis F12 und mehr
+Bei langem Berühren vibrieren
+Sitzungen
+Auf einem Gerät kopieren und auf dem anderen einfügen, wenn der andere Computer es erlaubt
+Bildschirm eingeschaltet lassen
+Bei Bedarf ein Relay verwenden
+Verschlüsselt, für Netzwerke ohne direkte Verbindung. Ohne Relay sind manche Computer nicht erreichbar.
+Startbildschirm
+Bildschirme anzeigen
+Ein kleines Bild des Bildschirms jedes Computers, wie Sie ihn zuletzt gesehen haben. Es bleibt auf diesem Gerät.
+Darstellung
+Hell
+Dunkel
+Datenschutz
+Anonyme Nutzungsstatistik senden
+Version, System und Prozessortyp, an Tagen, an denen Sie die App nutzen. Niemals Namen, Geräte-IDs oder etwas über Ihre Sitzungen.
+Über %1
+Info
+Version %1
+© 2026 The FluxDesk authors. Freie Software, die Sie unter der AGPL 3.0 weitergeben dürfen, ohne Gewährleistung.
+Projekt
+Website
+Quellcode
+FluxDesk-Lizenz
+Hinweis
+Komponenten
+Netzwerkbibliotheken
+GNU LGPL 3.0
+GNU GPL 3.0
+Lizenzen
+Mehr für dieses Team
+Unterstützen Sie von hier aus die Computer Ihres Teams.
+Team-Server
+Anmelden mit
+Schlüssel
+Browser
+Verzeichnis
+Melden Sie sich auf der Seite Ihres Teams an. Sie zeigt einen Schlüssel, der einmal und 90 Sekunden lang gilt. Fügen Sie ihn hier ein.
+Anmeldeseite öffnen
+Arbeitsbereichsschlüssel
+Ihr privater Schlüssel
+Benutzername
+Ihr Name im Verzeichnis
+Passwort
+Ihr Verzeichnispasswort
+Authenticator-Code
+6 Ziffern, falls Ihr Team sie verwendet
+Anmelden
+Geben Sie zuerst den HTTPS-Server Ihres Teams ein.
+Der Browser kann nicht geöffnet werden.
+6 Ziffern, für jede Verbindung neu
+Einladungen für Sie
+Der Schlüssel von dieser Seite
+Aktualisieren
+Abmelden
+Abgemeldet
+Geben Sie den Ursprung eines HTTPS-Servers ein.
+Geben Sie Benutzername und Passwort des Verzeichnisses ein.
+Anmeldung läuft…
+Geben Sie Ihren Arbeitsbereichsschlüssel ein.
+Online
+Offline
+Steuern
+Nur ansehen
+Noch erlaubt Ihnen kein Computer unbeaufsichtigten Support.
+Vorab genehmigtes Ansehen
+  ·  bis 
+Derzeit keine.
+Geben Sie zuerst einen neuen Authenticator-Code ein.
+Warten auf Antwort von %1…
+Verbinden…
+Ungültige Team-Einladung.
+Aufzeichnung
+Ihr Arbeitsbereich bewahrt Aufzeichnungen auf: Jede, die Sie speichern, wird in sein Archiv hochgeladen (%1).
+Jede neue Aufzeichnung in das Archiv %1 hochladen
+Ihr Arbeitsbereich sammelt die Aufzeichnungen Ihrer Gruppe. Personen mit Archivzugriff können sie herunterladen.
+Von Ihrem Arbeitsbereich festgelegt.
+1 Aufzeichnung wartet auf das Archiv des Arbeitsbereichs
+Aufzeichnungen, die auf das Archiv des Arbeitsbereichs warten: %1
+nächster Versuch um %1
+Zu viele Aufzeichnungen warten auf das Archiv des Arbeitsbereichs. %1 bleibt nur auf diesem Gerät.
+%1 wird in das Archiv %2 hochgeladen.
+Automatisches Hochladen ins Archiv wurde gestoppt. %1 bleibt nur auf diesem Gerät.
+%1 konnte nicht innerhalb einer Woche archiviert werden und bleibt nur auf diesem Gerät.
+%1 wurde geändert oder verschoben und nicht archiviert.
+%1 wird vor dem Hochladen geprüft
+Die Aufzeichnung wurde geändert oder ist nicht mehr verfügbar.
+Ungültige Antwort des Archivs.
+Der Arbeitsbereich enthält einen anderen Upload.
+%1 wird in das Archiv des Arbeitsbereichs hochgeladen · %2%
+%1 wird im Archiv des Arbeitsbereichs überprüft
+%1 in %2 archiviert. Der Arbeitsbereich hat den Upload überprüft.
+%1 wurde nicht archiviert: %2
+Bildschirme des anderen Computers
+%1%2 ist ausgewählt. Die Pfeiltasten verschieben ihn an eine Seite der anderen.
+, der Hauptbildschirm,
+Bildschirme anordnen
+Ziehen Sie die Bildschirme des anderen Computers dorthin, wo Sie sie haben möchten. Fenster und Maus wechseln dort von einem zum nächsten, wo sie sich berühren.
+Als Hauptbildschirm verwenden
+Der Hauptbildschirm enthält die Menüleiste oder Taskleiste, und neue Fenster öffnen sich meist dort.
+Anwenden
+Bildschirme dort werden verschoben…
+Die Bildschirme dort haben sich geändert. So sind sie jetzt.
+%1 hält diesen Mac wach für Computer, die sich verbinden könnten
+%1 hält diesen PC wach für Computer, die sich verbinden könnten
+Andere Computer können sich mit diesem verbinden
+Der Gast hat eine ungültige Datei angeboten.
+Wählen Sie einen Ordner für Dateien vom Gast.
+Im gewählten Ordner kann nicht gespeichert werden.
+Es wird keine Datei empfangen.
+Die Datei vom Gast ist nicht unbeschädigt angekommen.
+Die Datei vom Gast kann nicht geschrieben werden.
+Die Datei vom Gast stimmt nicht mit ihrer Prüfsumme überein.
+Die Datei vom Gast kann nicht gespeichert werden.
+FluxDesk · Browser-Gast
+Einen Bildschirm freigeben
+Ein externer Gast kann diesen Bildschirm nach Ihrer Bestätigung sehen. Kein Konto nötig. Der Link läuft in fünf Minuten ab. Die Sitzung dauert bis zu 30 Minuten.
+Nach Bestätigung kann der Gast außerdem, nur solange angehakt:
+Ton · hören, was dieser Computer abspielt
+Dateien · Dateien bis 64 MiB senden und empfangen
+Steuerung · Zeiger, Tastatur und kopierten Text verwenden
+Steuerung · Zeiger und Tastatur verwenden
+Die Richtlinie des Arbeitsbereichs erlaubt das nicht.
+Dieses System kann seinen Ton nicht teilen.
+Datei senden…
+Datei annehmen
+Ablehnen
+Browser-Link erstellen
+Privaten Link kopieren
+Ansehen erlauben
+Beenden und schließen
+Kopiert · erneut kopieren
+Bestätigung wird geprüft…
+Bestätigung fehlgeschlagen.
+Bildschirm nicht verfügbar. Zum Aktualisieren neu öffnen.
+Browser-Gäste benötigen X11. Verwenden Sie für eine Wayland-Sitzung „Freigeben“.
+Für diesen Bildschirm ist keine Steuerung möglich.
+Ein privater Link kann nicht erstellt werden.
+Ungültige Browser-Einladung.
+Senden Sie den Link privat. Es wird kein Bildschirm erfasst, bis Sie zustimmen.
+Dateiübertragungen gestoppt.
+Bildschirm oder Anmeldung nicht verfügbar.
+Der Bildschirm hat sich geändert. Die Steuerung ist aus.
+Der gewählte Bildschirm kann nicht erfasst werden.
+%1 · Browser-Gast · %2
+Freigabe für einen Browser-Gast · noch %1 Sekunden
+Ungültiger Gastcode.
+Lassen Sie sich diesen Code innerhalb einer Minute vom Gast vorlesen. Erlauben Sie nur bei Übereinstimmung.
+Die Browser-Bestätigung ist abgelaufen.
+Der Gast hat die Verbindung getrennt.
+Der Gast hat eine ungültige Eingabe gesendet. Die Steuerung ist aus.
+Dieser Computer kann seinen Ton nicht teilen.
+Senden der Datei beendet.
+Datei an den Browser-Gast senden
+Wählen Sie eine lesbare Datei bis 64 MiB mit einem auf allen Systemen gültigen Namen.
+Die Datei wurde beim Lesen geändert. Versuchen Sie es erneut.
+Senden beenden
+Warten, bis der Gast %1 annimmt.
+Der Gast hat %1 erhalten.
+Der Gast hat %1 abgelehnt.
+Senden von %1 beendet.
+%1 wird gesendet · %2%
+Der Gast hat eine Datei mit ungültigem Namen oder ungültiger Größe angeboten. Sie wurde abgelehnt.
+Der Gast möchte %1 (%2) senden. Nehmen Sie nur Dateien an, die Sie erwarten.
+Der Gast hat %1 zurückgezogen.
+Der Gast hat das Senden von %1 beendet.
+Teile der Datei vom Gast fehlen.
+%1 gespeichert.
+%1 wird empfangen · %2%
+Dateien vom Browser-Gast speichern
+%1 wird empfangen…
+%1 abgelehnt.
+Für diesen Bildschirm ist kein Wasserzeichen möglich.
+Dieser Bildschirm kann nicht codiert werden.
+Das Browserbild kann nicht vorbereitet werden.
+Verloren
+Ihre Kamera ist aus
+Warten auf Video der Gegenseite
+Zeigen
+Pfeil
+Kreis
+Zeichnen
+Markierungen löschen
+Klicken Sie in das andere Kamerabild, um zu zeigen. Wenn Sie diesen Tab verlassen, stoppt Ihre Kamera.
+Meine Kamera starten
+Erlauben Sie in den Systemeinstellungen den Kamerazugriff, um Video zu senden.
+Keine Kamera verfügbar. Prüfen Sie das Gerät und die Berechtigungen.
+Kamera gestoppt. %1
+Meine Kamera stoppen
+Ihre Kamera wird geteilt. Klicken Sie in das Video der Gegenseite, um zu zeigen. Wenn Sie diesen Tab verlassen, endet das Teilen.
+Ihre Kamera ist aus.
+Wählen Sie eine Markierung und setzen Sie sie in das andere Kamerabild. Sie bleibt am Objekt, wenn sich die Kamera bewegt. Ein Rechtsklick entfernt sie.
+Warten Sie einen Moment, bevor Sie die nächste Markierung setzen.
+Die andere Person hat Ihr Kamerabild markiert. Wenn Sie Ihre Kamera stoppen, werden alle Markierungen entfernt.
+Zu wenig Details zum Verfolgen. Setzen Sie die Markierung auf eine Kante oder Ecke des Objekts.
+Eine Markierung hat ihr Objekt verloren und ist ausgeblendet. Sie erscheint wieder, wenn das Objekt wieder da ist. Sonst setzen Sie sie neu.
+Eine Markierung hat die andere Kamera nicht erreicht. Setzen Sie sie erneut.
+Ein Code hat %1 Ziffern. Dieser hat %2.
+FluxDesk · Sitzungswerkzeuge
+Nur während dieser Verbindung verfügbar.
+Sitzungswerkzeuge entziehen
+Datei speichern…
+Beenden Sie zuerst die laufende Übertragung.
+Kamera
+USB-Geräte
+Lokales Ziel wählen
+Wählen Sie die Teildatei Ihrer früheren Übertragung
+Datei zum Senden auswählen
+Chat
+Text
+Nachrichten bleiben für die Dauer der Sitzung in diesem Fenster.
+Nachricht schreiben
+Text der Zwischenablage senden
+Wählen Sie Text bis 16 KiB.
+Sie haben Text aus der Zwischenablage gesendet.
+Neuesten Text kopieren
+Formatierung beibehalten
+Fett, kursiv, unterstrichen und durchgestrichen wenn möglich mitgeben. Sonst reinen Text senden.
+Neuen Text in beide Richtungen abgleichen
+In jeder Sitzung an. Neu kopierte Texte und Bilder, auch vertrauliche Daten, ersetzen die andere Zwischenablage, bis eine der beiden Personen dies ausschaltet.
+Der automatische Abgleich der Zwischenablage ist aus.
+Kopierte Texte und Bilder sind auf beiden Computern. Kopieren Sie möglichst keine Passwörter und privaten Daten.
+Neuer Text wird in beide Richtungen abgeglichen. Kopieren Sie möglichst keine Passwörter und privaten Daten.
+Warten, bis die andere Person den Textabgleich einschaltet.
+Ordnerfreigabe beenden
+Der andere Computer zeigt den Ordner als Laufwerk an.
+Warten auf den anderen Computer…
+Text lokal kopiert.
+Kopierte Dateien bleiben auf dem anderen Computer. Verwenden Sie „Freigegebene Dateien durchsuchen“ oder dort „Datei senden“.
+Text aus der Zwischenablage empfangen. Öffnen Sie die Sitzungswerkzeuge.
+Bild senden
+Kopieren Sie zuerst ein Bild.
+Dieses Bild kann nicht umgewandelt werden.
+Empfangen
+Bild kopieren
+Bild lokal kopiert.
+Bild aus der Zwischenablage · %1%
+Bild angeboten. Wählen Sie „Empfangen“, um es anzusehen.
+Ungültiges Bild.
+Bild empfangen. Wählen Sie „Bild kopieren“, um es in Ihre Zwischenablage zu legen.
+Auswahl wird vorbereitet...
+%1 konnte nicht gesendet werden. %2
+Datei wartet. Schließen Sie den offenen Dialog und wählen Sie dann in dieser Sitzung „Datei speichern“.
+Eingehende Datei speichern (%1)
+Weitere Optionen
+Bei Trennung eine .fluxpart-Datei behalten
+Aus Teildatei fortsetzen…
+Teildatei auswählen
+FluxDesk-Teildatei (*.fluxpart)
+Ab %1 fortsetzen
+Druckvorschau
+Ziehen Sie Dateien oder Ordner hierher oder auf ein Sitzungsfenster. Mit „Durchsuchen“ ziehen Sie freigegebene Dateien zwischen Sitzungen.
+Ziehen Sie Dateien auf den entfernten Desktop oder einen geöffneten Ordner, um sie dort zu speichern. Andere Dateien werden in %1 gespeichert.
+Downloads > FluxDesk
+Bei jeder Datei nach dem Speicherort fragen
+Öffnet für jede eingehende Datei ein Speichern-Fenster auf diesem Computer. Mit Druckvorschau und Fortsetzen unvollständiger Dateien.
+Keine Übertragung läuft.
+Ordner
+Ordner bis 128 MiB auswählen
+Übertragung abbrechen
+Anhalten
+%1 - Freigegebene Dateien
+Durchsuchen
+Ordner als Laufwerk freigeben…
+Wählen Sie einen Ordner, der auf dem anderen Computer angezeigt wird
+Ordner freigeben
+Darf der andere Computer auch Dateien in diesem Ordner ändern? Wählen Sie „Nein“, um ihn schreibgeschützt freizugeben.
+Freigegebenes Laufwerk entfernen
+PDF-Vorschau wird vorbereitet…
+Für dieses PDF ist keine Vorschau möglich. Verwenden Sie ein unverschlüsseltes Dokument mit höchstens 12 Seiten.
+PDF bereit. Wählen Sie in der Vorschau einen lokalen Drucker.
+Gesendet
+ an %1
+Fortsetzen
+Dateianfrage abgelaufen. Ziehen Sie die freigegebene Datei erneut, um es noch einmal zu versuchen.
+Ziel nicht verfügbar. Die temporäre Kopie wurde verworfen.
+%1 wird dem Empfänger angeboten.
+Datei geändert. Teilen Sie die Liste erneut.
+%1 von %2 angefordert.
+Wird auf dem anderen Computer unter %1 gespeichert.
+Freigegebene Datei weiterleiten
+%1 (%2) von %3 empfangen und an %4 senden?
+FluxDesk prüft eine private temporäre Kopie, bevor sie dem Empfänger angeboten wird.
+Whiteboard
+Zeichnen Sie hier in Blau. Der Betrachter kann auch auf Ihren geteilten Bildschirmen markieren.
+Zeichnen Sie hier in Blau. Für Live-Markierungen wählen Sie „Sitzungen“ → „Diesen Bildschirm markieren“.
+Für beide löschen
+Aufnahme
+Sie haben dem Betrachter erlaubt, Schnappschüsse, Clips mit oder ohne geteilten Systemton und Ton zu speichern. Entziehen Sie die Sitzungswerkzeuge, um die Aufnahme in der App zu beenden.
+Speichern Sie das neueste Bild oder ein animiertes PNG ohne Ton. Clips werden mit bis zu 1280 × 720 bei 5 fps aufgenommen, bis zu 10 Minuten oder etwa 512 MiB. Lassen Sie den Bildschirm sichtbar. Der Host wird darüber informiert.
+Bildschirm %1
+Schnappschuss speichern
+Schnappschuss kann nicht gespeichert werden. Achten Sie darauf, dass dieser Bildschirm sichtbar ist.
+Schnappschuss gespeichert.
+Clip aufnehmen
+Start nicht möglich. Prüfen Sie Bildschirm und Speicherziel.
+Stoppen und speichern
+Clip ohne Ton wird aufgenommen…
+Video mit empfangenem Stereoton bei 10 fps aufnehmen oder nur den Ton speichern. AVI füllt Lücken mit Stille. Mikrofone sind in keinem Fall enthalten.
+Video mit Ton aufnehmen
+Warten Sie, bis der gewählte Bildschirm startet.
+Stoppen und Video speichern
+AVI-Video und geteilter Systemton werden aufgenommen…
+Systemton aufnehmen
+Die Audiodatei kann nicht erstellt werden.
+Stoppen und Ton speichern
+Systemton wird aufgenommen…
+Video und Ton gespeichert.
+Der Film konnte nicht gespeichert werden.
+Ton gespeichert.
+Kein Ton empfangen oder Datei nicht verfügbar.
+Clip gespeichert.
+Der Clip konnte nicht gespeichert werden.
+Der Betrachter nimmt jetzt auf.
+Der Betrachter hat die Aufnahme beendet.
+Der Betrachter hat einen Schnappschuss gespeichert.
+Der Betrachter speichert jetzt den Systemton.
+Der Betrachter speichert den Systemton nicht mehr.
+Nachricht empfangen. Öffnen Sie die Sitzungswerkzeuge.
+Freigegebenen Ordner anzeigen
+Die andere Person bietet den Ordner „%1“ als Laufwerk an%2. Auf diesem Computer anzeigen? Programme hier können bis zum Ende der Sitzung seine Dateien öffnen%3.
+, schreibgeschützt
+ und ändern
+Freigegebener Ordner bereit. %1
+Sitzungswerkzeuge
+Zu „Nur ansehen“ wechseln
+Gespeicherten Zugriff entfernen
+Freigabe beenden
+Tastatur- und Mauszugriff für den Rest dieser Sitzung entziehen.
+Dieses Gerät braucht nach diesem Besuch einen neuen Code.
+Dieses Gerät braucht beim nächsten Mal eine Bestätigung. Beenden Sie die Freigabe, um diesen Besuch zu beenden.
+Der gespeicherte Zugriff konnte nicht entfernt werden. Schalten Sie in FluxDesk den Zugriff vor der Anmeldung aus.
+%1 ist verbunden - FluxDesk
+%1 ist verbunden
+Tastatur und Maus
+Nur ansehen
+Dateifreigabe
+%1 Gamepads
+1 Gamepad
+Gamepads
+Datenschutzmodus
+Besuch wird beendet…
+Mehr
+Neuer Code nötig
+Dieser Computer lässt Sie pro Code einmal ein.
+Anzeigen
+Neuen Code eingeben
+%1 anzeigen
+Neuen Code für %1 eingeben
+Mit %1 verbinden
+Ihre Computer
+Alpenseilbahn
+Nicht geteilt
+Auf %1 abgelegt.
+ %1 zeigt es an.
+Administratorzugriff beenden
+Warten auf Administratorzugriff…
+Administratorzugriff anfordern…
+Ihre Eingaben gehen wieder den normalen Weg, und Programme dort, die als Administrator laufen, nehmen sie nicht mehr an.
+Fragt die Person dort. Sobald sie es erlaubt und die Windows-Abfrage bestätigt, erreichen Tastatur und Maus auch Programme dort, die als Administrator laufen. Windows-Abfragen bleiben unerreichbar.
+Administratorzugriff
+Administratorzugriff ist an
+%1 kann auch Programme verwenden, die auf diesem Computer als Administrator laufen. Windows-Abfragen bleiben unerreichbar. Das endet mit der Sitzung.
+Der Betrachter
+der Betrachter
+Ein Betrachter hat um Administratorzugriff gebeten. Er ist nicht erlaubt, solange andere Betrachter verbunden sind.
+Soll %1 Programme verwenden dürfen, die als Administrator laufen?
+Erlauben
+Nicht erlauben
+Als Nächstes fragt Windows nach einem Administrator. Bis Sie es beenden, kann %1 hier auch Programme verwenden, die als Administrator laufen, etwa Installationsprogramme und Systemeinstellungen. Windows-Abfragen bleiben unerreichbar. Das endet mit der Sitzung.\n\nOhne Antwort innerhalb von 30 Sekunden wird es nicht erlaubt.
+Bestätigen Sie die Windows-Abfrage als Administrator, damit %1 Administratorzugriff erhält.
+%1 hat Administratorzugriff. Beenden Sie ihn im Hinweis oben am Bildschirm.
+Der Administratorzugriff wurde nicht erlaubt.
+Die Windows-Abfrage wurde abgebrochen. Der Administratorzugriff ist aus.
+Der Administratorzugriff konnte nicht starten. Lassen Sie FluxScreen.exe neben FluxDesk liegen.
+%1 hat den Administratorzugriff beendet.
+Der Administratorzugriff wurde beendet, weil sein Hilfsprogramm angehalten hat.
+Der Administratorzugriff ist beendet.
+FluxDesk · Freigegebene Dateien durchsuchen
+Wählen Sie bis zu 96 Dateien. Nur ihre Namen und Größen werden geteilt. Ziehen Sie eine Zeile auf eine Sitzung, um diese Datei zu senden oder anzufordern. Ziehen Sie die Liste zurück, um sie nicht mehr zu teilen.
+Von Ihnen geteilt
+Von der Gegenseite geteilt
+Dateiliste teilen…
+Liste zurückziehen
+Ausgewählte Datei anfordern
+Angeforderte Datei anbieten
+Prüfen Sie jede Anfrage, bevor Sie eine Datei senden.
+Dateinamen und Größen teilen
+Ihre Liste wurde zurückgezogen. Laufende Übertragungen gehen weiter.
+Anfrage gesendet. Warten Sie unter „Dateien“ auf ein Dateiangebot.
+Datei geändert. Prüfen Sie Ihre Dateiliste und teilen Sie sie erneut.
+Wählen Sie bis zu 96 Dateien.
+Wählen Sie sichtbare, normale Dateien bis 1 GiB mit eindeutigen, auf allen Systemen gültigen Namen. Verknüpfungen sind ausgeschlossen.
+Namen und Größen geteilt. Jede Datei muss einzeln angeboten werden.
+Die Gegenseite hat %1 angefordert. Wählen Sie „Angeforderte Datei anbieten“, um zuzustimmen, oder ziehen Sie die Liste zurück.
+Die Gegenseite hat die Liste zurückgezogen.
+Die Gegenseite hat eine Liste geteilt. Wählen Sie „Dateien“ → „Durchsuchen“, um etwas anzufordern.
+%1 angefordert. Warten auf die Zustimmung des Absenders.
+Wählen Sie einen benannten lokalen Ordner ohne Verknüpfungen.
+Ein Ordner ist nicht zugänglich oder wurde geändert.
+Entfernen Sie Verknüpfungen, nicht unterstützte Namen und unlesbare Dateien aus dem Ordner.
+Wählen Sie einen Ordner mit höchstens 2.048 Einträgen.
+Der Ordner enthält Namen, die sich widersprechen, oder zu viele verschachtelte Ordner.
+Wählen Sie lesbare Dateien mit zusammen weniger als 128 MiB.
+Eine Datei wurde während der Vorbereitung geändert.
+Das Archiv überschreitet die Grenze von 128 MiB.
+Der gewählte Ordner hat keine sichtbaren Einträge.
+%1 auf diesem Mac erlauben
+Ein Schritt, bevor Sie freigeben
+macOS bittet Sie, dies einmal zu erlauben. Schalten Sie %1 in jedem Fenster ein, das sich öffnet. Diese Seite bemerkt es selbst.
+Einstellungen öffnen
+Einstellungen für %1 öffnen
+Diesen Bildschirm zeigen
+In den Systemeinstellungen heißt das „Bildschirmaufnahme“.
+Maus und Tastatur verwenden
+In den Systemeinstellungen heißt das „Bedienungshilfen“.
+Wenn macOS anbietet, %1 zu beenden und neu zu öffnen, wählen Sie das. Danach können Sie gleich weitermachen.
+Nur zusehen lassen
+Weiter
+Erlaubt
+Alles ist erlaubt. Wählen Sie „Weiter“.
+Erlaubt. Noch eines.
+Verbindungsprüfung
+Wird geprüft
+Erneut prüfen
+Fertig
+Ihre Verbindung wird geprüft…
+Das dauert ein paar Sekunden.
+Dieser Computer ist in einem Netzwerk
+Das Internet funktioniert
+Direkte Verbindungen funktionieren
+Dieser Computer ist offline
+Bereit in diesem Netzwerk
+Dieses Netzwerk verlangt eine Anmeldung
+Nur in diesem Netzwerk bereit
+Alles ist bereit
+Bereit, über ein Relay
+Verbinden Sie sich mit dem WLAN oder stecken Sie ein Netzwerkkabel ein und prüfen Sie dann erneut.
+Internetverbindungen sind aus, daher können sich nur Computer im selben Netzwerk verbinden. Sie können sie unter „Einstellungen“, „Verbindung“ einschalten.
+Öffnen Sie eine Webseite im Browser und melden Sie sich bei diesem Netzwerk an, wie in einem Hotel oder Café. Prüfen Sie dann erneut.
+Das Internet hat nicht geantwortet. Computer im selben Netzwerk können sich trotzdem verbinden. Prüfen Sie Ihre Internetverbindung oder eine Firewall und dann erneut.
+Andere Computer können diesen aus jedem Netzwerk erreichen.
+Andere Computer können diesen aus jedem Netzwerk erreichen. Dieses Netzwerk blockiert direkte Verbindungen, daher nimmt das Bild einen Umweg und ist vielleicht etwas langsamer.
+Kein Netzwerk
+Internetverbindungen sind aus
+Das Internet antwortet nicht
+Der nächste Verbindungsdienst antwortet in %1 ms.
+Direkte Verbindungen sind hier blockiert
+Direkte Verbindungen wurden nicht geprüft
+Auch so geht es. Stattdessen überträgt ein Relay das verschlüsselte Bild.
+Von %1 anhand der Anleitungen geschrieben. Prüfen Sie es mit den genannten Abschnitten.
+dem Sprachmodell des Arbeitsbereichs
+Der Assistent des Arbeitsbereichs hat nicht geantwortet.
+Der Assistent des Arbeitsbereichs hat nicht geantwortet: %1.
+Versuchen Sie stattdessen die Offline-Suche.
+Diese Abschnitte der Anleitungen passen zur Frage.
+Assistenten des Arbeitsbereichs fragen
+Sendet nur die Frage im Suchfeld an %1, und nur, wenn Sie fragen.
+Antwort des Assistenten
+Zurück zur Antwort
+<p><small>Vom Arbeitsbereich aus seiner Kopie der Anleitungen zitiert.</small></p>
+<p>Der Assistent des Arbeitsbereichs wird gefragt…</p>
+Windows fragt auf diesem Computer nach einem Administrator. Bestätigen Sie das einmal, dann öffnen sich weitere Bildschirme ohne Nachfrage.
+Ihr Desktop fragt auf diesem Computer. Wählen Sie den virtuellen Bildschirm.
+Ein virtueller Bildschirm wird hinzugefügt.
+Bildschirm %1
+Haupt
+Wählen Sie nach der Bestätigung einen Bildschirm
+Systemauswahl · Nur ansehen · Bis 1080p
+LITE
+Start
+Freigeben
+Verlauf
+Aufzeichnungen
+Terminals, Dateien und Tunnel auf anderen Computern
+Einen Arbeitsbereich mit anderen teilen
+Hilfe
+Hilfe und Tastenkürzel    F1
+Dieser Computer
+Schnellsuche
+Suchen
+Computer, Einstellung oder Antwort finden    %1
+Updates
+KI-Agenten an
+KI-Agenten
+Privat
+Arbeitsbereiche
+Arbeitsbereich öffnen oder Team beitreten
+Helles Design
+Dunkles Design
+Meldung schließen
+Der Zugriff vor der Anmeldung verwendet eine andere Version von %1. Aktualisieren Sie sie unter „Einstellungen“, „Zugriff“.
+KI-Agenten können sich nicht verbinden: %1
+Dieser Mac kann jetzt freigegeben werden.
+Code anzeigen
+Sitzungsoptionen · Angepasst
+Sitzungsoptionen
+Dieser Computer erlaubt nur lokale Verbindungen.
+Dieser Computer nutzt einen privaten Verbindungsdienst.
+Internetverbindungen sind durch die Einstellungen dieses Computers aktiviert.
+Schalten Sie dies aus, um nur im selben Netzwerk zu verbinden.
+Beide Mikrofone
+Mikrofon senden
+Mikrofon empfangen
+Mikrofone aus
+Gamepads · hier nicht verfügbar
+Weitere: %1
+Datenschutzmodus auf diesem Computer einrichten?
+Einrichten
+Dies fügt einen kleinen Windows-Dienst hinzu, der jedes Fenster abdecken kann, während ein Betrachter hier arbeitet. Windows fragt einmal nach einem Administrator. Entfernen Sie ihn unter „Einstellungen“, „Start und Anmeldung“.
+Der Datenschutzmodus wurde nicht eingerichtet. Bestätigen Sie die Windows-Abfrage als Administrator.
+Funktioniert im selben Netzwerk oder über das Internet. Keine Einrichtung nötig.
+Beide Computer brauchen Internetzugang. Der Link enthält keine lokalen Adressen.
+Verbinden Sie sich mit einem lokalen Netzwerk und klicken Sie dann auf „Aktualisieren“.
+Ihr Administrator verlangt, dass beide Computer im selben Netzwerk sind.
+Internetverbindungen sind aus. Beide Computer müssen im selben Netzwerk sein.
+Beide Computer müssen im selben Netzwerk sein. Kein Internet nötig.
+Noch %1:%2
+Wählen Sie weniger Bildschirme
+Ausgewählt: %1
+Bei der Bildschirmfreigabe unter Wayland ist nur Ansehen möglich.
+Keine aktiven Bildschirme gefunden. Schließen Sie einen Bildschirm an und aktualisieren Sie.
+Jedes Netzwerk (empfohlen)
+Nur im selben Netzwerk
+Nur über das Internet
+Nur über %1
+Private Computer, Verlauf und Teams
+Team-Posteingang
+Bei %1 angemeldet. Öffnen Sie den Posteingang für Einladungen.
+Geben Sie den angezeigten Code ein.
+An Ihren Team-Posteingang zugestellt
+Team-Posteingang öffnen
+Diesen Computer freigeben
+Für %1 freigeben
+Teammitglied wählen
+Einladung senden
+Empfänger wählen
+Für ein Mitglied freigeben
+Dateien und Ordner in beide Richtungen senden. Legen Sie sie auf dem entfernten Desktop dort ab, wo Sie sie haben möchten.
+Dieser Computer verlangt eine Team-Anmeldung.
+Verwalteter Arbeitsbereich
+Melden Sie sich bei Ihrem verwalteten Arbeitsbereich an, um freizugeben oder zu verbinden.
+Zum Freigeben anmelden
+Link kopiert
+Einladungslink kopiert
+Link kopieren
+%1-Hilfe
+Was möchten Sie wissen?
+Offline-Anleitungen durchsuchen
+Passende Stellen in den Anleitungen
+Zwei Computer verbinden
+Wählen Sie auf dem Computer, den Sie nutzen möchten, „Code anzeigen“. Geben Sie den Code am anderen ein und wählen Sie „Verbinden“. Wählen Sie dann „Erlauben“.
+Den eigenen Computer jederzeit erreichen
+Wählen Sie bei der Nachfrage „Diesen Computer immer einlassen“. Ab dann genügt ein Klick zum Verbinden, auch nach einem Neustart. Ändern Sie dies unter „Einstellungen“, „Zugriff“.
+Die Verbindung klappt nicht
+Lassen Sie den Code auf dem Bildschirm, während Sie ihn eingeben. Liegt es nicht daran, prüfen Sie die Verbindung an beiden Computern.
+In einer Sitzung: das Menü öffnen
+In einer Sitzung: Vollbild und zurück
+In einer Sitzung: eine Datei senden oder ansehen
+In einer Sitzung: zu einem Bildschirm gehen oder alle nebeneinander
+In einer Sitzung: wie gut die Verbindung ist
+Freie Software, die Sie unter der AGPL 3.0 weitergeben dürfen, ohne Gewährleistung. Siehe LICENSE und NOTICE.
+%1 ist eine veränderte Version von FluxDesk.
+© 2026 The FluxDesk authors. %1
+Meine Verbindung prüfen
+Protokolldateien anzeigen
+Wählen Sie mindestens einen Bildschirm.
+Dieser Computer ist in keinem Netzwerk. Verbinden Sie sich mit dem WLAN oder stecken Sie ein Kabel ein und versuchen Sie es erneut.
+Für die Vorab-Genehmigung schalten Sie Steuerung, Ton, Mikrofone und alle Werkzeuge zur Zusammenarbeit aus.
+Einen Besuch vorab genehmigen
+%1 erlauben, %2 ausgewählte(n) Bildschirm(e) ohne weitere Nachfrage zu sehen? Für den Beitritt mit Authenticator bleiben %3 Minuten. Das Ansehen endet nach höchstens 15 Minuten. Lassen Sie FluxDesk geöffnet.
+Ansehen vorab genehmigt
+Einladung zugestellt
+Warten, bis %1 sich über %2 verbindet.
+Beide Computer müssen im selben Netzwerk sein.
+Nicht mehr warten
+Geben Sie diesen Code am anderen Computer ein
+Einladung wird erstellt
+Dieses Netzwerk wird geprüft…
+diesen Bildschirm sehen
+%1 Bildschirme sehen
+Maus und Tastatur verwenden
+den Ton hören
+das Mikrofon hören
+hier sprechen
+Dateien kopieren
+kopierten Text teilen
+chatten
+auf den Bildschirm zeichnen
+aufzeichnen
+eine Kamera teilen
+Gamepads verwenden
+den Datenschutzmodus einschalten
+USB-Geräte verleihen
+Die Gegenseite kann Folgendes: %1.
+Die Gegenseite kann Folgendes: %1 und %2.
+ Das endet nach %1 Minuten.
+ Das endet nach %1 Minuten ohne Aktivität.
+ Das Bild hat ein Wasserzeichen.
+Die Signatur dieses Links passt nicht. Bitten Sie um einen neuen.
+Terminal auf %1
+Dateien auf %1
+Geben Sie zuerst den Code vom anderen Computer ein.
+%1 verbindet mit einem Code statt mit einer Adresse. Wählen Sie am anderen Computer „Code anzeigen“.
+Dieser Link ist nicht vollständig. Kopieren Sie ihn ganz.
+Das ist kein Code. Ein Code hat 12 Ziffern.
+Verbindung mit dem anderen Computer wird hergestellt
+Er wird in diesem Netzwerk gesucht…
+Der beste Weg dorthin wird gesucht…
+Private Sitzung
+Selbes Netzwerk
+Verbunden   ·   %1
+Einladung wird gesendet
+Teamberechtigungen werden geprüft…
+Die Einladung kann nicht signiert werden. Prüfen Sie Ihre ID unter „Computer“.
+Warten auf den anderen Computer
+Schicken Sie diesen Link an den anderen Computer
+Er funktioniert aus jedem Netzwerk. Sie entscheiden hier, wer hereinkommt.
+Das Internet hat nicht geantwortet, daher funktioniert dies nur im selben Netzwerk. Sie entscheiden hier, wer hereinkommt.
+Es funktioniert nur im selben Netzwerk. Sie entscheiden hier, wer hereinkommt.
+Ihr Arbeitsbereich hat das ausgeschaltet. Dieser Computer fragt jedes Mal.
+Er kann sich dann jederzeit ohne Nachfrage verbinden, auch wenn niemand hier ist. Sie können das unter „Einstellungen“, „Zugriff“ ändern.
+Den Zugriff vor der Anmeldung genehmigt Windows separat.
+Dieser Computer konnte nicht gespeichert werden.
+Berechtigung wird geprüft
+Der vorab genehmigte Besuch wird überprüft…
+Die Person wird mit der Liste dieses Computers abgeglichen…
+Jemand
+Jemand fragt an
+%1 möchte sich verbinden
+Der andere Bildschirm zeigt diese Zahl auch. Wenn sie abweicht, wählen Sie „Ablehnen“.
+Die Anfrage kommt von %1 mit Ihrem Code. Erlauben Sie nur, wenn Sie wissen, wer das ist.
+%1 eingeladen. %2
+Der Besuch wird fortgesetzt…
+Wählen Sie jetzt am anderen Computer „Erlauben“
+Er zeigt diese Zahl auch. Wenn sie abweicht, wählen Sie „Abbrechen“.
+Dort wird gefragt, ob Sie hereindürfen. Sie haben eine Minute.
+Fast geschafft
+%1 · %2 · %3 · %4 Bildschirm(e)
+Dem Betrachter erlauben, einen virtuellen Bildschirm hinzuzufügen?
+Bildschirm hinzufügen
+Dies erweitert Ihren Desktop und teilt den neuen Bildschirm bis zum Ende der Sitzung. Ihre bisherigen Steuerungsrechte bleiben gleich.
+Hauptbetrachter
+Sitzungswerkzeuge entzogen.
+Sitzungswerkzeuge entzogen. Die gespeicherte Dateifreigabe ist aus.
+Sitzungswerkzeuge für diesen Besuch entzogen. Die gespeicherte Dateifreigabe konnte nicht entfernt werden.
+Mikrofonzugriff entzogen
+Senden und Empfangen
+Mikrofon an
+Mikrofon wird empfangen
+Mikrofon verfügbar
+%1   ·   Zugriff entziehen
++ weitere Bildschirme: %1
+Virtuellen Bildschirm entfernen
+Virtueller Bildschirm wird entfernt...
+Virtuelle Bildschirme (%1)
+%1 entfernen
+Diese Teamrolle darf nur ansehen.
+Bildschirme, Ton, Dateien und mehr wählen
+Trennen Sie die Verbindung zum anderen Computer, bevor Sie diesen freigeben.
+%1 ist mit demselben Code beigetreten. Verwalten Sie alle unter „Betrachter“.
+Betrachter (1)
+Verwalten Sie jeden Betrachter. Solange dieses Fenster offen ist, pausiert die Fernsteuerung.
+Betrachter (%1)
+Alle Freigaben beenden
+Hauptbetrachter · %1
+Jemand verwendet diesen Computer
+Jemand sieht diesen Bildschirm
+ verwendet diesen Computer
+ sieht diesen Bildschirm
+Mikrofone ausschalten
+Alle Sitzungen hier nebeneinander
+Alle Sitzungen auf Monitore verteilen
+Tastatur und Maus auf %1 Sitzungen spiegeln
+Ausstehende Verbindung
+Die Verbindungsanfrage oder Bestätigung ist abgelaufen.
+%1 ist nicht rechtzeitig zurückgekommen. Zeigen Sie einen neuen Code an, um fortzufahren.
+Der andere Computer
+Freigabe · Übergeben
+Ihr Bildschirm wird freigegeben
+Verwalten Sie die Berechtigungen unter „Betrachter“. Wird der Hauptbetrachter getrennt, endet die Freigabe für alle.
+Die Verbindung wurde unterbrochen, und die Bildschirme hier haben sich seitdem geändert. Zeigen Sie einen neuen Code an, um fortzufahren.
+Niemand hat sich rechtzeitig verbunden, daher gilt der Code nicht mehr.
+Neuen Code anzeigen
+Windows muss den neuen Computer für den Zugriff vor der Anmeldung genehmigen.
+%1 - Für erlaubte Geräte verfügbar
+%1 öffnen
+Nach Updates suchen…
+%1 beenden
+Gespeicherter Computer
+Mit %1 über %2 verbinden
+Dieser Link oder diese Verknüpfung funktioniert hier nicht. Geben Sie stattdessen den Code vom anderen Computer ein.
+Beenden Sie die aktuelle Verbindung und öffnen Sie den Link dann erneut.
+Einladungen kommen in Ihrem Team-Posteingang an. Wählen Sie „Privat“, um einen Link zu verwenden.
+Mit %1 verbinden?
+Sie haben seine Verknüpfung geöffnet. %1 verbindet sich erst, wenn Sie „Verbinden“ wählen.
+Dieser Computer ist hier nicht mehr gespeichert. Wählen Sie dort „Code anzeigen“ und geben Sie den Code hier ein.
+Ihre Computer, von überall
+Verbinden Sie sich mit einem kurzen Code. Niemand kommt herein, wenn Sie es nicht erlauben.
+Sie sind verbunden
+Offene Fenster
+Alle %1 ansehen
+Verwalten
+Alle Ihre Computer ansehen
+Ihre Computer verwalten
+Code vom anderen Computer
+Zwölf Ziffern. Ein Einladungslink geht auch.
+Code oder Einladungslink einfügen
+Der Code ist vollständig. Wählen Sie „Verbinden“.
+Öffnet SSH zu %1: Terminal, Dateien und Tunnel.
+Signierte Host-ID · %1
+Ein Einladungslink. Wählen Sie „Verbinden“.
+Code löschen
+Es ist noch nichts kopiert. Geben Sie stattdessen den Code ein.
+Was Sie kopiert haben, ist weder ein Code noch ein Einladungslink.
+Die andere Person darf
+Optionen
+Weitere Freigabeoptionen
+Diesen Computer verwenden
+Nur zusehen
+Sie sieht den Bildschirm, verwendet Maus und Tastatur, hört den Ton und kopiert Dateien.
+Sie sieht den Bildschirm und kann nichts ändern.
+Zeigt einen Code an, der am anderen Computer eingegeben wird
+So verbinden Sie zwei Computer
+Öffnen Sie %1 auf beiden Computern.
+Wählen Sie auf dem Computer, den Sie nutzen möchten, „Code anzeigen“.
+Geben Sie den Code hier ein, wählen Sie „Verbinden“ und dann dort „Erlauben“.
+Schritt %1%2
+, erledigt
+Fenster zeigen
+Offene Fenster (%1)
+Wählen Sie, wer ihn sehen darf.
+%1 kann sich auch jederzeit verbinden.
+1 Computer
+%1 Computer
+Zeigt einen Code, der jemanden hereinlässt.
+Wählen Sie auf %1 „Code anzeigen“ und geben Sie den Code hier ein.
+Auf den Desktop legen
+Auf dem Desktop konnte keine Verknüpfung erstellt werden.
+Eine Verknüpfung zu %1 liegt auf Ihrem Desktop.
+Umbenennen…
+Computer umbenennen
+Name auf diesem Computer
+Aus dieser Liste entfernen…
+Computer entfernen
+%1 aus dieser Liste entfernen? Um sich wieder zu verbinden, brauchen Sie einen neuen Code von dort.
+Dieser Computer konnte nicht entfernt werden.
+Der andere Computer hat eine Einladung gesendet, die diese Version nicht verwenden kann. Aktualisieren Sie %1 auf beiden Computern.
+Dieser Computer hat keine Internetverbindung, und nichts in diesem Netzwerk zeigt diesen Code.
+Nichts in diesem Netzwerk zeigt diesen Code.
+Nichts in diesem Netzwerk zeigt diesen Code. Um weiter zu suchen, schalten Sie in den Einstellungen Internetverbindungen ein.
+Kein Computer zeigt derzeit diesen Code. Prüfen Sie, ob der Code noch auf dem Bildschirm steht, oder wählen Sie dort erneut „Code anzeigen“.
+%1 zeigt jetzt %2.
+%1 hat wieder seine eigene Auflösung.
+Der Host hat keine andere Auflösung erlaubt.
+Der Host konnte Bildschirm %1 nicht ändern.
+Der Host beantwortet gerade eine andere Anfrage. Versuchen Sie es gleich noch einmal.
+Der Host bietet diese Auflösung jetzt nicht an.
+Warten, bis der Host %1 erlaubt…
+Die Bildschirme sind angeordnet.
+Der Host ist mit einer anderen Änderung beschäftigt. Versuchen Sie es gleich noch einmal.
+Die Bildschirme dort haben sich inzwischen geändert. Sehen Sie sie sich erneut an.
+Der Host konnte seine Bildschirme nicht anordnen.
+Ein Bildschirm hat eine Größe angenommen, die diese Sitzung nicht übertragen kann.
+Dieser Computer fährt für den Betrachter herunter.
+Dieser Computer startet für den Betrachter neu.
+Warten, bis der Host das Herunterfahren erlaubt…
+Warten, bis der Host den Neustart erlaubt…
+Der Host hat es nicht erlaubt.
+Der Host kann gerade nicht herunterfahren.
+Der Host kann gerade nicht neu starten.
+Der Host konnte nicht herunterfahren.
+Der Host konnte nicht neu starten.
+Der Host fährt herunter.
+Der Host startet neu.
+Dieser Besuch kann nicht fortgesetzt werden.
+Dieser Besuch kann nicht fortgesetzt werden. Bitten Sie um eine neue Einladung.
+Der Betrachter konnte die frühere Bestätigung nicht nachweisen. Senden Sie eine neue Einladung.
+Ein Betrachter hat eine andere Auflösung angefragt. Das ist nicht erlaubt, solange andere Betrachter verbunden sind.
+%1 erlauben, Bildschirm %2 auf %3 zu ändern?
+So bleibt es, bis die Sitzung endet oder Sie „Bildschirm wiederherstellen“ wählen. Fenster hier können sich verschieben.
+Auflösung ändern
+%1 erlauben, diesen Computer herunterzufahren?
+%1 erlauben, diesen Computer im abgesicherten Modus neu zu starten?
+%1 erlauben, diesen Computer neu zu starten?
+Programme hier bitten Sie vielleicht, Ihre Arbeit zu speichern. Die Sitzung endet, und niemand kann sich verbinden, bis dieser Computer wieder eingeschaltet wird.
+Windows startet mit Basistreibern und dem %1-Zugriff vor der Anmeldung. Die Sitzung endet jetzt, und der Neustart nach dem abgesicherten Modus ist wieder normal.
+Programme hier bitten Sie vielleicht, Ihre Arbeit zu speichern. Die Sitzung endet jetzt. Ein gespeichertes Gerät verbindet sich von selbst wieder, sobald dieser Computer zurück ist.
+Herunterfahren
+Neu starten
+Ihre Bildschirme haben wieder ihre eigene Auflösung.
+Für den Betrachter geändert: %1.
+%1 ist nach der Verbindungsunterbrechung zurück. Der Besuch läuft wie genehmigt weiter.
+Ohne Antwort innerhalb von 30 Sekunden wird es nicht erlaubt.
+Anfragen beenden
+Warten, bis der Betrachter zurückkommt
+Warten, bis %1 zurückkommt
+Die Verbindung wurde unterbrochen. Der Besuch läuft wie genehmigt weiter, wenn dasselbe Gerät rechtzeitig zurückkommt. Niemand sonst kann ihn nutzen.
+1 Bildschirm
+%1 Bildschirme
+Verbindung wiederhergestellt.
+Nicht unterstützte Bildschirmauswahl. Wählen Sie weniger oder kleinere Bildschirme.
+Es konnte keine TLS-Identität erstellt werden. Prüfen Sie die OpenSSL-Unterstützung.
+Dieses Netzwerk ist nicht verfügbar. Aktualisieren Sie die Liste oder wählen Sie „Automatisch“.
+Fügen Sie eine vollständige FluxDesk-Einladung ein.
+Diese lokale Einladung erfordert dasselbe Netzwerk. Bitten Sie um einen automatischen Link, um sich über das Internet zu verbinden.
+Es kann keine sichere Einladung erstellt werden.
+Koppeln Sie diese Computer erneut mit einer neuen Einladung.
+Ungültiger gespeicherter Computer.
+Verbinden Sie sich mit demselben Netzwerk oder bitten Sie um eine neue Einladung.
+Die gespeicherte Geräteverbindung konnte nicht geöffnet werden.
+Dieser Link funktioniert nur im selben Netzwerk. Verbinden Sie sich mit diesem Netzwerk oder bitten Sie um einen neuen automatischen Link.
+Ihr Administrator erlaubt nur Verbindungen im selben Netzwerk.
+Internetverbindungen sind aus. Schalten Sie sie in den Einstellungen ein oder verbinden Sie sich mit demselben Netzwerk.
+Die Verbindung konnte nicht gestartet werden. Prüfen Sie Ihr Netzwerk und versuchen Sie es erneut.
+Ein weiterer Betrachter konnte nicht zugelassen werden.
+Der andere Betrachter hat vor Beginn der Sitzung die Verbindung verlassen.
+Dieser Computer ist nicht erreichbar. Stellen Sie sicher, dass FluxDesk geöffnet ist und Sie noch Zugriff haben.
+Ungültige Internet-Einladung.
+Ungültiger Internet-Datenstrom.
+Verbindung fehlgeschlagen.
+Dieser Betrachter ist außerhalb des gewählten lokalen Netzwerks.
+Das andere Gerät hat die Verbindung getrennt.
+Die Host-Identität stimmt nicht überein. Fordern Sie eine neue Einladung an.
+Das andere Gerät antwortet nicht mehr.
+Die Netzwerkwarteschlangen sind voll. Verringern Sie die Übertragungsrate und verbinden Sie sich neu.
+Das andere Gerät liest nicht mehr.
+In die Verbindung konnte nicht geschrieben werden.
+Ungültige Nachrichtengröße.
+Ungültiger oder inkompatibler Datenstrom.
+Virtueller Bildschirm nicht verfügbar. Ihre ursprünglichen Bildschirme sind weiterhin verbunden.
+Prüfen Sie die Bildschirme und koppeln Sie erneut.
+Die Bestätigung ist abgelaufen. Erstellen Sie eine neue Einladung.
+Jemand an diesem Computer hat die Sitzung beendet.
+Der Systemton ist auf diesem Gerät nicht verfügbar.
+Bild zu groß. Verringern Sie die Freigabeauflösung.
+Zeitüberschreitung bei der Verbindung. Prüfen Sie Ihr Netzwerk und versuchen Sie es erneut.
+Zeitüberschreitung bei der Verbindung. Prüfen Sie die Einladung und das Netzwerk.
+Die Aushandlung des virtuellen Bildschirms ist abgelaufen.
+Die Teamberechtigung ist abgelaufen.
+Maximale Sitzungsdauer erreicht.
+Sitzung wegen Inaktivität geschlossen.
+Verbindung unterbrochen. Warten auf das Netzwerk...
+%1 benötigt das Qt-OpenSSL-Plugin und OpenSSL 3 mit TLS 1.3. Installieren Sie die passende Laufzeit für diesen Prozessor oder installieren Sie %2 neu.
+%1 läuft bereits. Öffnen Sie es über das Infosymbol im Benachrichtigungsbereich oder die Taskleiste.
+Führen Sie dies einmal in einem Terminal aus.
+Claude Code
+%1 Neue Claude Code-Sitzungen verbinden sich von selbst. In einer offenen verwenden Sie /mcp.
+%1 Codex startet den Connector von %2 selbst und braucht keinen Schlüssel.
+Gemini CLI
+Wählen Sie „In VS Code installieren“ oder fügen Sie dies zu mcp.json hinzu (MCP: Open User Configuration).
+Wählen Sie „In VS Code installieren“ oder führen Sie dies in einem Terminal aus.
+In VS Code installieren
+Wählen Sie „In Cursor installieren“ oder fügen Sie dies zu ~/.cursor/mcp.json hinzu.
+In Cursor installieren
+~/Library/Application Support/Claude/claude_desktop_config.json
+Claude Desktop
+Fügen Sie dies zu %1 hinzu (Settings, Developer, Edit Config), beenden Sie dann Claude und öffnen Sie es erneut.
+GitHub Copilot CLI
+Fügen Sie dies zu ~/.copilot/mcp-config.json hinzu.
+Fügen Sie dies zur MCP-Konfiguration von Windsurf hinzu (Cascade, MCP servers, View raw config) und aktualisieren Sie dann.
+Fügen Sie dies zur Einstellungsdatei von Zed hinzu (zed: open settings file).
+%1 opencode startet den Connector von %2 selbst und braucht keinen Schlüssel.
+Cline
+Anderer Agent · HTTP
+Für Agenten, die sich mit einer URL verbinden (Streamable HTTP). Der Schlüssel gehört in den Authorization-Header.
+Anderer Agent · Befehl
+Für Agenten, die einen Befehl starten (stdio). Er startet %1 bei Bedarf und braucht keinen Schlüssel.
+gerade eben
+vor 1 Minute
+vor %1 Minuten
+um %1
+%1 · KI-Agenten
+KI-Agenten erlauben
+Agenten wie Claude Code, Codex, Cursor oder VS Code können %1 auf diesem Computer über MCP bedienen: sich mit Computern verbinden, deren Bildschirme sehen und steuern, diesen freigeben und Einstellungen ändern, so wie Sie. Es bleibt aus, bis Sie es einschalten, und nur Programme auf diesem Computer mit dem Schlüssel können sich verbinden.
+Agent verbinden
+Agent
+Einrichtung für diesen Agenten
+Port
+Diesen Port verwenden
+Neuer Schlüssel
+Früher eingerichtete Agenten können sich erst wieder verbinden, wenn sie die neue Einrichtung erhalten.
+Mit dem Schlüssel in einer Einrichtung kann ein Programm %1 bedienen. Halten Sie ihn geheim. „Neuer Schlüssel“ sperrt alle früher eingerichteten Agenten aus.
+%1 wurde nicht geöffnet. Kopieren Sie stattdessen die Einrichtung.
+%1 ist verbunden.
+%1 hat zuletzt %2 ein Werkzeug verwendet.
+Ein Agent
+Aus. Kein Agent kann %1 bedienen.
+An. Agenten verbinden sich unter %1.
+An, aber Agenten können sich nicht verbinden: %1
+KI-Agent
+KI-Agenten können sich nicht verbinden
+%1 ist am Werk
+KI-Agenten können %1 über MCP bedienen. Klicken Sie, um das zu ändern.
+Virtuellen Bildschirm hinzufügen
+Mein Mikrofon teilen
+Mikrofon auf %1 empfangen
+Dem Betrachter mein Mikrofon anbieten
+Mein Mikrofon an den Host senden
+Erlauben Sie den Mikrofonzugriff in den Systemeinstellungen.
+Echo unterdrücken
+Entfernt die Stimme der Gegenseite aus Ihrem Mikrofon, wenn sie aus Ihren Lautsprechern kommt.
+Mikrofon des Betrachters wird empfangen
+Mikrofon des Hosts wird empfangen
+Aus
+Standardausgabe
+Standardausgabe
+%1 für andere Apps
+Für andere Apps installieren Sie pactl von PulseAudio oder PipeWire
+Audiogeräte werden gesucht…
+Für andere Apps als „%1“
+Für andere Apps installieren Sie %1 oder ein virtuelles Audiokabel
+Für andere Apps installieren Sie ein virtuelles Audiokabel wie VB-CABLE
+Einladung wird vorbereitet…
+Einladung kopieren
+Steuerung erlauben
+Betrachter zulassen
+Entfernen
+Steuerung entziehen
+Übergeben
+Den ersten Betrachter trennen und die bisherigen Berechtigungen und Sitzungsgrenzen dieses Betrachters behalten. Auch Personen, die mit dem Einladungslink beigetreten sind, werden getrennt.
+Die Einladung für den Betrachter konnte nicht signiert werden.
+Nur im selben Netzwerk. Senden Sie den Link privat. Andere Betrachter können diesen Bildschirm sehen.
+Senden Sie den Einmal-Link privat. Andere Betrachter können diesen Bildschirm sehen.
+Einladung zugestellt. Beide Computer müssen im selben Netzwerk sein.
+Einladung zugestellt. Warten auf den Betrachter…
+Kam mit dem Einladungslink. Tritt bei, sobald der erste Betrachter hereingelassen wird.
+Beitritt mit dem Einladungslink…
+Vergleichen Sie vor dem Bestätigen den Code des Betrachters   ·   %1
+Bestätigen Sie vor dem Zulassen, wer der Betrachter unter %1 ist.
+Steuerung entzogen. Nur ansehen.
+Hauptbetrachter
+An %1 übergeben. Wird der Hauptbetrachter entfernt, endet die gesamte Freigabe.
+Verbunden · Tastatur und Maus
+Verbunden · nur ansehen
+Gamepads
+Betrachter getrennt.
+Weitere Betrachter einladen
+Jeder hier eingeladene Betrachter muss einzeln bestätigt werden. Bis zu drei weitere Personen, die Ihren Einladungslink öffnen, treten ohne Bestätigung bei und stehen auch hier. Die Fernsteuerung pausiert, solange dieses Fenster offen ist oder eine Einladung aussteht. Schließen Sie das Fenster, um fortzufahren. Es schließt sich nach 30 Sekunden ohne Aktivität. „Übergeben“ trennt den ersten Betrachter und behält die Berechtigungen des gewählten Betrachters.
+Betrachter einladen
+Diesem Betrachter die Steuerung des gesamten Desktops erlauben
+Dateiaustausch mit diesem Betrachter erlauben
+Gamepads dieses Betrachters erlauben
+Alle Betrachterplätze belegt
+Keine weiteren berechtigten Mitglieder
+Die Berechtigung des Arbeitsbereichs ist abgelaufen.
+Privater Betrachter %1
+Betrachter %1
+Flüssig
+Feine Details
+Exakte Farben
+Ausgewogen
+Status
+%1 ms
+%1 Mb/s
+%1    Inaktiv    %2 RTT
+%1    %2 fps    %3
+%1 RTT
+%1  ·  %2  ·  %3\n%4  ·  %5  ·  %6\nNetzwerk-RTT %7   /   Codieren %8   /   Decodieren %9\nBild-ACK   %10 Median   /   %11 p95\nVon der Aufnahmebereitschaft bis zur Übergabe beim Betrachter und zurück zum ACK.\nOhne Wartezeit der Aufnahme und Bildwiederholung des Monitors.
+Fernsteuerung
+Taktung %1 Mbps
+Lokale Taktung
+Übertragungsleistung
+Warten
+Bild-ACK  p95
+Median
+Netzwerk-RTT
+%1 fps    ·    %2    ·    %3
+Warten auf Aktualisierungen
+p95   /   Letzte 60 Sekunden
+Ziel 20 ms
+%1 fps
+Video
+Codieren
+Decodieren
+Warten auf Video
+Inaktiv
+Wird geprüft…
+Es wird geprüft, ob dieser Computer erreichbar ist.
+Bereit zum Verbinden.
+Keine Antwort. FluxDesk ist dort geschlossen oder schon in einer Sitzung, oder der Computer ist aus.
+Kein Zugriff
+Dieser Computer erlaubt dieses Gerät nicht mehr. Bitten Sie um einen neuen Code.
+Verbunden
+Sie haben eine offene Sitzung mit diesem Computer.
+es ist größer als %1
+es beginnt nicht wie ein PDF
+es hat %1 Seiten, mehr als %2
+Seite %1 hat eine unbrauchbare Größe
+Seite %1 konnte nicht kopiert werden
+Windows hat %1 gemeldet
+Windows konnte es nicht darstellen
+es ist kein lesbares PDF
+es hat keine Seiten
+Seite %1 konnte nicht gezeichnet werden
+es ist kein lesbares PDF (QPdfDocument-Fehler %1)
+den Druck starten
+Seite %1 von %2 beginnen
+den Druck abschließen
+FluxDesk · Lokale Druckvorschau
+lpadmin wurde nicht ausgeführt, daher konnte der Drucker nicht hinzugefügt werden.
+Zum Hinzufügen eines Druckers sind auf diesem Computer Administratorrechte nötig.
+Zum Hinzufügen eines Druckers ist hier ein Administratorkonto oder die Mitgliedschaft in der Gruppe lpadmin nötig.
+Der Drucker konnte nicht hinzugefügt werden.
+Mit dem Namen dieses Kontos lässt sich nicht begrenzen, wer drucken darf.
+Der Drucker konnte nicht vorbereitet werden.
+Werkzeuge, Einstellungen und lokale Einträge finden
+Werkzeuge, Einstellungen und lokale Einträge durchsuchen
+Ergebnisse
+↑ ↓   Navigieren          Eingabe   Öffnen          Esc   Schließen
+  ·  1 Treffer
+  ·  %1 Treffer
+gespeichert zuletzt computer neu verbinden %1
+Mit Code verbinden
+einladung beitreten link fernzugriff einfügen gerät ziffern eingeben
+dateien senden übertragen ordner empfangen
+Code anzeigen
+diesen computer freigeben teilen host jemanden einladen
+host bildschirm einladung link erstellen optionen bildschirme
+Alle Computer
+geräte gruppe beitreten verifiziert vertraut host id signatur aufwecken wake lan rdp vnc
+Computer hinzufügen
+neu speichern gerät adresse
+terminal shell server konsole befehl sftp dateien tunnel portweiterleitung socks schlüssel
+Lokaler Verlauf
+aktivität ereignisse sitzungen export notizen
+archiv video audio dateien index aufbewahrung bereinigen
+Team · %1
+posteingang einladung gast browser privat abmelden
+Mitglieder
+empfänger nachricht kontakt
+Geräte
+registrieren aufwecken
+Support
+ticket anfrage
+Richtlinie
+berechtigungen regeln
+Audit
+nutzung bericht protokoll
+Team beitreten
+teams arbeitsbereich anmelden anmeldung sso schlüssel
+dateien senden übertragen ordner empfangen PDF berechtigungen
+Verbindung wählen
+netzwerk internet lan automatisch lokal wlan wifi adresse
+Zugriff mit Maus und Tastatur
+steuerung berechtigungen eingabe nur ansehen
+Ton und Mikrofone
+audio berechtigungen hören sprechen stimme ton
+berechtigungen werkzeuge dateien zwischenablage wasserzeichen chat aufzeichnung whiteboard kamera zeitlimit grenzen zeit einladung gültigkeit
+Fenster auf bestimmtem Bildschirm öffnen
+ziel platzierung lokal bildschirm monitor
+Bildqualität
+video modus übertragung einstellungen weave lossless studio motion codec ausgewogen flüssig
+Bildgröße
+auflösung größe pixel qualität einstellungen
+Bilder pro Sekunde
+bildrate fps einstellungen
+Tempolimit pro Bildschirm
+bitrate taktung mbps einstellungen bandbreite ziel
+Über das Internet verbinden
+einstellungen öffentlich relays privat n0 netzwerk fern erlauben
+test netzwerk internet problem firewall langsam offline verbindung klappt nicht
+Anonyme Nutzungsstatistik
+telemetrie analyse datenschutz tracking einstellungen teilen aptabase
+Start und Anmeldung
+start login anmeldung booten remotedesktop windows passwort pin
+Erlaubte Computer
+erlaubte geräte vertraut immer erlauben entfernen zugriff bestätigung jederzeit
+Textgröße und Kontrast
+barrierefreiheit groß größer schrift zoom sehen lesbar hoher kontrast
+Helles Design verwenden
+Dunkles Design verwenden
+darstellung design modus farben
+Hilfe und Tastenkürzel
+anleitung koppeln kopplung anweisungen
+Nach Updates suchen
+update aktualisieren upgrade neue version release herunterladen installieren
+mcp model context protocol claude code codex cursor copilot gemini vs code agent automatisierung ki assistent
+%1:%2 wollte die Sitzung an %3 weiterreichen. FluxDesk folgt solchen Umleitungen nicht, weil es das Zertifikat dieses Computers nicht mit dem vergleichen kann, dem Sie vertraut haben, und ihm Ihr Passwort senden würde. Verbinden Sie sich direkt mit diesem Computer.
+einen anderen Computer
+Der Verbindungsthread konnte nicht gestartet werden.
+FreeRDP hat die Verbindungseinstellungen abgelehnt.
+FreeRDP konnte nicht gestartet werden.
+Getrennt.
+Anmeldung abgebrochen.
+Der Computer hat den Kontonamen oder das Passwort nicht akzeptiert.
+Dieses Konto ist auf dem Computer gesperrt.
+Das Passwort ist abgelaufen. Ändern Sie es zuerst am Computer.
+Dieses Konto darf sich nicht remote anmelden. Der Administrator des Computers kann es zu den Remotedesktopbenutzern hinzufügen.
+%1 wurde nicht gefunden.
+%1 ist nicht erreichbar. Prüfen Sie, ob Remotedesktop eingeschaltet und in der Firewall erlaubt ist.
+Der Computer unter %1 hat keiner sicheren Remotedesktop-Verbindung zugestimmt. FluxDesk benötigt TLS oder die Authentifizierung auf Netzwerkebene.
+Die verschlüsselte Verbindung zu %1 ist fehlgeschlagen.
+Der Computer hat die Sitzung beendet. %1
+Remotedesktop ist fehlgeschlagen. %1
+Der Computer hat die Sitzung beendet.
+Der Computer hat nur die RDP-eigene Verschlüsselung angeboten, die FluxDesk nicht verwendet.
+Authentifizierung auf Netzwerkebene
+Die Verbindung kann nicht vorbereitet werden.
+Der Computer hat ein Zertifikat gesendet, das FluxDesk nicht lesen kann.
+Das Zertifikat von %1:%2 hat sich geändert, seit Sie ihm vertraut haben, daher hat FluxDesk nicht verbunden. Möglicherweise fängt jemand die Verbindung ab.\n\nVertraut: %3\nAngeboten: %4\n\nWenn der Administrator des Computers das Zertifikat ersetzt hat, vergleichen Sie den angebotenen Fingerabdruck am Computer, wählen Sie dann „Zertifikat vergessen“ und verbinden Sie erneut.
+unlesbarer Eintrag
+Sie haben dem Zertifikat des Computers nicht vertraut, daher hat FluxDesk nicht verbunden.
+Entfernter Bildschirm
+RDP · %1
+Zwischenablage teilen
+Solange dies an ist, geht kopierter Text in die andere Zwischenablage.
+Originalgröße
+Bei „An Fenster anpassen“ folgt der entfernte Desktop der Fenstergröße, wenn der Computer das erlaubt.
+Ctrl+Alt+Del
+Zertifikat vergessen
+Trennen
+Verbindung mit %1 wird hergestellt…
+Verbunden · %1 × %2 · %3
+Verbunden · %1 × %2
+Das vertraute Zertifikat von %1:%2 vergessen? Bei der nächsten Verbindung wird der neue Fingerabdruck angezeigt und Sie werden gebeten, ihn zu prüfen.
+Das Zertifikat wurde vergessen. Öffnen Sie RDP erneut, um das neue zu prüfen.
+An Fenster anpassen
+Bei %1 anmelden
+Geben Sie ein Windows-Konto dieses Computers ein. Nichts wird gespeichert.
+Geben Sie ein Windows-Konto ein oder lassen Sie das Passwort leer, um sich am entfernten Bildschirm anzumelden. Nichts wird gespeichert.
+Name, DOMÄNE\name oder name@domäne
+Konto
+Optional
+Domäne
+Zertifikat des Computers prüfen
+FluxDesk hat sich noch nie mit %1:%2 verbunden. Vergleichen Sie den Fingerabdruck mit dem, den der Computer anzeigt, bevor Sie fortfahren. Unter Windows zeigt certlm.msc den Fingerabdruck unter Remotedesktop, Zertifikate. FluxDesk merkt sich dieses Zertifikat und lehnt später ein anderes ab.
+SHA-256-Fingerabdruck
+Windows-Fingerabdruck (SHA-1)
+Ausgestellt für: %1\nAusgestellt von: %2\nGültig von %3 bis %4%5
+\nDieses Zertifikat ist abgelaufen.
+\nDieses Zertifikat ist noch nicht gültig.
+Vertrauen und verbinden
+Erlaubte Geräte (%1)
+Gespeicherter Zugriff ist aus · Von Ihrem Arbeitsbereich festgelegt
+Jede Verbindung muss bestätigt werden
+Internet oder lokales Netzwerk
+Für künftige Verbindungen ausschalten. Zum Wiedereinschalten ist ein neuer Code nötig.
+Die gespeicherte Dateifreigabe konnte nicht ausgeschaltet werden.
+Dateifreigabe aus
+Energiesteuerung erlauben
+Anzeigeänderungen erlauben
+Diesen Computer neu starten oder herunterfahren, ohne hier jemanden zu fragen.
+Die Auflösung der geteilten Bildschirme ändern, ohne hier jemanden zu fragen.
+Diese Berechtigung konnte nicht geändert werden.
+Wählen Sie unter „Start und Anmeldung“ die Option „Zugriff vor der Anmeldung aktualisieren“, um dies am Anmeldebildschirm zu nutzen.
+Auch vor der Anmeldung
+Noch nicht von Windows genehmigt
+Zugriff entfernen
+Der Zugriff konnte nicht entfernt werden. Schließen Sie FluxDesk und prüfen Sie Ihre Einstellungen.
+Der Zugriff vor der Anmeldung konnte nicht entfernt werden. Schalten Sie ihn unter „Start und Anmeldung“ aus.
+SSH für Geräte mit Tastatur und Maus
+Sie können den SSH-Server dieses Computers über %1 erreichen. Er verlangt hier trotzdem ein Konto.
+FluxDesk beenden
+Die Verbindung wurde unterbrochen. Der Besuch geht von selbst weiter, wenn der Host rechtzeitig antwortet. Wählen Sie „Versuch beenden“, um ihn zu beenden.
+Der Host hat nicht rechtzeitig geantwortet. Bitten Sie um einen neuen Code.
+%1 erlaubt diesen Computer nicht mehr. Bitten Sie um einen neuen Code.
+Dieser Besuch ist einmal erlaubt. Der Zugriff konnte nicht gespeichert werden. Siehe „Einstellungen“, „Zugriff“.
+Dieser Computer kann sich weiterhin ohne Nachfrage verbinden, wie Sie es zuvor gewählt haben.
+Dies konnte nicht geändert werden. Schließen Sie FluxDesk, um keine Verbindungen mehr anzunehmen.
+Beim nächsten Mal muss erneut gefragt werden. Dieser Besuch läuft weiter, bis Sie ihn beenden.
+Der gespeicherte Zugriff ist nicht verfügbar. Koppeln Sie Ihre Computer erneut.
+Der gespeicherte Zugriff ist nicht verfügbar. %1
+Die Bildschirme haben sich geändert. Zeigen Sie einen neuen Code für dieses Gerät an.
+Verbindung mit %1
+Dieses Gerät hat gespeicherten Zugriff.
+   ·   Dateifreigabe
+   ·   Datenschutzmodus
+Dokument
+FluxDesk-Sitzung
+Für den Drucker war kein lokaler Port frei.
+Der Ordner für gedruckte Dokumente konnte nicht erstellt werden.
+Gedrucktes Dokument
+„%1“ an den anderen Computer gesendet.
+„%1“ hat den anderen Computer nicht erreicht.
+„%1“ wurde abgewiesen. Der andere Computer hat mehr als %2 Dokumente in einer Minute gesendet.
+Die andere Person teilt ihre Drucker nicht mehr. Der Drucker wurde entfernt.
+Die andere Person hat das Angebot ihrer Drucker zurückgezogen.
+Der andere Computer hat den Drucker „%1“ hinzugefügt. Darauf gedruckte Dokumente kommen hierher.
+Die andere Person hat den Drucker nicht hinzugefügt.
+Der andere Computer kann keine Drucker hinzufügen.
+Der andere Computer ist schon mit einem Drucker beschäftigt.
+Der andere Computer konnte den Drucker nicht hinzufügen.
+Der andere Computer hat den Drucker entfernt.
+Dieser Computer kann keinen Drucker hinzufügen.
+Drucker „%1“ hinzugefügt. Was Programme hier darauf drucken, geht an die andere Person.
+Drucker entfernt.
+Ihre Drucker werden nicht mehr geteilt.
+Ohne Nachfrage auf meinem Standarddrucker drucken
+Dokumente vom anderen Computer werden sofort gedruckt, statt in einer Vorschau zu öffnen. Nur für Personen, denen Sie vertrauen.
+Drucker entfernen
+Die andere Person bietet ihre Drucker an.
+Drucker wird hinzugefügt…
+Programme hier können auf „%1“ drucken. Jedes Dokument geht an die andere Person.
+Meine Drucker anbieten…
+Angebot zurückziehen
+Druckerfreigabe beenden
+Der andere Computer kann auf Ihren Druckern drucken, sobald Sie sie anbieten.
+Warten, bis die andere Person den Drucker hinzufügt…
+Der andere Computer druckt auf „%1“. Dokumente werden hier auf Ihrem Standarddrucker gedruckt.
+Der andere Computer druckt auf „%1“. Dokumente öffnen sich hier in einer Druckvorschau.
+Ihre Drucker teilen
+Den anderen Computer auf den Druckern dieses Computers drucken lassen?
+Dort wird ein Drucker namens „FluxDesk – %1“ hinzugefügt. Jedes Dokument öffnet sich hier in einer Druckvorschau, bevor etwas gedruckt wird, außer Sie schalten das Drucken ohne Nachfrage ein. Sie können jederzeit aufhören, und der Drucker verschwindet am Ende der Sitzung.
+Drucker hinzufügen
+Die andere Person bietet ihre Drucker an. Einen Drucker namens „FluxDesk – %1“ auf diesem Computer hinzufügen?
+Programme hier können darauf drucken, bis die Sitzung endet oder eine der beiden Seiten aufhört. Jedes Dokument geht als PDF an die andere Person.
+Die andere Person bietet ihre Drucker an. Antworten Sie in den Sitzungswerkzeugen.
+„%1“ wurde übersprungen, während andere Dokumente auf die offene Vorschau gewartet haben.
+„%1“ öffnet sich, sobald die offene Vorschau geschlossen ist.
+„%1“ kann nicht angezeigt werden. FluxDesk druckt unverschlüsselte PDFs bis 12 Seiten und 20 MiB.
+„%1“ auf %2 gedruckt.
+„%1“ ist bereit. Wählen Sie in der Vorschau einen Drucker.
+Computer
+%1 ist in den Einstellungen beschädigt und wird daher nicht verwendet.
+Der Schutz von %1 konnte nicht aufgehoben werden, daher wird es nicht verwendet: %2
+%1 hat eine unerwartete Größe und wird daher nicht verwendet.
+%1 konnte zum Speichern nicht geschützt werden: %2
+%1 konnte nicht in %2 gespeichert werden: Einstellungsfehler %3.
+%1 unter %2 ist keine private 32-Byte-Datei dieses Benutzers (Modus %3, Eigentümer %4, %5 Byte) und wird daher nicht verwendet.
+%1 unter %2 konnte nicht geöffnet werden: %3
+%1 konnte unter %2 nicht erstellt werden: %3
+%1 konnte nicht in %2 geschrieben werden: %3
+Warten auf Bestätigung...
+Warten auf die Bestätigung des Hosts...
+Virtueller Bildschirm wird erstellt...
+Keine weiteren virtuellen Bildschirme
+Dieser Computer konnte keinen virtuellen Bildschirm erstellen.
+Mit der aktuellen Bildschirmanordnung kann der Desktop nicht erweitert werden.
+Der Host hat keinen virtuellen Bildschirm genehmigt.
+Warten Sie ein paar Sekunden, bevor Sie einen weiteren Bildschirm anfordern.
+Der Host konnte keinen virtuellen Bildschirm erstellen. Sehen Sie sich die Meldung auf dem Host an.
+In Sitzung eingeben…
+Eingegeben werden kann nur eine Zeile mit bis zu 1.024 Zeichen ohne Steuerzeichen.
+Gibt das Geheimnis dort ein, wo in einer Sitzung mit erlaubter Steuerung und Texteingabe der Cursor steht. Die Zwischenablage wird nicht verwendet.
+Keine offene Sitzung nimmt eingegebenen Text an. Nötig sind Steuerung und auf der anderen Seite ein Computer mit Windows, macOS oder Linux mit X11.
+In Sitzung eingeben
+Sitzung
+Das Geheimnis in %1 eingeben? Setzen Sie dort zuerst den Cursor in das Feld. Der Arbeitsbereich vermerkt, dass Sie es eingegeben haben, ohne das Geheimnis.
+Die Sitzung wurde beendet oder nimmt keinen eingegebenen Text mehr an. Es wurde nichts eingegeben.
+In %1 eingegeben. Checken Sie die Anmeldedaten wieder ein, wenn Sie fertig sind.
+Sitzungssteuerung (%1)
+Schaltfläche ausblenden
+Steuerung mit %1 wiederherstellen
+Video-Engine: %1
+Auf Standard zurücksetzen
+Bild- und Verbindungseinstellungen zurücksetzen
+Nach einer neuen Version von %1 suchen und sie installieren
+Änderungen werden automatisch gespeichert.
+Thema
+Allgemein
+Bild
+Verbindung
+Zugriff
+Barrierefreiheit
+System
+Hell, dunkel oder wie Ihr System.
+Wie das System
+%1 öffnet sich in der gewählten Sprache neu.
+Die Sprache ändert sich beim nächsten Öffnen von %1.
+Bei der Anmeldung öffnen
+%1 wartet im Hintergrund, damit sich Ihre Computer nach einem Neustart verbinden können.
+Die Starteinstellungen Ihres Systems haben %1 ausgeschaltet. Schalten Sie es zuerst dort ein.
+Dies konnte nicht geändert werden. Prüfen Sie die Starteinstellungen Ihres Systems.
+Fenster öffnen auf
+Der Bildschirm, auf dem andere Computer erscheinen.
+Die App, die Einladungslinks öffnet, konnte nicht geändert werden.
+Einladungslinks hier öffnen
+Links, die mit flux:// beginnen, öffnen sich ausgefüllt in %1. „Verbinden“ wählen Sie weiterhin selbst.
+Info und Hilfe
+Beenden
+Was ist am wichtigsten?
+Spiele und Video
+Designarbeit und kleine Details in Bewegung
+Jede Farbe exakt, für schnelle Netzwerke
+Scharfer Text und Alltagsnutzung. Empfohlen
+Verfügbar in %1 Full
+Nativ
+Ein kleineres Bild braucht weniger Daten. Der Bildschirm selbst bleibt gleich.
+Mehr wirkt flüssiger. Weniger braucht weniger Daten.
+ Mbps
+Kein Limit
+Tempolimit verringern
+Tempolimit erhöhen
+So viel darf ein Bild höchstens verbrauchen. Darunter passt es sich selbst an.
+Funktioniert aus jedem Netzwerk. Ausschalten, um nur im selben Netzwerk zu verbinden.
+Alles ist Ende-zu-Ende verschlüsselt. Ein Verbindungsdienst hilft Computern, einander zu finden, und kann IP-Adressen, Zeitpunkte und Datenmenge sehen.
+Beide Computer müssen im selben Netzwerk sein. %1 nutzt keinen Verbindungsdienst.
+Jetzt prüfen
+Ist meine Verbindung bereit?
+Findet heraus, ob andere Computer diesen erreichen können, und wenn nicht, was im Weg steht.
+Innerhalb von 1 Minute
+Innerhalb von 2 Minuten
+Innerhalb von 5 Minuten
+Nach einer unterbrochenen Verbindung
+Wen Sie hereingelassen haben, kann ohne neuen Code zurückkommen. Niemals, nachdem Sie die Sitzung beendet haben.
+Computer, die sich jederzeit verbinden können
+Erlaubte Geräte
+SSH für diese Computer
+Wer Maus und Tastatur benutzen darf, kann auch den SSH-Server hier erreichen. Dieser verlangt weiterhin ein Konto.
+Diesen Computer für sie wach halten
+Im Ruhezustand ist er nicht erreichbar. Nur bei Netzbetrieb. Der Bildschirm kann sich trotzdem ausschalten.
+Einrichten…
+Nach einem Neustart hereinlassen, auch bevor sich jemand anmeldet.
+Assistenten wie Claude Code oder Codex erlauben, %1 über MCP zu bedienen.
+Textgröße
+Normal
+Groß
+Größer
+Am größten
+Macht Text und Schaltflächen überall in %1 größer.
+Stärkerer Kontrast
+Dunklerer Text und klare Ränder um alles.
+Tastenkürzel anzeigen
+Tastatur
+Tab wechselt, die Leertaste wählt und Esc schließt. Jede Aktion geht ohne Maus.
+VoiceOver liest hier jede Schaltfläche, jedes Feld und jede Meldung vor.
+Sprachausgabe, NVDA und andere Screenreader lesen hier jede Schaltfläche, jedes Feld und jede Meldung vor.
+Orca liest hier jede Schaltfläche, jedes Feld und jede Meldung vor.
+Die Bild- und Verbindungseinstellungen stehen wieder auf Standard.
+Für flüssiges Video und Spiele. Wechselt zu „Ausgewogen“, wenn Ihr Computer es braucht.
+Hält kleine Details in Bewegung klar. Wechselt auf nicht unterstützten Computern zu „Ausgewogen“.
+Hält Farben exakt. Bewegte Bilder können viele Daten verbrauchen.
+Hält Text scharf und spart Daten, indem nur die geänderten Teile des Bildschirms gesendet werden.
+Ihr Arbeitsbereich hat das ausgeschaltet.
+Noch keine. Jede Verbindung fragt zuerst. Um einen eigenen Computer jederzeit hereinzulassen, wählen Sie bei seiner Verbindung „Diesen Computer immer einlassen“.
+Darf diesen Computer verwenden
+Darf nur zusehen
+selbes Netzwerk
+jedes Netzwerk
+Ändern
+Zugriff für %1 ändern
+Ein anderer Betrachter
+Erneut nach Bildschirmen und Netzwerken suchen
+Wählen Sie, was die andere Person bekommt. Sie entscheiden weiterhin, wer hereinkommt.
+Maus und Tastatur
+Ton dieses Computers
+Dateien in beide Richtungen kopieren
+Mikrofonberechtigungen
+Weitere Berechtigungen
+Spiele hier sehen die Gamepads des Betrachters. Geht auch ohne Tastatur- und Mausberechtigung.
+Der Betrachter kann die Bildschirme hier abdunkeln und diese Tastatur und Maus sperren. Benötigt die Tastatur- und Mausberechtigung.
+Unter Linux nicht verfügbar. Die X11-Freigabe würde auch dem Betrachter den dunklen Bildschirm zeigen.
+USB-Geräte · hier nicht verfügbar
+Der Betrachter kann Sicherheitsschlüssel, Smartcard-Leser, Scanner und andere USB-Geräte verleihen. Sie bestätigen jedes einzeln.
+Benötigt einen Linux- oder Windows-Computer mit USB/IP-Client.
+Chat, Zwischenablage, Dateien, Whiteboard, Aufzeichnung, Limits und Wasserzeichen
+Chat, Aufzeichnung, Zeitlimits und mehr
+Sie kann jeden Bildschirm verwenden, auch einen, den Sie nicht teilen.
+Sie sieht nur die Bildschirme, die Sie auswählen.
+Bildschirme
+Bearbeiten
+Bildeinstellungen bearbeiten
+Wie sie sich verbindet
+Interneteinstellungen
+Einen reinen Ansehen-Besuch vorab genehmigen
+Der Betrachter muss einen Authenticator verwenden. Keine Fernsteuerung, keine Werkzeuge. Bis zu 15 Minuten.
+Code kopieren
+Code kopiert
+Prüfcode
+Öffnen Sie %1 auf dem anderen Computer.
+Geben Sie diesen Code unter „Mit einem Computer verbinden“ ein.
+Kommen Sie hierher zurück und wählen Sie „Erlauben“.
+Ihre private Einladung
+Einladung anzeigen
+Einladung ausblenden
+Nicht am selben Ort? Senden Sie stattdessen einen Link.
+Die Gegenseite darf
+Sie verwendet Maus und Tastatur und alles, was Sie sonst noch teilen.
+Diesen Computer immer einlassen
+Vor der nächsten Verbindung fragen
+Seinen gespeicherten Zugriff entfernen. Beim nächsten Mal entscheiden Sie neu.
+Auf „Nur zusehen“ umstellen
+Bildschirm wiederherstellen
+Die Auflösung wiederherstellen, die Ihre Bildschirme hatten, bevor der Betrachter sie geändert hat.
+Chat und Werkzeuge
+Sie sieht den Bildschirm weiter, ohne Maus und Tastatur, bis sie geht.
+Mikrofonzugriff entziehen
+Ihr Code
+Übergeordneten Ordner öffnen
+Ihren Benutzerordner dort öffnen
+Name
+Größe
+Geändert
+Berechtigungen
+Eigentümer
+Herunterladen
+Die Auswahl in Ihren Downloads-Ordner oder den zuletzt gewählten kopieren
+Hochladen…
+Dateien in diesen Ordner kopieren. Sie können sie auch hierher ziehen.
+Neuer Ordner
+Hier einen Ordner erstellen
+Verborgene Dateien
+Filter
+Dateien filtern
+Kopieren beenden
+Im Ordner anzeigen
+Ordner mit den heruntergeladenen Dateien öffnen
+Dateien hochladen
+%1: %2 · %3 von %4
+Hochladen
+Herunterladen
+Wird geöffnet…
+1 Datei hochgeladen, %2.
+%1 Dateien hochgeladen, %2.
+1 Datei heruntergeladen, %2.
+%1 Dateien heruntergeladen, %2.
+ %1 ausgelassen.
+Einige Objekte wurden ausgelassen
+Nicht kopierte Objekte: %1.
+Keine Datei hier passt zu „%1“.
+Dieser Ordner ist leer.\nZiehen Sie Dateien hierher, um sie hochzuladen.
+Hier sind nur verborgene Dateien.
+1 Objekt
+%1 Objekte
+ · %1 nicht angezeigt
+Wählen Sie zuerst aus, was heruntergeladen werden soll.
+Herunterladen nach
+Wird heruntergeladen…
+Wird hochgeladen…
+%1 löschen?
+Diese %1 Objekte löschen?
+ Alles in den Ordnern wird mit gelöscht.
+Der andere Computer hat dafür keinen Papierkorb, daher lässt sich das nicht rückgängig machen.
+Wird gelöscht…
+Umbenennen
+Neuer Name
+Ein Name darf keinen Schrägstrich enthalten.
+Wird umbenannt…
+Ordner wird erstellt…
+Berechtigungen als Ziffern, etwa 644 für eine Datei oder 755 für einen Ordner oder ein Programm
+Geben Sie drei oder vier Ziffern von 0 bis 7 ein.
+Berechtigungen werden geändert…
+Öffnen
+Herunterladen nach…
+Pfad kopieren
+Berechtigungen…
+Löschen…
+Neuer Ordner…
+Match %1
+Geben Sie den Namen oder die Adresse des Computers ein.
+Geben Sie einen Port von 1 bis 65535 ein.
+Geben Sie den Namen Ihres Kontos dort ein.
+Geben Sie jeden Computer auf dem Weg als benutzer@host oder benutzer@host:port ein.
+Ihre OpenSSH-Konfiguration erreicht diesen Computer über einen ProxyCommand, den FluxDesk nicht ausführt. Wählen Sie „Bearbeiten“, um ihn hier zu speichern, und geben Sie die Computer auf dem Weg unter „Über“ ein.
+Geben Sie jede Variable als NAME=value ein.
+Verbinden Sie sich einmal mit Tastatur und Maus mit dem Desktop von %1. Danach funktioniert SSH von selbst.
+Bitten Sie um eine neue Einladung, um diese Computer erneut zu koppeln.
+%1 ist nur im eigenen Netzwerk erreichbar. Verbinden Sie sich mit diesem Netzwerk.
+Dieser Computer ist nicht mehr gespeichert. Bitten Sie um eine neue Einladung.
+Ihre OpenSSH-Konfiguration erreicht %1 auf dem Weg über einen ProxyCommand oder im Kreis, was FluxDesk nicht nachvollziehen kann.
+Ihr Arbeitsbereich erlaubt auf diesem Computer nur eigene Verbindungen.
+Port %1
+SOCKS-Proxy: %1 hier
+%1 dort  →  %2 hier
+%1 hier  →  %2 dort
+Prüfen Sie diese Adresse.
+Die Option -%1 ist unbekannt.
+Die Option -%1 benötigt einen Wert.
+Prüfen Sie den Tunnel %1.
+Die Option -%1 wird hier nicht unterstützt. Speichern Sie eine Verbindung, um ihre Einstellungen zu ändern.
+Geben Sie an, wer und wo, etwa ssh me@example.org.
+Kein gespeicherter Computer hat diese ID.
+Schlüssel erstellen
+Mit einem Schlüssel melden Sie sich ohne Passwort an. Die private Hälfte bleibt auf diesem Computer. Nur die öffentliche Hälfte geht an Server.
+Empfohlen
+Datei
+Passphrase
+Wiederholen
+Kommentar
+Erstellen
+Geben Sie an, wo der Schlüssel gespeichert werden soll.
+Die beiden Passphrasen unterscheiden sich.
+Neue SSH-Verbindung
+SSH-Verbindung bearbeiten
+FluxDesk verwendet diese Einstellungen aus Ihrer OpenSSH-Konfiguration nicht: %1.
+Geben Sie stattdessen die Computer auf dem Weg unter „Über“ ein.
+server.example.org oder 192.168.1.20
+Ihr Benutzername dort
+Übliche Schlüssel und der Schlüsselagent
+Schlüsseldateien
+Auswählen…
+Neuer Schlüssel…
+Private Schlüssel wählen
+Weitere Einstellungen
+Gruppe
+Über
+me@gateway.example.org, next:2222
+Befehl
+Läuft statt einer Shell
+Variablen
+NAME=value OTHER=value
+Tunnel
+L 8080:intranet:80\nR 9000:127.0.0.1:3000\nD 1080
+Nur diese Schlüsseldateien
+Für Server, die die Verbindung nach zu vielen Schlüsseln beenden.
+Schlüsselagent verwenden
+ssh-agent, 1Password, Pageant und andere.
+Meinen Schlüsselagenten verleihen
+Dessen Administrator kann sich dann als Sie anderswo anmelden, solange Sie verbunden sind. Nur für Server, denen Sie vertrauen.
+X11-Fenster hier anzeigen
+Benötigt einen X-Server auf diesem Computer, etwa XQuartz oder VcXsrv. Der Server kann dann alles darauf sehen und steuern. Nur für Server, denen Sie vertrauen.
+Komprimieren
+Hilft nur bei langsamen Verbindungen.
+Prüfen Sie den Tunnel „%1“. Beginnen Sie mit L, R oder D, wie in L 8080:intranet:80.
+Unter %1 gibt es keine Schlüsseldatei.
+Diese Verbindung konnte nicht gespeichert werden.
+Diese Verbindung kann nicht geöffnet werden.
+SSH · %1
+Terminal
+Ein weiteres Terminal in dieser Verbindung öffnen
+Die Dateien dort durchsehen und kopieren
+Dienste über diese Verbindung erreichen
+Suchen, Schrift, Tasten und Details
+Einstellungen ändern…
+Erneut verbinden
+In diesem Terminal suchen
+Suchen
+Vorheriger
+Zu älterer Ausgabe
+Nächster
+Zu neuerer Ausgabe
+Neues Terminal
+Terminal schließen
+Nächstes Terminal
+Vorheriges Terminal
+Suchen…
+Ausgabe speichern…
+Ausgabe speichern
+Text (*.txt)
+Terminal zurücksetzen
+Wenn es hängt oder seltsame Zeichen zeigt. Das Programm dort läuft weiter.
+Größerer Text
+Kleinerer Text
+Schriftart
+Option als Meta-Taste verwenden
+Programme dürfen in meine Zwischenablage kopieren
+Für Programme dort, die selbst kopieren, etwa tmux und vim. Lesen können sie sie nie.
+Ab jetzt mit einem Schlüssel anmelden…
+Für andere SSH-Programme kopieren
+Kopiert. Fügen Sie es in %1 ein. Danach erreichen ssh, scp, rsync, git und Editoren auf diesem Computer den Server unter diesem Namen.
+Diese Verbindung speichern…
+Gespeichert. Sie finden sie im Hauptfenster unter SSH.
+Verbindungsdetails…
+Kein älterer Treffer.
+Kein neuerer Treffer.
+Kein Treffer.
+Er antwortet wieder.
+%1 antwortet gerade nicht. Was Sie tippen, kommt an, sobald er antwortet. Erneutes Verbinden öffnet neue Shells.
+Der Server meldet: %1
+Die Shell wurde beendet.
+Das Programm wurde mit Signal %1 beendet.
+Das Programm wurde mit Code %1 beendet.
+Das Programm wurde beendet.
+%1 · über FluxDesk
+Wird vorbereitet…
+Diese Verbindung kann nicht geöffnet werden
+Prüfen Sie ihre Einstellungen.
+Nicht verbunden
+Dieses Terminal wurde beendet. Öffnen Sie ein neues.
+Das Passwort konnte nicht gespeichert werden.
+Schlüsselaustausch: %1\nVerschlüsselung: %2\nSchlüssel des Computers: %3
+Aus Ihrer OpenSSH-Konfiguration nicht verwendet: %1.
+%1 Neuer Versuch. Terminals öffnen sich als neue Shells.
+Jetzt versuchen
+Der Schlüssel des Computers hat sich geändert
+Ist das der richtige Computer?
+Der Schlüssel von %1 ist nicht der gespeicherte.
+Sie haben sich von hier noch nie per SSH mit %1 verbunden.
+Jemand könnte sich als dieser Computer ausgeben, um Ihr Passwort und alles, was Sie tun, mitzulesen. Fahren Sie nur fort, wenn Sie wissen, warum er sich geändert hat, etwa durch eine Neuinstallation. Bisher wurde nichts gesendet.\n\nNeuer Schlüssel: %1\nGespeichert: %2\nIn %3
+Vergleichen Sie den Schlüssel mit dem, den sein Administrator nennt, oder fahren Sie fort, wenn Sie ihn gerade erst eingerichtet haben.
+Für diesen Computer sind andere Schlüssel gespeichert (%1), aber er hat keinen davon gezeigt.
+Nur dieses Mal
+Schlüssel ersetzen
+Vertrauen
+%1 auf %2
+Schlüssel entsperren
+Als %1 anmelden
+Diese Passphrase war nicht richtig.
+Das wurde nicht akzeptiert. Versuchen Sie es erneut.
+Der Server akzeptiert den Schlüssel %1. Geben Sie seine Passphrase ein. Sie verlässt diesen Computer nicht.
+Auf diesem Computer merken
+Gespeichert in %1.
+Entsperren
+Ohne diesen Schlüssel
+Schon vorhanden
+%1 ist schon vorhanden.
+Ersetzen oder beide behalten?
+Beide behalten
+Ersetzen
+Überspringen
+Für den Rest ebenso
+Mit einem Schlüssel anmelden
+FluxDesk fügt die öffentliche Hälfte Ihres Schlüssels Ihrem Konto auf %1 hinzu. Danach können Sie sich ohne Passwort anmelden.
+Neuen Schlüssel erstellen…
+Schlüssel hinzufügen
+Schlüssel wird hinzugefügt…
+Der Schlüssel konnte nicht hinzugefügt werden. %1
+Dieser Schlüssel war dort bereits erlaubt.
+Der Schlüssel wurde hinzugefügt.
+ Die nächste Anmeldung verwendet ihn.
+ Um ihn ab jetzt zu verwenden, speichern Sie diese Verbindung mit der Schlüsseldatei %1.
+Computer: %1
+%1, über FluxDesk
+Konto: %1
+Über: %1
+Schlüssel des Computers: %1
+Schlüsselaustausch: %1
+Verschlüsselung: %1
+Aus Ihrer OpenSSH-Konfiguration nicht verwendet: %1
+Nachricht vom Server:
+Verbindungsdetails
+Passwort vergessen
+Das Passwort wurde vergessen.
+An %1 schreiben?
+%1 im Browser öffnen?
+Link öffnen
+Dateien werden noch kopiert.
+Seine Tunnel werden mit geschlossen.
+%1 Terminals sind offen.
+Diese Verbindung schließen
+%1 Verbindung schließen?
+Dienste im anderen Netzwerk von hier aus erreichen oder den Server einen Ihrer Dienste erreichen lassen.
+Tunnel
+Status
+Hinzufügen…
+Tunnel schließen
+Im Browser öffnen
+Warten auf die Verbindung
+Offen · %1 in Benutzung
+Tunnel hinzufügen
+Art
+Einen Dienst dort von diesem Computer aus erreichen
+Den Server einen Dienst hier erreichen lassen
+SOCKS-Proxy: von dort aus surfen
+Beliebiger freier Port
+Auch für andere Computer in diesem Netzwerk
+Ohne dies können nur Programme auf diesem Computer ihn nutzen.
+Auf Port lauschen
+Führt zu
+Dessen Port
+Auch für andere Computer in jenem Netzwerk
+Stellen Sie in einem Programm den SOCKS5-Proxy 127.0.0.1 mit diesem Port ein. Seine Verbindungen beginnen dann beim Server.
+Der Port öffnet sich auf dem Server. Verbindungen dorthin kommen an der Adresse an, die Sie hier eingeben.
+127.0.0.1 meint den Server selbst. Jeder andere Computer, den er erreicht, geht auch.
+Tunnel öffnen
+Geben Sie einen Namen oder eine Adresse ein, ohne URL.
+Ausschalten
+Die Einrichtung ist fehlgeschlagen. Verwenden Sie den vollständigen FluxDesk-Ordner und bestätigen Sie die Windows-Abfrage als Administrator.
+Ausschalten fehlgeschlagen. Bestätigen Sie die Windows-Abfrage als Administrator.
+Der Zugriff vor der Anmeldung ist an. %1 kann diesen PC nach einem Neustart, am Anmeldebildschirm und bei gesperrtem PC erreichen. Windows verlangt dort weiterhin ein Passwort.
+Ihr erlaubtes Gerät
+Alle %1 erlaubten Geräte
+Der Zugriff vor der Anmeldung verwendet eine andere Version von FluxDesk. Aktualisieren Sie ihn, damit er zu dieser passt.
+Ein von Ihnen erlaubtes Gerät gehört noch nicht zum Zugriff vor der Anmeldung. Aktualisieren Sie ihn, um alle erlaubten Geräte aufzunehmen.
+Zugriff vor der Anmeldung aktualisieren
+Ein anderes Konto oder eine andere Edition von FluxDesk auf diesem PC ist für den Zugriff vor der Anmeldung eingerichtet. Es kann nur eines sein.
+Stattdessen dieses Konto verwenden
+Der Datenschutzmodus ist eingerichtet. 
+Um diesen PC zu erreichen, bevor sich jemand anmeldet, erlauben Sie zuerst ein Gerät. Verbinden Sie sich einmal von dort und haken Sie „Immer erlauben“ an.
+Zugriff vor der Anmeldung einrichten
+Erlaubte Geräte können diesen PC auch nach einem Neustart, am Anmeldebildschirm und bei gesperrtem PC erreichen. Sie sehen jeden Bildschirm. Windows fragt einmal nach einem Administrator.
+Wird ausgeführt. Windows fragt vielleicht nach einem Administrator.
+Nichts geändert. Die Windows-Abfrage wurde abgebrochen.
+Die Einrichtung ist fehlgeschlagen. Verwenden Sie die App aus ihrem Ordner, nicht aus dem Disk-Image, und geben Sie das Passwort eines Administrators ein.
+Ausschalten fehlgeschlagen. Geben Sie das Passwort eines Administrators ein.
+Der Zugriff am Anmeldefenster ist an. %1 kann diesen Mac erreichen, während das Anmeldefenster angezeigt wird, zum Beispiel nach dem Abmelden. macOS verlangt dort weiterhin ein Passwort.
+Der Zugriff am Anmeldefenster verwendet eine andere Version von %1. Aktualisieren Sie ihn, damit er zu dieser passt.
+Ein von Ihnen erlaubtes Gerät gehört noch nicht zum Zugriff am Anmeldefenster. Aktualisieren Sie ihn, um alle erlaubten Geräte aufzunehmen.
+Zugriff am Anmeldefenster aktualisieren
+Ein anderes Konto oder eine andere Edition von %1 auf diesem Mac ist für den Zugriff am Anmeldefenster eingerichtet. Es kann nur eines sein.
+Um diesen Mac am Anmeldefenster zu erreichen, erlauben Sie zuerst ein Gerät. Verbinden Sie sich einmal von dort und haken Sie „Immer erlauben“ an.
+Zugriff am Anmeldefenster einrichten
+Erlaubte Geräte können diesen Mac auch erreichen, während das Anmeldefenster angezeigt wird, zum Beispiel nach dem Abmelden oder nach einem Neustart ohne FileVault. Sie sehen jeden Bildschirm. macOS fragt einmal nach einem Administrator.
+Wird ausgeführt. macOS fragt vielleicht nach einem Administrator.
+Nichts geändert. Die Administratorabfrage wurde abgebrochen.
+%1 bei meiner Anmeldung öffnen
+An, sofern Sie es nicht ausschalten. %1 öffnet sich im Hintergrund in Ihrem angemeldeten Konto, damit sich erlaubte Geräte nach einem Neustart wieder verbinden können.
+Das Beenden der App stoppt gespeicherte Verbindungen.
+Der Autostart konnte nicht geändert werden. Prüfen Sie die Start- oder Anmeldeobjekte Ihres Computers.
+Schalten Sie %1 in den Systemeinstellungen unter „Allgemein“, „Anmeldeobjekte“ ein.
+Schalten Sie %1 in den Windows-Einstellungen unter „Apps“, „Autostart“ ein.
+Ctrl+Alt+Del bei Tastatursteuerung erlauben
+Virtuelle Bildschirme öffnen sich auf diesem PC, ohne nach einem Administrator zu fragen.
+Zum Hinzufügen eines virtuellen Bildschirms ist auf diesem PC ein Administrator nötig. Bestätigen Sie jetzt, um virtuelle Bildschirme zu nutzen, wenn niemand hier ist.
+Jedes Mal nach einem Administrator fragen
+Virtuelle Bildschirme einrichten
+Virtuelle Bildschirme wurden nicht eingerichtet. Bestätigen Sie die Windows-Abfrage als Administrator.
+Die Einrichtung der virtuellen Bildschirme konnte nicht geändert werden.
+Windows-Remotedesktop ist auf diesem PC aktiviert. Er ist ein weiterer Weg, sich aus der Ferne anzumelden.
+Windows-Remotedesktop ist ein weiterer Weg, sich aus der Ferne anzumelden, falls Ihre Windows-Edition ihn unterstützt.
+PC-Name · %1
+Speichern Sie am anderen Computer diesen Namen unter „Computer“ und wählen Sie die Windows-Anmeldung. Nutzen Sie ein vertrauenswürdiges Netzwerk oder VPN.
+Windows-Remotedesktop-Einstellungen öffnen
+Öffnen Sie Windows-Einstellungen → System → Remotedesktop.
+Nur ein angemeldetes Konto kann freigegeben werden. 
+Der FileVault-Entsperrbildschirm nach einem Neustart ist nicht erreichbar. Die Bildschirmfreigabe in den Systemeinstellungen, zusammen mit „Computer“ → „VNC öffnen“ am anderen Computer, ist ein weiterer Weg zum Anmeldefenster. Nutzen Sie ein vertrauenswürdiges Netzwerk oder VPN.
+Nur eine angemeldete Sitzung kann freigegeben werden. Der Anmeldebildschirm ist nicht erreichbar. Nutzen Sie dafür die Fernanmeldung Ihrer Desktop-Umgebung über ein vertrauenswürdiges Netzwerk oder VPN.
+Verwenden Sie die Einstellungen für Startprogramme Ihres Desktops, um das Flatpak bei der Anmeldung zu starten.
+Wird an Tagen gesendet, an denen Sie %1 nutzen, und einmal im Monat: Version und Edition, Ihr System mit Version und der Prozessortyp.
+Niemals Namen, Geräte-IDs oder etwas über Ihre Sitzungen.
+Anonyme Nutzungsstatistik teilen?
+So sehen die %1-Entwickler, wie viele Menschen die App nutzen.
+Wird an Tagen gesendet, an denen Sie die App nutzen, und einmal im Monat: Version und Edition von %1, Ihr System mit Version und der Prozessortyp.
+Nie gesendet: Namen, Geräte-IDs oder etwas über Ihre Sitzungen. Ihr Land wird aus Ihrer IP-Adresse ergänzt. Die Adresse selbst wird nicht gespeichert oder weitergegeben.
+Sie können dies in den Einstellungen ändern.
+Statistik teilen
+Nein danke
+Prüfen Sie die Adresse des verwalteten HTTPS-Arbeitsbereichs mit Ihrem Administrator.
+Geben Sie den Ursprung eines HTTPS-Servers und einen gültigen Arbeitsbereichsschlüssel ein.
+Gerätezertifikate erfordern HTTPS.
+Das Gerätezertifikat kann nicht gelesen werden. Prüfen Sie Datei, Passwort und TLS-Backend.
+Ungültige Anmeldeantwort.
+Die Anmeldung wurde unterbrochen.
+Die Verzeichnisanmeldung ist auf diesem Server nicht verfügbar.
+Arbeitsbereich nicht verfügbar. Prüfen Sie Adresse, Zertifikat und Verbindung.
+Melden Sie sich beim Arbeitsbereich an.
+Ungültiges Verzeichnis des Arbeitsbereichs.
+Steuerung
+Ton
+Mikrofon
+Zwischenablage
+Dateien und Drucken
+Whiteboard
+Aufzeichnung
+Kamera
+Wählen Sie unter „Arbeitsbereiche“ einen Empfänger im Team.
+Ihr Team verlangt eine lokale Verbindung. Wählen Sie unter „Freigeben“ ein lokales Netzwerk.
+Entfernen Sie Berechtigungen außerhalb der Zugriffsrichtlinie dieses Empfängers.
+Zu viele Bildschirme für die Teamrichtlinie.
+Team-Einladung fehlgeschlagen.
+Der Arbeitsbereich hat den Genehmigungsmodus nicht bestätigt.
+Dieser Computer erlaubt dieser Person keinen unbeaufsichtigten Support.
+Unbeaufsichtigter Support
+%1 ist über %2 verbunden und kann diesen Computer sehen und steuern.
+%1 ist über %2 verbunden und kann diesen Computer sehen.
+Unbeaufsichtigten Support ausschalten
+Beendet diesen Besuch und lehnt neue ab, bis Sie sie unter „Teams“, „Unbeaufsichtigt“ wieder erlauben.
+Beenden
+Unbeaufsichtigten Support beenden
+Ungültige Antwort des Arbeitsbereichs.
+Melden Sie sich zuerst beim Arbeitsbereich an.
+Benennen Sie diesen Computer und wählen Sie mindestens eine Gruppe.
+Die Liste konnte auf diesem Computer nicht gespeichert werden.
+Der unbeaufsichtigte Support wurde auf diesem Computer ausgeschaltet.
+Dieser Computer erlaubt diesen Besuch nicht mehr.
+Auf diesem Computer beendet.
+Wayland bittet jemanden, den Bildschirm auszuwählen.
+Es kann kein Bildschirm freigegeben werden.
+Das Team verlangt ein lokales Netzwerk.
+Berechtigung fehlt.
+Unbeaufsichtigter Support für %1 wurde abgelehnt. %2
+%1 möchte sich über %2 verbinden. Dieser Computer prüft vor der Freigabe, wer den Besuch beansprucht.
+Unbeaufsichtigt
+Richtlinie des Arbeitsbereichs
+Unbeaufsichtigten Support auf Computern erlauben, deren Nutzer ihn einschalten
+Authenticator-Code verlangen
+Richtlinie speichern
+Richtlinie speichern und laufende unbeaufsichtigte Besuche beenden?
+Unbeaufsichtigten Support durch meinen Arbeitsbereich erlauben
+Name im Arbeitsbereich
+Gruppen, die sich verbinden dürfen
+Eine weitere Gruppe, genau wie benannt
+Nur diese Personen
+Nur diese Personen (optional)
+Steuerung mit Tastatur und Maus erlauben
+Die Teamrichtlinie erlaubt nur Ansehen.
+Solange FluxDesk hier geöffnet und angemeldet ist, können sich die gewählten Personen ohne Nachfrage verbinden. Namentlich genannte Personen müssen auch in einer gewählten Gruppe sein. Ein Hinweis nennt, wer verbunden ist, und kann den Besuch beenden. Ausschalten beendet einen laufenden Besuch sofort.
+Speichern
+Benennen Sie diesen Computer und wählen Sie bis zu 32 Gruppen mit gültigen Namen.
+Unbeaufsichtigter Support benötigt X11. Die Bildschirmauswahl von Wayland fragt jedes Mal jemanden.
+Wird gespeichert…
+An. Der Arbeitsbereich führt diesen Computer auf, solange FluxDesk geöffnet und angemeldet ist.
+Aus. Ein laufender Besuch wurde beendet.
+Auf diesem Computer aus. %1
+Computer, die Sie unterstützen können
+Person
+Die Person dort sieht einen Hinweis mit Ihrem Namen und kann den Besuch beenden.
+Um Tastatur und Maus bitten
+Wählen Sie zuerst einen Computer.
+Identität bestätigen
+Geben Sie einen neuen Authenticator-Code des Arbeitsbereichs ein.
+Melden Sie sich erneut beim Arbeitsbereich an.
+Der Computer hat abgelehnt. Vielleicht wird er gerade benutzt, oder die Person dort hat es Ihnen nicht erlaubt.
+Der Computer hat nicht geantwortet. Versuchen Sie es später erneut.
+Mehrere Zeilen einfügen
+%1 Zeilen einfügen? Das Programm dort führt vielleicht jede Zeile aus, sobald sie ankommt.
+Verlauf löschen
+Touch-Tasten
+Bildschirmtastatur
+%1, bleibt bis zur nächsten Taste gedrückt
+Pfeil nach links
+Pfeil nach oben
+Pfeil nach unten
+Pfeil nach rechts
+Weitere Tasten wie F1 und Entf
+Bild auf
+Bild ab
+Druck
+Ctrl+Alt+Del senden
+Opt
+Touchpad
+Direkt
+Berührung bewegt den Zeiger. Zu direkter Berührung wechseln
+Berührung wirkt dort, wo Sie berühren. Zum Touchpad wechseln
+Zeitüberschreitung bei der Übertragung.
+Wählen Sie eine lesbare, normale Datei bis 1 GiB mit einem auf allen Systemen gültigen Namen.
+Es kann kein privater temporärer Ordner erstellt werden.
+Wählen Sie eine normale Datei als Ziel.
+Das Ziel kann nicht geöffnet werden.
+Der Ordner für empfangene Dateien kann nicht erstellt werden.
+Im Ordner für empfangene Dateien kann nicht gespeichert werden.
+Wählen Sie ein neues Ziel für eine fortsetzbare Übertragung.
+Hier kann keine Teildatei erstellt werden.
+Wählen Sie eine unvollständige FluxDesk-Teildatei für dieses Angebot.
+Die Teildatei konnte nicht vorbereitet werden.
+Verbindung beendet.
+Außerhalb der Größengrenze für die Vorschau.
+Übertragung abgebrochen.
+Datei konnte nicht gelesen werden.
+Die Gegenseite hat die Übertragung abgelehnt oder abgebrochen.
+Ungültige Fortsetzungsposition.
+Die Teildatei passt nicht zum Angebot.
+Ungültige Übertragungsbestätigung.
+Ungültiger komprimierter Dateiblock.
+Datei konnte nicht geschrieben werden.
+Empfangen und überprüft.
+Datei gespeichert und überprüft.
+Am neuen Ziel konnte nicht gespeichert werden.
+Die Datei konnte nicht gespeichert werden.
+Die Integritäts- oder Protokollprüfung der Übertragung ist fehlgeschlagen.
+Ein früheres Update wurde unterbrochen, und seine Dateien konnten nicht zurückgelegt werden: %1
+%1 konnte nicht vorbereitet werden.
+Der Download passt nicht zur Prüfsumme der Version.
+Das Paket sieht nicht wie eines von %1 aus.
+Diese Kopie wurde nicht aus einem Release-Paket installiert und kann sich daher nicht selbst ersetzen.
+Windows verwaltet diese Kopie als App-Paket.
+Verschieben Sie %1 zuerst in den Ordner „Programme“. Dort trägt eine andere App diesen Namen.
+Die Pakete dieses Systems oder ein Administrator verwalten diese Kopie.
+GitHub hat nicht gesagt, welche Version die neueste ist. Versuchen Sie es später erneut.
+GitHub ist nicht erreichbar. Prüfen Sie die Internetverbindung und versuchen Sie es erneut.
+Keine Verbindung.
+Das Update benötigt %1 freien Speicherplatz in %2, frei sind %3.
+Der Server hat mehr gesendet, als die Version angibt.
+Die Verbindung wurde vorzeitig beendet.
+GitHub hat %1 nicht herausgegeben (%2).
+Der Download passt zweimal nicht zur Prüfsumme der Version. Nichts wurde geändert.
+Ein Administrator muss die Änderung erlauben. Nichts wurde geändert.
+Ein Administrator muss die Änderung erlauben.
+Version wiederherstellen
+Update verfügbar
+Update bereit
+Zum Aktualisieren neu starten
+Neustart läuft…
+Update angehalten
+Fortschritt des Updates
+Das ist neu
+Automatisch suchen
+Fragt GitHub einige Male am Tag nach der neuesten Version. Nichts wird installiert, bevor Sie „Jetzt aktualisieren“ wählen.
+Release-Seite
+Suche nach Updates…
+Sie haben Version %1.
+%1 ist auf dem neuesten Stand
+Auf %1 aktualisiert
+Sie haben Version %1, die neueste.
+Vorher hatten Sie Version %1. Ihre Einstellungen, gespeicherten Geräte und Berechtigungen sind unverändert.
+%1 ist verfügbar
+Der Download ist %1 MB groß.
+Release-Seite öffnen
+Jetzt aktualisieren
+Später
+%1 Laden Sie dort die neue Version herunter und setzen Sie sie an die Stelle dieser. Ihre Einstellungen bleiben.
+%1 läuft während der Aktualisierung weiter und startet am Ende einmal neu, wenn niemand verbunden ist. Ihre Einstellungen, gespeicherten Geräte und Berechtigungen bleiben unverändert.
+ Diese Kopie liegt in einem geschützten Ordner, daher fragt Ihr System einmal nach einem Administrator.
+ Die neue Version kommt in den Ordner „Programme“, wo sie sich selbst aktualisieren kann.
+Aktualisierung auf %1
+Sie können dieses Fenster schließen und weiterarbeiten. Das Update läuft weiter, und das Symbol oben holt das Fenster zurück.
+Download wird geprüft
+Er wird mit der Prüfsumme der Version verglichen.
+Neue Version wird vorbereitet
+Sie wird entpackt, und es wird geprüft, ob sie auf diesem Computer startet.
+Der Download geht von selbst dort weiter, wo er angehalten hat.
+%1 von %2 MB
+%1 MB
+ · %1 MB/s
+ · noch etwa %1 s
+ · noch etwa %1 Min.
+Verbindung mit GitHub wird hergestellt.
+%1 ist bereit
+Ihr Software-Center installiert es.
+Im Software-Center öffnen
+Wählen Sie dort „Installieren“ oder „Aktualisieren“ und öffnen Sie dann %1 erneut. Ihre Einstellungen bleiben unverändert.
+Alles ist vorbereitet. Es fehlt nur noch ein kurzer Neustart.
+Warten, bis niemand verbunden ist
+Wartet auf Sie
+%1 startet von selbst neu, sobald keine Sitzung, Einladung oder Frage offen ist.
+Ihr System fragt zuerst nach einem Administrator, daher wartet %1, bis Sie „Jetzt neu starten“ wählen.
+Jetzt neu starten
+Ein Neustart jetzt beendet offene Sitzungen. Computer mit gespeichertem Zugriff verbinden sich nach ein paar Sekunden von selbst wieder. Wer mit einer Einladung gekommen ist, braucht eine neue.
+Einen Moment.
+Die frühere Version wird ersetzt
+Neustart
+%1 ist in ein paar Sekunden zurück. Startet die neue Version nicht, kommt die frühere von selbst zurück.
+Das Update wurde nicht abgeschlossen
+Suche nach Updates nicht möglich
+Sie haben Version %1, und sie funktioniert weiter.
+Version %1 zurücksetzen
+Das Update ist auf diesem Computer nicht gestartet, daher läuft die frühere Version aus dem Ordner, in dem sie aufbewahrt wurde.
+Ein Administrator muss sie einmal an ihren Platz zurücklegen. Bis dahin funktioniert sie wie gewohnt, und Ihre Einstellungen sind unverändert.
+Zurücklegen
+Fortschritt des Updates öffnen
+%1 %2 ist verfügbar. Klicken Sie, um zu sehen, was neu ist.
+Update abschließen
+Der Zugriff vor der Anmeldung verwendet noch die frühere Version. Klicken Sie, um ihn ebenfalls zu aktualisieren.
+Klicken Sie, um zu sehen, was neu ist
+%1 %2 ist verfügbar
+Klicken Sie, um zu sehen, was neu ist, und zu aktualisieren.
+%1 %2 ist auf diesem Computer nicht gestartet, daher ist Version %3 zurück. Ihre Einstellungen sind unverändert.
+USB-Gerät %1:%2
+Ein Treiber dieses Computers verwendet es.
+Ein anderes Programm verwendet es.
+Es konnte nicht übernommen werden.
+Dieser Computer hat das Gerät zurückgenommen.
+Es wurde nach einem Zurücksetzen getrennt.
+Es wurde abgesteckt.
+Es wurde geschlossen.
+Es hat sich nicht beschrieben.
+Es antwortet nicht.
+Der USB/IP-Dienst dieses Computers antwortet nicht.
+Der USB/IP-Dienst dieses Computers hat nicht geantwortet.
+Der USB/IP-Dienst hält es für jemand anderen zurück.
+Der USB/IP-Dienst hat für ein anderes Gerät geantwortet.
+Der USB/IP-Dienst dieses Computers hat es freigegeben.
+Der USB/IP-Dienst dieses Computers hat etwas Ungültiges gesendet.
+%1 wurde entfernt.
+Die andere Person hat %1 zurückgenommen.
+%1 wurde am anderen Computer abgesteckt.
+%1 konnte auf dem anderen Computer nicht geöffnet werden.
+%1 wurde hier getrennt.
+%1 wurde nach zu vielen Anfragen angehalten.
+%1 blockiert.
+%1 wurde angehalten. Die USB/IP-Nachrichten waren ungültig.
+%1 ist wieder auf diesem Computer.
+Die andere Person hat %1 entfernt. Das Gerät ist wieder auf diesem Computer.
+%1 wurde abgesteckt.
+%1 konnte nicht geteilt werden.
+%1 wurde am anderen Computer getrennt. Das Gerät ist wieder auf diesem Computer.
+Der andere Computer kann %1 gerade nicht annehmen.
+Der andere Computer hat %1 blockiert.
+USB-Freigabe geschlossen.
+USB-Geräte gestoppt. Der andere Computer hat etwas Ungültiges gesendet.
+Es ist nicht mehr verbunden.
+%1 konnte nicht geteilt werden. %2
+%1 ist nicht mehr da. %2
+%1 wird auf dem anderen Computer verwendet, bis Sie das Teilen beenden.
+%1 blockiert. %2-Geräte werden nicht von einem anderen Computer aus verwendet.
+Entfernen Sie ein USB-Gerät, bevor Sie ein weiteres annehmen.
+%1 konnte keinen lokalen Port bekommen.
+%1 ist bereit. Schließen Sie es mit dem Befehl unter „USB-Geräte“ an.
+Andere Programme hier haben immer wieder %1 angefragt. Das Gerät wurde entfernt.
+%1 ist angeschlossen.
+%1 wurde angehalten. Der USB/IP-Client hier hat etwas Ungültiges gesendet.
+%1 blockiert. Es hat sich als %2 beschrieben.
+ein Hub
+ein anderes Gerät
+etwas Unlesbares
+mehr, als es angeboten hatte
+eine Tastatur oder Maus
+Die andere Person hat %1 abgelehnt.
+USB-Geräte sind in dieser Sitzung nicht verfügbar.
+%1-Geräte können nicht an einen anderen Computer verliehen werden.
+Es wird bereits geteilt.
+Beenden Sie zuerst das Teilen eines anderen Geräts.
+Verbinden Sie sich neu, um weitere Geräte zu teilen.
+Es hat zu viele verschiedene Schnittstellen.
+Der Befehl zum Anschließen ist fehlgeschlagen. %1
+Der Befehl zum Anschließen konnte nicht starten.
+Kein USB-Gerät kann verliehen werden. Geben Sie eines mit „sudo usbip bind -b <bus ID>“ und dem Dienst usbipd frei.
+Kein USB-Gerät kann verliehen werden. Geben Sie eines mit „usbipd bind --busid <bus ID>“ von usbipd-win frei.
+Kein USB-Gerät kann verliehen werden.
+Wartet auf Ihre Antwort
+Wartet auf die andere Person
+Wird auf dem anderen Computer geöffnet
+Wird geöffnet
+Bereit zum Anschließen
+Auf dem anderen Computer in Benutzung
+Angeschlossen
+Geräte, die die andere Person verleiht, erscheinen hier. Sie entscheiden bei jedem. Programme hier können ein angeschlossenes Gerät verwenden, bis Sie es entfernen oder die Sitzung endet.
+Ein Gerät dieses Computers an den anderen verleihen. Es ist von diesem Computer getrennt, bis Sie das Teilen beenden oder die Sitzung endet. Tastaturen, Mäuse und Hubs bleiben hier.
+Dieser Computer hat keinen USB/IP-Client, den FluxDesk kennt. Geräte lassen sich unter Linux und Windows anschließen.
+Noch nichts verliehen.
+Entscheiden…
+Jetzt anschließen
+Der Befehl zum Anschließen ist hier nicht verfügbar.
+Befehl zum Anschließen
+Diese Kopie von FluxDesk kann keine USB-Geräte verleihen.
+Geräte werden gesucht…
+Bleibt auf diesem Computer.
+Programme hier können es verwenden, bis Sie es entfernen oder die Sitzung endet.
+Es ist ein Laufwerk. Dateien darauf könnten diesem Computer schaden, öffnen Sie also nur, was Sie für vertrauenswürdig halten. %1
+Es ist ein Netzwerkadapter. Er könnte den Netzwerkverkehr dieses Computers übertragen. %1
+Es kann hier tippen und den Zeiger bewegen. %1
+USB-Gerät
+Die andere Person verleiht „%1“ (%2). Auf diesem Computer verwenden?
+Verwenden
+%1 angeboten. Die andere Person entscheidet.
+Der andere Computer kann alles auf „%1“ lesen, ändern und löschen.
+Der andere Computer erhält „%1“ und das Netzwerk dahinter.
+„%1“ kann auf dem anderen Computer tippen und den Zeiger bewegen.
+USB-Gerät verleihen
+Dieser Computer kann es nicht verwenden, solange es verliehen ist.
+Verleihen
+Warten auf das erste Bild…
+Sitzung %1
+Bildschirme
+Zwischenablage, Dateien und Nachrichten
+Virtueller Bildschirm nicht verfügbar
+Vollbild
+Stummschalten (Ton)
+Mikrofon
+Mikrofon an  ·  Stopp
+Ein Finger bewegt den Zeiger
+Ein Tippen klickt dort, wo Sie berühren
+Videoeinstellungen
+Ziehen zum Verschieben
+Ganzen Bildschirm einpassen
+Fenster füllen
+Echte Pixel  ·  1:1
+Bildrate  ·  %1 fps
+Grenze des Hosts
+Leistung
+Übertragungsstatistik
+Alle Bildschirme dieser Sitzung trennen
+FluxDesk  /  Sitzung %1  /  %2  ·  %3 × %4  ·  %5
+  ·  Eingabe an %1 Sitzungen
+  ·  Mikrofon an
+Diesen virtuellen Bildschirm entfernen
+Einen virtuellen Bildschirm entfernen
+Bildschirme anordnen…
+Legen Sie fest, wo die Bildschirme des anderen Computers nebeneinander stehen und welcher der Hauptbildschirm ist.
+Dieses Fenster verschieben nach
+Bildschirme anzeigen oder ausblenden
+%1 fokussieren
+Auf diesem Bildschirm nebeneinander	%1
+Auf Monitore verteilen
+Auflösung
+An dieses Fenster anpassen
+Bittet den Host um die Auflösung, die dieses Fenster ohne Skalierung füllt.
+Original wiederherstellen
+Verbundener Computer
+Sitzung %1  /  %2  ·  %3
+Monitor %1%2   ·   %3   ·   %4 × %5
+Neuen Bildschirm öffnen auf
+Einem Monitor mit Platz
+Dem Monitor mit den wenigsten FluxDesk-Fenstern. Offene Fenster bleiben, wo sie sind.
+%1 Fenster
+1 Fenster
+Der Host kann vor der Verbindung unter „Freigeben“ die Dateifreigabe einschalten.
+„Dateien“ für diese Sitzung öffnen (%1)
+Eingabe × %1  ·  Stopp
+Mikrofon  ·  Wird gesendet
+Mikrofon  ·  Wird empfangen
+Mikrofon  ·  Entzogen
+Vollbild beenden
+%1 verwendet diesen Bildschirm
+Der andere Computer antwortet nicht. Dieses Bild ist nicht live.
+ Drücken Sie Esc, um das Vollbild zu verlassen.
+Der Host hat diese Sitzung auf „Nur ansehen“ umgestellt.
+Der andere Computer hält Ihre Maus fest. Drücken Sie %1, um sie zurückzubekommen.
+Ziehen Sie, um auf dem entfernten Bildschirm zu markieren. Mit Esc kehren Sie zurück.
+Meine Gamepads dort verwenden
+Spiele auf dem anderen Computer sehen die Gamepads von diesem, solange dieses Fenster vorne ist.
+Lokales Tastaturlayout für Text verwenden
+Ctrl, Alt, Esc, Tab, die Pfeile und die Bildschirmtastatur unten in diesem Fenster.
+Berührung bewegt den Zeiger
+Wie ein Touchpad: Ziehen bewegt den Zeiger, Tippen klickt dort. Aus: Tippen Sie, wo Sie klicken möchten.
+Maus in Spielen festhalten
+Wenn ein Programm seinen Zeiger ausblendet, um die Ansicht zu drehen, bleibt die Maus in diesem Fenster und sendet, wie weit sie sich bewegt.
+Maus jetzt festhalten	%1
+Buchstaben beim Tippen anzeigen
+Bei langsamer Verbindung erscheinen Buchstaben, bevor der andere Computer geantwortet hat.
+Automatisch · Tastenkürzel angleichen
+PC-Tastatur · Ctrl für Tastenkürzel
+Apple-Tastatur · Command für Tastenkürzel
+Alt+Tab, Windows-Taste und Command+Tab
+Im Vollbild dorthin
+Immer dorthin
+Auf diesem Computer bleiben
+F11 senden
+Ctrl+Alt+Del in Remotedesktop…
+Windows verarbeitet Ctrl+Alt+Del am Anmeldebildschirm selbst. Läuft auf dem anderen Computer eine Windows-Remotedesktop-Sitzung, wählen Sie zuerst deren Fenster. Ctrl+Alt+End an diese Sitzung senden?
+Tasten auf diesem Bildschirm tauschen
+Alle Zuordnungen zurücksetzen
+Windows / Mac Control
+Windows-Sicherheit auf dem anderen Computer öffnen? Die Bildschirmfreigabe kann pausieren, bis der Desktop entsperrt ist.
+Windows-Sicherheit
+Manche Farben bleiben, wie sie sind. Der andere Computer meldet nicht für jeden Bildschirm ein Farbprofil.
+Der Datenschutzmodus ist an. Die Bildschirme dort sind dunkel, und Tastatur und Maus dort sind gesperrt.
+Der Datenschutzmodus ist nicht gestartet. Personen dort können den Bildschirm sehen. Der Mac muss FluxDesk unter „Bedienungshilfen“ und „Bildschirmaufnahme“ erlauben.
+Der Datenschutzmodus ist nicht gestartet. Personen dort können den Bildschirm sehen. Richten Sie ihn auf jenem Computer unter „Einstellungen“, „Start und Anmeldung“ erneut ein.
+Der Datenschutzmodus wurde beendet. Personen dort können den Bildschirm sehen.
+Der Datenschutzmodus ist aus. Personen dort können den Bildschirm sehen.
+Den anderen Computer herunterfahren?
+Den anderen Computer im abgesicherten Modus mit Netzwerk neu starten?
+Den anderen Computer neu starten?
+Die Person dort muss es erlauben. Programme dort können nicht gespeicherte Arbeit verlieren.
+Niemand kann sich verbinden, bis er wieder eingeschaltet wird.
+Der abgesicherte Modus startet nur Basistreiber. Der Neustart danach ist wieder normal.
+Ein gespeicherter Computer öffnet diese Sitzung wieder, sobald er zurück ist.
+Gamepad %1 spielt auf dem anderen Computer.
+FluxDesk · Werkzeuge der Sitzung %1
+Der Host erlaubt in dieser Sitzung weder Zwischenablage noch Dateien oder Nachrichten.
+Freigegebene Dateien durchsuchen
+Diesen Bildschirm markieren
+Laserpointer
+Verblassender Stift
+Verdunkelt die Bildschirme dort und sperrt Tastatur und Maus dort. Der Computer wird am Ende dieser Sitzung gesperrt.
+HDR-Farbe
+Bildschirme, die dort HDR zeigen, kommen mit 10-Bit-Farbe an. Dieser Computer zeigt sie als HDR, wo er kann.
+Farben des Hosts übernehmen
+Zeigt die Farben der Bildschirme des anderen Computers so, wie sie dort aussehen, mit ihren Farbprofilen. Kostet bei jedem Bild Prozessorzeit.
+Energie
+Neu starten…
+Herunterfahren…
+Im abgesicherten Modus mit Netzwerk neu starten…
+Der Computer hat den VNC-Handshake nicht innerhalb von %1 Sekunden abgeschlossen.
+Der Computer hat die VNC-Verbindung geschlossen.
+Die verschlüsselte VNC-Verbindung ist fehlgeschlagen: %1
+VNC-Verbindung fehlgeschlagen: %1
+ Die Aktualisierung enthielt ein %1-Rechteck von %2 × %3 bei %4,%5 auf einem Bildschirm mit %6 × %7.
+ Vorgelegt: SHA-256 %1, vertraut: %2.
+%1 Möglicherweise fängt jemand die Verbindung ab. FluxDesk hat sich nicht angemeldet.
+Die Verschlüsselung für RSA-AES ist fehlgeschlagen.
+Der VNC-Server hat beschädigte oder gefälschte verschlüsselte Daten gesendet.
+Der VNC-Server hat weiter Daten gesendet, obwohl er auf Ihre Antwort warten sollte.
+Dieser Computer antwortet nicht wie ein VNC-Server.
+Dieser VNC-Server verwendet eine nicht unterstützte Protokollversion.
+Dieser VNC-Server verlangt eine Anmeldemethode, die dieser Betrachter nicht unterstützt.
+Dieser VNC-Server bietet nur eine alte VeNCrypt-Version an.
+Der VNC-Server hat VeNCrypt 0.2 nicht akzeptiert.
+Der VNC-Server hat eine ungültige Liste von VeNCrypt-Methoden gesendet.
+Der VNC-Server hat vor TLS eine ungültige Antwort gesendet.
+Der VNC-Server konnte TLS nicht starten.
+Der VNC-Server hat vor dem Start von TLS unerwartete Daten gesendet.
+Der RSA-Schlüssel des VNC-Servers hat eine nicht unterstützte Länge von %1 Bit.
+Der VNC-Server hat einen ungültigen RSA-Schlüssel gesendet.
+Dieser Computer hat sich früher mit einem gültigen Zertifikat ausgewiesen, legt jetzt aber einen unbekannten Schlüssel vor.
+Dieser Computer legt einen anderen Schlüssel vor als den, dem Sie vertraut haben.
+RSA-Schlüssel, %1 Bit\nWie ihn andere VNC-Betrachter anzeigen: %2\n\nSHA-256-Fingerabdruck:\n%3
+Der VNC-Server hat einen ungültigen RSA-AES-Schlüsselaustausch gesendet.
+Die RSA-AES-Verschlüsselung konnte nicht gestartet werden.
+Der RSA-AES-Handshake konnte nicht bestätigt werden. Möglicherweise stört jemand die Verbindung.
+Der VNC-Server hat eine unbekannte RSA-AES-Anmeldung verlangt.
+ · Schlüssel, dem Sie vertraut haben
+ · nur die Anmeldung ist verschlüsselt
+Der VNC-Server hat die Verbindung abgelehnt
+VNC-Anmeldung fehlgeschlagen
+Der VNC-Server hat unbrauchbare Anmeldeparameter angeboten.
+VNC-Anmeldung fehlgeschlagen. Prüfen Sie das Passwort.
+Der VNC-Server hat einen ungültigen Desktopnamen gesendet.
+Dieser Computer hat früher seine Identität nachgewiesen, bietet jetzt aber nur eine Verbindung an, die das nicht kann.
+Dieser VNC-Server würde das Passwort unverschlüsselt erhalten (VeNCrypt Plain), was dieser Betrachter ablehnt.
+Dieser VNC-Server verlangt eine Anmeldemethode, die dieser Betrachter nicht unterstützt. Aktivieren Sie auf dem Server VeNCrypt mit TLS, RSA-AES oder das VNC-Passwort, oder verbinden Sie sich über einen SSH-Tunnel.
+Dieser Computer hat früher Verschlüsselung verwendet, bietet jetzt aber keine an.
+Abgebrochen, weil der Computer keine Verschlüsselung anbietet.
+Der Server hat kein Zertifikat gesendet.
+Das Zertifikat des VNC-Servers ist nicht gültig: %1
+Dieser Computer hat sich früher mit einem gültigen Zertifikat ausgewiesen, jetzt aber nicht.
+Dieser Computer legt ein anderes Zertifikat vor als das, dem Sie vertraut haben.
+Zertifikat für: %1\nAusgestellt von: %2\nGültig von %3 bis %4\nProbleme: %5\n\nSHA-256-Fingerabdruck:\n%6
+Sie haben dem Schlüssel des Computers nicht vertraut.
+Sie haben dem Zertifikat des Computers nicht vertraut.
+Der VNC-Server hat einen schwachen Schlüsselaustausch angeboten (%1-Bit-Diffie-Hellman).
+ · Identität nicht überprüft
+ · Zertifikat, dem Sie vertraut haben
+ · überprüftes Zertifikat
+Der RSA-AES-Schlüsselaustausch konnte nicht vorbereitet werden.
+Die Apple-Remote-Desktop-Anmeldung konnte nicht vorbereitet werden.
+RSA-AES erlaubt höchstens je 255 Byte für den Kontonamen und das Passwort.
+Der VNC-Server hat während der RSA-AES-Anmeldung unerwartete Daten gesendet.
+Der VNC-Server hat eine nicht unterstützte Bildschirmgröße von %1 × %2 gemeldet.
+Nicht genug Arbeitsspeicher für den entfernten Bildschirm.
+Der VNC-Server hat eine ungültige Zwischenablage-Nachricht gesendet.
+Der VNC-Server hat mehr als 1 MiB Text der Zwischenablage gesendet.
+Der VNC-Server hat eine nicht unterstützte Nachricht gesendet (Typ %1).
+Der VNC-Server hat außerhalb des entfernten Bildschirms gezeichnet.
+Der VNC-Server hat eine Kodierung verwendet, die dieser Betrachter nicht angefordert hat (%1).
+Ungültiges VNC-Rechteck.
+Der VNC-Server hat von außerhalb des entfernten Bildschirms kopiert.
+Der VNC-Server hat zu viele RRE-Rechtecke gesendet.
+Ein RRE-Rechteck liegt außerhalb seines Bereichs.
+Ein Hextile-Rechteck liegt außerhalb seiner Kachel.
+Ein ZRLE-Rechteck ist größer, als sein Bereich erlaubt.
+Die ZRLE-Dekomprimierung kann nicht gestartet werden.
+Ein ZRLE-Rechteck dehnt sich über seinen Bereich hinaus aus.
+Der VNC-Server hat beschädigte ZRLE-Daten gesendet (zlib %1: %2).
+Der VNC-Server hat beschädigte ZRLE-Daten gesendet (%1 von %2 Byte übrig, %3 ausgegeben).
+Der VNC-Server hat ungültige ZRLE-Daten gesendet (%1).
+ZRLE ist in diesem Build nicht verfügbar.
+Der VNC-Server hat einen übergroßen Zeiger gesendet.
+Der VNC-Server hat eine Aktualisierung gesendet, die seinen Bildschirm vielfach überzeichnet.
+Der VNC-Server hat ungültigen Text der Zwischenablage gesendet.
+VNC · %1
+Solange dies an ist, geht neu kopierter Text in die andere Zwischenablage. FluxDesk merkt sich Ihre Wahl für diesen Computer.
+Gespeicherte Identität vergessen
+Nur wenn das Zertifikat oder der Schlüssel des Computers absichtlich ersetzt wurde.
+Verschlüsselt, aber die Identität dieses Computers ist nicht überprüft. Das verhindert Mithören, aber nicht, dass jemand die Verbindung abfängt.
+Nicht verschlüsselt. VNC überträgt Bildschirm, Tastatureingaben und Zwischenablage unverändert. Nutzen Sie es nur in einem VPN oder über einen SSH-Tunnel zu 127.0.0.1.
+Zertifikat oder Schlüssel und Verschlüsselung vergessen, die FluxDesk sich für %1 merkt?\n\nTun Sie das nur, wenn Sie wissen, dass Zertifikat oder Schlüssel des Computers ersetzt wurden. Bei der nächsten Verbindung werden Sie gebeten, den neuen Fingerabdruck zu prüfen.
+Vergessen. Öffnen Sie VNC erneut, um die neue Identität des Computers zu prüfen.
+ Die Identität des Computers ist nicht überprüft, daher könnte jemand, der die Verbindung abfängt, diese Anmeldung erhalten.
+Dieser Computer verlangt einen Kontonamen und ein Passwort. Nichts wird gespeichert.%1
+VNC-Passwort
+VNC-Passwort für %1. Nichts wird gespeichert.%2
+Unverschlüsselte VNC-Verbindung
+%1 bietet VNC nur ohne Verschlüsselung an. Jeder auf dem Netzwerkweg zwischen den beiden Computern kann den Bildschirm und Ihre Eingaben mitverfolgen und versuchen, aus dem Aufgezeichneten ein VNC-Passwort zu ermitteln.\n\nFahren Sie nur in einem VPN oder einem privaten Netzwerk fort, dem Sie vertrauen. Um die Sitzung zu schützen, aktivieren Sie auf jenem Computer VeNCrypt mit TLS oder leiten Sie den VNC-Port durch einen SSH-Tunnel und verbinden Sie sich stattdessen mit 127.0.0.1.
+In meinem VPN verbinden
+Identität des Computers prüfen
+Nichts auf diesem Computer bürgt dafür, dass Sie %1 erreicht haben. Vergleichen Sie den Fingerabdruck unten mit dem, der auf jenem Computer angezeigt wird, und fahren Sie nur fort, wenn sie übereinstimmen. FluxDesk merkt ihn sich dann für %2 und lehnt einen anderen ab.
+Keine Treffer. Versuchen Sie einen anderen Namen oder leeren Sie den Filter.
+Wann
+Läuft ab
+Letzter Check-in
+Check-in
+Gespeichert
+Termin
+Alle Spalten durchsuchen
+Aktivität exportieren
+JSON (*.json)
+Export fehlgeschlagen
+Text und Bilder der Zwischenablage
+Dateien und PDF-Druck
+Whiteboard und Live-Markierungen
+Video, Ton oder Schnappschüsse speichern
+Systemton
+Mikrofone
+Kamerahilfe
+Ausgecheckt bis %1. Checken Sie es wieder ein, wenn Sie fertig sind. FluxDesk speichert dieses Geheimnis nicht.
+Geheimnis
+Kopiert. FluxDesk leert die Zwischenablage in 30 Sekunden.
+Zusammenarbeit
+Wählen Sie, was bei der nächsten Freigabe erlaubt ist. Dateien werden dort gespeichert, wo sie abgelegt werden, oder unter Downloads > FluxDesk. Bilder müssen angenommen werden. Kopierte Texte und Bilder werden in beide Richtungen übertragen, solange die Zwischenablage eingeschaltet ist.
+Kamerahilfe · jede Person startet ihre eigene Kamera
+ Min.
+Kein lokales Limit
+Optionaler sichtbarer Text
+Gültigkeit der Einladung
+Sitzungsdauer
+Zeitlimit bei Inaktivität
+Wasserzeichen
+Die Leerlaufzeit zählt ab der letzten Ferneingabe oder Aktion der Zusammenarbeit. Reines Ansehen gilt als Leerlauf. Teamlimits und vorgeschriebene Wasserzeichen haben Vorrang.
+FluxDesk-Arbeitsbereiche
+Privat verwenden
+Trennen Sie alle Sitzungen, bevor Sie den Arbeitsbereich wechseln.
+ · Abteilung: %1
+Privater Arbeitsbereich
+Nicht zugewiesen
+Arbeitsbereich wird kontaktiert…
+Neuer Arbeitsbereichsschlüssel
+Senden Sie diesen privaten Schlüssel über einen vertrauenswürdigen Kanal an den Empfänger. Sie können ihn nicht erneut abrufen.
+Geben Sie Ihren Team-Server ein. Verwenden Sie Ihren privaten Schlüssel oder öffnen Sie Single Sign-on und fügen Sie den temporären Schlüssel hier ein.
+Arbeitsbereichsschlüssel oder Einmal-SSO-Schlüssel
+6-stelliger Authenticator-Code, falls aktiviert
+Für diese Anmeldung ein Gerätezertifikat (.p12 oder .pfx) verwenden
+Arbeitsbereich beitreten
+Gerätezertifikat wählen
+PKCS #12 (*.p12 *.pfx)
+Gerätezertifikat
+Zertifikatpasswort für %1
+Single Sign-on
+Fügen Sie den Einmalschlüssel aus Ihrem Browser innerhalb von 90 Sekunden ein.
+Verzeichnisanmeldung
+Geben Sie zuerst Ihren Team-Server ein.
+Verzeichnis-Benutzername für %1
+Verzeichnispasswort für %1
+Die Anmeldung gilt bis zu 12 Stunden. Schlüssel werden nie in den Einstellungen gespeichert.
+Trennen Sie aktive Sitzungen, um den Arbeitsbereich zu wechseln.
+Betreiben Sie ein eigenes Team? Die mitgelieferte Teams-Anleitung erklärt Servereinrichtung, Rollen und Richtlinien.
+Von
+Nur lokal
+Wählen Sie eine Einladung zum Verbinden.
+Keine offenen Einladungen. Aktualisieren Sie, um erneut zu prüfen.
+Sitzungen des Arbeitsbereichs
+Host
+Empfänger
+Browser-Gast
+Für Browser-Gast freigeben
+Ausgewählte Sitzung beenden
+Sitzung beenden
+Diese Einladung zurückziehen oder diese Sitzung beenden?
+Jeder Schlüssel steht für eine Person oder einen Arbeitsplatz. Wählen Sie einen Empfänger, um dieses Gerät freizugeben.
+Zugriffsgruppe
+Rolle
+Für Ausgewählte freigeben
+Wählen Sie zuerst ein anderes Mitglied.
+Wählen Sie ein anderes Mitglied, um eine Nachricht zu senden.
+Der Chat ist für diesen Kontakt deaktiviert.
+Nachrichten · %1
+Der Arbeitsbereich speichert die letzten 100 Nachrichten dieses Paars. Schreiben Sie keine Geheimnisse oder Einladungen hinein.
+Mitglied hinzufügen
+Widerrufen
+Erneuern
+Verwalten Sie dieses Konto über Ihren Identitätsanbieter.
+Schlüssel widerrufen
+Schlüssel erneuern
+Den Schlüssel von %1 widerrufen und die Sitzungen dieses Mitglieds beenden?
+Den Schlüssel von %1 erneuern und die Sitzungen dieses Mitglieds beenden?
+Zugriff bearbeiten
+ Tage
+Kein Ablauf
+Zugriff ab jetzt
+Alle Gruppen
+Abteilung (Gruppe)
+Betrachter und Gäste können zusehen, chatten und zeichnen, wenn erlaubt. Mitglieder dürfen Host sein. Eine Änderung des Zugriffs ersetzt das Ablaufdatum und beendet aktive Sitzungen.
+Dies sind selbst gemeldete Geräte in Ihren Zugriffsgruppen. Ein kürzlicher Check-in gewährt keinen Zugriff. Bitten Sie den Eigentümer, eine Einladung zu senden.
+Über Team-Server aufwecken
+Gerät aufwecken
+Eine Weckanfrage für %1 im Netzwerk des Servers senden?
+Paket gesendet. Fragen Sie beim Gerätebesitzer nach, ob das Gerät gestartet ist.
+Gerät
+Version
+Zustand
+Laden Sie das Verzeichnis, um registrierte Geräte zu sehen.
+Geräte laden
+%1 · %2 · %3 Threads · %4 Bildschirm(e)
+%1%2 / %3 MiB frei · %4 · Qt %5 · Kernel %6 · %7
+Wenig Speicher · 
+Zuletzt
+Veraltet · %1
+%1 sichtbar · Gerätelimit %2 · %3 veraltet oder mit wenig Speicher. Für Details mit der Maus darauf zeigen.
+Auch freien Speicher des Benutzerlaufwerks, Kernel, Qt und Edition an Eigentümer und Admins melden
+Auch Hardware, installierte Software, Update-Status und Sicherheitseinstellungen melden
+Wird mit den Check-ins höchstens alle 15 Minuten gesendet oder wenn sich etwas ändert.
+Genehmigte Wartung aus diesem Arbeitsbereich erlauben
+Nur Diagnose
+Wartung
+Wartung erlauben
+Administratoren erlauben, auf diesem Gerät signierte Wartungsskripte auszuführen, signierte Softwarepakete zu installieren und signierte Workflows auszuführen, solange FluxDesk läuft? Die reine Diagnose sammelt nur Informationen.
+Erlaubt. Dieses Gerät sucht jede Minute nach genehmigten Aufträgen, solange FluxDesk läuft.
+Nicht mehr erlauben
+Hintergrundaufträge sind für dieses Gerät aus.
+Auftragsverlauf
+Auf diesem Gerät ausgeführte Aufträge werden hier aufgelistet.
+Dieses Gerät registrieren
+Alias, Betriebssystem, Architektur, Anzahl der CPU-Threads, Anzahl der Bildschirme und App-Version mit Ihrem Arbeitsbereich teilen.\nCheck-in jede Minute, bis Sie sich abmelden. Der Eintrag bleibt, bis er entfernt wird.\n\nGeräte-Alias
+Datenträgerinformationen nicht verfügbar. Schalten Sie die Zustandsmeldung aus, um zu registrieren.
+Ungültige Registrierungsantwort.
+Für diese Anmeldung mit Zustandsmeldung registriert.
+Registriert. Für diese Anmeldung sind Check-ins an.
+ Das Geräteinventar wird erfasst.
+Check-ins beenden
+Eintrag entfernen
+Gerät entfernen
+Check-ins beenden und den ausgewählten Eintrag entfernen?
+Support · %1
+%1 · %2 · %3\nErste Antwort bis %4   ·   Termin %5
+Geschlossen
+Beantwortet
+Überfällig
+Neu laden
+%1%2
+ · %1 gebucht
+Kalender
+Termine exportieren
+Kalender (*.ics)
+Wird im Arbeitsbereich gespeichert. Schreiben Sie keine Geheimnisse hinein.
+Diagnose
+FluxDesk %1 · %2 · %3 · %4 Threads · %5 Bildschirme · %6 GiB frei auf dem Systemlaufwerk
+Entwerfen Sie die Systemdetails hier zur Prüfung. Senden Sie sie mit „Antworten“.
+Antworten
+Zuweisen und Buchung aufheben
+Kalenderänderungen importieren…
+Bearbeitete Termine auswählen
+Import nicht möglich
+Verwenden Sie den aktuellen Export dieses Tickets mit denselben Ereignis-IDs und 30-Minuten-Zeiten in UTC.
+Diese Termine stimmen bereits überein.
+Die Termine dieses Tickets durch diese lokalen Startzeiten ersetzen?\n
+Kalenderänderungen prüfen
+ Wochen
+Einmalig
+Alle sieben Tage zur selben UTC-Zeit wiederholen.
+30 Min. buchen (Ortszeit)
+Bewertung senden
+Kurzes Thema ohne Geheimnisse oder Einladungslinks
+Hoch
+Dringend
+Niedrig
+Hilfe anfordern
+Bis zu %1 offene Fälle pro Mitglied.
+Wenden Sie sich wegen Supportzugriff an einen Administrator.
+Priorität
+Anfragende Person
+Zugewiesen an
+Bewertet mit %1/5
+Kein Zugriff gewährt. Zeiten in Ortszeit.
+Unterhaltung
+Mir zuweisen
+Anfrage schließen
+Tresor
+Checken Sie Anmeldedaten mit Angabe eines Grundes aus. Jedes Auschecken wird protokolliert, und das Geheimnis wird nur in diesem Fenster angezeigt.
+Ziel
+Für Sie sind keine Anmeldedaten freigegeben.
+Anmeldedaten werden geladen…
+Offene Genehmigungen
+Anmeldedaten
+Grund
+Angefragt
+Keine Anfragen warten auf Sie.
+Ungültige Antwort des Tresors.
+Ausgecheckt bis %1
+Anfrage %1
+In Benutzung
+Braucht Genehmigung
+Verfügbar
+Anmeldedaten: %1. Geheimnisse werden nie auf diesem Gerät gespeichert.
+Auschecken
+%1 auschecken
+Grund für das Audit-Protokoll
+Geben Sie einen Grund an, um diese Anmeldedaten auszuchecken.
+Genehmigung angefragt. Checken Sie erneut aus, sobald ein Administrator zugestimmt hat.
+Einchecken
+Eingecheckt.
+Genehmigen
+Verweigern
+Anfrage genehmigt.
+Anfrage verweigert.
+In Teamfreigaben erlaubt
+Wasserzeichen für Betrachter verlangen
+Dauer (Min.)
+Leerlauf (Min., 0 aus)
+Von (UTC)
+Bis (UTC)
+Tägliches Zugriffsfenster. Die Endstunde ist nicht enthalten. Nur Eigentümer können diese Richtlinie ändern.
+Teamrichtlinie speichern
+Richtlinie aktualisieren
+Richtlinie speichern und alle Teamsitzungen und Einladungen beenden?
+Akteur
+Aktion
+Details
+Die letzten 500 Ereignisse. Für alle Details mit der Maus darauf zeigen.
+Nutzungsbericht
+Teamnutzung
+Genehmigungen
+Betrachter
+Sekunden
+Max. Bildschirme
+Wählen Sie einen Zeitraum und erstellen Sie den Bericht.
+JSON exportieren
+Bericht erstellen
+Keine Genehmigungen in diesem Zeitraum.
+Die Sekunden werden zwischen der Genehmigung und der letzten erfolgreichen Berechtigungsprüfung gemessen.
+Audit-Protokoll laden
+Über FluxDesk
+OpenSSH-Konfiguration
+Hier gespeichert
+Geschützt
+Standard
+Ereignis
+Private Notiz
+Noch keine Aktivität. Abgeschlossene Verbindungen und Freigaben erscheinen hier, wenn der Verlauf an ist.
+Nach Datum, Ereignis, Gerät oder Notiz filtern
+Die letzten 500 Ereignisse speichern
+Notiz bearbeiten
+Sitzungsnotiz
+Lokale Notiz ohne Geheimnisse
+Der Verlauf hat sich geändert. Wählen Sie das Ereignis erneut aus.
+Die Notiz kann nicht gespeichert werden.
+Lokalen Verlauf löschen
+Alle lokalen Aktivitäten und Notizen löschen?
+Der Verlauf kann nicht gelöscht werden.
+Die letzten 500 neuen Aufzeichnungen auf diesem Gerät indizieren
+„Vergessen“ entfernt den lokalen Eintrag und behält die Datei. „Bereinigung prüfen“ überspringt geschützte, fehlende oder geänderte Dateien.
+Format
+Lokale Datei
+Aufbewahrung
+Neue Aufzeichnungen erscheinen hier, wenn die Indizierung an ist.
+Nach Datum, Datei, Format oder Schutz filtern
+Ordner anzeigen
+Aufzeichnung verschoben, geändert oder nicht verfügbar.
+Der lokale Ordner konnte nicht geöffnet werden.
+Die Aufzeichnungen haben sich geändert. Wählen Sie die Datei erneut aus.
+Der Aufzeichnungsindex konnte nicht aktualisiert werden.
+Schützen
+Schutz aufheben
+Kopie archivieren…
+Wählen Sie zuerst eine Aufzeichnung.
+Wählen Sie einen lokalen oder eingebundenen Archivordner
+Aufzeichnung archivieren
+%1 nach %2 kopieren? Personen mit Zugriff auf diesen Ordner können die Aufzeichnung lesen. Die lokale Bereinigung lässt diese Kopie bestehen.
+Die Aufzeichnungen haben sich geändert. Aktualisieren Sie und wählen Sie erneut.
+Aufzeichnung wird kopiert und überprüft…
+Archivieren fehlgeschlagen. Prüfen Sie Aufzeichnung, Ordner und vorhandene Kopien.
+Archiv überprüft · %1
+Upload ins Archiv abbrechen
+Im Arbeitsbereich archivieren
+Das Archiv des Arbeitsbereichs nimmt keine .%1-Dateien an.
+Eine Kopie von %1 in das Archiv %2 hochladen? Personen mit Archivzugriff im Arbeitsbereich können sie herunterladen.
+Wird in das Archiv des Arbeitsbereichs hochgeladen… %1%
+Archiviert. Der Arbeitsbereich hat den Upload überprüft.
+Aufzeichnung wird vor dem Hochladen geprüft…
+Aufbewahrungsdauer
+Alle behalten
+Bereinigung prüfen
+Keine unveränderten Aufzeichnungen kommen für die Bereinigung infrage.
+Aufzeichnungsbereinigung prüfen
+Diese Aufzeichnungen (%1) in den Papierkorb des Systems verschieben? Dazu gehören auch Dateien, die der Suchfilter ausblendet.
+In den Papierkorb
+Die Aufzeichnungen haben sich geändert. Prüfen Sie die Bereinigung erneut.
+In den Papierkorb verschoben: %1. Übersprungen: %2.
+Der Index konnte nicht aktualisiert werden.
+Terminals, Dateien und Tunnel auf jedem Computer mit SSH-Server. Gespeicherte FluxDesk-Computer brauchen keine Adresse.
+Adresse
+ssh me@server.example.org
+SSH-Adresse oder -Befehl
+Geben Sie eine Adresse ein, etwa me@server.example.org.
+Noch keine Verbindungen. Geben Sie oben eine Adresse ein oder wählen Sie „Neue SSH-Verbindung“, um eine zu speichern.
+Nach Name, Adresse oder Gruppe filtern
+Hier als Kopie gespeichert. Ihre OpenSSH-Konfiguration bleibt, wie sie ist.
+Verbindung entfernen
+%1 entfernen? Ein dafür gespeichertes Passwort wird mit entfernt.
+Diese Verbindung konnte nicht entfernt werden.
+Kopiert. Fügen Sie es in %1 ein, um diesen Computer mit ssh, scp, git und Editoren zu verwenden.
+%1 erstellt. Die öffentliche Hälfte ist in der Zwischenablage.
+Terminal öffnen
+Dateien öffnen
+Bearbeiten…
+Entfernen…
+Schlüssel erstellen…
+Computer ohne FluxDesk
+Öffnen Sie sie mit VNC oder Windows-Remotedesktop oder wecken Sie sie über das Netzwerk auf.
+MAC-Adresse
+Host oder IP
+Host-ID
+Noch nichts hier. Computer mit FluxDesk brauchen diese Liste nicht: Verbinden Sie sich mit einem Code.
+Nach Name, Gruppe oder Adresse suchen
+Computer bearbeiten
+Geben Sie ihm einen Namen und seine Adresse im Netzwerk. Die MAC-Adresse dient nur zum Aufwecken.
+studio.example.org oder 192.168.1.20
+Optional · 32 Hexadezimalziffern
+Vertraute Host-ID
+Geben Sie einen Computernamen ein.
+Geben Sie eine gültige MAC-Adresse ein oder lassen Sie das Feld leer.
+Verwenden Sie einen Hostnamen oder IPv4 mit optionalem Port, ohne URL oder Anmeldedaten.
+Prüfen Sie die 32 Ziffern der vertrauten Host-ID.
+Die Computer haben sich geändert. Prüfen Sie die Liste und versuchen Sie es erneut.
+Der Computer kann nicht gespeichert werden.
+Öffnen mit
+Bearbeiten Sie den Computer, um zuerst eine verifizierte Host-ID zu speichern.
+Mit einem signierten Link verbinden
+Fügen Sie eine neue signierte Einladung für die Host-ID %1 ein
+Signatur fehlt oder ID passt nicht. Keine Verbindung hergestellt.
+Die Computer haben sich geändert. Wählen Sie den Eintrag erneut aus.
+Diesen gespeicherten Computer löschen?
+Der Computer kann nicht entfernt werden.
+Für Macs mit eingeschalteter Bildschirmfreigabe und andere VNC-Server
+Bearbeiten Sie zuerst den Computer und speichern Sie seine Adresse.
+Der VNC-Betrachter wurde geöffnet.
+Windows-Remotedesktop
+In FluxDesk
+Der RDP-Client wurde geöffnet.
+App „Windows-Remotedesktop“
+VNC in einer anderen App
+Verwendet die App, die Ihr System dafür hat
+System-Client öffnen
+%1 für %2 in einer separaten App öffnen? Es gelten deren Authentifizierung, Berechtigungen und Verbindungssicherheit.
+In Remotedesktop öffnet Ctrl+Alt+End die Windows-Sicherheit (Ctrl+Alt+Del).
+In einer anderen App geöffnet. Fahren Sie in deren Fenster fort.
+Dafür gibt es auf Ihrem Computer keine App.
+Meldet sich bei Windows an
+Speichern Sie zuerst den Namen oder die Adresse des Windows-Computers.
+Windows-Anmeldung
+%1 in Ihrer Windows-Remotedesktop-App öffnen?
+Installieren Sie einen kompatiblen Remotedesktop-Client, um sich bei Windows anzumelden.
+Signierter FluxDesk-Link…
+Prüft den Link gegen die gespeicherte Host-ID
+Aufwecken
+Um ihn aufzuwecken, bearbeiten Sie den Computer und speichern Sie zuerst seine MAC-Adresse.
+Weckanfrage gesendet. Warten Sie eine Minute.
+Das Netzwerk ist nicht erreichbar.
+Private Einladungen signieren
+Jeder privaten Einladung aus diesem Windows-Profil und dieser Edition dieselbe öffentliche ID beifügen.
+Das Signieren erstellt eine lokale ID
+Die geschützte Geräte-ID konnte nicht aktualisiert werden.
+ID vergessen
+Diese ID vergessen
+Diesen Signierschlüssel löschen? Gespeicherte Verknüpfungen auf anderen Computern benötigen dann eine neue ID.
+Die Geräte-ID konnte nicht entfernt werden.
+OK
+&Nein
+&Ja
+Abbrechen
+Zurücksetzen
+Wiederholen
+Voreinstellungen
+Ignorieren
+N&ein, keine
+Alles speichern
+Verwerfen
+Ja, &alle
+Details einblenden...
+Details ausblenden...
+Andere ausblenden
+Einstellungen...
+Dienste
+%1 ausblenden
+Alle anzeigen
+&Ausschneiden
+&Kopieren
+Wieder&herstellen
+&Rückgängig
+Einf&ügen
+Alles auswählen
+&Link-Adresse kopieren
+&Dekrementieren
+&Inkrementieren
+&Alles auswählen
+Geben Sie einen Wert ein:
+&Öffnen
+S&peichern
+Anzeigen 
+Sind Sie sicher, dass Sie '%1' löschen möchten?
+Liste der Orte und Lesezeichen
+Datei&name:
+Neues Verzeichnis
+Übergeordnetes Verzeichnis
+&Neues Verzeichnis
+Suchen in:
+Neuen Ordner erstellen
+Dateien des Typs:
+Verzeichnis suchen
+&Versteckte Dateien anzeigen
+Speichern unter
+Seitenleiste
+Liste
+&Auswählen
+&Löschen
+Alle Dateien (*)
+Alle Dateien (*)
+Verzeichnisse
+&Umbenennen
+Das Verzeichnis konnte nicht gelöscht werden.
+Verzeichnis:
+Vorwärts
+Vor
+Gehe zum übergeordneten Verzeichnis
+Zuletzt besucht
+Zurück
+Wechsle zu Detailansicht
+Neuen Ordner erstellen
+Details
+Wechsle zu Listenansicht
+Typ
+Mein Computer
+Änderungsdatum
+Druckvorschau
+Drucken
+Seite anpassen
+Vergrößern
+Querformat
+Verkleinern
+Breite anpassen
+Hochformat
+Seite einrichten
+Seite einrichten
+Übersicht aller Seiten
+Erste Seite
+Letzte Seite
+Einzelne Seite anzeigen
+PDF exportieren
+Vorige Seite
+Nächste Seite
+Gegenüberliegende Seiten anzeigen
+Rechner konnte nicht gefunden werden
+Verbindung verweigert
+Das Zeitlimit für die Verbindung wurde überschritten
+Versuch der Verbindungsaufnahme während bereits eine andere Verbindungsaufnahme läuft
+Der Socket ist nicht verbunden
+Zeitüberschreitung bei Socket-Operation
+Das Netzwerk ist nicht erreichbar
+Diese Socket-Operation wird nicht unterstützt
+Die Operation kann mit dem Proxy-Typ nicht durchgeführt werden
+Das Zeitlimit für die Operation wurde überschritten
+Der entfernte Rechner hat die Verbindung geschlossen
+Ungültiger Socket-Deskriptor
+Der Host kann nicht erreicht werden
+Das Protokoll wird nicht unterstützt
+Das Datagram konnte nicht gesendet werden, weil es zu groß ist
+Beim Rücksetzen wurde die Verbindung getrennt
+Es wurde versucht, einen IPv6-Socket auf einem System ohne IPv6-Unterstützung zu verwenden
+Die Nachricht konnte nicht empfangen werden
+Zugriff verweigert
+Der Schreibvorgang konnte nicht ausgeführt werden
+Auf diesem Port hört bereits ein anderer Socket
+Die Nachricht konnte nicht gesendet werden
+Die angegebene Adresse ist bereits in Gebrauch
+Netzwerkfehler
+Socket-Operation nicht unterstützt
+Operation kann nur auf einen Socket angewandt werden
+Der Broadcast-Socket konnte nicht initialisiert werden
+Unbekannter Fehler
+Der nichtblockierende Socket konnte nicht initialisiert werden
+Die Adresse ist geschützt
+Die Adresse ist nicht verfügbar
+Vorübergehender Fehler
+Keine Ressourcen verfügbar
+Verbindung durch Gegenseite zurückgesetzt
+Es wurde kein Hostname angegeben
+Unbekannter Adresstyp
+Ungültiger Hostname

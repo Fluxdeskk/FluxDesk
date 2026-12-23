@@ -1,0 +1,25 @@
+#include <winver.h>
+1 ICON "FluxDesk.ico"
+1 VERSIONINFO
+ FILEVERSION FLUX_MAJOR,FLUX_MINOR,FLUX_PATCH,0
+ PRODUCTVERSION FLUX_MAJOR,FLUX_MINOR,FLUX_PATCH,0
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName", "TLK Industries"
+            VALUE "FileDescription", "FluxDesk unattended access"
+            VALUE "FileVersion", FLUX_VERSION
+            VALUE "ProductName", "FluxDesk"
+            VALUE "ProductVersion", FLUX_VERSION
+            VALUE "OriginalFilename", "FluxService.exe"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END

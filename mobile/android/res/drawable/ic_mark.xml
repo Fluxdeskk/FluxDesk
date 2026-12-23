@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The mark of src/brand.h. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.46875" android:scaleY="0.46875" android:translateX="31.5" android:translateY="31.5">
+        <path android:fillColor="#ffffff" android:pathData="M0,0 L48,0 A48,48 0 0,1 88.976,23 L25,23 L25,30 L57,30 L57,52.5 L25,52.5 L25,96 L0,96 Z" />
+        <path android:fillColor="#22d3ee" android:pathData="M92.497,30 A48,48 0 0,1 48,96 L32,96 L32,59.5 L64,59.5 L64,30 Z" />
+    </group>
+</vector>

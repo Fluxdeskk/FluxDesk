@@ -1,0 +1,2878 @@
+Você: 
+O outro computador: 
+Nada foi dito ainda. As mensagens duram enquanto durar esta conexão.
+Área de transferência, arquivos, mensagens
+Enquanto durar esta conexão.
+Área de transferência
+Compartilhar a área de transferência
+Arquivos
+Enviar arquivos
+Os arquivos do outro computador vão para Downloads > FluxDesk
+Parar
+Mensagens
+Copiado
+Mensagem para o outro computador
+Mensagem
+Enviar
+O arquivo está no outro computador.
+Transferência de arquivos
+Enviar arquivo…
+Enviar mais arquivos
+Enviar arquivos para o outro computador
+Lendo %1%2
+Não há espaço para uma cópia de %1.
+Não foi possível ler %1. É possível enviar arquivos de até 1 GB.
+Não foi possível enviar %1.
+Não há espaço para %1.
+Recebendo %1 (%2)
+O arquivo chegou, mas não pôde ser salvo em Downloads. Verifique o espaço livre deste dispositivo.
+Salvo em %1.
+Um arquivo do outro computador está em %1.
+Arquivos do outro computador em %2: %1.
+A outra pessoa retomou o controle, então nada é copiado automaticamente.
+O outro computador não compartilha a área de transferência automaticamente.
+O que você copia fica no dispositivo em que foi copiado.
+Aguardando o outro computador.
+O que você copia em um dispositivo pode ser colado no outro. Evite copiar senhas e dados privados.
+O texto do outro computador está na sua área de transferência.
+Uma imagem do outro computador está na sua área de transferência.
+Os arquivos copiados ficam no outro computador. Envie-os pelas ferramentas da sessão dele.
+O que foi copiado lá é grande demais para a área de transferência compartilhada.
+O que foi copiado lá está marcado como privado e permanece lá.
+Conectar a 
+Precisa de um novo convite
+Mais sobre %1
+Conectar
+Seus computadores, neste dispositivo
+Conecte-se uma vez com um convite de um computador. Se ele permitir este dispositivo permanentemente, aparecerá aqui e abrirá com um toque.
+Conectar a um computador
+Obtenha o %1 para o seu computador
+Computadores
+Teams
+Configurações
+Conectar a outro computador
+Conectando a %1
+Procurando a melhor forma de conectar…
+Parar de tentar
+Cancelar
+Você entrou em uma equipe
+Os computadores dela ficam em Teams. Os salvos neste dispositivo voltam quando você sair.
+%1 precisa de um novo convite
+Depois, a pessoa que está lá pode permitir este dispositivo permanentemente.
+Outro computador
+Outros computadores
+Último uso: %1
+Esquecer este computador
+Idioma
+O mesmo deste dispositivo
+Esquecer %1?
+Você precisará de um novo convite para se conectar a ele novamente.
+Esquecer
+Manter
+Não foi possível esquecer. Verifique o espaço livre deste dispositivo.
+Automático
+Rede local
+Os dígitos são iguais?
+Leia-os para a pessoa que está lá. Ela permite a conexão se vir os mesmos.
+Aguardando aprovação
+A pessoa que está lá tem um minuto para aprovar esta conexão.
+Primeiro saia da sua equipe
+Convites de fora da sua equipe exigem o uso pessoal. Os convites da equipe ficam em Teams.
+Verifique o convite
+A assinatura do anfitrião não confere. Peça um novo convite.
+Digite o código que o outro computador mostra, ou cole um convite.
+Digite os 12 dígitos do código, ou cole o convite completo. Ele começa com flux://.
+Verifique o código
+Um código tem %1 dígitos. Faltam: %2.
+Este código tem um erro de digitação. Compare-o com a outra tela.
+Procurando o outro computador
+Mantenha o código dele na tela. Isso leva alguns segundos.
+Este convite não pode ser usado
+Atualize o %1 nos dois dispositivos e tente novamente.
+Ninguém mostra esse código
+Este dispositivo não tem conexão com a internet, e nada nesta rede mostra esse código.
+Nada nesta rede mostra esse código. Para procurar mais longe, permita um retransmissor em Configurações.
+Verifique se o código ainda está na tela do outro computador, ou escolha Mostrar código lá novamente.
+Tentar novamente
+Peça outro convite
+Este dispositivo não pode abrir convites para um único endereço de rede. No outro computador, escolha Automático ou Somente a mesma rede em Compartilhar e envie um novo convite.
+Conectando
+Procurando o outro computador nesta rede…
+Peça um novo convite
+Este dispositivo perdeu o acesso a %1. Esqueça o computador e conecte-se com um convite.
+Nova conexão
+Verificando o acesso salvo…
+Reconectando
+A conexão foi perdida. O acesso continua automaticamente assim que o anfitrião responder.
+Reconectando a %1
+Ele está reiniciando, ou alguém está entrando ou saindo da conta lá. A sessão reabre automaticamente.
+A conexão foi perdida. A sessão reabre assim que aquele computador responder.
+A conexão foi encerrada
+Não foi possível conectar
+Não foi possível conectar a %1
+Novo convite
+Desconectado
+O anfitrião não respondeu a tempo. Peça um novo convite.
+Não foi possível alcançar %1 novamente. Conecte-se quando ele voltar.
+%1 não permite mais este dispositivo. Peça um novo convite.
+No outro computador, abra o %1 e escolha Mostrar código.
+Digite os 12 dígitos aqui. Um link de convite também funciona.
+Escolha Permitir no outro computador.
+Código ou link de convite
+Limpar
+Colar
+A pessoa que está lá aprova a conexão e pode permitir este dispositivo permanentemente. Este app nunca compartilha a tela deste dispositivo.
+Nada para colar
+Primeiro copie o convite, por exemplo de uma mensagem.
+Dígitos: %1
+Fechar
+Agora mesmo
+há %1 min
+Hoje %1
+Ontem
+Controles da sessão
+Abra os controles da sessão ou arraste para qualquer lado da tela
+ áudio
+Ativar o áudio
+Abre um submenu
+Voltar
+Escolhido
+Este app vê e controla outros computadores. Ele não pode compartilhar a tela deste dispositivo.
+Este app não pode adicionar telas.
+Este app não pode oferecer um microfone a outros apps.
+Microfone de %1
+Controles de jogo não estão disponíveis neste dispositivo.
+Copiar
+Recortar
+Desfazer
+Selecionar tudo
+Esc
+Enter
+Delete
+Alternar app
+Encerrar app
+Iniciar
+Área de Trabalho
+Fechar app
+Gerenciador de Tarefas
+Escrever texto
+Ele é digitado onde o cursor está no outro computador.
+Texto para digitar
+Digitar
+Até %1 caracteres vão de uma vez. Este tem %2.
+Toque
+Um dedo
+Move o ponteiro
+Toca diretamente
+Um toque clica exatamente onde você tocar. Bom para botões grandes e para tablets.
+A tela funciona como o touchpad de um notebook, e um toque clica onde o ponteiro está.
+Teclas abaixo da imagem
+Ctrl, Alt, Esc, setas, F1 a F12 e mais
+Vibrar no toque longo
+Sessões
+Copie em um dispositivo e cole no outro, se o outro computador permitir
+Manter a tela ligada
+Usar um retransmissor se necessário
+Criptografado, para redes que não permitem conexão direta. Sem ele, alguns computadores ficam fora de alcance.
+Tela inicial
+Mostrar telas
+Uma pequena imagem da tela de cada computador como você a viu por último. Ela fica neste dispositivo.
+Aparência
+Claro
+Escuro
+Privacidade
+Compartilhar estatísticas de uso anônimas
+A versão, seu sistema e o tipo de processador, nos dias em que você usa o app. Nunca nomes, IDs de dispositivos ou qualquer coisa sobre suas sessões.
+Sobre o %1
+Sobre
+Versão %1
+© 2026 Os autores do FluxDesk. Software livre que você pode compartilhar sob a AGPL 3.0, sem garantia.
+Projeto
+Site
+Código-fonte
+Licença do FluxDesk
+Aviso
+Componentes
+Bibliotecas de rede
+GNU LGPL 3.0
+GNU GPL 3.0
+Licenças
+Mais sobre esta equipe
+Dê suporte aos computadores da sua equipe a partir daqui.
+Servidor da equipe
+Entrar com
+Chave
+Navegador
+Diretório
+Entre na página da sua equipe. Ela mostra uma chave que funciona uma única vez, dentro de 90 segundos. Cole-a aqui.
+Abrir a página de login
+Chave do espaço de trabalho
+Sua chave privada
+Nome de usuário
+Seu nome no diretório
+Senha
+Sua senha do diretório
+Código do autenticador
+6 dígitos, se sua equipe os usa
+Entrar
+Primeiro informe o servidor HTTPS da sua equipe.
+Não foi possível abrir o navegador.
+6 dígitos, novos a cada conexão
+Convites para você
+A chave daquela página
+Atualizar
+Sair
+Você saiu
+Informe a origem de um servidor HTTPS.
+Informe seu nome de usuário e senha do diretório.
+Entrando…
+Informe sua chave do espaço de trabalho.
+Online
+Offline
+Controlar
+Só olhar
+Nenhum computador permite ainda que você dê suporte não assistido.
+Visualização pré-aprovada
+  ·  até 
+Nenhum no momento.
+Primeiro informe um código novo do autenticador.
+Aguardando a resposta de %1…
+Conectando…
+Convite de equipe inválido.
+Gravação
+Seu espaço de trabalho guarda gravações: cada uma que você salvar é enviada ao arquivo dele (%1).
+Enviar cada nova gravação ao arquivo de %1
+Seu espaço de trabalho reúne as gravações do seu grupo. Pessoas com acesso ao arquivo podem baixá-las.
+Definido pelo seu espaço de trabalho.
+1 gravação aguarda o arquivo do espaço de trabalho
+Gravações aguardando o arquivo do espaço de trabalho: %1
+próxima tentativa às %1
+Há gravações demais aguardando o arquivo do espaço de trabalho. %1 fica apenas neste dispositivo.
+Enviando %1 para o arquivo de %2.
+Os envios automáticos ao arquivo foram interrompidos. %1 fica apenas neste dispositivo.
+Não foi possível arquivar %1 em uma semana, e o item fica apenas neste dispositivo.
+%1 foi alterado ou movido e não foi arquivado.
+Verificando %1 antes do envio
+A gravação foi alterada ou ficou indisponível.
+Resposta inválida do arquivo.
+O espaço de trabalho tem um envio diferente.
+Enviando %1 para o arquivo do espaço de trabalho · %2%
+Conferindo %1 no arquivo do espaço de trabalho
+%1 arquivado em %2. O espaço de trabalho conferiu o envio.
+%1 não foi arquivado: %2
+Telas do outro computador
+%1%2 está selecionada. As teclas de seta a movem para um lado das outras.
+, a tela principal,
+Organizar telas
+Arraste as telas do outro computador para onde você quiser. As janelas e o mouse de lá passam de uma para a outra onde elas se tocam.
+Usar como tela principal
+A tela principal tem a barra de menus ou a barra de tarefas, e as novas janelas costumam abrir nela.
+Aplicar
+Movendo as telas de lá…
+As telas de lá mudaram. É assim que elas estão agora.
+O %1 mantém este Mac ativo para computadores que possam se conectar
+O %1 mantém este PC ativo para computadores que possam se conectar
+Outros computadores podem se conectar a este
+O convidado ofereceu um arquivo inválido.
+Escolha uma pasta para os arquivos do convidado.
+Não é possível salvar na pasta escolhida.
+Nenhum arquivo está sendo recebido.
+O arquivo do convidado não chegou intacto.
+Não é possível gravar o arquivo do convidado.
+O arquivo do convidado não corresponde à soma de verificação.
+Não é possível salvar o arquivo do convidado.
+FluxDesk · Convidado pelo navegador
+Compartilhar uma tela
+Um convidado externo pode ver esta tela após aprovação. Não é preciso ter conta. O link expira em cinco minutos. A sessão dura até 30 minutos.
+Depois de aprovado, e somente enquanto marcado, o convidado também pode:
+Som · ouvir o que este computador reproduz
+Arquivos · enviar e receber arquivos de até 64 MiB
+Controle · usar o ponteiro, o teclado e o texto copiado
+Controle · usar o ponteiro e o teclado
+A política do espaço de trabalho não permite isso.
+Este sistema não pode compartilhar o som.
+Enviar um arquivo…
+Aceitar arquivo
+Recusar
+Criar link para navegador
+Copiar link privado
+Permitir a visualização
+Parar e fechar
+Copiado · copiar de novo
+Verificando a aprovação…
+A aprovação falhou.
+Tela indisponível. Reabra para atualizar.
+Convidados pelo navegador exigem X11. Use Compartilhar em uma sessão Wayland.
+O controle não está disponível para esta tela.
+Não foi possível criar um link privado.
+Convite para navegador inválido.
+Envie o link em particular. Nenhuma tela é capturada até você aprovar.
+Transferências de arquivos interrompidas.
+Tela ou login indisponível.
+A tela mudou. O controle está desativado.
+Não é possível capturar a tela selecionada.
+%1 · Convidado pelo navegador · %2
+Compartilhando com um convidado pelo navegador · segundos restantes: %1
+Código de convidado inválido.
+Confirme que o convidado lê este código para você dentro de um minuto. Permita somente se for igual.
+A aprovação do navegador expirou.
+O convidado se desconectou.
+O convidado enviou uma entrada inválida. O controle está desativado.
+Este computador não pode compartilhar o som.
+O envio do arquivo foi interrompido.
+Enviar um arquivo ao convidado pelo navegador
+Escolha um arquivo legível de até 64 MiB com um nome portável.
+O arquivo mudou enquanto era lido. Tente novamente.
+Parar de enviar
+Aguardando o convidado aceitar %1.
+O convidado recebeu %1.
+O convidado recusou %1.
+Envio de %1 interrompido.
+Enviando %1 · %2%
+O convidado ofereceu um arquivo com nome ou tamanho inválido. Ele foi recusado.
+O convidado quer enviar %1 (%2). Aceite apenas arquivos que você espera.
+O convidado retirou %1.
+O convidado parou de enviar %1.
+Faltam partes do arquivo do convidado.
+%1 salvo.
+Recebendo %1 · %2%
+Salvar arquivos do convidado pelo navegador
+Recebendo %1…
+%1 recusado.
+Não é possível aplicar marca-d'água nesta tela.
+Não é possível codificar esta tela.
+Não é possível preparar o quadro para o navegador.
+Perdida
+Sua câmera está desligada
+Aguardando o vídeo da outra pessoa
+Apontar
+Seta
+Círculo
+Desenhar
+Limpar marcas
+Clique na imagem da outra câmera para apontar. Sair desta aba desliga sua câmera.
+Ligar minha câmera
+Permita o acesso à câmera nos Ajustes do Sistema para enviar vídeo.
+Nenhuma câmera disponível. Verifique o dispositivo e as permissões.
+A câmera parou. %1
+Desligar minha câmera
+Compartilhando sua câmera. Clique no vídeo da outra pessoa para apontar. Sair desta aba interrompe o compartilhamento.
+Sua câmera está desligada.
+Escolha uma marca e coloque-a na imagem da outra câmera. Ela fica no objeto quando a câmera se move. Clique com o botão direito em uma marca para removê-la.
+Espere um momento antes de colocar outra marca.
+A outra pessoa marcou a imagem da sua câmera. Desligar a câmera remove todas as marcas.
+Há poucos detalhes ali para acompanhar. Coloque a marca em uma borda ou um canto do objeto.
+Uma marca perdeu o objeto e está oculta. Ela volta se o objeto voltar. Caso contrário, coloque-a de novo.
+Uma marca não chegou à outra câmera. Coloque-a de novo.
+Um código tem %1 dígitos. Este tem %2.
+FluxDesk · Ferramentas da sessão
+Disponível somente durante esta conexão.
+Revogar ferramentas da sessão
+Salvar arquivo…
+Primeiro termine a transferência atual.
+Câmera
+Dispositivos USB
+Escolha um destino local
+Selecione o arquivo parcial da sua transferência anterior
+Selecione um arquivo para enviar
+Bate-papo
+Texto
+As mensagens ficam nesta janela durante a sessão.
+Escreva uma mensagem
+Enviar texto da área de transferência
+Escolha um texto de até 16 KiB.
+Você enviou o texto da área de transferência.
+Copiar o texto mais recente
+Manter a formatação
+Compartilhar negrito, itálico, sublinhado e tachado quando possível. Caso contrário, enviar texto sem formatação.
+Sincronizar texto novo nos dois sentidos
+Ativada em todas as sessões. Textos e imagens recém-copiados, inclusive informações confidenciais, substituem a área de transferência do outro até que uma das pessoas desative isto.
+A sincronização automática da área de transferência está desativada.
+Textos e imagens copiados ficam nos dois computadores. Evite copiar senhas e dados privados.
+Sincronizando texto novo nos dois sentidos. Evite copiar senhas e dados privados.
+Aguardando a outra pessoa ativar a sincronização de texto.
+Parar de compartilhar a pasta
+O outro computador mostra a pasta como uma unidade.
+Aguardando o outro computador…
+Texto copiado localmente.
+Os arquivos copiados ficam no outro computador. Use Procurar arquivos compartilhados ou a opção Enviar arquivo dele.
+Texto da área de transferência recebido. Abra as ferramentas da sessão.
+Enviar imagem
+Primeiro copie uma imagem.
+Não é possível converter esta imagem.
+Receber
+Copiar imagem
+Imagem copiada localmente.
+Imagem da área de transferência · %1%
+Imagem oferecida. Escolha Receber para visualizá-la.
+Imagem inválida.
+Imagem recebida. Escolha Copiar imagem para colocá-la na sua área de transferência.
+Preparando a seleção...
+Não foi possível enviar %1. %2
+Arquivo aguardando. Feche a caixa de diálogo aberta e escolha Salvar arquivo nesta sessão.
+Salvar arquivo recebido (%1)
+Mais opções
+Manter um arquivo .fluxpart ao desconectar
+Retomar de um parcial…
+Selecione um arquivo parcial
+Arquivo parcial do FluxDesk (*.fluxpart)
+Retomar de %1
+Visualizar impressão
+Solte arquivos ou pastas aqui ou em uma janela de sessão. Use Procurar para arrastar arquivos compartilhados entre sessões.
+Solte arquivos na área de trabalho remota ou em uma pasta aberta para salvá-los lá. Os demais arquivos são salvos em %1.
+Downloads > FluxDesk
+Perguntar onde salvar cada arquivo
+Abre uma janela Salvar neste computador para cada arquivo recebido. Inclui visualização de impressão e retomada de arquivos parciais.
+Nenhuma transferência em andamento.
+Pasta
+Selecione uma pasta de até 128 MiB
+Cancelar transferência
+Pausar
+%1 - Arquivos compartilhados
+Procurar
+Compartilhar uma pasta como unidade…
+Escolha uma pasta para mostrar no outro computador
+Compartilhar uma pasta
+Permitir que o outro computador também altere arquivos nesta pasta? Escolha Não para compartilhá-la somente para leitura.
+Remover unidade compartilhada
+Preparando a visualização do PDF…
+Não é possível visualizar este PDF. Use um documento não criptografado com até 12 páginas.
+PDF pronto. Escolha uma impressora local na visualização.
+Enviado
+ para %1
+Retomar
+A solicitação de arquivo expirou. Arraste o arquivo compartilhado novamente para tentar de novo.
+Destino indisponível. A cópia temporária foi descartada.
+Oferecendo %1 ao destinatário.
+O arquivo mudou. Compartilhe a lista novamente.
+%1 solicitado a %2.
+Salvando em %1 no outro computador.
+Encaminhar arquivo compartilhado
+Receber %1 (%2) de %3 e enviar para %4?
+O FluxDesk verifica uma cópia temporária privada antes de oferecê-la ao destinatário.
+Quadro branco
+Desenhe aqui em azul. O visualizador também pode marcar suas telas compartilhadas.
+Desenhe aqui em azul. Para marcas ao vivo, use Sessões → Marcar esta tela.
+Limpar para os dois
+Captura
+Você permitiu que o visualizador salve capturas de tela, clipes com ou sem o som compartilhado do sistema e áudio. Revogue as ferramentas da sessão para encerrar a captura no app.
+Salve o quadro mais recente ou um PNG animado sem som. Os clipes são amostrados em até 1280 × 720 a 5 fps, por até 10 minutos ou cerca de 512 MiB. Mantenha a tela visível. O anfitrião recebe um aviso de atividade.
+Tela %1
+Salvar captura
+Não é possível salvar a captura. Verifique se esta tela está visível.
+Captura salva.
+Gravar clipe
+Não é possível iniciar. Verifique a tela e o destino.
+Parar e salvar
+Gravando um clipe sem som…
+Grave vídeo com o som estéreo recebido a 10 fps, ou salve apenas o som. O AVI insere silêncio nas lacunas. Nenhum dos dois inclui microfones.
+Gravar vídeo com som
+Aguarde a tela selecionada iniciar.
+Parar e salvar vídeo
+Gravando vídeo AVI e o som compartilhado do sistema…
+Gravar áudio do sistema
+Não é possível criar o arquivo de áudio.
+Parar e salvar áudio
+Gravando o áudio do sistema…
+Vídeo e som salvos.
+Não foi possível salvar o filme.
+Áudio salvo.
+Nenhum áudio recebido ou arquivo indisponível.
+Clipe salvo.
+Não foi possível salvar o clipe.
+O visualizador começou a gravar.
+O visualizador parou de gravar.
+O visualizador salvou uma captura de tela.
+O visualizador começou a salvar o áudio do sistema.
+O visualizador parou de salvar o áudio do sistema.
+Mensagem recebida. Abra as ferramentas da sessão.
+Mostrar uma pasta compartilhada
+A outra pessoa oferece a pasta “%1” como uma unidade%2. Mostrá-la neste computador? Os programas daqui poderão abrir%3 os arquivos dela até o fim da sessão.
+, somente leitura
+ e alterar
+Pasta compartilhada pronta. %1
+Ferramentas da sessão
+Mudar para somente visualização
+Remover acesso salvo
+Parar de compartilhar
+Revogar o acesso ao teclado e ao mouse pelo resto desta sessão.
+Este dispositivo precisará de um novo código após este acesso.
+Este dispositivo precisará de aprovação na próxima vez. Pare de compartilhar para encerrar este acesso.
+Não foi possível remover o acesso salvo. Desative o acesso antes do login no FluxDesk.
+%1 se conectou - FluxDesk
+%1 se conectou
+Teclado e mouse
+Somente visualização
+Compartilhamento de arquivos
+%1 controles de jogo
+1 controle de jogo
+Controles de jogo
+Modo de privacidade
+Encerrando o acesso…
+Mais
+É preciso um novo código
+Este computador permite a entrada uma vez para cada código.
+Mostrar
+Digitar novo código
+Mostrar %1
+Digite um novo código para %1
+Conectar a %1
+Seus computadores
+Teleférico alpino
+Não compartilhado
+Solto em %1.
+ %1 mostra o item.
+Encerrar acesso de administrador
+Aguardando o acesso de administrador…
+Solicitar acesso de administrador…
+Sua entrada volta a seguir o caminho normal, e os programas de lá executados como administrador deixam de recebê-la.
+Pede à pessoa que está lá. Quando ela permitir e aprovar o aviso do Windows, seu teclado e mouse também alcançarão os programas de lá executados como administrador. Os avisos do Windows continuam fora de alcance.
+Acesso de administrador
+O acesso de administrador está ativado
+%1 também pode usar programas executados como administrador neste computador. Os avisos do Windows continuam fora de alcance. Isso termina com a sessão.
+O visualizador
+o visualizador
+Um visualizador pediu acesso de administrador. Ele não é permitido enquanto outros visualizadores estiverem conectados.
+Permitir que %1 use programas executados como administrador?
+Permitir
+Não permitir
+Em seguida, o Windows pede um administrador. Até que você encerre, %1 também poderá usar aqui programas executados como administrador, como instaladores e configurações do sistema. Os avisos do Windows continuam fora de alcance. Isso termina com a sessão.\n\nSem resposta em 30 segundos, não será permitido.
+Aprove o aviso do Windows como administrador para dar acesso de administrador a %1.
+%1 tem acesso de administrador. Encerre-o no aviso no topo da tela.
+O acesso de administrador não foi permitido.
+O aviso do Windows foi cancelado. O acesso de administrador está desativado.
+Não foi possível iniciar o acesso de administrador. Mantenha o FluxScreen.exe junto do FluxDesk.
+%1 encerrou o acesso de administrador.
+O acesso de administrador terminou porque o auxiliar dele parou.
+O acesso de administrador terminou.
+FluxDesk · Procurar arquivos compartilhados
+Escolha até 96 arquivos. Somente os nomes e tamanhos são compartilhados. Arraste uma linha até uma sessão para enviar ou solicitar esse arquivo. Retire a lista para parar de compartilhá-la.
+Compartilhados por você
+Compartilhados pela outra pessoa
+Compartilhar lista de arquivos…
+Retirar lista
+Solicitar arquivo selecionado
+Oferecer arquivo solicitado
+Analise cada solicitação antes de enviar um arquivo.
+Compartilhar nomes e tamanhos dos arquivos
+Sua lista foi retirada. As transferências em andamento continuam.
+Solicitação enviada. Aguarde uma oferta de arquivo em Arquivos.
+O arquivo mudou. Revise e compartilhe sua lista de arquivos novamente.
+Selecione até 96 arquivos.
+Escolha arquivos comuns e visíveis de até 1 GiB, com nomes portáveis e únicos. Links são excluídos.
+Nomes e tamanhos compartilhados. Cada arquivo exige uma oferta separada.
+A outra pessoa solicitou %1. Escolha Oferecer arquivo solicitado para aprovar, ou retire a lista.
+A outra pessoa retirou a lista.
+A outra pessoa compartilhou uma lista. Escolha Arquivos → Procurar para solicitar um item.
+%1 solicitado. Aguardando a aprovação de quem envia.
+Selecione uma pasta local nomeada e sem links.
+Uma pasta está inacessível ou mudou.
+Remova da pasta os links, os nomes não aceitos e os arquivos ilegíveis.
+Escolha uma pasta com no máximo 2.048 itens.
+A pasta tem nomes em conflito ou pastas aninhadas demais.
+Escolha arquivos legíveis que somem menos de 128 MiB.
+Um arquivo mudou durante a preparação da transferência.
+O arquivo compactado excede o limite de 128 MiB.
+A pasta selecionada não tem itens visíveis.
+Permitir o %1 neste Mac
+Um passo antes de compartilhar
+O macOS pede que você permita isto uma vez. Ative o %1 em cada janela que abrir. Esta página percebe sozinha.
+Abrir ajustes
+Abrir ajustes para %1
+Mostrar esta tela
+Nos Ajustes do Sistema, chama-se Gravação de Tela.
+Usar o mouse e o teclado
+Nos Ajustes do Sistema, chama-se Acessibilidade.
+Se o macOS sugerir encerrar e reabrir o %1, escolha essa opção. Você pode continuar logo depois.
+Deixar apenas assistir
+Continuar
+Permitido
+Tudo foi permitido. Escolha Continuar.
+Permitido. Falta mais um.
+Teste de conexão
+Verificando
+Verificar de novo
+Concluído
+Verificando sua conexão…
+Isso leva alguns segundos.
+Este computador está em uma rede
+A internet funciona
+Conexões diretas funcionam
+Este computador está offline
+Pronto nesta rede
+Esta rede pede que você faça login
+Pronto somente nesta rede
+Está tudo pronto
+Pronto, por um retransmissor
+Conecte-se ao Wi-Fi ou ligue um cabo de rede e verifique de novo.
+As conexões pela internet estão desativadas, então só computadores da mesma rede podem se conectar. Você pode ativá-las em Configurações, Conexão.
+Abra uma página no navegador e faça login nesta rede, como em um hotel ou café. Depois verifique de novo.
+A internet não respondeu. Computadores da mesma rede ainda podem se conectar. Verifique sua conexão com a internet ou um firewall e tente de novo.
+Outros computadores podem alcançar este a partir de qualquer rede.
+Outros computadores podem alcançar este a partir de qualquer rede. Esta rede bloqueia conexões diretas, então a imagem faz um desvio e pode ficar um pouco mais lenta.
+Sem rede
+As conexões pela internet estão desativadas
+A internet não responde
+O serviço de conexão mais próximo responde em %1 ms.
+As conexões diretas estão bloqueadas aqui
+As conexões diretas não foram testadas
+Assim também funciona. Um retransmissor leva a imagem criptografada.
+Escrito por %1 com base nos guias. Confira nas seções citadas.
+o modelo de linguagem do espaço de trabalho
+O assistente do espaço de trabalho não respondeu.
+O assistente do espaço de trabalho não respondeu: %1.
+Tente a busca offline.
+Estas seções dos guias correspondem à pergunta.
+Perguntar ao assistente do espaço de trabalho
+Envia somente a pergunta do campo de busca para %1, e apenas quando você pede.
+Resposta do assistente do espaço de trabalho
+Voltar à resposta
+<p><small>Citado pelo espaço de trabalho a partir da cópia dos guias dele.</small></p>
+<p>Perguntando ao assistente do espaço de trabalho…</p>
+O Windows pedirá um administrador neste computador. Aprove uma vez e as próximas telas abrirão sem perguntar.
+Sua área de trabalho vai perguntar neste computador. Escolha a tela virtual.
+Adicionando uma tela virtual.
+Tela %1
+Principal
+Escolher uma tela após a aprovação
+Seletor do sistema · Somente visualização · Até 1080p
+LITE
+Início
+Compartilhar
+Histórico
+Gravações
+Terminais, arquivos e túneis em outros computadores
+Compartilhe um espaço de trabalho com outras pessoas
+Ajuda
+Ajuda e atalhos de teclado    F1
+Este computador
+Busca rápida
+Buscar
+Encontre um computador, um ajuste ou uma resposta    %1
+Atualizações
+Agentes de IA ativados
+Agentes de IA
+Pessoal
+Espaços de trabalho
+Abrir um espaço de trabalho ou entrar em uma equipe
+Tema claro
+Tema escuro
+Dispensar mensagem
+O acesso antes do login usa outra versão do %1. Atualize em Configurações, Acesso.
+Os agentes de IA não conseguem se conectar: %1
+Este Mac já pode ser compartilhado.
+Mostrar código
+Opções da sessão · Personalizado
+Opções da sessão
+Este computador permite apenas conexões locais.
+Este computador usa um serviço de conexão privado.
+As conexões pela internet foram ativadas pelas configurações deste computador.
+Desative para conectar apenas na mesma rede.
+Ambos os microfones
+Enviar microfone
+Receber microfone
+Microfones desligados
+Controles de jogo · indisponíveis aqui
+Mais %1
+Configurar o modo de privacidade neste computador?
+Configurar
+Isso adiciona um pequeno serviço do Windows que pode cobrir todas as janelas enquanto um visualizador trabalha aqui. O Windows pede um administrador uma vez. Remova-o em Configurações, Inicialização e login.
+O modo de privacidade não foi configurado. Aprove o aviso do Windows como administrador.
+Funciona na mesma rede ou pela internet. Não precisa configurar nada.
+Os dois computadores precisam de acesso à internet. O link não inclui endereços locais.
+Entre em uma rede local e clique em Atualizar.
+Seu administrador exige que os dois computadores estejam na mesma rede.
+As conexões pela internet estão desativadas. Os dois computadores precisam estar na mesma rede.
+Os dois computadores precisam estar na mesma rede. Não precisa de internet.
+Restam %1:%2
+Selecione menos telas
+Selecionadas: %1
+O compartilhamento de tela no Wayland é somente para visualização.
+Nenhuma tela ativa encontrada. Conecte uma tela e atualize.
+Qualquer rede (recomendado)
+Somente a mesma rede
+Somente pela internet
+Somente por %1
+Computadores pessoais, histórico e equipes
+Caixa de entrada da equipe
+Você entrou em %1. Abra a caixa de entrada para ver os convites.
+Digite o código que aparece nele.
+Entregue na caixa de entrada da sua equipe
+Abrir a caixa de entrada da equipe
+Compartilhar este computador
+Compartilhar com %1
+Escolha um membro da equipe
+Enviar convite
+Escolher destinatário
+Compartilhar com um membro
+Envie arquivos e pastas nos dois sentidos. Solte-os onde quiser na área de trabalho remota.
+Este computador exige login de equipe.
+Espaço de trabalho gerenciado
+Entre no seu espaço de trabalho gerenciado para compartilhar ou conectar.
+Entrar para compartilhar
+Link copiado
+Link do convite copiado
+Copiar link
+Ajuda do %1
+O que você quer saber?
+Buscar nos guias offline
+Trechos correspondentes dos guias
+Conectar dois computadores
+No computador que você quer usar, escolha Mostrar código. Digite o código no outro e escolha Conectar. Depois escolha Permitir.
+Acesse seu próprio computador a qualquer momento
+Quando ele perguntar, escolha Sempre permitir este computador. Daí em diante, um clique conecta, mesmo após reiniciar. Mude isso em Configurações, Acesso.
+Não conecta
+Mantenha o código na tela enquanto o digita. Se não for isso, verifique a conexão nos dois computadores.
+Na sessão: abrir o menu
+Na sessão: tela cheia e voltar
+Na sessão: enviar ou ver um arquivo
+Na sessão: ir para uma tela, ou organizar todas lado a lado
+Na sessão: como está a conexão
+Software livre que você pode compartilhar sob a AGPL 3.0, sem garantia. Veja LICENSE e NOTICE.
+%1 é uma versão modificada do FluxDesk.
+© 2026 Os autores do FluxDesk. %1
+Testar minha conexão
+Mostrar arquivos de log
+Escolha pelo menos uma tela.
+Este computador não está em uma rede. Conecte-se ao Wi-Fi ou ligue um cabo e tente novamente.
+Desative o controle, o áudio, os microfones e todas as ferramentas de colaboração para aprovação antecipada.
+Pré-aprovar um acesso
+Permitir que %1 veja as telas selecionadas (%2) sem outro aviso? Há um prazo de %3 minutos para entrar com um autenticador. A visualização termina em no máximo 15 minutos. Mantenha o FluxDesk aberto.
+Visualização pré-aprovada
+Convite entregue
+Aguardando %1 se conectar por %2.
+Os dois computadores precisam estar na mesma rede.
+Parar de esperar
+Digite este código no outro computador
+Criando o convite
+Verificando esta rede…
+ver esta tela
+ver %1 telas
+usar o mouse e o teclado
+ouvir o som
+ouvir o microfone
+falar aqui
+copiar arquivos
+compartilhar o texto copiado
+conversar no bate-papo
+desenhar na tela
+gravar
+compartilhar uma câmera
+usar controles de jogo
+ativar o modo de privacidade
+emprestar dispositivos USB
+A outra pessoa pode %1.
+A outra pessoa pode %1 e %2.
+ Termina após %1 minutos.
+ Termina após %1 minutos sem atividade.
+ A imagem tem uma marca-d'água.
+A assinatura deste link não confere. Peça um novo.
+Terminal em %1
+Arquivos em %1
+Primeiro digite o código do outro computador.
+%1 se conecta com um código em vez de um endereço. Escolha Mostrar código no outro computador.
+Este link está incompleto. Copie-o inteiro.
+Isto não é um código. Um código tem 12 dígitos.
+Conectando ao outro computador
+Procurando por ele nesta rede…
+Procurando o melhor caminho até lá…
+Sessão privada
+Mesma rede
+Conectado   ·   %1
+Enviando o convite
+Verificando as permissões da equipe…
+Não é possível assinar o convite. Verifique seu ID em Computadores.
+Aguardando o outro computador
+Envie este link para o outro computador
+Funciona a partir de qualquer rede. Você decide aqui quem entra.
+A internet não respondeu, então funciona apenas na mesma rede. Você decide aqui quem entra.
+Funciona apenas na mesma rede. Você decide aqui quem entra.
+Seu espaço de trabalho desativou isto. Este computador pergunta sempre.
+Depois, ele poderá se conectar a qualquer momento sem perguntar, mesmo sem ninguém aqui. Você pode mudar isso em Configurações, Acesso.
+O Windows aprova o acesso antes do login separadamente.
+Não foi possível salvar este computador.
+Verificando a autorização
+Verificando o acesso pré-aprovado…
+Conferindo a pessoa na lista deste computador…
+Alguém
+Alguém está pedindo
+%1 quer se conectar
+A outra tela também mostra este número. Se for diferente, escolha Recusar.
+Está em %1 e tem o seu código. Permita somente se você souber quem é.
+%1 recebeu um convite. %2
+Continuando o acesso…
+Agora escolha Permitir no outro computador
+Ele também mostra este número. Se for diferente, escolha Cancelar.
+Ele pergunta lá se deve deixar você entrar. Você tem um minuto.
+Quase lá
+%1 · %2 · %3 · Telas: %4
+Permitir que o visualizador adicione uma tela virtual?
+Adicionar tela
+Isso estende sua área de trabalho e compartilha a nova tela até o fim da sessão. Suas permissões de controle atuais continuam iguais.
+Visualizador principal
+Ferramentas da sessão revogadas.
+Ferramentas da sessão revogadas. O compartilhamento de arquivos salvo está desativado.
+Ferramentas da sessão revogadas neste acesso. Não foi possível remover o compartilhamento de arquivos salvo.
+Acesso ao microfone revogado
+Enviando e recebendo
+Microfone ligado
+Recebendo microfone
+Microfone disponível
+%1   ·   Revogar acesso
++ mais telas: %1
+Remover tela virtual
+Removendo a tela virtual...
+Telas virtuais (%1)
+Remover %1
+Esta função na equipe só permite visualizar.
+Escolha telas, som, arquivos e mais
+Desconecte-se do outro computador antes de compartilhar este.
+%1 entrou com o mesmo código. Gerencie todos em Visualizadores.
+Visualizadores (1)
+Gerencie cada visualizador. Abrir este painel pausa a entrada remota.
+Visualizadores (%1)
+Parar todo o compartilhamento
+Visualizador principal · %1
+Alguém está usando este computador
+Alguém está vendo esta tela
+ está usando este computador
+ está vendo esta tela
+Desligar microfones
+Organizar todas as sessões lado a lado aqui
+Distribuir todas as sessões entre os monitores
+Espelhar teclado e mouse em %1 sessões
+Conexão pendente
+A solicitação de conexão ou a aprovação expirou.
+%1 não voltou a tempo. Mostre um novo código para continuar.
+O outro computador
+Compartilhando · Transferido
+Compartilhando sua tela
+Gerencie as permissões em Visualizadores. Desconectar o visualizador principal encerra o compartilhamento para todos.
+A conexão foi perdida e as telas daqui mudaram desde então. Mostre um novo código para continuar.
+Ninguém se conectou a tempo, então o código não funciona mais.
+Mostrar um novo código
+O Windows precisa aprovar o novo computador para o acesso antes do login.
+%1 - Disponível para dispositivos permitidos
+Abrir o %1
+Verificar atualizações…
+Encerrar o %1
+Computador salvo
+Conectar a %1 com o %2
+Esse link ou atalho não funciona aqui. Em vez disso, digite o código do outro computador.
+Termine a conexão atual e abra o link novamente.
+Os convites chegam na caixa de entrada da equipe. Escolha Pessoal para usar um link.
+Conectar a %1?
+Você abriu o atalho dele. %1 só se conecta quando você escolhe Conectar.
+Esse computador não está mais salvo aqui. Escolha Mostrar código nele e digite o código aqui.
+Seus computadores, de qualquer lugar
+Conecte com um código curto. Ninguém entra sem a sua permissão.
+Você está conectado
+Janelas abertas
+Ver todos (%1)
+Gerenciar
+Ver todos os seus computadores
+Gerenciar seus computadores
+Código do outro computador
+Doze dígitos. Um link de convite também funciona.
+Cole um código ou um link de convite
+Esse é um código completo. Escolha Conectar.
+Abre o SSH para %1: terminal, arquivos e túneis.
+ID de anfitrião assinado · %1
+Um link de convite. Escolha Conectar.
+Limpar o código
+Nada foi copiado ainda. Digite o código.
+O que você copiou não é um código nem um link de convite.
+A outra pessoa pode
+Opções
+Mais opções de compartilhamento
+Usar este computador
+Apenas assistir
+A outra pessoa vê a tela, usa o mouse e o teclado, ouve o som e copia arquivos.
+A outra pessoa vê a tela e não pode mudar nada.
+Mostra um código para digitar no outro computador
+Como conectar dois computadores
+Abra o %1 nos dois computadores.
+No computador que você quer usar, escolha Mostrar código.
+Digite esse código aqui, escolha Conectar e depois Permitir do outro lado.
+Etapa %1%2
+, concluída
+Mostrar janela
+Janelas abertas (%1)
+Escolha quem pode ver.
+%1 também pode se conectar a qualquer momento.
+1 computador
+%1 computadores
+Mostra um código que permite a entrada de alguém.
+Escolha Mostrar código em %1 e digite-o aqui.
+Colocar na área de trabalho
+Não foi possível criar um atalho na área de trabalho.
+Um atalho para %1 está na sua área de trabalho.
+Renomear…
+Renomear computador
+Nome neste computador
+Remover desta lista…
+Remover computador
+Remover %1 desta lista? Para conectar de novo, você precisará de um novo código dele.
+Não foi possível remover este computador.
+O outro computador enviou um convite que esta versão não pode usar. Atualize o %1 nos dois computadores.
+Este computador não tem conexão com a internet, e nada nesta rede mostra esse código.
+Nada nesta rede mostra esse código.
+Nada nesta rede mostra esse código. Para procurar mais longe, ative as conexões pela internet em Configurações.
+Nenhum computador mostra esse código no momento. Verifique se o código ainda está na tela dele, ou escolha Mostrar código lá novamente.
+%1 agora mostra %2.
+%1 voltou à resolução original.
+O anfitrião não permitiu outra resolução.
+O anfitrião não conseguiu alterar a tela %1.
+O anfitrião está respondendo a outra solicitação. Tente novamente em instantes.
+O anfitrião não oferece essa resolução agora.
+Aguardando o anfitrião permitir %1…
+As telas foram organizadas.
+O anfitrião está ocupado com outra mudança. Tente novamente em instantes.
+As telas de lá mudaram nesse meio-tempo. Olhe-as novamente.
+O anfitrião não conseguiu organizar as telas.
+Uma tela mudou para um tamanho que esta sessão não consegue transmitir.
+Este computador vai desligar a pedido do visualizador.
+Este computador vai reiniciar a pedido do visualizador.
+Aguardando o anfitrião permitir o desligamento…
+Aguardando o anfitrião permitir a reinicialização…
+O anfitrião não permitiu.
+O anfitrião não pode desligar agora.
+O anfitrião não pode reiniciar agora.
+O anfitrião não conseguiu desligar.
+O anfitrião não conseguiu reiniciar.
+O anfitrião está desligando.
+O anfitrião está reiniciando.
+Este acesso não pode mais continuar.
+Este acesso não pode mais continuar. Peça um novo convite.
+O visualizador não conseguiu comprovar a aprovação anterior. Envie um novo convite.
+Um visualizador pediu outra resolução. Isso não é permitido enquanto outros visualizadores estiverem conectados.
+Permitir que %1 mude a tela %2 para %3?
+Fica assim até a sessão terminar ou você escolher Restaurar tela. As janelas daqui podem mudar de lugar.
+Mudar resolução
+Permitir que %1 desligue este computador?
+Permitir que %1 reinicie este computador no modo de segurança?
+Permitir que %1 reinicie este computador?
+Os programas daqui podem pedir para salvar o trabalho. A sessão termina, e ninguém poderá se conectar até que este computador seja ligado novamente.
+O Windows inicia com drivers básicos e com o acesso antes do login do %1. A sessão termina agora, e a reinicialização após o modo de segurança volta a ser normal.
+Os programas daqui podem pedir para salvar o trabalho. A sessão termina agora. Um dispositivo salvo se conecta de novo automaticamente quando este computador voltar.
+Desligar
+Reiniciar
+Suas telas voltaram à resolução original.
+Alterado para o visualizador: %1.
+%1 voltou após a conexão ser perdida. O acesso continua como foi aprovado.
+Sem resposta em 30 segundos, não será permitido.
+Interromper pedidos
+Aguardando o visualizador voltar
+Aguardando %1 voltar
+A conexão foi perdida. O acesso continua como foi aprovado se o mesmo dispositivo voltar a tempo. Ninguém mais pode usá-lo.
+1 tela
+%1 telas
+Conexão restabelecida.
+Seleção de telas não aceita. Selecione telas menores ou em menor número.
+Não foi possível criar uma identidade TLS. Verifique o suporte ao OpenSSL.
+Esta rede está indisponível. Atualize a lista ou escolha Automático.
+Cole um convite completo do FluxDesk.
+Este convite local exige a mesma rede. Peça um link Automático para conectar pela internet.
+Não é possível criar um convite seguro.
+Pareie estes computadores novamente com um novo convite.
+Computador salvo inválido.
+Entre na mesma rede ou peça um novo convite.
+Não foi possível abrir a conexão do dispositivo salvo.
+Este link só funciona na mesma rede. Entre nessa rede ou peça um novo link Automático.
+Seu administrador só permite conexões na mesma rede.
+As conexões pela internet estão desativadas. Ative-as em Configurações ou entre na mesma rede.
+Não foi possível iniciar a conexão. Verifique sua rede e tente novamente.
+Não foi possível admitir outro visualizador.
+O outro visualizador saiu antes de a sessão começar.
+Não é possível alcançar este computador. Verifique se o FluxDesk está aberto e se você ainda tem acesso.
+Convite pela internet inválido.
+Fluxo pela internet inválido.
+A conexão falhou.
+Este visualizador está fora da rede local selecionada.
+O outro dispositivo se desconectou.
+A identidade do anfitrião não confere. Solicite um novo convite.
+O outro dispositivo parou de responder.
+As filas de rede estão cheias. Reduza a taxa de transmissão e reconecte.
+O outro dispositivo parou de ler.
+Não foi possível gravar na conexão.
+Tamanho de mensagem inválido.
+Fluxo inválido ou incompatível.
+Tela virtual indisponível. Suas telas originais continuam conectadas.
+Verifique as telas e pareie novamente.
+A aprovação expirou. Crie um novo convite.
+Alguém neste computador encerrou a sessão.
+O áudio do sistema não está disponível neste dispositivo.
+Quadro grande demais. Reduza a resolução do compartilhamento.
+A conexão atingiu o tempo limite. Verifique sua rede e tente novamente.
+A conexão atingiu o tempo limite. Verifique o convite e a rede.
+A negociação da tela virtual expirou.
+A autorização da equipe expirou.
+Limite de duração da sessão atingido.
+Sessão encerrada por inatividade.
+Conexão interrompida. Aguardando a rede...
+O %1 precisa do plugin Qt OpenSSL e do OpenSSL 3 com TLS 1.3. Instale o runtime correspondente a este processador ou reinstale o %2.
+O %1 já está em execução. Abra-o pela bandeja do sistema ou pela barra de tarefas.
+Execute uma vez em um terminal.
+Claude Code
+%1 Novas sessões do Claude Code se conectam sozinhas. Em uma já aberta, use /mcp.
+%1 O Codex inicia o conector do %2 sozinho e não precisa de chave.
+Gemini CLI
+Escolha Instalar no VS Code, ou adicione isto a mcp.json (MCP: Open User Configuration).
+Escolha Instalar no VS Code, ou execute isto em um terminal.
+Instalar no VS Code
+Escolha Instalar no Cursor, ou adicione isto a ~/.cursor/mcp.json.
+Instalar no Cursor
+~/Library/Application Support/Claude/claude_desktop_config.json
+Claude Desktop
+Adicione isto a %1 (Settings, Developer, Edit Config), depois encerre o Claude e abra-o novamente.
+GitHub Copilot CLI
+Adicione isto a ~/.copilot/mcp-config.json.
+Adicione isto à configuração MCP do Windsurf (Cascade, MCP servers, View raw config) e atualize.
+Adicione isto ao arquivo de configurações do Zed (zed: open settings file).
+%1 O opencode inicia o conector do %2 sozinho e não precisa de chave.
+Cline
+Outro agente · HTTP
+Para agentes que se conectam a uma URL (Streamable HTTP). A chave vai no cabeçalho Authorization.
+Outro agente · comando
+Para agentes que iniciam um comando (stdio). Ele inicia o %1 quando necessário e não precisa de chave.
+agora mesmo
+há 1 minuto
+há %1 minutos
+às %1
+%1 · Agentes de IA
+Permitir agentes de IA
+Agentes como Claude Code, Codex, Cursor ou VS Code podem operar o %1 neste computador por MCP: conectar a computadores, ver e controlar as telas deles, compartilhar este e mudar configurações, como você. Fica desativado até você ativar, e somente programas deste computador que tenham a chave podem se conectar.
+Conectar um agente
+Agente
+Configuração para este agente
+Porta
+Usar esta porta
+Nova chave
+Os agentes configurados antes não conseguem se conectar até receberem a nova configuração.
+A chave em uma configuração permite que um programa opere o %1. Mantenha-a em sigilo. Nova chave bloqueia todos os agentes configurados antes.
+%1 não abriu. Copie a configuração.
+%1 está conectado.
+%1 usou uma ferramenta pela última vez %2.
+Um agente
+Desativado. Nenhum agente pode operar o %1.
+Ativado. Os agentes se conectam em %1.
+Ativado, mas os agentes não conseguem se conectar: %1
+Agente de IA
+Os agentes de IA não conseguem se conectar
+%1 em ação
+Agentes de IA podem operar o %1 por MCP. Clique para mudar isso.
+Adicionar tela virtual
+Compartilhar meu microfone
+Receber microfone em %1
+Oferecer meu microfone ao visualizador
+Enviar meu microfone ao anfitrião
+Permita o acesso ao microfone nos Ajustes do Sistema.
+Cancelar eco
+Remove a voz do outro lado do seu microfone quando ela toca nos seus alto-falantes.
+Receber microfone do visualizador em
+Receber microfone do anfitrião em
+Desativado
+Saída padrão
+saída padrão
+%1 para outros apps
+Para outros apps, instale o pactl do PulseAudio ou PipeWire
+Procurando dispositivos de áudio…
+Para outros apps, como “%1”
+Para outros apps, instale o %1 ou um cabo de áudio virtual
+Para outros apps, instale um cabo de áudio virtual, como o VB-CABLE
+Preparando um convite…
+Copiar convite
+Permitir controle
+Permitir visualizador
+Remover
+Revogar controle
+Transferir
+Desconectar o primeiro visualizador e manter as permissões e os limites de sessão atuais deste visualizador. As pessoas que entraram com o link do convite também são desconectadas.
+Não foi possível assinar o convite do visualizador.
+Somente a mesma rede. Envie o link em particular. Outros visualizadores podem ver esta tela.
+Envie o link de uso único em particular. Outros visualizadores podem ver esta tela.
+Convite entregue. Os dois computadores precisam estar na mesma rede.
+Convite entregue. Aguardando o visualizador…
+Veio com o link do convite. Entra quando o primeiro visualizador for admitido.
+Entrando com o link do convite…
+Compare o código do visualizador antes de aprovar   ·   %1
+Confirme o visualizador em %1 antes de aprovar.
+Controle revogado. Somente visualização.
+Visualizador principal
+Transferido para %1. Remover o principal interrompe todo o compartilhamento.
+Conectado · teclado e mouse
+Conectado · somente visualização
+controles de jogo
+Visualizador desconectado.
+Convidar mais visualizadores
+Cada visualizador convidado aqui precisa de aprovação separada. Até mais três pessoas que abrirem o link do seu convite entram sem aprovação e também aparecem aqui. A entrada remota fica pausada enquanto este painel estiver aberto ou houver um convite pendente. Feche o painel para retomar. Ele fecha após 30 segundos sem atividade aqui. Transferir desconecta o primeiro visualizador e mantém as permissões do visualizador selecionado.
+Convidar visualizador
+Permitir que este visualizador controle toda a área de trabalho
+Permitir compartilhamento de arquivos com este visualizador
+Permitir controles de jogo deste visualizador
+Todas as vagas de visualizador estão ocupadas
+Nenhum outro membro qualificado
+A autorização do espaço de trabalho expirou.
+Visualizador pessoal %1
+Visualizador %1
+Fluido
+Detalhes finos
+Cores exatas
+Equilibrado
+Status
+%1 ms
+%1 Mb/s
+%1    Ocioso    %2 RTT
+%1    %2 fps    %3
+%1 RTT
+%1  ·  %2  ·  %3\n%4  ·  %5  ·  %6\nRTT da rede %7   /   Codificação %8   /   Decodificação %9\nACK de quadro   %10 mediana   /   %11 p95\nDa captura pronta até o envio pelo visualizador e o ACK de retorno.\nExclui a espera de captura e a atualização física da tela.
+Controle remoto
+Ritmo %1 Mbps
+Ritmo local
+Desempenho da transmissão
+Aguardando
+ACK de quadro  p95
+Mediana
+RTT da rede
+%1 fps    ·    %2    ·    %3
+Aguardando atualizações
+p95   /   Últimos 60 segundos
+meta de 20 ms
+%1 fps
+Vídeo
+Codificação
+Decodificação
+Aguardando vídeo
+Ocioso
+Verificando…
+Verificando se este computador pode ser alcançado.
+Pronto para conectar.
+Sem resposta. O FluxDesk está fechado ou já em uma sessão lá, ou o computador está desligado.
+Sem acesso
+Este computador não permite mais este dispositivo. Peça um novo código.
+Conectado
+Você tem uma sessão aberta com este computador.
+é maior que %1
+não começa como um PDF
+tem %1 páginas, mais que %2
+a página %1 tem um tamanho inutilizável
+não foi possível copiar a página %1
+o Windows informou %1
+o Windows não conseguiu renderizar
+não é um PDF legível
+não tem páginas
+não foi possível desenhar a página %1
+não é um PDF legível (erro %1 de QPdfDocument)
+iniciar a impressão
+iniciar a página %1 de %2
+concluir a impressão
+FluxDesk · Visualização de impressão local
+O lpadmin não foi executado, então não foi possível adicionar a impressora.
+Adicionar uma impressora requer direitos de administrador neste computador.
+Adicionar uma impressora requer uma conta de administrador aqui, ou participação no grupo lpadmin.
+Não foi possível adicionar a impressora.
+O nome desta conta não pode ser usado para limitar quem imprime.
+Não foi possível preparar a impressora.
+Encontre ferramentas, configurações e registros locais
+Buscar ferramentas, configurações e registros locais
+Resultados
+↑ ↓   Navegar          Enter   Abrir          Esc   Fechar
+  ·  1 resultado
+  ·  %1 resultados
+salvo recente computador reconectar %1
+Conectar com um código
+convite entrar link colar remoto acesso dispositivo digitar dígitos
+enviar arquivos transferir pasta receber
+Mostrar um código
+compartilhar este computador anfitrião convidar alguém entrar
+tela anfitrião criar convite link opções telas monitores
+Todos os computadores
+dispositivos grupo entrar verificado confiável id do anfitrião assinatura wake lan rdp vnc
+Adicionar computador
+novo salvar dispositivo endereço
+terminal shell servidor console comando sftp arquivos túnel encaminhamento de porta socks chave
+Histórico local
+atividade eventos sessões exportar notas
+arquivamento vídeo áudio arquivos índice retenção limpeza
+Equipe · %1
+caixa de entrada convite convidado navegador pessoal sair
+Membros
+destinatário mensagem contato
+Dispositivos
+registrar ativar pela rede
+Suporte
+chamado solicitação
+Política
+permissões regras
+Auditoria
+uso relatório log
+Entrar em uma equipe
+equipes espaço de trabalho login entrar sso chave
+enviar arquivos transferir pastas receber PDF permissões
+Escolha uma conexão
+rede internet lan automático local wifi wi-fi endereço
+Acesso ao mouse e teclado
+controle permissões entrada somente visualização
+Som e microfones
+áudio permissões ouvir falar voz
+permissões ferramentas arquivos área de transferência marca-d'água bate-papo gravação quadro branco câmera tempo limite validade do convite
+Abrir janelas em uma tela específica
+destino posicionamento local tela monitor
+Qualidade da imagem
+vídeo modo transmissão ajustes weave lossless studio motion codec equilibrado fluido
+Tamanho da imagem
+resolução tamanho pixels qualidade ajustes
+Imagens por segundo
+taxa de quadros fps ajustes
+Limite de velocidade para cada tela
+taxa de bits bitrate ritmo mbps ajustes largura de banda meta
+Conectar pela internet
+configurações retransmissores públicos privada n0 rede remoto permitir
+testar rede internet problema firewall lento offline não conecta
+Estatísticas de uso anônimas
+telemetria análise privacidade rastreamento configurações compartilhar aptabase
+Inicialização e login
+iniciar login boot área de trabalho remota windows senha pin
+Computadores permitidos
+dispositivos permitidos confiáveis sempre permitir remover acesso aprovação a qualquer momento
+Tamanho do texto e contraste
+acessibilidade grande aumentar fonte zoom visão legível alto contraste
+Usar tema claro
+Usar tema escuro
+aparência modo cores
+Ajuda e atalhos de teclado
+guia pareamento instruções
+Verificar atualizações
+atualizar atualização nova versão lançamento baixar instalar
+mcp model context protocol claude code codex cursor copilot gemini vs code agente automação ia assistente
+%1:%2 tentou passar a sessão para %3. O FluxDesk não segue esses redirecionamentos, porque não consegue comparar o certificado daquele computador com o que você confiou e enviaria a ele sua senha. Conecte-se diretamente àquele computador.
+outro computador
+Não foi possível iniciar a thread de conexão.
+O FreeRDP recusou as configurações de conexão.
+Não foi possível iniciar o FreeRDP.
+Desconectado.
+Login cancelado.
+O computador não aceitou o nome da conta ou a senha.
+Esta conta está bloqueada no computador.
+A senha expirou. Primeiro altere-a no próprio computador.
+Esta conta não pode entrar remotamente. O administrador do computador pode adicioná-la aos usuários da Área de Trabalho Remota.
+Não é possível encontrar %1.
+Não é possível alcançar %1. Verifique se a Área de Trabalho Remota está ativada e permitida no firewall.
+O computador em %1 não concordou com uma conexão segura de Área de Trabalho Remota. O FluxDesk precisa de TLS ou Autenticação no Nível da Rede.
+A conexão criptografada com %1 falhou.
+O computador encerrou a sessão. %1
+A Área de Trabalho Remota falhou. %1
+O computador encerrou a sessão.
+O computador ofereceu apenas a criptografia própria do RDP, que o FluxDesk não usa.
+Autenticação no Nível da Rede
+Não é possível preparar a conexão.
+O computador enviou um certificado que o FluxDesk não consegue ler.
+O certificado de %1:%2 mudou desde que você confiou nele, então o FluxDesk não se conectou. Alguém pode estar interceptando a conexão.\n\nConfiável: %3\nApresentado: %4\n\nSe o administrador do computador substituiu o certificado, compare a impressão digital apresentada no próprio computador, depois escolha Esquecer certificado e conecte novamente.
+item ilegível
+Você não confiou no certificado do computador, então o FluxDesk não se conectou.
+Tela remota
+RDP · %1
+Compartilhar área de transferência
+Enquanto isto estiver ativado, o texto copiado vai para a outra área de transferência.
+Tamanho real
+Em Ajustar à janela, a área de trabalho remota acompanha o tamanho da janela quando o computador permite.
+Ctrl+Alt+Del
+Esquecer certificado
+Desconectar
+Conectando a %1…
+Conectado · %1 × %2 · %3
+Conectado · %1 × %2
+Esquecer o certificado confiável de %1:%2? A próxima conexão mostra a nova impressão digital e pede que você a confira.
+O certificado foi esquecido. Abra o RDP novamente para conferir o novo.
+Ajustar à janela
+Entrar em %1
+Informe uma conta do Windows deste computador. Nada é salvo.
+Informe uma conta do Windows, ou deixe a senha vazia para entrar na tela remota. Nada é salvo.
+nome, DOMÍNIO\nome ou nome@domínio
+Conta
+Opcional
+Domínio
+Verifique o certificado do computador
+O FluxDesk ainda não se conectou a %1:%2. Compare a impressão digital com a que o computador mostra antes de continuar. No Windows, o certlm.msc lista a impressão digital em Área de Trabalho Remota, Certificados. O FluxDesk memoriza este certificado e recusa um diferente depois.
+Impressão digital SHA-256
+Impressão digital do Windows (SHA-1)
+Emitido para: %1\nEmitido por: %2\nVálido de %3 até %4%5
+\nEste certificado expirou.
+\nEste certificado ainda não é válido.
+Confiar e conectar
+Dispositivos permitidos (%1)
+O acesso salvo está desativado · Definido pelo seu espaço de trabalho
+Cada conexão precisa de aprovação
+Internet ou rede local
+Desative para futuras conexões. Será necessário um novo código para ativar novamente.
+Não foi possível desativar o compartilhamento de arquivos salvo.
+Compartilhamento de arquivos desativado
+Permitir controles de energia
+Permitir mudanças de tela
+Reiniciar ou desligar este computador sem perguntar a ninguém aqui.
+Mudar a resolução das telas compartilhadas sem perguntar a ninguém aqui.
+Não foi possível mudar esta permissão.
+Escolha Atualizar acesso antes do login em Inicialização e login para usar isto na tela de login.
+Também antes do login
+Ainda não aprovado pelo Windows
+Remover acesso
+Não foi possível remover o acesso. Feche o FluxDesk e verifique suas configurações.
+Não foi possível remover o acesso antes do login. Desative-o em Inicialização e login.
+SSH para dispositivos com teclado e mouse
+Eles podem alcançar o servidor SSH deste computador pelo %1. Ele continua pedindo uma conta daqui.
+Encerrar o FluxDesk
+A conexão foi perdida. O acesso continua automaticamente se o anfitrião responder a tempo. Escolha Parar de tentar para encerrá-lo.
+O anfitrião não respondeu a tempo. Peça um novo código.
+%1 não permite mais este computador. Peça um novo código.
+Este acesso é permitido uma única vez. Não foi possível salvar o acesso. Veja Configurações, Acesso.
+Este computador ainda pode se conectar sem perguntar, como você escolheu antes.
+Não foi possível mudar isto. Feche o FluxDesk para parar de aceitar conexões.
+Terá que pedir novamente na próxima vez. Este acesso continua até você interrompê-lo.
+O acesso salvo está indisponível. Pareie seus computadores novamente.
+O acesso salvo está indisponível. %1
+As telas mudaram. Mostre um novo código para este dispositivo.
+Conectando %1
+Este dispositivo tem acesso salvo.
+   ·   Compartilhamento de arquivos
+   ·   Modo de privacidade
+Documento
+Sessão do FluxDesk
+Nenhuma porta local estava livre para a impressora.
+Não foi possível criar a pasta para documentos impressos.
+Documento impresso
+“%1” enviado ao outro computador.
+“%1” não chegou ao outro computador.
+“%1” foi recusado. O outro computador enviou mais de %2 documentos em um minuto.
+A outra pessoa parou de compartilhar as impressoras. A impressora foi removida.
+A outra pessoa retirou a oferta das impressoras.
+O outro computador adicionou a impressora “%1”. Os documentos impressos nela vêm para cá.
+A outra pessoa não adicionou a impressora.
+O outro computador não pode adicionar impressoras.
+O outro computador já está ocupado com uma impressora.
+O outro computador não conseguiu adicionar a impressora.
+O outro computador removeu a impressora.
+Este computador não pode adicionar uma impressora.
+Impressora “%1” adicionada. O que os programas daqui imprimirem nela vai para a outra pessoa.
+Impressora removida.
+Suas impressoras não estão mais compartilhadas.
+Imprimir sem perguntar na minha impressora padrão
+Os documentos do outro computador são impressos na hora, em vez de abrir em uma visualização. Somente para pessoas em quem você confia.
+Remover a impressora
+A outra pessoa está oferecendo as impressoras.
+Adicionando a impressora…
+Os programas daqui podem imprimir em “%1”. Cada documento vai para a outra pessoa.
+Oferecer minhas impressoras…
+Retirar a oferta
+Parar de compartilhar impressoras
+O outro computador pode imprimir nas suas impressoras depois que você as oferecer.
+Aguardando a outra pessoa adicionar a impressora…
+O outro computador imprime em “%1”. Os documentos são impressos aqui na sua impressora padrão.
+O outro computador imprime em “%1”. Os documentos abrem aqui em uma visualização de impressão.
+Compartilhe suas impressoras
+Permitir que o outro computador imprima nas impressoras deste computador?
+Isso adiciona lá uma impressora chamada “FluxDesk – %1”. Cada documento abre aqui em uma visualização de impressão antes de imprimir, a menos que você ative a impressão sem perguntar. Você pode parar a qualquer momento, e a impressora some quando a sessão termina.
+Adicionar uma impressora
+A outra pessoa está oferecendo as impressoras. Adicionar uma impressora chamada “FluxDesk – %1” neste computador?
+Os programas daqui podem imprimir nela até a sessão terminar ou um de vocês interromper. Cada documento vai para a outra pessoa como PDF.
+A outra pessoa está oferecendo as impressoras. Responda nas ferramentas da sessão.
+“%1” foi ignorado enquanto outros documentos aguardavam a visualização aberta.
+“%1” abre quando a visualização aberta for fechada.
+Não é possível mostrar “%1”. O FluxDesk imprime PDFs não criptografados de até 12 páginas e 20 MiB.
+“%1” impresso em %2.
+“%1” está pronto. Escolha uma impressora na visualização.
+Computador
+%1 está danificado nas configurações, por isso não é usado.
+Não foi possível remover a proteção de %1, por isso não é usado: %2
+%1 tem um tamanho inesperado, por isso não é usado.
+Não foi possível proteger %1 para salvar: %2
+Não foi possível salvar %1 em %2: erro de configurações %3.
+%1 em %2 não é um arquivo privado de 32 bytes deste usuário (modo %3, proprietário %4, %5 bytes), por isso não é usado.
+Não foi possível abrir %1 em %2: %3
+Não foi possível criar %1 em %2: %3
+Não foi possível gravar %1 em %2: %3
+Aguardando aprovação...
+Aguardando a aprovação do anfitrião...
+Criando a tela virtual...
+Não há mais telas virtuais
+Este computador não conseguiu criar uma tela virtual.
+Não é possível estender a área de trabalho com a disposição atual das telas.
+O anfitrião não aprovou uma tela virtual.
+Aguarde alguns segundos antes de solicitar outra tela.
+O anfitrião não conseguiu criar uma tela virtual. Veja a mensagem no anfitrião.
+Digitar na sessão…
+Só é possível digitar uma única linha de até 1.024 caracteres, sem caracteres de controle.
+Digita o segredo onde o cursor está em uma sessão que permite controle e entrada de texto. A área de transferência não é usada.
+Nenhuma sessão aberta aceita texto digitado. É preciso ter controle e, do outro lado, um computador com Windows, macOS ou Linux X11.
+Digitar na sessão
+Sessão
+Digitar o segredo em %1? Primeiro coloque o cursor no campo de lá. O espaço de trabalho registra que você o digitou, sem o segredo.
+A sessão terminou ou não aceita mais texto digitado. Nada foi digitado.
+Digitado em %1. Devolva a credencial quando terminar.
+Controles da sessão (%1)
+Ocultar botão
+Restaure os controles com %1
+Mecanismo de vídeo: %1
+Restaurar padrões
+Restaurar os ajustes de imagem e conexão
+Procurar uma nova versão do %1 e instalá-la
+As alterações são salvas automaticamente.
+Assunto
+Geral
+Imagem
+Conexão
+Acesso
+Acessibilidade
+Sistema
+Claro, escuro ou igual ao sistema.
+Igual ao sistema
+O %1 reabre no idioma que você escolher.
+O idioma muda na próxima vez que você abrir o %1.
+Abrir quando eu fizer login
+O %1 espera em segundo plano, para que seus computadores possam se conectar após reiniciar.
+As configurações de inicialização do seu sistema desativaram o %1. Primeiro ative-o lá.
+Não foi possível mudar isto. Verifique as configurações de inicialização do sistema.
+Abrir janelas em
+A tela onde os outros computadores aparecem.
+Não foi possível mudar qual app abre os links de convite.
+Abrir links de convite aqui
+Links que começam com flux:// abrem no %1, já preenchidos. Você ainda escolhe Conectar.
+Sobre e ajuda
+Encerrar
+O que é mais importante?
+Jogos e vídeo
+Trabalho de design e pequenos detalhes em movimento
+Cada cor exatamente como é, para redes rápidas
+Texto nítido e uso diário. Recomendado
+Disponível no %1 Full
+Nativa
+Uma imagem menor usa menos dados. A tela em si continua igual.
+Mais fica mais fluido. Menos usa menos dados.
+ Mbps
+Sem limite
+Diminuir o limite de velocidade
+Aumentar o limite de velocidade
+O máximo que uma imagem pode usar. Abaixo disso, ela se adapta sozinha.
+Funciona a partir de qualquer rede. Desative para conectar apenas na mesma rede.
+Tudo é criptografado de ponta a ponta. Um serviço de conexão ajuda os computadores a se encontrarem e pode ver endereços IP, horários e uso de dados.
+Os dois computadores precisam estar na mesma rede. O %1 não usa um serviço de conexão.
+Verificar agora
+Minha conexão está pronta?
+Descobre se outros computadores podem alcançar este e, se não, o que está atrapalhando.
+Em até 1 minuto
+Em até 2 minutos
+Em até 5 minutos
+Após perder a conexão
+Alguém que você deixou entrar pode voltar sem um novo código. Nunca depois que você encerrar a sessão.
+Computadores que podem se conectar a qualquer momento
+Dispositivos permitidos
+SSH para estes computadores
+Os que podem usar o mouse e o teclado também podem acessar o servidor SSH daqui. Ele ainda pede uma conta.
+Manter este computador ativo para eles
+Ele não pode ser alcançado enquanto está em repouso. Somente enquanto estiver ligado na tomada. A tela ainda pode desligar.
+Configurar…
+Deixar que entrem após reiniciar, também antes de alguém fazer login.
+Permitir que assistentes como Claude Code ou Codex operem o %1 por MCP.
+Tamanho do texto
+Normal
+Grande
+Maior
+Muito grande
+Aumenta o texto e os botões em todo o %1.
+Contraste mais forte
+Texto mais escuro e bordas nítidas em volta de tudo.
+Mostrar atalhos
+Teclado
+Tab move, Espaço escolhe e Escape fecha. Todas as ações funcionam sem mouse.
+O VoiceOver lê cada botão, campo e mensagem aqui.
+O Narrador, o NVDA e outros leitores de tela leem cada botão, campo e mensagem aqui.
+O Orca lê cada botão, campo e mensagem aqui.
+Os ajustes de imagem e conexão voltaram ao padrão.
+Para vídeo e jogos fluidos. Muda para Equilibrado se o computador precisar.
+Mantém pequenos detalhes nítidos no movimento. Muda para Equilibrado em computadores sem suporte.
+Mantém as cores exatas. Imagens em movimento podem usar muitos dados.
+Mantém o texto nítido e economiza dados enviando apenas as partes da tela que mudam.
+Seu espaço de trabalho desativou isto.
+Nenhum ainda. Cada conexão pede primeiro. Para deixar um dos seus computadores entrar a qualquer momento, escolha Sempre permitir este computador quando ele se conectar.
+Pode usar este computador
+Só pode assistir
+mesma rede
+qualquer rede
+Alterar
+Alterar o acesso de %1
+Outro visualizador
+Procurar telas e redes novamente
+Escolha o que a outra pessoa recebe. Você ainda decide quem entra.
+Mouse e teclado
+Som deste computador
+Copiar arquivos nos dois sentidos
+Permissões de microfone
+Mais permissões
+Os jogos daqui veem os controles do visualizador. Funciona sem permissão de teclado e mouse.
+O visualizador pode escurecer as telas daqui e bloquear este teclado e mouse. Requer permissão de teclado e mouse.
+Indisponível no Linux. O compartilhamento X11 mostraria a tela escura também ao visualizador.
+Dispositivos USB · indisponíveis aqui
+O visualizador pode emprestar chaves de segurança, leitores de cartão inteligente, scanners e outros dispositivos USB. Você aprova cada um.
+Requer um computador Linux ou Windows com um cliente USB/IP.
+Bate-papo, área de transferência, arquivos, quadro branco, gravação, limites e marca-d'água
+Bate-papo, gravação, limites de tempo e mais
+A outra pessoa pode usar todas as telas, mesmo uma que você não compartilhe.
+A outra pessoa vê apenas as telas que você selecionar.
+Telas
+Editar
+Editar ajustes de imagem
+Como se conectam
+Configurações de internet
+Pré-aprovar um acesso somente para visualização
+O visualizador precisa usar um autenticador. Sem entrada remota nem ferramentas. Até 15 minutos.
+Copiar código
+Código copiado
+Código de verificação
+Abra o %1 no outro computador.
+Digite este código em Conectar a um computador.
+Volte aqui e escolha Permitir.
+Seu convite privado
+Revelar convite
+Ocultar convite
+Não estão no mesmo lugar? Envie um link.
+A outra pessoa pode
+A outra pessoa usa o mouse e o teclado, e tudo o mais que você compartilhar.
+Sempre permitir este computador
+Perguntar antes que se conecte novamente
+Remova o acesso salvo dele. Na próxima vez, você decide de novo.
+Mudar para apenas assistir
+Restaurar tela
+Voltar à resolução que suas telas tinham antes de o visualizador mudá-la.
+Bate-papo e ferramentas
+A outra pessoa continua vendo a tela, sem mouse e teclado, até sair.
+Revogar acesso ao microfone
+Seu código
+Abrir a pasta acima
+Abrir sua pasta pessoal de lá
+Nome
+Tamanho
+Modificado
+Permissões
+Proprietário
+Baixar
+Copiar a seleção para sua pasta Downloads, ou a última que você escolheu
+Enviar…
+Copiar arquivos para esta pasta. Você também pode soltá-los aqui.
+Nova pasta
+Criar uma pasta aqui
+Arquivos ocultos
+Filtrar
+Filtrar arquivos
+Parar de copiar
+Mostrar na pasta
+Abrir a pasta com os arquivos baixados
+Enviar arquivos
+%1 %2 · %3 de %4
+Enviando
+Baixando
+Abrindo…
+1 arquivo enviado, %2.
+%1 arquivos enviados, %2.
+1 arquivo baixado, %2.
+%1 arquivos baixados, %2.
+ Itens deixados de fora: %1.
+Alguns itens ficaram de fora
+Itens que não puderam ser copiados: %1.
+Nenhum arquivo aqui corresponde a "%1".
+Esta pasta está vazia.\nSolte arquivos aqui para enviá-los.
+Só há arquivos ocultos aqui.
+1 item
+%1 itens
+ · não exibidos: %1
+Primeiro selecione o que baixar.
+Baixar em
+Baixando…
+Enviando…
+Excluir %1?
+Excluir estes %1 itens?
+ Tudo o que está nas pastas também será excluído.
+O outro computador não tem lixeira para isso, então não dá para desfazer.
+Excluindo…
+Renomear
+Novo nome
+Um nome não pode conter barra.
+Renomeando…
+Criando a pasta…
+Permissões em dígitos, como 644 para um arquivo ou 755 para uma pasta ou um programa
+Digite três ou quatro dígitos de 0 a 7.
+Alterando permissões…
+Abrir
+Baixar em…
+Copiar caminho
+Permissões…
+Excluir…
+Nova pasta…
+Corresponder a %1
+Informe o nome ou endereço do computador.
+Informe uma porta de 1 a 65535.
+Informe o nome da sua conta lá.
+Informe cada computador no caminho como usuário@host ou usuário@host:porta.
+Sua configuração do OpenSSH alcança este computador com um ProxyCommand, que o FluxDesk não executa. Escolha Editar para salvá-lo aqui e informe os computadores do caminho em Via.
+Informe cada variável como NAME=value.
+Conecte uma vez à área de trabalho de %1, com teclado e mouse. Depois disso, o SSH funciona sozinho.
+Peça um novo convite para parear estes computadores novamente.
+%1 só pode ser alcançado na própria rede. Entre nessa rede.
+Este computador não está mais salvo. Peça um novo convite.
+Sua configuração do OpenSSH alcança %1 no caminho com um ProxyCommand ou em círculo, o que o FluxDesk não consegue seguir.
+Seu espaço de trabalho só permite as próprias conexões neste computador.
+Porta %1
+Proxy SOCKS: %1 aqui
+%1 lá  →  %2 aqui
+%1 aqui  →  %2 lá
+Verifique este endereço.
+A opção -%1 não é conhecida.
+A opção -%1 precisa de um valor.
+Verifique o túnel %1.
+A opção -%1 não é aceita aqui. Salve uma conexão para mudar os ajustes dela.
+Informe quem e onde, como ssh me@example.org.
+Nenhum computador salvo tem este ID.
+Criar uma chave
+Uma chave permite entrar sem senha. A parte privada fica neste computador. Somente a parte pública vai para os servidores.
+Recomendado
+Arquivo
+Frase secreta
+Repita-a
+Comentário
+Criar
+Informe onde guardar a chave.
+As duas frases secretas são diferentes.
+Nova conexão SSH
+Editar conexão SSH
+O FluxDesk não usa estes ajustes da sua configuração do OpenSSH: %1.
+Em vez disso, informe os computadores do caminho em Via.
+server.example.org ou 192.168.1.20
+Seu nome de usuário lá
+Chaves usuais e o agente de chaves
+Arquivos de chave
+Escolher…
+Nova chave…
+Escolha chaves privadas
+Mais ajustes
+Grupo
+Via
+me@gateway.example.org, next:2222
+Comando
+Executa no lugar de um shell
+Variáveis
+NAME=value OTHER=value
+Túneis
+L 8080:intranet:80\nR 9000:127.0.0.1:3000\nD 1080
+Somente estes arquivos de chave
+Para servidores que encerram a conexão após chaves demais.
+Usar o agente de chaves
+ssh-agent, 1Password, Pageant e outros.
+Emprestar meu agente de chaves
+O administrador de lá poderá então entrar em outros lugares como você enquanto você estiver conectado. Somente para servidores em que você confia.
+Mostrar janelas X11 aqui
+Requer um servidor X neste computador, como XQuartz ou VcXsrv. O servidor poderá então ver e controlar tudo nele. Somente para servidores em que você confia.
+Compactar
+Só ajuda em conexões lentas.
+Verifique o túnel "%1". Comece com L, R ou D, como em L 8080:intranet:80.
+Não há arquivo de chave em %1.
+Não foi possível salvar esta conexão.
+Não é possível abrir esta conexão.
+SSH · %1
+Terminal
+Abrir outro terminal nesta conexão
+Navegar pelos arquivos de lá e copiá-los
+Alcançar serviços por esta conexão
+Localizar, fonte, chaves e detalhes
+Alterar ajustes…
+Conectar novamente
+Localizar neste terminal
+Localizar
+Anterior
+Em direção à saída mais antiga
+Próximo
+Em direção à saída mais recente
+Novo terminal
+Fechar terminal
+Próximo terminal
+Terminal anterior
+Localizar…
+Salvar saída…
+Salvar saída
+Texto (*.txt)
+Redefinir terminal
+Quando parecer travado ou mostrar caracteres estranhos. O programa de lá continua.
+Texto maior
+Texto menor
+Fonte
+Usar Option como tecla Meta
+Programas podem copiar para minha área de transferência
+Para programas de lá que copiam sozinhos, como tmux e vim. Eles nunca podem lê-la.
+Entrar com uma chave a partir de agora…
+Copiar para outros programas SSH
+Copiado. Cole em %1. Depois disso, ssh, scp, rsync, git e editores neste computador o alcançam por esse nome.
+Salvar esta conexão…
+Salvo. Você o encontra em SSH na janela principal.
+Detalhes da conexão…
+Nenhum resultado mais antigo.
+Nenhum resultado mais recente.
+Nenhum resultado.
+Ele voltou a responder.
+%1 não está respondendo no momento. O que você digitar chega quando ele responder. Conectar novamente abre novos shells.
+O servidor diz: %1
+O shell foi encerrado.
+O programa terminou com o sinal %1.
+O programa terminou com o código %1.
+O programa terminou.
+%1 · pelo FluxDesk
+Preparando…
+Não é possível abrir esta conexão
+Verifique os ajustes dela.
+Não conectado
+Este terminal foi encerrado. Abra um novo.
+Não foi possível salvar a senha.
+Troca de chaves: %1\nCriptografia: %2\nChave do computador: %3
+Não usado da sua configuração do OpenSSH: %1.
+%1 Tentando novamente. Os terminais abrem como novos shells.
+Tentar agora
+A chave do computador mudou
+Este é o computador certo?
+A chave de %1 não é a que está registrada.
+Você ainda não se conectou a %1 por SSH aqui.
+Alguém pode estar se passando por ele para ler sua senha e tudo o que você fizer. Continue somente se souber por que mudou, como uma nova instalação. Nada foi enviado até agora.\n\nNova chave: %1\nRegistrada: %2\nEm %3
+Compare a chave com uma fornecida pelo administrador dele, ou continue se você acabou de configurá-lo.
+Há outras chaves registradas para este computador (%1), mas ele não mostrou nenhuma delas.
+Somente desta vez
+Substituir a chave
+Confiar
+%1 em %2
+Desbloqueie sua chave
+Entrar como %1
+Essa frase secreta não está correta.
+Isso não foi aceito. Tente novamente.
+O servidor aceita a chave %1. Digite a frase secreta dela. Ela não sai deste computador.
+Lembrar neste computador
+Guardada em %1.
+Desbloquear
+Sem esta chave
+Já existe
+%1 já existe lá.
+Substituir, ou manter os dois?
+Manter os dois
+Substituir
+Ignorar
+Fazer o mesmo para os demais
+Entrar com uma chave
+O FluxDesk adiciona a parte pública da sua chave à sua conta em %1. Depois disso, você pode entrar sem senha.
+Criar uma nova chave…
+Adicionar chave
+Adicionando a chave…
+Não foi possível adicionar a chave. %1
+Esta chave já era permitida lá.
+A chave foi adicionada.
+ O próximo login a usará.
+ Para usá-la de agora em diante, salve esta conexão com o arquivo de chave %1.
+Computador: %1
+%1, pelo FluxDesk
+Conta: %1
+Via: %1
+Chave do computador: %1
+Troca de chaves: %1
+Criptografia: %1
+Não usado da sua configuração do OpenSSH: %1
+Mensagem do servidor:
+Detalhes da conexão
+Esquecer a senha
+A senha foi esquecida.
+Gravar em %1?
+Abrir %1 no navegador?
+Abrir link
+Ainda há arquivos sendo copiados.
+Os túneis dela também se fecham.
+%1 terminais estão abertos.
+Fechar esta conexão
+%1 Fechar a conexão?
+Alcance daqui serviços da outra rede, ou deixe o servidor alcançar um dos seus.
+Túnel
+Estado
+Adicionar…
+Fechar túnel
+Abrir no navegador
+Aguardando a conexão
+Aberto · %1 em uso
+Adicionar um túnel
+Tipo
+Alcançar um serviço de lá a partir deste computador
+Deixar o servidor alcançar um serviço daqui
+Proxy SOCKS: navegar a partir de lá
+Qualquer porta livre
+Também para outros computadores nesta rede
+Sem isto, somente programas deste computador podem usá-lo.
+Escutar na porta
+Levar a
+Porta dele
+Também para outros computadores daquela rede
+Configure um programa para usar o proxy SOCKS5 127.0.0.1 com esta porta. As conexões dele então partem do servidor.
+A porta abre no servidor. As conexões a ela chegam ao endereço que você informar aqui.
+127.0.0.1 significa o próprio servidor. Qualquer outro computador que ele alcance também funciona.
+Abrir túnel
+Informe um nome ou endereço, sem URL.
+Desativar
+Não foi possível configurar. Use a pasta completa do FluxDesk e aprove o aviso do Windows como administrador.
+Não foi possível desativar. Aprove o aviso do Windows como administrador.
+O acesso antes do login está ativado. %1 pode alcançar este PC após reiniciar, na tela de login e enquanto ele estiver bloqueado. O Windows continua pedindo uma senha lá.
+Seu dispositivo permitido
+Todos os %1 dispositivos permitidos
+O acesso antes do login usa outra versão do FluxDesk. Atualize-o para corresponder a esta.
+Um dispositivo que você permitiu ainda não faz parte do acesso antes do login. Atualize para incluir todos os dispositivos permitidos.
+Atualizar acesso antes do login
+Outra conta ou edição do FluxDesk neste PC está configurada para o acesso antes do login. Somente uma pode estar.
+Usar esta conta
+O modo de privacidade está configurado. 
+Para alcançar este PC antes de alguém fazer login, primeiro permita um dispositivo. Conecte-se a partir dele uma vez e marque Sempre permitir.
+Configurar o acesso antes do login
+Dispositivos permitidos também podem alcançar este PC após reiniciar, na tela de login e enquanto ele estiver bloqueado. Eles veem todas as telas. O Windows pede um administrador uma vez.
+Trabalhando. O Windows pode pedir um administrador.
+Nada mudou. O aviso do Windows foi cancelado.
+Não foi possível configurar. Use o app a partir da pasta dele, não da imagem de disco, e digite a senha de um administrador.
+Não foi possível desativar. Digite a senha de um administrador.
+O acesso na janela de login está ativado. %1 pode alcançar este Mac enquanto a janela de login aparece, por exemplo depois que você encerrar a sessão. O macOS continua pedindo uma senha lá.
+O acesso na janela de login usa outra versão do %1. Atualize-o para corresponder a esta.
+Um dispositivo que você permitiu ainda não faz parte do acesso na janela de login. Atualize para incluir todos os dispositivos permitidos.
+Atualizar acesso na janela de login
+Outra conta ou edição do %1 neste Mac está configurada para o acesso na janela de login. Somente uma pode estar.
+Para alcançar este Mac na janela de login, primeiro permita um dispositivo. Conecte-se a partir dele uma vez e marque Sempre permitir.
+Configurar o acesso na janela de login
+Dispositivos permitidos também podem alcançar este Mac enquanto a janela de login aparece, por exemplo depois que você encerrar a sessão ou após reiniciar sem o FileVault. Eles veem todas as telas. O macOS pede um administrador uma vez.
+Trabalhando. O macOS pode pedir um administrador.
+Nada mudou. O aviso de administrador foi cancelado.
+Abrir o %1 quando eu fizer login
+Ativado, a menos que você desative. O %1 abre em segundo plano na sua conta conectada, para que dispositivos permitidos possam se conectar novamente após reiniciar.
+Encerrar o app interrompe as conexões salvas.
+Não foi possível mudar a inicialização. Verifique os itens de inicialização ou de início de sessão do computador.
+Ative o %1 em Ajustes do Sistema, Geral, Itens de Início.
+Ative o %1 em Configurações do Windows, Aplicativos, Inicialização.
+Permitir Ctrl+Alt+Del com controle do teclado
+Telas virtuais abrem neste PC sem pedir um administrador.
+Adicionar uma tela virtual requer um administrador neste PC. Aprove agora para usar telas virtuais quando não houver ninguém aqui.
+Pedir um administrador sempre
+Configurar telas virtuais
+As telas virtuais não foram configuradas. Aprove o aviso do Windows como administrador.
+Não foi possível mudar a configuração das telas virtuais.
+A Área de Trabalho Remota do Windows está ativada neste PC. É outra forma de entrar à distância.
+A Área de Trabalho Remota do Windows é outra forma de entrar à distância, se a sua edição do Windows oferecer suporte.
+Nome do PC · %1
+No outro computador, salve este nome em Computadores e escolha o login do Windows. Use uma rede confiável ou uma VPN.
+Abrir as configurações da Área de Trabalho Remota do Windows
+Abra Configurações do Windows → Sistema → Área de Trabalho Remota.
+Somente uma conta conectada pode ser compartilhada. 
+A tela de desbloqueio do FileVault após reiniciar fica fora de alcance. O Compartilhamento de Tela nos Ajustes do Sistema, com Computadores → Abrir VNC no outro computador, é outra forma de chegar à janela de login. Use uma rede confiável ou uma VPN.
+Somente uma sessão conectada pode ser compartilhada. A tela de login fica fora de alcance. Para chegar a ela, use o login remoto do seu ambiente de desktop por uma rede confiável ou VPN.
+Use os ajustes de Aplicativos de Inicialização do seu desktop para iniciar o Flatpak quando você fizer login.
+Enviados nos dias em que você usa o %1 e uma vez por mês: a versão e a edição, o seu sistema e a versão dele, e o tipo de processador.
+Nunca nomes, IDs de dispositivos ou qualquer coisa sobre suas sessões.
+Compartilhar estatísticas de uso anônimas?
+Isso mostra aos desenvolvedores do %1 quantas pessoas o usam.
+Enviado nos dias em que você usa o app e uma vez por mês: a versão e a edição do %1, o seu sistema e a versão dele, e o tipo de processador.
+Nunca enviado: nomes, IDs de dispositivos ou qualquer coisa sobre suas sessões. Seu país é acrescentado a partir do endereço IP. O endereço em si não é armazenado nem repassado.
+Você pode mudar isso em Configurações.
+Compartilhar estatísticas
+Não, obrigado
+Confira o endereço HTTPS do espaço de trabalho gerenciado com o administrador.
+Informe a origem de um servidor HTTPS e uma chave de espaço de trabalho válida.
+Certificados de dispositivo exigem HTTPS.
+Não é possível ler o certificado do dispositivo. Verifique o arquivo, a senha e o backend TLS.
+Resposta de login inválida.
+O login foi interrompido.
+O login por diretório não está disponível neste servidor.
+Espaço de trabalho indisponível. Verifique o endereço, o certificado e a conexão.
+Entre no espaço de trabalho.
+Diretório do espaço de trabalho inválido.
+Controle
+som
+microfone
+área de transferência
+arquivos e impressão
+quadro branco
+gravação
+câmera
+Escolha um destinatário da equipe em Espaços de trabalho.
+Sua equipe exige uma conexão local. Escolha uma rede local em Compartilhar.
+Remova as permissões que estão fora da política de acesso deste destinatário.
+Telas demais para a política da equipe.
+O convite para a equipe falhou.
+O espaço de trabalho não confirmou o modo de aprovação.
+Este computador não permite suporte não assistido desta pessoa.
+Suporte não assistido
+%1 se conectou por %2 e pode ver e controlar este computador.
+%1 se conectou por %2 e pode ver este computador.
+Desativar o suporte não assistido
+Encerra este acesso e recusa novos até que você os permita novamente em Teams, Não assistido.
+Encerrar
+Encerrar o suporte não assistido
+Resposta inválida do espaço de trabalho.
+Primeiro entre no espaço de trabalho.
+Dê um nome a este computador e escolha pelo menos um grupo.
+Não foi possível salvar a lista neste computador.
+O suporte não assistido foi desativado neste computador.
+Este computador não permite mais este acesso.
+Encerrado neste computador.
+O Wayland pede que alguém escolha a tela.
+Nenhuma tela pode ser compartilhada.
+A equipe exige uma rede local.
+Falta uma permissão.
+O suporte não assistido para %1 foi recusado. %2
+%1 pediu para se conectar por %2. Este computador verifica quem solicita o acesso antes de compartilhar.
+Não assistido
+Política do espaço de trabalho
+Permitir suporte não assistido em computadores cujos usuários o ativarem
+Exigir um código do autenticador
+Salvar política
+Salvar a política e encerrar os acessos não assistidos em andamento?
+Permitir suporte não assistido do meu espaço de trabalho
+Nome no espaço de trabalho
+Grupos que podem se conectar
+Outro grupo, com o nome exato
+Somente estas pessoas
+Somente estas pessoas (opcional)
+Permitir controle do teclado e do mouse
+A política da equipe permite somente visualização.
+Enquanto o FluxDesk estiver aberto e conectado à conta aqui, as pessoas que você escolher podem se conectar sem perguntar. Pessoas nomeadas também precisam estar em um grupo escolhido. Um aviso mostra quem está conectado e permite encerrar o acesso. Desativar isto encerra na hora um acesso em andamento.
+Salvar
+Dê um nome a este computador e escolha até 32 grupos com nomes válidos.
+O suporte não assistido exige X11. O seletor de tela do Wayland pergunta a alguém todas as vezes.
+Salvando…
+Ativado. O espaço de trabalho lista este computador enquanto o FluxDesk estiver aberto e conectado à conta.
+Desativado. O acesso em andamento foi encerrado.
+Desativado neste computador. %1
+Computadores que você pode atender
+Pessoa
+A pessoa que está lá vê um aviso com o seu nome e pode encerrar o acesso.
+Pedir teclado e mouse
+Primeiro selecione um computador.
+Confirmar identidade
+Informe um código novo do autenticador do espaço de trabalho.
+Entre no espaço de trabalho novamente.
+O computador recusou. Ele pode estar em uso, ou a pessoa dele não permitiu você.
+O computador não respondeu. Tente novamente mais tarde.
+Colar várias linhas
+Colar %1 linhas? O programa de lá pode executar cada linha assim que ela chegar.
+Limpar histórico
+Teclas de toque
+Teclado virtual
+%1, fica pressionada até a próxima tecla
+Seta para a esquerda
+Seta para cima
+Seta para baixo
+Seta para a direita
+Mais teclas, como F1 e Delete
+Page up
+Page down
+Print screen
+Enviar Ctrl+Alt+Del
+Opt
+Touchpad
+Direto
+O toque move o ponteiro. Mudar para toque direto
+O toque age onde você toca. Mudar para touchpad
+A transferência atingiu o tempo limite.
+Escolha um arquivo comum e legível de até 1 GiB com um nome portável.
+Não é possível criar uma pasta temporária privada.
+Escolha um arquivo comum como destino.
+Não é possível abrir o destino.
+Não é possível criar a pasta para os arquivos recebidos.
+Não é possível salvar na pasta de arquivos recebidos.
+Escolha um novo destino para uma transferência que possa ser retomada.
+Não é possível criar um arquivo parcial aqui.
+Escolha um arquivo parcial incompleto do FluxDesk para esta oferta.
+Não foi possível preparar o arquivo parcial.
+Conexão encerrada.
+Fora do limite de tamanho da visualização.
+Transferência cancelada.
+Falha na leitura do arquivo.
+A outra pessoa recusou ou cancelou a transferência.
+Posição de retomada inválida.
+O arquivo parcial não corresponde à oferta.
+Confirmação de transferência inválida.
+Bloco de arquivo compactado inválido.
+Falha na gravação do arquivo.
+Recebido e verificado.
+Arquivo salvo e verificado.
+Não foi possível salvar no novo destino.
+Não foi possível salvar o arquivo.
+Falha na verificação de integridade ou do protocolo da transferência.
+Uma atualização anterior foi interrompida, e os arquivos dela não puderam voltar: %1
+Não foi possível preparar %1.
+O download não corresponde à soma de verificação da versão.
+O pacote não parece ser um do %1.
+Esta cópia não foi instalada a partir de um pacote de lançamento, então não pode se substituir.
+O Windows gerencia esta cópia como um pacote de app.
+Primeiro mova o %1 para a pasta Aplicativos. Há outro app com o nome dele lá.
+Os pacotes deste sistema ou um administrador gerenciam esta cópia.
+O GitHub não informou qual é a versão mais recente. Tente novamente mais tarde.
+Não foi possível alcançar o GitHub. Verifique a conexão com a internet e tente novamente.
+Sem conexão.
+A atualização precisa de %1 de espaço livre em %2, e há %3.
+O servidor enviou mais do que a versão informa.
+A conexão terminou antes da hora.
+O GitHub não entregou %1 (%2).
+O download não correspondeu à soma de verificação da versão, duas vezes. Nada foi alterado.
+Um administrador precisa permitir a mudança. Nada foi alterado.
+Um administrador precisa permitir a mudança.
+Restaurar versão
+Atualização disponível
+Atualização pronta
+Reiniciar para atualizar
+Reiniciando…
+Atualização interrompida
+Andamento da atualização
+Novidades
+Verificar automaticamente
+Pergunta ao GitHub pela versão mais recente algumas vezes por dia. Nada é instalado antes de você escolher Atualizar.
+Página da versão
+Procurando atualizações…
+Você tem a versão %1.
+O %1 está atualizado
+Atualizado para %1
+Você tem a versão %1, a mais recente.
+Antes você tinha a versão %1. Seus ajustes, dispositivos salvos e permissões estão como você os deixou.
+%1 está disponível
+O download tem %1 MB.
+Abrir a página da versão
+Atualizar agora
+Mais tarde
+%1 Baixe a nova versão lá e coloque-a no lugar desta. Seus ajustes permanecem.
+O %1 continua funcionando enquanto se atualiza e reinicia uma vez no final, quando ninguém estiver conectado. Seus ajustes, dispositivos salvos e permissões continuam como estão.
+ Esta cópia está em uma pasta protegida, então o sistema pede um administrador uma vez.
+ A nova versão vai para a pasta Aplicativos, onde pode se atualizar sozinha.
+Atualizando para %1
+Você pode fechar esta janela e continuar trabalhando. A atualização segue, e o indicador no topo traz esta janela de volta.
+Verificando o download
+Comparando com a soma de verificação da versão.
+Preparando a nova versão
+Descompactando e testando se ela inicia neste computador.
+O download continua sozinho de onde parou.
+%1 de %2 MB
+%1 MB
+ · %1 MB/s
+ · faltam cerca de %1 s
+ · faltam cerca de %1 min
+Conectando ao GitHub.
+%1 está pronto
+Sua central de programas faz a instalação.
+Abrir na central de programas
+Escolha Instalar ou Atualizar lá e abra o %1 novamente. Seus ajustes continuam como estão.
+Está tudo preparado. Falta apenas uma reinicialização rápida.
+Aguardando até que ninguém esteja conectado
+Aguardando você
+O %1 reinicia sozinho assim que não houver sessão, convite ou pergunta em aberto.
+O sistema pede um administrador primeiro, então o %1 espera até você escolher Reiniciar agora.
+Reiniciar agora
+Reiniciar agora encerra as sessões abertas. Computadores com acesso salvo se reconectam sozinhos após alguns segundos. Quem entrou com um convite precisa de um novo.
+Um momento.
+Substituindo a versão anterior
+Reiniciando
+O %1 volta em alguns segundos. Se a nova versão não iniciar, a anterior retorna sozinha.
+A atualização não foi concluída
+Não foi possível procurar atualizações
+Você tem a versão %1, e ela continua funcionando.
+Voltar à versão %1
+A atualização não iniciou neste computador, então a versão anterior está sendo executada da pasta onde foi guardada.
+Um administrador precisa movê-la de volta ao lugar uma vez. Até lá, ela funciona normalmente, e seus ajustes não mudaram.
+Colocar de volta
+Abrir o andamento da atualização
+O %1 %2 está disponível. Clique para ver as novidades.
+Concluir atualização
+O acesso antes do login ainda usa a versão anterior. Clique para atualizá-lo também.
+Clique para ver as novidades
+%1 %2 está disponível
+Clique para ver as novidades e atualizar.
+O %1 %2 não iniciou neste computador, então a versão %3 voltou. Seus ajustes não mudaram.
+Dispositivo USB %1:%2
+Um driver deste computador está usando o dispositivo.
+Outro programa o está usando.
+Não foi possível assumir o controle dele.
+Este computador pegou o dispositivo de volta.
+Ele saiu após uma redefinição.
+Ele foi desconectado do cabo.
+Ele foi fechado.
+Ele não se identificou.
+Ele não responde.
+O serviço USB/IP deste computador não responde.
+O serviço USB/IP deste computador não respondeu.
+O serviço USB/IP o está reservando para outra pessoa.
+O serviço USB/IP respondeu por outro dispositivo.
+O serviço USB/IP deste computador o liberou.
+O serviço USB/IP deste computador enviou algo inválido.
+%1 foi removido.
+A outra pessoa pegou %1 de volta.
+%1 foi desconectado do cabo no outro computador.
+Não foi possível abrir %1 no outro computador.
+%1 foi desanexado aqui.
+%1 parou após solicitações demais.
+%1 bloqueado.
+%1 parou. As mensagens USB/IP eram inválidas.
+%1 voltou a este computador.
+A outra pessoa removeu %1. Ele voltou a este computador.
+%1 foi desconectado do cabo.
+Não foi possível compartilhar %1.
+%1 foi desanexado no outro computador. Ele voltou a este computador.
+O outro computador não pode receber %1 agora.
+O outro computador bloqueou %1.
+Compartilhamento USB encerrado.
+Os dispositivos USB pararam. O outro computador enviou algo inválido.
+Ele não está mais conectado.
+Não foi possível compartilhar %1. %2
+%1 saiu. %2
+%1 fica em uso no outro computador até você parar de compartilhá-lo.
+%1 bloqueado. Dispositivos do tipo %2 não são usados a partir de outro computador.
+Remova um dispositivo USB antes de aceitar outro.
+%1 não conseguiu uma porta local.
+%1 está pronto. Anexe-o com o comando em Dispositivos USB.
+Outros programas daqui continuaram pedindo %1. Ele foi removido.
+%1 está anexado.
+%1 parou. O cliente USB/IP daqui enviou algo inválido.
+%1 bloqueado. Ele se identificou como %2.
+um hub
+outro dispositivo
+algo ilegível
+mais do que ofereceu
+um teclado ou mouse
+A outra pessoa recusou %1.
+Os dispositivos USB não estão disponíveis nesta sessão.
+Dispositivos do tipo %1 não podem ser emprestados a outro computador.
+Ele já está compartilhado.
+Primeiro pare de compartilhar outro dispositivo.
+Reconecte para compartilhar mais dispositivos.
+Ele tem tipos de interface demais.
+O comando de anexação falhou. %1
+Não foi possível iniciar o comando de anexação.
+Nenhum dispositivo USB pode ser emprestado. Compartilhe um com “sudo usbip bind -b <bus ID>” e o serviço usbipd.
+Nenhum dispositivo USB pode ser emprestado. Compartilhe um com “usbipd bind --busid <bus ID>” do usbipd-win.
+Nenhum dispositivo USB pode ser emprestado.
+Aguardando sua resposta
+Aguardando a outra pessoa
+Abrindo no outro computador
+Abrindo
+Pronto para anexar
+Em uso no outro computador
+Anexado
+Os dispositivos que a outra pessoa emprestar aparecem aqui. Você decide sobre cada um. Os programas daqui podem usar um dispositivo anexado até você removê-lo ou a sessão terminar.
+Empreste um dispositivo deste computador ao outro. Ele sai deste computador até você parar de compartilhá-lo ou a sessão terminar. Teclados, mouses e hubs ficam aqui.
+Este computador não tem um cliente USB/IP que o FluxDesk conheça. É possível anexar dispositivos no Linux e no Windows.
+Nada foi emprestado ainda.
+Decidir…
+Anexar agora
+O comando de anexação não está disponível aqui.
+Comando de anexação
+Esta cópia do FluxDesk não pode emprestar dispositivos USB.
+Procurando dispositivos…
+Fica neste computador.
+Os programas daqui podem usá-lo até você removê-lo ou a sessão terminar.
+É uma unidade. Os arquivos nela podem danificar este computador, então abra somente o que for confiável. %1
+É um adaptador de rede. Ele pode transportar o tráfego de rede deste computador. %1
+Ele pode digitar e mover o ponteiro aqui. %1
+Dispositivo USB
+A outra pessoa está emprestando “%1” (%2). Usar neste computador?
+Usar
+%1 oferecido. A outra pessoa decide.
+O outro computador pode ler, alterar e apagar tudo em “%1”.
+O outro computador recebe “%1” e a rede por trás dele.
+“%1” pode digitar e mover o ponteiro no outro computador.
+Emprestar um dispositivo USB
+Este computador não pode usá-lo enquanto ele estiver emprestado.
+Emprestar
+Aguardando o primeiro quadro…
+Sessão %1
+Telas
+Área de transferência, arquivos e mensagens
+Tela virtual indisponível
+Tela cheia
+Desativar o áudio
+Microfone
+Microfone ligado  ·  Parar
+Um dedo move o ponteiro
+Um toque clica onde você toca
+Ajustes de vídeo
+Arraste para mover a visão
+Ajustar a tela inteira
+Preencher a janela
+Pixels reais  ·  1:1
+Taxa de quadros  ·  %1 fps
+Limite do anfitrião
+Desempenho
+Estatísticas da transmissão
+Desconectar todas as telas desta sessão
+FluxDesk  /  Sessão %1  /  %2  ·  %3 × %4  ·  %5
+  ·  Entrada para %1 sessões
+  ·  Microfone ligado
+Remover esta tela virtual
+Remover uma tela virtual
+Organizar telas…
+Informe onde as telas do outro computador ficam umas em relação às outras, e qual é a principal.
+Mover esta janela para
+Mostrar ou ocultar telas
+Focar %1
+Organizar nesta tela	%1
+Distribuir entre os monitores
+Resolução
+Corresponder a esta janela
+Pede ao anfitrião a resolução que preenche esta janela sem redimensionar.
+Restaurar a original
+Computador conectado
+Sessão %1  /  %2  ·  %3
+Monitor %1%2   ·   %3   ·   %4 × %5
+Abrir a nova tela em
+Um monitor com espaço
+O monitor com menos janelas do FluxDesk. As janelas abertas ficam onde estão.
+%1 janelas
+1 janela
+O anfitrião pode ativar o Compartilhamento de arquivos em Compartilhar antes de conectar.
+Abrir Arquivos desta sessão (%1)
+Entrada × %1  ·  Parar
+Microfone  ·  Enviando
+Microfone  ·  Recebendo
+Microfone  ·  Revogado
+Sair da tela cheia
+%1 está usando esta tela
+O outro computador não responde. Esta imagem não é ao vivo.
+ Pressione Esc para sair da tela cheia.
+O anfitrião mudou esta sessão para somente visualização.
+O outro computador está com o seu mouse. Pressione %1 para recuperá-lo.
+Arraste para marcar a tela remota. Pressione Escape para voltar.
+Usar meus controles de jogo lá
+Os jogos no outro computador veem os controles deste enquanto esta janela estiver na frente.
+Usar o layout de teclado local para texto
+Ctrl, Alt, Esc, Tab, as setas e o teclado virtual na parte de baixo desta janela.
+O toque move o ponteiro
+Como um touchpad: arraste para mover o ponteiro e toque para clicar onde ele está. Desativado: toque onde quer clicar.
+Prender o mouse nos jogos
+Quando um programa oculta o ponteiro para girar a visão, o mouse fica nesta janela e envia o quanto se move.
+Prender o mouse agora	%1
+Mostrar as letras enquanto você digita
+Em uma conexão lenta, as letras aparecem antes de o outro computador responder.
+Automático · Combinar atalhos
+Teclado de PC · Ctrl para atalhos
+Teclado Apple · Command para atalhos
+Alt+Tab, tecla Windows e Command+Tab
+Vão para lá em tela cheia
+Sempre vão para lá
+Ficam neste computador
+Enviar F11
+Ctrl+Alt+Del na Área de Trabalho Remota…
+O Windows trata Ctrl+Alt+Del na tela de login. Se o outro computador estiver em uma sessão de Área de Trabalho Remota do Windows, primeiro selecione a janela dela. Enviar Ctrl+Alt+End para essa sessão?
+Trocar teclas nesta tela
+Redefinir todos os mapeamentos
+Windows / Control do Mac
+Abrir a segurança do Windows no outro computador? O compartilhamento de tela pode parar até que a área de trabalho seja desbloqueada.
+Segurança do Windows
+Algumas cores ficam como estão. O outro computador não informa um perfil de cores para todas as telas.
+O modo de privacidade está ativado. As telas de lá estão escuras, e o teclado e o mouse de lá estão bloqueados.
+O modo de privacidade não iniciou. As pessoas de lá podem ver a tela. Aquele Mac precisa permitir o FluxDesk em Acessibilidade e Gravação de Tela.
+O modo de privacidade não iniciou. As pessoas de lá podem ver a tela. Configure-o novamente em Configurações, Inicialização e login naquele computador.
+O modo de privacidade terminou. As pessoas de lá podem ver a tela.
+O modo de privacidade está desativado. As pessoas de lá podem ver a tela.
+Desligar o outro computador?
+Reiniciar o outro computador no modo de segurança com rede?
+Reiniciar o outro computador?
+A pessoa que está lá precisa permitir. Os programas de lá podem perder trabalho não salvo.
+Ninguém poderá se conectar até que ele seja ligado novamente.
+O modo de segurança inicia somente drivers básicos. A reinicialização depois dele volta a ser normal.
+Um computador salvo reabre esta sessão quando voltar.
+O controle de jogo %1 joga no outro computador.
+FluxDesk · Ferramentas da sessão %1
+O anfitrião não permite área de transferência, arquivos nem mensagens nesta sessão.
+Procurar arquivos compartilhados
+Marcar esta tela
+Ponteiro laser
+Caneta que some
+Escurece as telas de lá e bloqueia o teclado e o mouse de lá. O computador é bloqueado quando esta sessão termina.
+Cor HDR
+Telas que mostram HDR lá chegam com cor de 10 bits. Este computador as mostra em HDR onde for possível.
+Usar as cores do anfitrião
+Mostra as cores das telas do outro computador como aparecem lá, com os perfis de cores delas. Gasta tempo de processador em cada imagem.
+Energia
+Reiniciar…
+Desligar…
+Reiniciar no Modo de Segurança com Rede…
+O computador não concluiu o handshake VNC em %1 segundos.
+O computador fechou a conexão VNC.
+A conexão VNC criptografada falhou: %1
+A conexão VNC falhou: %1
+ A atualização continha um retângulo %1 de %2 × %3 em %4,%5 numa tela de %6 × %7.
+ SHA-256 apresentada: %1, confiável: %2.
+%1 Alguém pode estar interceptando a conexão. O FluxDesk não entrou.
+Não foi possível criptografar para o RSA-AES.
+O servidor VNC enviou dados criptografados danificados ou falsificados.
+O servidor VNC continuou enviando dados quando deveria esperar sua resposta.
+Este computador não responde como um servidor VNC.
+Este servidor VNC usa uma versão de protocolo não aceita.
+Este servidor VNC exige um método de login que este visualizador não aceita.
+Este servidor VNC oferece apenas uma versão antiga do VeNCrypt.
+O servidor VNC não aceitou o VeNCrypt 0.2.
+O servidor VNC enviou uma lista inválida de métodos VeNCrypt.
+O servidor VNC enviou uma resposta inválida antes do TLS.
+O servidor VNC não conseguiu iniciar o TLS.
+O servidor VNC enviou dados inesperados antes de o TLS iniciar.
+A chave RSA do servidor VNC tem um tamanho não aceito de %1 bits.
+O servidor VNC enviou uma chave RSA inválida.
+Este computador já comprovou a identidade com um certificado válido, mas agora apresenta uma chave desconhecida.
+Este computador apresenta uma chave diferente daquela em que você confiou.
+Chave RSA, %1 bits\nComo outros visualizadores VNC a mostram: %2\n\nImpressão digital SHA-256:\n%3
+O servidor VNC enviou uma troca de chaves RSA-AES inválida.
+Não foi possível iniciar a criptografia RSA-AES.
+O handshake RSA-AES não foi verificado. Alguém pode estar interferindo na conexão.
+O servidor VNC pediu um login RSA-AES desconhecido.
+ · chave em que você confiou
+ · somente o login é criptografado
+O servidor VNC recusou a conexão
+O login VNC falhou
+O servidor VNC ofereceu parâmetros de login inutilizáveis.
+O login VNC falhou. Verifique a senha.
+O servidor VNC enviou um nome de área de trabalho inválido.
+Este computador já comprovou a identidade, mas agora oferece apenas uma conexão que não pode comprová-la.
+Este servidor VNC receberia a senha sem criptografia (VeNCrypt Plain), o que este visualizador recusa.
+Este servidor VNC exige um método de login que este visualizador não aceita. Ative no servidor o VeNCrypt com TLS, o RSA-AES ou a senha VNC, ou conecte por um túnel SSH.
+Este computador usava criptografia antes, mas agora não oferece nenhuma.
+Cancelado porque o computador não oferece criptografia.
+O servidor não enviou nenhum certificado.
+O certificado do servidor VNC não é válido: %1
+Este computador já comprovou a identidade com um certificado válido, mas não agora.
+Este computador apresenta um certificado diferente daquele em que você confiou.
+Certificado de: %1\nEmitido por: %2\nVálido de %3 até %4\nProblemas: %5\n\nImpressão digital SHA-256:\n%6
+Você não confiou na chave do computador.
+Você não confiou no certificado do computador.
+O servidor VNC ofereceu uma troca de chaves fraca (Diffie-Hellman de %1 bits).
+ · identidade não verificada
+ · certificado em que você confiou
+ · certificado verificado
+Não foi possível preparar a troca de chaves RSA-AES.
+Não foi possível preparar o login do Apple Remote Desktop.
+O RSA-AES permite no máximo 255 bytes para o nome da conta e 255 para a senha.
+O servidor VNC enviou dados inesperados durante o login RSA-AES.
+O servidor VNC informou um tamanho de tela não aceito de %1 × %2.
+Memória insuficiente para a tela remota.
+O servidor VNC enviou uma mensagem inválida da área de transferência.
+O servidor VNC enviou mais de 1 MiB de texto da área de transferência.
+O servidor VNC enviou uma mensagem não aceita (tipo %1).
+O servidor VNC desenhou fora da tela remota.
+O servidor VNC usou uma codificação que este visualizador não pediu (%1).
+Retângulo VNC inválido.
+O servidor VNC copiou de fora da tela remota.
+O servidor VNC enviou retângulos RRE demais.
+Um retângulo RRE está fora da sua área.
+Um retângulo Hextile está fora do seu bloco.
+Um retângulo ZRLE é maior do que sua área permite.
+Não é possível iniciar a descompactação ZRLE.
+Um retângulo ZRLE se expande além da sua área.
+O servidor VNC enviou dados ZRLE danificados (zlib %1: %2).
+O servidor VNC enviou dados ZRLE danificados (restam %1 de %2 bytes, saída: %3).
+O servidor VNC enviou dados ZRLE inválidos (%1).
+O ZRLE não está disponível nesta compilação.
+O servidor VNC enviou um ponteiro grande demais.
+O servidor VNC enviou uma atualização que desenha a tela várias vezes por cima.
+O servidor VNC enviou um texto inválido da área de transferência.
+VNC · %1
+Enquanto isto estiver ativado, o texto recém-copiado vai para a outra área de transferência. O FluxDesk memoriza sua escolha para este computador.
+Esquecer identidade salva
+Somente se o certificado ou a chave do computador foi substituído de propósito.
+Criptografado, mas a identidade deste computador não foi verificada. Isso impede a escuta, mas não alguém que consiga interceptar a conexão.
+Sem criptografia. O VNC envia a tela, as teclas digitadas e a área de transferência como estão. Use-o somente dentro de uma VPN ou por um túnel SSH para 127.0.0.1.
+Esquecer o certificado ou a chave e a criptografia que o FluxDesk memorizou para %1?\n\nFaça isso somente se você souber que o certificado ou a chave do computador foi substituído. A próxima conexão pede que você confira a nova impressão digital.
+Esquecido. Abra o VNC novamente para conferir a nova identidade do computador.
+ A identidade do computador não foi verificada, então alguém que intercepte a conexão pode receber este login.
+Este computador pede um nome de conta e uma senha. Nada é salvo.%1
+Senha do VNC
+Senha do VNC para %1. Nada é salvo.%2
+Conexão VNC sem criptografia
+%1 oferece VNC apenas sem criptografia. Qualquer pessoa no caminho de rede entre os dois computadores pode ver a tela e o que você digita, e pode tentar descobrir uma senha VNC a partir do que capturar.\n\nContinue somente dentro de uma VPN ou de uma rede privada em que você confia. Para proteger a sessão, ative o VeNCrypt com TLS naquele computador, ou encaminhe a porta VNC por um túnel SSH e conecte-se a 127.0.0.1.
+Conectar dentro da minha VPN
+Verifique a identidade do computador
+Nada neste computador garante que você chegou a %1. Compare a impressão digital abaixo com a mostrada naquele computador e continue somente se forem iguais. Depois o FluxDesk a memoriza para %2 e recusa uma diferente.
+Nenhum resultado. Tente outro nome ou limpe o filtro.
+Quando
+Expira
+Último check-in
+Check-in
+Salvo
+Agendamento
+Buscar em todas as colunas
+Exportar atividade
+JSON (*.json)
+A exportação falhou
+Texto e imagens da área de transferência
+Arquivos e impressão de PDF
+Quadro branco e marcas ao vivo
+Salvar vídeo, áudio ou capturas de tela
+Áudio do sistema
+Microfones
+Assistência por câmera
+Retirada até %1. Devolva quando terminar. O FluxDesk não salva este segredo.
+Segredo
+Copiado. O FluxDesk limpa a área de transferência em 30 segundos.
+Colaboração
+Escolha o que permitir no próximo compartilhamento. Os arquivos são salvos onde forem soltos, ou em Downloads > FluxDesk. Imagens precisam ser aceitas. Textos e imagens copiados passam nos dois sentidos enquanto a área de transferência está ativada.
+Assistência por câmera · cada pessoa liga a própria câmera
+ min
+Sem limite local
+Texto visível opcional
+Validade do convite
+Duração da sessão
+Tempo limite de inatividade
+Marca-d'água
+O tempo ocioso conta a partir da última entrada remota ou ação de colaboração. Apenas visualizar conta como ocioso. Os limites da equipe e as marcas-d'água obrigatórias têm prioridade.
+Espaços de trabalho do FluxDesk
+Usar Pessoal
+Desconecte todas as sessões antes de trocar de espaço de trabalho.
+ · Departamento: %1
+Espaço de trabalho pessoal
+Não atribuído
+Entrando em contato com o espaço de trabalho…
+Nova chave do espaço de trabalho
+Envie esta chave privada ao destinatário por um canal confiável. Não será possível recuperá-la depois.
+Informe o servidor da sua equipe. Use sua chave privada, ou abra o logon único e cole a chave temporária aqui.
+Chave do espaço de trabalho ou chave SSO de uso único
+Código de 6 dígitos do autenticador, se ativado
+Usar um certificado de dispositivo (.p12 ou .pfx) para este login
+Entrar no espaço de trabalho
+Escolha um certificado de dispositivo
+PKCS #12 (*.p12 *.pfx)
+Certificado de dispositivo
+Senha do certificado para %1
+Logon único
+Cole a chave de uso único do navegador em até 90 segundos.
+Login por diretório
+Primeiro informe o servidor da sua equipe.
+Nome de usuário do diretório para %1
+Senha do diretório para %1
+O login dura até 12 horas. As chaves nunca são salvas nas configurações.
+Desconecte as sessões ativas para trocar de espaço de trabalho.
+Você administra sua própria equipe? O guia do Teams incluído explica a configuração do servidor, as funções e a política.
+De
+Somente local
+Selecione um convite para conectar.
+Nenhum convite pendente. Atualize para verificar de novo.
+Sessões do espaço de trabalho
+Anfitrião
+Destinatário
+Convidado pelo navegador
+Compartilhar com convidado pelo navegador
+Encerrar sessão selecionada
+Encerrar sessão
+Retirar este convite ou encerrar esta sessão?
+Cada chave identifica uma pessoa ou estação de trabalho. Selecione um destinatário para compartilhar este dispositivo.
+Grupo de acesso
+Função
+Compartilhar com a seleção
+Primeiro selecione outro membro.
+Escolha outro membro para enviar mensagem.
+O bate-papo está desativado para este contato.
+Mensagens · %1
+O espaço de trabalho armazena as últimas 100 mensagens deste par. Não inclua segredos nem convites.
+Adicionar membro
+Revogar
+Trocar
+Use seu provedor de identidade para gerenciar esta conta.
+Revogar chave
+Trocar chave
+Revogar a chave de %1 e encerrar as sessões dessa conta?
+Trocar a chave de %1 e encerrar as sessões dessa conta?
+Editar acesso
+ dias
+Sem expiração
+Acesso a partir de agora
+Todos os grupos
+Departamento (grupo)
+Visualizadores e convidados podem assistir, conversar e desenhar quando permitido. Membros podem ser anfitriões. Mudar o acesso substitui a expiração e encerra as sessões ativas.
+Estes são dispositivos informados pelos próprios usuários nos seus grupos de acesso. Um check-in recente não concede acesso. Peça ao dono que envie um convite.
+Ativar pelo servidor da equipe
+Ativar dispositivo
+Enviar uma solicitação de ativação para %1 na rede do servidor?
+Pacote enviado. Confirme com o dono do dispositivo se ele ligou.
+Dispositivo
+Versão
+Integridade
+Carregue o diretório para ver os dispositivos registrados.
+Carregar dispositivos
+%1 · %2 · %3 threads · Telas: %4
+%1%2 / %3 MiB livres · %4 · Qt %5 · Kernel %6 · %7
+Pouco espaço · 
+Recente
+Desatualizado · %1
+Visíveis: %1 · limite de dispositivos: %2 · desatualizados ou com pouco espaço: %3. Passe o mouse para ver detalhes.
+Informar também ao dono e aos administradores o espaço do disco pessoal, o kernel, o Qt e a edição
+Informar também o hardware, o software instalado, o status de atualizações e as configurações de segurança
+Enviado com os check-ins no máximo a cada 15 minutos, ou quando algo muda.
+Permitir manutenção aprovada deste espaço de trabalho
+Somente diagnóstico
+Manutenção
+Permitir manutenção
+Permitir que administradores executem scripts de manutenção assinados, instalem pacotes de software assinados e executem fluxos de trabalho assinados neste dispositivo enquanto o FluxDesk estiver em execução? Somente diagnóstico apenas coleta informações.
+Permitido. Este dispositivo procura trabalhos aprovados a cada minuto enquanto o FluxDesk está em execução.
+Parar de permitir
+Os trabalhos em segundo plano estão desativados neste dispositivo.
+Histórico de trabalhos
+Os trabalhos executados neste dispositivo aparecem aqui.
+Registrar este dispositivo
+Compartilhar um apelido, o sistema operacional, a arquitetura, o número de threads da CPU, o número de telas e a versão do app com seu espaço de trabalho.\nFazer check-in a cada minuto até você sair. O registro permanece até ser removido.\n\nApelido do dispositivo
+Informações de disco indisponíveis. Desative o relatório de integridade para registrar.
+Resposta de registro inválida.
+Registrado com relatório de integridade para este login.
+Registrado. Os check-ins estão ativados para este login.
+ O inventário do dispositivo está sendo coletado.
+Parar os check-ins
+Remover registro
+Remover dispositivo
+Encerrar os check-ins e remover o registro selecionado?
+Suporte · %1
+%1 · %2 · %3\nMeta para a primeira resposta %4   ·   Agendamento %5
+Encerrado
+Respondido
+Atrasado
+Recarregar
+%1%2
+ · agendados: %1
+Calendário
+Exportar agendamentos
+Calendário (*.ics)
+Armazenado no espaço de trabalho. Não inclua segredos.
+Diagnóstico
+FluxDesk %1 · %2 · %3 · %4 threads · %5 telas · %6 GiB livres no volume do sistema
+Redija aqui os detalhes do sistema para revisão. Envie com Responder.
+Responder
+Atribuir e limpar agendamento
+Importar edições do calendário…
+Selecione os agendamentos editados
+Não é possível importar
+Use a exportação atual deste chamado, com os mesmos IDs de evento e horários UTC de 30 minutos.
+Esses agendamentos já coincidem.
+Substituir os agendamentos deste chamado por estes horários de início locais?\n
+Revisar edições do calendário
+ semanas
+Uma vez
+Repetir a cada sete dias no mesmo horário UTC.
+Agendar 30 min (hora local)
+Enviar avaliação
+Assunto breve, sem segredos nem links de convite
+Alta
+Urgente
+Baixa
+Pedir ajuda
+Até %1 chamados abertos por membro.
+Fale com um administrador para ter acesso ao suporte.
+Prioridade
+Solicitante
+Atribuído a
+Avaliação %1/5
+Nenhum acesso concedido. Os horários são locais.
+Conversa
+Atribuir a mim
+Encerrar chamado
+Cofre
+Retire uma credencial informando o motivo. Cada retirada é auditada, e o segredo é mostrado somente nesta janela.
+Destino
+Nenhuma credencial foi compartilhada com você.
+Carregando credenciais…
+Aprovações pendentes
+Credencial
+Motivo
+Solicitado
+Nenhuma solicitação aguarda você.
+Resposta inválida do cofre.
+Retirada até %1
+Solicitação %1
+Em uso
+Precisa de aprovação
+Disponível
+Credenciais: %1. Os segredos nunca são salvos neste dispositivo.
+Retirar
+Retirar %1
+Motivo para o log de auditoria
+Informe um motivo para retirar esta credencial.
+Aprovação solicitada. Retire novamente depois que um administrador aprovar.
+Devolver
+Devolvida.
+Aprovar
+Negar
+Solicitação aprovada.
+Solicitação negada.
+Permitido nos compartilhamentos da equipe
+Exigir marca-d'água para o visualizador
+Duração (min)
+Ocioso (min, 0 desativa)
+De (UTC)
+Até (UTC)
+Janela diária de acesso. A hora final não é incluída. Somente proprietários podem mudar esta política.
+Salvar política da equipe
+Atualizar política
+Salvar a política e encerrar todas as sessões e convites da equipe?
+Autor
+Ação
+Detalhes
+Últimos 500 eventos. Passe o mouse para ver os detalhes completos.
+Relatório de uso
+Uso da equipe
+Aprovações
+Visualizadores
+Segundos
+Pico de telas
+Selecione um período e gere o relatório.
+Exportar JSON
+Gerar relatório
+Nenhuma aprovação neste período.
+Os segundos são medidos entre a aprovação e a última verificação de autorização bem-sucedida.
+Carregar log de auditoria
+Pelo FluxDesk
+Configuração do OpenSSH
+Salvo aqui
+Protegida
+Padrão
+Evento
+Nota privada
+Nenhuma atividade ainda. Conexões e compartilhamentos concluídos aparecem aqui quando o histórico está ativado.
+Filtrar por data, evento, dispositivo ou nota
+Salvar os últimos 500 eventos
+Editar nota
+Nota da sessão
+Nota local, sem segredos
+O histórico mudou. Selecione o evento novamente.
+Não é possível salvar a nota.
+Limpar histórico local
+Excluir todas as atividades e notas locais?
+Não é possível limpar o histórico.
+Indexar as últimas 500 novas gravações neste dispositivo
+Esquecer remove a entrada local e mantém o arquivo. Revisar limpeza ignora arquivos protegidos, ausentes ou alterados.
+Formato
+Arquivo local
+Retenção
+As novas gravações aparecem aqui quando a indexação está ativada.
+Filtrar por data, arquivo, formato ou proteção
+Mostrar pasta
+A gravação foi movida, alterada ou está indisponível.
+Não foi possível abrir a pasta local.
+As gravações mudaram. Selecione o arquivo novamente.
+Não foi possível atualizar o índice de gravações.
+Proteger
+Desproteger
+Arquivar cópia…
+Primeiro selecione uma gravação.
+Selecione uma pasta de arquivamento local ou montada
+Arquivar gravação
+Copiar %1 para %2? Pessoas com acesso a essa pasta podem ler a gravação. A limpeza local manterá essa cópia.
+As gravações mudaram. Atualize e selecione novamente.
+Copiando e verificando a gravação…
+O arquivamento falhou. Verifique a gravação, a pasta e as cópias existentes.
+Arquivamento verificado · %1
+Cancelar envio ao arquivo
+Arquivar no espaço de trabalho
+O arquivo do espaço de trabalho não aceita arquivos .%1.
+Enviar uma cópia de %1 para o arquivo de %2? Pessoas com acesso ao arquivo no espaço de trabalho podem baixá-la.
+Enviando ao arquivo do espaço de trabalho… %1%
+Arquivado. O espaço de trabalho conferiu o envio.
+Verificando a gravação antes do envio…
+Período de retenção
+Manter tudo
+Revisar limpeza
+Nenhuma gravação sem alterações se qualifica para a limpeza.
+Revisar limpeza de gravações
+Mover estas %1 gravações para a lixeira do sistema? Isso inclui arquivos ocultos pelo filtro de busca.
+Mover para a lixeira
+As gravações mudaram. Revise a limpeza novamente.
+Movidos para a lixeira: %1. Ignorados: %2.
+Não foi possível atualizar o índice.
+Terminais, arquivos e túneis em qualquer computador com um servidor SSH. Computadores FluxDesk salvos não precisam de endereço.
+Endereço
+ssh me@server.example.org
+Endereço ou comando SSH
+Informe um endereço, como me@server.example.org.
+Nenhuma conexão ainda. Informe um endereço acima ou escolha Nova conexão para salvar uma.
+Filtrar por nome, endereço ou grupo
+Salvo aqui como cópia. Sua configuração do OpenSSH continua como está.
+Remover conexão
+Remover %1? Uma senha salva para ela também será removida.
+Não foi possível remover esta conexão.
+Copiado. Cole em %1 para usar este computador com ssh, scp, git e editores.
+%1 criada. A parte pública está na área de transferência.
+Abrir terminal
+Abrir arquivos
+Editar…
+Remover…
+Criar uma chave…
+Computadores sem FluxDesk
+Abra-os com VNC ou Área de Trabalho Remota do Windows, ou ative-os pela rede.
+Endereço MAC
+Host ou IP
+ID do anfitrião
+Nada aqui ainda. Computadores com FluxDesk não precisam desta lista: conecte-se a eles com um código.
+Buscar por nome, grupo ou endereço
+Editar computador
+Dê um nome a ele e informe o endereço na rede. O endereço MAC serve apenas para ativá-lo.
+studio.example.org ou 192.168.1.20
+Opcional · 32 dígitos hexadecimais
+ID de anfitrião confiável
+Informe um nome para o computador.
+Informe um endereço MAC válido ou deixe em branco.
+Use um nome de host ou IPv4, com porta opcional, sem URL nem credenciais.
+Confira os 32 dígitos do ID de anfitrião confiável.
+Os computadores mudaram. Revise a lista e tente novamente.
+Não é possível salvar o computador.
+Abrir com
+Primeiro edite o computador para salvar um ID de anfitrião verificado.
+Conectar com um link assinado
+Cole um convite assinado novo para o ID de anfitrião %1
+Assinatura ausente ou ID diferente. Nenhuma conexão foi feita.
+Os computadores mudaram. Selecione o item novamente.
+Excluir este computador salvo?
+Não é possível remover o computador.
+Para Macs com o Compartilhamento de Tela ativado e outros servidores VNC
+Primeiro edite o computador e salve o endereço dele.
+O visualizador VNC foi aberto.
+Área de Trabalho Remota do Windows
+Dentro do FluxDesk
+O cliente RDP foi aberto.
+App Área de Trabalho Remota do Windows
+VNC em outro app
+Usa o app que o sistema tem para isso
+Abrir cliente do sistema
+Abrir %1 para %2 em um aplicativo separado? A autenticação, as permissões e a segurança de conexão dele se aplicam.
+Na Área de Trabalho Remota, Ctrl+Alt+End abre a segurança do Windows (Ctrl+Alt+Del).
+Aberto em outro app. Continue na janela dele.
+Não há nenhum app para isso no seu computador.
+Faz login no Windows
+Primeiro salve o nome ou endereço do computador Windows.
+Login do Windows
+Abrir %1 no app Área de Trabalho Remota do Windows?
+Instale um cliente de Área de Trabalho Remota compatível para fazer login no Windows.
+Link assinado do FluxDesk…
+Confere o link com o ID de anfitrião que você salvou
+Ativar pela rede
+Para ativá-lo, primeiro edite o computador e salve o endereço MAC dele.
+O pedido de ativação foi enviado. Aguarde um minuto.
+Não foi possível alcançar a rede.
+Assinar convites pessoais
+Incluir o mesmo ID público em todos os convites pessoais deste perfil e edição do Windows.
+Assinar cria um ID local
+Não foi possível atualizar o ID de dispositivo protegido.
+Esquecer ID
+Esquecer este ID
+Excluir esta chave de assinatura? Atalhos salvos em outros computadores precisarão de um novo ID.
+Não foi possível remover o ID do dispositivo.
+OK
+&Não
+&Sim
+Cancelar
+Restaurar
+Repetir
+Restaurar padrões
+Ignorar
+Nã&o para tudo
+Salvar tudo
+Descartar
+Sim par&a tudo
+Mostrar detalhes...
+Ocultar detalhes...
+Ocultar outros
+Preferências...
+Serviços
+Ocultar %1
+Mostrar tudo
+Recor&tar
+&Copiar
+&Refazer
+&Desfazer
+C&olar
+Selecionar tudo
+Copiar localização do &link
+&Passo &abaixo
+Pa&sso acima
+&Selecionar tudo
+Digite um valor:
+&Abrir
+&Salvar
+Mostrar 
+Deseja realmente excluir '%1'?
+Lista de locais e favoritos
+&Nome do arquivo:
+Nova pasta
+Pasta superior
+&Nova pasta
+Procurar em:
+Cria uma nova pasta
+Arquivos do tipo:
+Localizar a pasta
+Mostrar arquivos &ocultos
+Salvar como
+Barra lateral
+Exibição em lista
+Es&colher
+E&xcluir
+Todos os arquivos (*)
+Todos os arquivos (*)
+Pastas
+&Renomear
+Não foi possível excluir a pasta.
+Pasta:
+Avançar
+Avançar
+Ir para a pasta superior
+Locais recentes
+Voltar
+Alterar para o modo de exibição detalhada
+Criar nova pasta
+Exibição detalhada
+Alterar para o modo de exibição em lista
+Tipo
+Meu computador
+Data de modificação
+Visualizar impressão
+Imprimir
+Ajustar à página
+Ampliar
+Paisagem
+Reduzir
+Ajustar à largura
+Retrato
+Configuração de página
+Configuração da página
+Mostrar visão geral de todas as páginas
+Primeira página
+Última página
+Mostrar única página
+Exportar como PDF
+Página anterior
+Próxima página
+Mostrar páginas opostas
+Máquina não encontrada
+Conexão recusada
+Conexão expirada
+Tentando conectar enquanto a conexão está em andamento
+O socket não está conectado
+Operação de socket expirada
+Rede não acessível
+Operação de socket não suportada
+O tipo de proxy é inválido para esta operação
+Passou o tempo-limite para a operação de rede
+A máquina remota fechou a conexão
+Descritor de socket inválido
+A máquina está inacessível
+Não há suporte para o tipo de protocolo
+Datagrama muito grande para enviar
+A rede perdeu a conexão ao reiniciar
+Tentativa de usar um socket IPv6 em uma plataforma sem suporte
+Não foi possível receber uma mensagem
+Permissão negada
+Não foi possível gravar
+Outro socket já está aguardando na mesma porta
+Não foi possível enviar uma mensagem
+O endereço associado já está em uso
+Erro de rede
+Não há suporte para operação de socket
+Operação sobre um não-socket
+Não foi possível inicializar o socket de transmissão
+Erro desconhecido
+Não foi possível inicializar o socket não-bloqueante
+O endereço está protegido
+O endereço não está disponível
+Erro temporário
+Sem recursos
+Conexão reiniciada pelo par
+Nenhum nome de servidor fornecido
+Tipo de endereço desconhecido
+Nome do servidor inválido

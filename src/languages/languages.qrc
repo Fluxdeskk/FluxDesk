@@ -1,0 +1,26 @@
+<RCC>
+  <qresource prefix="/languages">
+    <file compress="9" threshold="1">en.txt</file>
+    <file compress="9" threshold="1">ar.txt</file>
+    <file compress="9" threshold="1">bn.txt</file>
+    <file compress="9" threshold="1">de.txt</file>
+    <file compress="9" threshold="1">es.txt</file>
+    <file compress="9" threshold="1">fr.txt</file>
+    <file compress="9" threshold="1">hi.txt</file>
+    <file compress="9" threshold="1">id.txt</file>
+    <file compress="9" threshold="1">it.txt</file>
+    <file compress="9" threshold="1">ja.txt</file>
+    <file compress="9" threshold="1">ko.txt</file>
+    <file compress="9" threshold="1">nl.txt</file>
+    <file compress="9" threshold="1">pl.txt</file>
+    <file compress="9" threshold="1">pt-BR.txt</file>
+    <file compress="9" threshold="1">ru.txt</file>
+    <file compress="9" threshold="1">th.txt</file>
+    <file compress="9" threshold="1">tr.txt</file>
+    <file compress="9" threshold="1">uk.txt</file>
+    <file compress="9" threshold="1">ur.txt</file>
+    <file compress="9" threshold="1">vi.txt</file>
+    <file compress="9" threshold="1">zh-CN.txt</file>
+    <file compress="9" threshold="1">zh-TW.txt</file>
+  </qresource>
+</RCC>

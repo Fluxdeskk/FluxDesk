@@ -1,0 +1,9 @@
+* text=auto eol=lf
+
+*.png binary
+*.ico binary
+*.icns binary
+
+# Preserve upstream sources and notices as distributed.
+third_party/** linguist-vendored -text -whitespace
+packaging/licenses/** -text -whitespace

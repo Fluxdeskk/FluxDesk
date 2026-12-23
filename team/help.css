@@ -1,0 +1,35 @@
+header { justify-content:space-between }
+.divider { padding-left:16px; border-left:1px solid var(--border) }
+main { width:min(640px,92%); margin:36px auto }
+section { padding:clamp(20px,4vw,36px) }
+h1 { font-size:clamp(24px,5vw,30px) }
+form { display:grid }
+form.row { display:flex; margin-top:16px }
+label { font-weight:600; font-size:14px; margin:16px 0 6px }
+span,p,small { color:var(--muted); font-weight:400 }
+small { display:block; margin-top:18px; font-size:13px }
+textarea {
+    border:1px solid var(--outline); padding:10px 12px; font:inherit; background:var(--field);
+    color:inherit; resize:vertical; min-height:110px
+}
+.primary { margin-top:24px }
+#answer,#link { flex:1; min-width:min(220px,100%) }
+#saved { border:1px solid var(--border); padding:4px 14px 14px; margin:16px 0 }
+#thread { list-style:none; padding:0; margin:20px 0; max-height:45vh; overflow:auto; overflow-wrap:anywhere }
+#thread li { border-top:1px solid var(--border); padding:10px 0 }
+#thread small { margin:0; font-weight:600; color:var(--accent) }
+#thread li.mine small { color:var(--muted) }
+#thread p { margin:4px 0 0; color:var(--ink) }
+#refresh { margin-top:16px }
+#notice { text-align:center; color:var(--danger) }
+footer { padding:0 16px 24px; text-align:center }
+/* Out of sight for people and assistive technology, yet present for form-filling robots. */
+.trap { position:absolute; left:-10000px; width:1px; height:1px; overflow:hidden }
+.hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+.embed header .logo,.embed header .divider,.embed footer { display:none }
+.embed main { width:auto; margin:0 }
+.embed section { box-shadow:none; border:0 }
+@media(max-width:600px) {
+    main { margin:18px auto }
+    section { padding:18px }
+}
