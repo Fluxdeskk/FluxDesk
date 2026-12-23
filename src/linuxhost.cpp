@@ -1,4 +1,5 @@
 #include "hostcontrol.h"
+#include "x11.h"
 #include "log.h"
 #include <QCoreApplication>
 #include <QGuiApplication>
@@ -23,7 +24,7 @@ bool x11() {
            qEnvironmentVariableIsEmpty("WAYLAND_DISPLAY");
 }
 struct Server {
-    ::Display *x=XOpenDisplay(nullptr);
+    ::Display *x=openX11();
     Window root=x?DefaultRootWindow(x):0;
     XRRScreenResources *res=x?XRRGetScreenResourcesCurrent(x,root):nullptr;
     RROutput output=0;

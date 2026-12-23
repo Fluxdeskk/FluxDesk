@@ -9,6 +9,7 @@
 #include <stdexcept>
 #include <cmath>
 #include <random>
+#include <thread>
 #if defined(Q_OS_LINUX) && !defined(FLUX_X11_ONLY)
 #include "portal.h"
 #endif
@@ -860,6 +861,12 @@ int main(int argc,char **argv) {
         if (app.arguments().contains("--relay")) {internetTest(true);micTest(true);}
         if (app.arguments().contains("--motion-relay")) internetTest(true,true);
         if (app.arguments().contains("--desktop")) {
+#ifdef Q_OS_LINUX
+            // A capture and the lookup of the displays often connect to the X server at the same moment.
+            std::thread lookup([]{for (int i=0;i<300;++i) displays();});
+            for (int i=0;i<300;++i) displays();
+            lookup.join();
+#endif
             for (auto m : {Mode::Motion,Mode::Studio,Mode::Exact,Mode::Weave}) loopback(m,true);
         }
         if (app.arguments().contains("--bench")) {

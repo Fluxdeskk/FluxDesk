@@ -9,6 +9,7 @@
 #include "colorpass.h"
 #include <windows.h>
 #elif defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+#include "x11.h"
 #include <X11/Xlib.h>
 #include <X11/extensions/Xrandr.h>
 #endif
@@ -143,7 +144,7 @@ namespace {
 // Desktops put the profile of each monitor on the root window, numbered in the
 // order of the monitors: _ICC_PROFILE for the first, _ICC_PROFILE_1 next.
 QByteArray x11Profile(const QString &monitor) {
-    ::Display *x=XOpenDisplay(nullptr);
+    ::Display *x=openX11();
     if (!x) return {};
     int count=0,major=0,minor=0,index=-1;
     XRRMonitorInfo *list=XRRQueryVersion(x,&major,&minor) && (major>1 || (major==1 && minor>=5)) ?

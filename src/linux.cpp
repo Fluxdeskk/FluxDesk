@@ -3,6 +3,7 @@
 #include "portal.h"
 #include "virtualscreen.h"
 #include "linuxinput.h"
+#include "x11.h"
 #include "log.h"
 #include <QUuid>
 #include <QGuiApplication>
@@ -22,9 +23,23 @@
 #include <X11/Xatom.h>
 
 namespace flux {
+// libXext keeps one list for the connections of all threads. With the last of
+// them it frees the list, without a lock, even while another thread is about to
+// join (_xgeDpyClose in its Xge.c). That crashed the app when a session began
+// or ended. So one connection joins first and stays.
+::Display *openX11() {
+    static std::mutex guard;
+    static ::Display *stays=nullptr;
+    {
+        std::lock_guard lock(guard);
+        int major,minor;
+        if (!stays && (stays=XOpenDisplay(nullptr))) XRRQueryVersion(stays,&major,&minor);
+    }
+    return XOpenDisplay(nullptr);
+}
 namespace {
 struct Connection {
-    ::Display *display=XOpenDisplay(nullptr);
+    ::Display *display=openX11();
     Window root=display?DefaultRootWindow(display):0;
     ~Connection() {if (display) XCloseDisplay(display);}
     bool input() const {
