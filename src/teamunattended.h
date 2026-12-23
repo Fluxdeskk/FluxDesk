@@ -39,6 +39,7 @@ public:
     // Checks for requests every five seconds while this computer is opted in and signed in.
     void start();
     void poll();
+    bool polling() const {return busy;} // An answer is still on its way.
     std::optional<UnattendedConsent> consent() const;
     void allow(const UnattendedConsent &consent,Done done);
     // Local revocation: a visit in progress ends at once, then the workspace hears of it.

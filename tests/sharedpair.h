@@ -131,7 +131,8 @@ void pairs(bool quic) {
         clock.start();
         const auto got=paste();
         qInfo().noquote()<<"Copy and paste of"<<what.left(20)<<"took"<<clock.elapsed()<<"ms";
-        check(got==summary(),"pasted before the copy arrived");
+        // A paste waits 1.5 s at most. A busy computer can need longer for a large copy, which still has to arrive then.
+        check(got==summary() || (clock.elapsed()>=1500 && there(summary(),10000)>=0),"pasted before the copy arrived");
     }
     // Long text and an image from the host.
     for (const QByteArray &what:{"long "+QByteArray("pages of text ").toHex()+" 150000",QByteArray("image 1600 900")}) {

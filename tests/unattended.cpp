@@ -211,6 +211,8 @@ void run(const QString &root) {
     qInfo()<<"Refused at the request:"<<failure;
 
     // 2. Even a request that gets past that check, as a lying workspace could arrange, ends at the lease.
+    // The computer's own poll may still be on its way, and would take the request first.
+    check(until([&]{return !computer->polling();}),"a poll that does not end");
     ask(outsider,false);
     QJsonArray pending;
     check(until([&]{pending=request(host,"unattended-poll",{{"installation",place}})["requests"].toArray();return !pending.isEmpty();}),"request");
