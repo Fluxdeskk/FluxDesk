@@ -98,7 +98,13 @@ Step elevated(const QString &program,const QStringList &arguments,const QString 
         step.declined=error==ERROR_CANCELLED;step.why=Log::systemError(error);
         return step;
     }
-    WaitForSingleObject(start.hProcess,INFINITE);
+    // A question from security software may hold it up. Quitting does not wait
+    // for that, and the step goes on by itself.
+    while (WaitForSingleObject(start.hProcess,200)==WAIT_TIMEOUT) if (QCoreApplication::closingDown()) {
+        CloseHandle(start.hProcess);
+        step.why="closed before it was done";
+        return step;
+    }
     DWORD code=1;
     GetExitCodeProcess(start.hProcess,&code);
     CloseHandle(start.hProcess);
@@ -117,7 +123,11 @@ Step elevated(const QString &program,const QStringList &arguments,const QString 
     if (tool.isEmpty()) {step.why="this system has no pkexec to ask for an administrator";return step;}
     p.start(tool,QStringList{program}+arguments);
 #endif
-    if (!p.waitForFinished(-1)) {step.why=p.errorString();return step;}
+    // Quitting does not wait for a question that nobody answers.
+    while (!p.waitForFinished(200)) {
+        if (p.state()==QProcess::NotRunning || p.error()!=QProcess::Timedout) {step.why=p.errorString();return step;}
+        if (QCoreApplication::closingDown()) {step.why="closed before it was done";return step;}
+    }
     step.ok=p.exitStatus()==QProcess::NormalExit && !p.exitCode();
     step.why=QString::fromUtf8(p.readAllStandardError()).trimmed().right(500);
 #ifdef Q_OS_MACOS

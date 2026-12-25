@@ -29,6 +29,51 @@ void ArrangeBoard::show(const QVector<Tile> &list) {
     before=places();
     fit();describe();
 }
+namespace {
+// Told apart in both themes, and without relying on the color alone.
+QColor owner(int group) {
+    static const QColor all[]{{"#0f9d8a"},{"#c98a00"},{"#8a5cd6"},{"#d1496b"},{"#4c9a2a"},{"#6b7280"}};
+    return all[group%int(std::size(all))];
+}
+}
+void ArrangeBoard::showComputers(const QVector<Tile> &list,const QStringList &computers) {
+    const auto held=current<tiles.size() ? tiles[current].name+QString::number(tiles[current].group) : QString();
+    tiles=list;names=computers;several=true;dragging=false;carried=-1;first=-1;current=0;
+    for (int i=0;i<tiles.size();++i) if (tiles[i].name+QString::number(tiles[i].group)==held) current=i;
+    wereAt=areas();
+    setAccessibleName(tr("Screens of all computers"));
+    fit();describe();
+}
+QVector<QRect> ArrangeBoard::areas() const {
+    QVector<QRect> all;
+    for (const auto &t:tiles) all.append(t.area);
+    return all;
+}
+void ArrangeBoard::setAreas(const QVector<QRect> &all) {
+    if (all.size()!=tiles.size()) return;
+    for (int i=0;i<all.size();++i) tiles[i].area=all[i];
+    fit();emit edited();
+}
+QRect ArrangeBoard::nameRect(int group) const {
+    if (!several || group<0 || group>=names.size()) return {};
+    // On the upper left one of its screens.
+    int at=-1;
+    for (int i=0;i<tiles.size();++i) if (tiles[i].group==group &&
+        (at<0 || tiles[i].area.x()+tiles[i].area.y()<tiles[at].area.x()+tiles[at].area.y())) at=i;
+    if (at<0) return {};
+    const auto r=tileRect(at);
+    auto small=font();small.setPixelSize(12);small.setBold(true);
+    const QFontMetrics m(small);
+    return QRect(r.x()+5,r.y()+5,qMin(m.horizontalAdvance(names[group])+18,qMax(24,r.width()-10)),m.height()+6);
+}
+// Puts a computer down as a whole beside the others.
+void ArrangeBoard::dockComputer(int group) {
+    QVector<QRect> some,others;
+    for (const auto &t:tiles) (t.group==group?some:others).append(t.area);
+    const auto by=Arrange::dock(some,others);
+    for (auto &t:tiles) if (t.group==group) t.area.translate(by);
+    fit();emit edited();
+}
 QVector<QPoint> ArrangeBoard::places() const {
     QVector<QRect> areas;
     for (const auto &t:tiles) areas.append(t.area);
@@ -60,7 +105,7 @@ void ArrangeBoard::select(int i) {
     describe();update();
 }
 void ArrangeBoard::makeMain(int i) {
-    if (i<0 || i>=tiles.size()) return;
+    if (i<0 || i>=tiles.size() || several) return;
     first=i;
     describe();update();emit edited();
 }
@@ -93,8 +138,9 @@ void ArrangeBoard::paintEvent(QPaintEvent *) {
         p.setBrush(chosen?c.tint:c.surface);
         p.setPen(QPen(chosen?c.accent:c.outline,chosen?2:1));
         p.drawRect(QRectF(r).adjusted(.5,.5,-.5,-.5));
+        if (several) p.fillRect(QRect(r.x()+1,r.y()+1,4,r.height()-2),owner(tiles[i].group));
         // The bar at the top says which one is the main display.
-        if (i==first) p.fillRect(QRect(r.x()+2,r.y()+2,r.width()-4,qMax(4,r.height()/14)),chosen?c.onTint:c.muted);
+        if (i==first || (several && tiles[i].main)) p.fillRect(QRect(r.x()+2,r.y()+2,r.width()-4,qMax(4,r.height()/14)),chosen?c.onTint:c.muted);
         const auto inside=r.adjusted(4,8,-4,-4);
         auto font=this->font();
         font.setPixelSize(qBound(11,r.height()/3,34));font.setBold(true);
@@ -115,6 +161,13 @@ void ArrangeBoard::paintEvent(QPaintEvent *) {
             y+=lines.height();
         }
     }
+    if (several) for (int g=0;g<names.size();++g) {
+        const auto r=nameRect(g);
+        if (r.isEmpty()) continue;
+        auto small=font();small.setPixelSize(12);small.setBold(true);
+        p.setFont(small);p.fillRect(r,owner(g));p.setPen(Qt::white);
+        p.drawText(r.adjusted(7,0,-5,0),Qt::AlignVCenter|Qt::AlignLeft,QFontMetrics(small).elidedText(names[g],Qt::ElideRight,r.width()-12));
+    }
     if (hasFocus() && !tiles.isEmpty()) {
         p.setBrush(Qt::NoBrush);p.setPen(QPen(c.accent,1,Qt::DashLine));
         p.drawRect(QRectF(tileRect(current)).adjusted(-3.5,-3.5,3.5,3.5));
@@ -122,6 +175,13 @@ void ArrangeBoard::paintEvent(QPaintEvent *) {
 }
 void ArrangeBoard::mousePressEvent(QMouseEvent *e) {
     if (e->button()!=Qt::LeftButton) return;
+    for (int g=0;several && names.size()>1 && g<names.size();++g) if (nameRect(g).contains(e->position().toPoint())) {
+        for (int i=0;i<tiles.size();++i) if (tiles[i].group==g) {select(i);break;}
+        dragging=true;carried=g;
+        grip=(e->position()-origin)/scale-QPointF(tiles[current].area.topLeft());
+        setCursor(Qt::ClosedHandCursor);
+        return;
+    }
     for (int i=0;i<tiles.size();++i) if (tileRect(i).contains(e->position().toPoint())) {
         select(i);
         dragging=true;
@@ -139,18 +199,34 @@ void ArrangeBoard::mouseMoveEvent(QMouseEvent *e) {
     }
     // Not further than the board, so that it cannot get lost.
     const QPointF inside(qBound(0.,e->position().x(),double(width())),qBound(0.,e->position().y(),double(height())));
-    tiles[current].area.moveTopLeft(((inside-origin)/scale-grip).toPoint());
+    const auto to=((inside-origin)/scale-grip).toPoint();
+    if (carried<0) tiles[current].area.moveTopLeft(to);
+    else {
+        const auto by=to-tiles[current].area.topLeft();
+        for (auto &t:tiles) if (t.group==carried) t.area.translate(by);
+    }
     update();
 }
 void ArrangeBoard::mouseReleaseEvent(QMouseEvent *e) {
     if (e->button()!=Qt::LeftButton || !dragging) return;
     dragging=false;setCursor(Qt::OpenHandCursor);
-    settle();
+    if (const int whole=std::exchange(carried,-1);whole>=0) dockComputer(whole);
+    else settle();
 }
 void ArrangeBoard::keyPressEvent(QKeyEvent *e) {
     const int key=e->key();
     if (tiles.size()<2 || dragging || (key!=Qt::Key_Left && key!=Qt::Key_Right && key!=Qt::Key_Up && key!=Qt::Key_Down))
         return QWidget::keyPressEvent(e);
+    if (several && names.size()>1 && e->modifiers()&Qt::ShiftModifier) {
+        // With Shift the whole computer goes to that side of the others.
+        const int group=tiles[current].group;
+        QRect mine,others;
+        for (const auto &t:tiles) (t.group==group?mine:others)|=t.area;
+        const QPoint by(key==Qt::Key_Left?others.x()-mine.x()-mine.width():key==Qt::Key_Right?others.x()+others.width()-mine.x():0,
+                        key==Qt::Key_Up?others.y()-mine.y()-mine.height():key==Qt::Key_Down?others.y()+others.height()-mine.y():0);
+        for (auto &t:tiles) if (t.group==group) t.area.translate(by);
+        return dockComputer(group);
+    }
     QRect rest;
     for (int i=0;i<tiles.size();++i) if (i!=current) rest|=tiles[i].area;
     auto &area=tiles[current].area;

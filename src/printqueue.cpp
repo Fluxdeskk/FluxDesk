@@ -170,7 +170,7 @@ QString queueProblem(const QueueSpec &spec,int code,const QByteArray &output) {
 int runQueueCommand(const QueueCommand &command,QByteArray *output) {
     QProcess process;
     process.setProcessChannelMode(QProcess::MergedChannels);
-    process.setStandardInputFile(QProcess::nullDevice());
+    if (command.input.isEmpty()) process.setStandardInputFile(QProcess::nullDevice());
 #ifdef _WIN32
     process.setCreateProcessArgumentsModifier([](QProcess::CreateProcessArguments *a){a->flags|=0x08000000;}); // CREATE_NO_WINDOW
 #else
@@ -182,6 +182,7 @@ int runQueueCommand(const QueueCommand &command,QByteArray *output) {
     process.setChildProcessModifier([]{::setsid();});
 #endif
     process.start(command.program,command.arguments);
+    if (!command.input.isEmpty()) {process.write(command.input);process.closeWriteChannel();}
     // Never the arguments: they hold the printer's URI with its credentials, or a whole script.
     const auto name=QFileInfo(command.program).fileName();
     if (!process.waitForStarted(10000)) {

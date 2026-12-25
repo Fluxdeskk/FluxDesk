@@ -127,7 +127,8 @@ void Companion::begin(const QByteArray &body) {
     emit channel->started(visit.cfg,true);
     Workspace::log("Shared",visit.name+" · "+access->text());
     adjustSize();
-    const auto room=QGuiApplication::primaryScreen()->availableGeometry();
+    const auto *monitor=QGuiApplication::primaryScreen();
+    const auto room=monitor?monitor->availableGeometry():QRect(0,0,1280,800);
     show();
     move(room.right()-frameGeometry().width()-16,room.bottom()-frameGeometry().height()-16);
     raise();QApplication::alert(this);

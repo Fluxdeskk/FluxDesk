@@ -23,6 +23,8 @@ void setWanted(bool on);
 void applyDefault();
 // Starts this copy again, once the profile is free.
 void reopen();
+// What starts this app: the program itself, or the AppImage that it is in.
+QString program();
 // `service` is called before access before sign-in changes, and again after.
 void settings(QWidget *parent,bool personal,const Unattended::Settings &stream={},std::function<void(bool changing)> service={});
 #ifdef Q_OS_MACOS

@@ -3,6 +3,10 @@
 #import <SystemConfiguration/SystemConfiguration.h>
 #include "design.h"
 #include "guide.h"
+#include "pointershape.h"
+#include <QCursor>
+#include <QGuiApplication>
+#include <QPixmap>
 #include <QWidget>
 
 namespace flux {
@@ -50,4 +54,50 @@ void SystemAccess::request(Part part) {
                                 @"x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility";
     [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:page]];
 }
+}
+namespace {
+NSCursor *systemCursor(const QCursor &cursor) {
+    switch (cursor.shape()) {
+    case Qt::IBeamCursor: return NSCursor.IBeamCursor;
+    case Qt::PointingHandCursor: return NSCursor.pointingHandCursor;
+    case Qt::CrossCursor: return NSCursor.crosshairCursor;
+    case Qt::SizeVerCursor: case Qt::SplitVCursor: return NSCursor.resizeUpDownCursor;
+    case Qt::SizeHorCursor: case Qt::SplitHCursor: return NSCursor.resizeLeftRightCursor;
+    case Qt::OpenHandCursor: return NSCursor.openHandCursor;
+    case Qt::ClosedHandCursor: return NSCursor.closedHandCursor;
+    case Qt::ForbiddenCursor: return NSCursor.operationNotAllowedCursor;
+    case Qt::BlankCursor: case Qt::BitmapCursor: break;
+    default: return NSCursor.arrowCursor;
+    }
+    const auto picture=cursor.shape()==Qt::BlankCursor ? QPixmap() : cursor.pixmap();
+    auto image=picture.isNull() ? QImage(1,1,QImage::Format_ARGB32_Premultiplied) : picture.toImage();
+    if (picture.isNull()) image.fill(Qt::transparent);
+    const auto drawn=image.toCGImage();
+    if (!drawn) return NSCursor.arrowCursor;
+    const auto size=QSizeF(image.size())/image.devicePixelRatio();
+    auto *made=[[NSImage alloc] initWithCGImage:drawn size:NSMakeSize(size.width(),size.height())];
+    CGImageRelease(drawn);
+    const auto hot=picture.isNull() ? QPoint() : cursor.hotSpot();
+    return [[NSCursor alloc] initWithImage:made hotSpot:NSMakePoint(hot.x(),hot.y())];
+}
+}
+void flux::showCursorNow(QWidget *widget) {
+    if (QGuiApplication::platformName()!="cocoa" || widget->window()->isActiveWindow() || !NSApp.active || !widget->underMouse()) return;
+    // Making one from a picture takes a moment, and most motions change nothing.
+    static QCursor last;
+    static NSCursor *made=nil;
+    const auto cursor=widget->cursor();
+    if (!made || cursor!=last) {made=systemCursor(cursor);last=cursor;}
+    if (NSCursor.currentCursor!=made) [made set];
+}
+void flux::keepCursorWhileTyping() {
+    if (QGuiApplication::platformName()!="cocoa") return;
+    // Once Qt is done with this key.
+    dispatch_async(dispatch_get_main_queue(),^{[NSCursor setHiddenUntilMouseMoves:NO];});
+}
+void flux::movePointerHere(QPoint at) {
+    if (QGuiApplication::platformName()!="cocoa") {QCursor::setPos(at);return;}
+    CGWarpMouseCursorPosition(CGPointMake(at.x(),at.y()));
+    // Otherwise the mouse rests for a quarter of a second after this.
+    CGAssociateMouseAndMouseCursorPosition(true);
 }

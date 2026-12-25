@@ -53,7 +53,8 @@ QList<QImage> renderPdf(const QByteArray &data) {
     using namespace winrt::Windows::Data::Pdf;
     try {
         winrt::init_apartment(winrt::apartment_type::multi_threaded);
-        struct Apartment {~Apartment(){winrt::uninit_apartment();}} apartment;
+        // What it keeps belongs to a library that may be unloaded after this.
+        struct Apartment {~Apartment(){winrt::clear_factory_cache();winrt::uninit_apartment();}} apartment;
         InMemoryRandomAccessStream input;
         DataWriter writer(input);
         auto *start=reinterpret_cast<const uint8_t *>(data.constData());

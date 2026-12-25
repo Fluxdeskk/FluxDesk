@@ -254,7 +254,7 @@ QWidget *Home::sessionPage() {
     connect(screenButton,&QPushButton::clicked,this,[this]{
         if (!link || disconnecting || screenButton->menu()) return;
         if (screenButton->text()==tr("Remove virtual screen")) QMetaObject::invokeMethod(link,[l=link]{l->removeVirtualScreen();});
-        else QMetaObject::invokeMethod(link,&Link::requestVirtualScreen);
+        else QMetaObject::invokeMethod(link,[l=link]{l->requestVirtualScreen();});
     });
     auto *sharingTools=new Wrap;area->addLayout(sharingTools);
     sendFileButton=action(tr("Send file…"),Icon::Folder,"sendFile");

@@ -10,12 +10,19 @@ namespace flux {
 class ArrangeBoard final : public QWidget {
     Q_OBJECT
 public:
-    struct Tile {QString number,name,detail;QRect area;};
+    // Those of one computer have the same group. `main` only counts with several.
+    struct Tile {QString number,name,detail;QRect area;int group=0;bool main=false;};
     explicit ArrangeBoard(QWidget *parent=nullptr);
     void show(const QVector<Tile> &tiles);
+    // Those of several computers on one board. A name moves its computer.
+    void showComputers(const QVector<Tile> &tiles,const QStringList &names);
+    QVector<QRect> areas() const;
+    void setAreas(const QVector<QRect> &areas);
     // Positions with the main display at 0,0, in the order of the tiles.
     QVector<QPoint> places() const;
-    bool changed() const {return places()!=before;}
+    bool changed() const {return several?areas()!=wereAt:places()!=before;}
+    // Where the name of a computer is drawn, for tests and for the pointer.
+    QRect nameRect(int group) const;
     int selected() const {return current;}
     int main() const {return first;}
     void makeMain(int tile);
@@ -40,6 +47,11 @@ private:
     void describe();
     QVector<Tile> tiles;
     QVector<QPoint> before;
+    QVector<QRect> wereAt;
+    QStringList names;
+    bool several=false;
+    int carried=-1;    // The computer that is dragged as a whole.
+    void dockComputer(int group);
     int current=0,first=0;
     double scale=.1;
     QPointF origin;

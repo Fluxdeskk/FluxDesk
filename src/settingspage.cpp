@@ -148,6 +148,10 @@ QWidget *Home::settingsPage() {
             tr("Your system's own startup settings turned %1 off. Turn it on there first.").arg(product):tr("Could not change this. Check your system's startup settings."));
     });
     general->addWidget(line());
+    auto *again=toggle(reopens());again->setObjectName("reopenSessions");
+    general->addWidget(option(tr("Open the last sessions again"),tr("Sessions that were open come back when %1 starts, with their windows and virtual screens.").arg(product),again));
+    connect(again,&QCheckBox::clicked,this,&Home::setReopens);
+    general->addWidget(line());
     destination=new ui::Combo;destination->setObjectName("destination");destination->setAccessibleName(tr("Open windows on"));
     destination->setIconSize({19,19});wide(destination);
     general->addWidget(option(tr("Open windows on"),tr("The screen where other computers appear."),destination));

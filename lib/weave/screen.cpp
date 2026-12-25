@@ -203,9 +203,11 @@ struct HostScreen::State {
     // share of the connection is saved for a sharper one.
     int filmStep=0;
     std::int64_t filmAt=0;
-    double saved=0;
+    double saved=0,filmPrice=0;     // The price is in bytes for each tile.
     bool worded=false;              // The last packet carried text.
     std::int64_t workedAt=-1000000; // When something new last showed where the person works.
+    std::int64_t apart=0;           // Time that the host leaves between pictures.
+    unsigned turn=0;                // Counts packets, to look closely at a film now and then.
 
     Pixel *at(int x,int y) {return want.data()+std::size_t(y+Memory::margin)*memory.stride+x+Memory::margin;}
     const Pixel *at(Box b) {return at(b.x,b.y);}
@@ -487,18 +489,19 @@ struct HostScreen::State {
     }
     // The step for the next picture of a film. Sharper ones cost the most when
     // they are new, so keep to one step until enough is saved for the next.
-    int pace(const std::vector<int> &ids,std::size_t soon,std::int64_t now) {
+    // Never below `least`.
+    int pace(const std::vector<int> &ids,std::size_t soon,std::int64_t now,int least,bool brisk) {
         // A thirtieth of a second.
         const double share=double(soon)*.3;
-        if (!filmStep || now-filmAt>400000) {
+        if (!filmStep || filmStep<least || now-filmAt>std::max<std::int64_t>(400000,apart*2)) {
             saved=0;
-            return fitting(ids,std::size_t(share));
+            return fitting(ids,std::size_t(share),least);
         }
         saved=std::min(saved+share*double(now-filmAt)/33333,share*2);
-        // Another scene may need far more.
-        int step=fitting(ids,std::size_t(share*3),filmStep);
+        // Another scene may need far more. In a hurry, the last picture tells.
+        int step=brisk && filmPrice*double(ids.size())<=share*3?filmStep:fitting(ids,std::size_t(share*3),filmStep);
         if (step>filmStep) saved=0;
-        else if (saved>share) {step=std::max(filmStep-1,int(finest));saved-=share*.7;}
+        else if (saved>share) {step=std::max(filmStep-1,std::max(least,int(finest)));saved-=share*.7;}
         else if (saved<-share*1.5) {step=std::min(filmStep+1,Film::coarsest);saved+=share*.7;}
         return step;
     }
@@ -516,6 +519,7 @@ bool HostScreen::matches() const {
     for (int y=0;y<m.height;++y) if (std::memcmp(m.at(0,y),s->at(0,y),std::size_t(m.width)*4)) return false;
     return true;
 }
+void HostScreen::pace(std::int64_t apart) {s->apart=std::clamp<std::int64_t>(apart,0,1000000);}
 void HostScreen::focus(int x,int y) {s->focusX=x;s->focusY=y;}
 void HostScreen::update(View frame,std::span<const Box> damage,bool partial,std::int64_t now) {
     auto &m=s->memory;
@@ -528,6 +532,7 @@ void HostScreen::update(View frame,std::span<const Box> damage,bool partial,std:
         if (r.x<0 || r.y<0 || r.width>m.width-r.x || r.height>m.height-r.y) throw std::runtime_error("Invalid display update.");
         pixels+=std::int64_t(r.width)*r.height;
     }
+    const auto quick=std::max<std::int64_t>(200000,s->apart*3/2+60000);
     // Rows of tiles from `first` up to `end`.
     auto take=[&](int first,int end){
         for (const Box &r:damage) for (int y=std::max(r.y,first*edge);y<std::min(r.y+r.height,end*edge);++y) {
@@ -539,7 +544,7 @@ void HostScreen::update(View frame,std::span<const Box> damage,bool partial,std:
                 if (absorb(to+x,from+std::ptrdiff_t(x)*4,stop-x)) {
                     auto &c=row[x/edge];
                     if (c.changed!=now) {
-                        c.rush=std::uint8_t(c.changed && now-c.changed<200000?std::min(c.rush+1,9):0);
+                        c.rush=std::uint8_t(c.changed && now-c.changed<quick?std::min(c.rush+1,9):0);
                         c.changed=now;
                     }
                     c.touched=c.dirty=true;
@@ -573,39 +578,59 @@ Bytes HostScreen::next(const Allowance &allowance,std::int64_t now) {
     m.begin();
     s->plan.hints.clear();
     std::vector<int> fresh;
+    // What was film a moment ago and changes in every picture still is. Asking
+    // whether it became text takes longer than drawing it, so ask now and then.
+    const bool swift=s->canvas.finer && (allowance.brisk || allowance.pens>1);
+    ++s->turn;
+    int waiting=0;
     for (int id:ids) {
-        const auto &c=cells[std::size_t(id)];
-        if (!c.painted && !(c.planned && c.move.kind>Move::Cut)) fresh.push_back(id);
+        auto &c=cells[std::size_t(id)];
+        if (c.painted) continue;
+        const bool still=swift && c.soft && c.step && c.rush>=4 && (s->turn+unsigned(id))%8;
+        // Nor does one that has to wait need a plan yet.
+        if (still && !allowance.film) {++waiting;continue;}
+        if (c.planned && c.move.kind>Move::Cut) continue;
+        if (still) {
+            c.move={};c.move.id=id;c.move.kind=Move::Photo;c.move.base=Move::Here;c.planned=true;
+        } else fresh.push_back(id);
     }
+    if (waiting) std::erase_if(ids,[&](int id){
+        const auto &c=cells[std::size_t(id)];
+        return !c.painted && c.soft && c.step && c.rush>=4 && (s->turn+unsigned(id))%8;
+    });
     std::vector<int> open[Crew::most];
     s->decide(fresh,[&](State::Plan &p,int id,int k){if (!s->seek(p,id)) open[k].push_back(id);});
     // Places found late also explain tiles that were looked at early.
     fresh.clear();
     for (const auto &part:open) fresh.insert(fresh.end(),part.begin(),part.end());
-    s->thorough=allowance.pens==1;
+    s->thorough=allowance.pens==1 && !allowance.brisk;
     s->decide(fresh,[&](State::Plan &p,int id,int k){if (!s->recall(p,id)) s->paint(p,id,k);});
 
     std::vector<int> copies,text,photos,rest;
     for (int id:ids) {
         auto &c=cells[std::size_t(id)];
         if (c.painted) {
-            if (now-c.changed>=110000) rest.push_back(id);
+            if (now-c.changed>=std::max<std::int64_t>(110000,s->apart*3/2+60000)) rest.push_back(id);
         } else (c.move.kind<=Move::Cut?copies:c.move.kind==Move::Text?text:photos).push_back(id);
     }
     // Video changes before a still picture would have settled.
     std::size_t moving=0;
     for (int id:photos) moving+=cells[std::size_t(id)].rush>=2;
     const bool finer=s->canvas.finer;
-    // A few letters are someone at work, wherever that is.
-    if (!text.empty() && text.size()<=4) s->workedAt=now;
-    else if (s->focusX>=0) for (int id:text) {
+    // A few letters are someone at work, wherever that is. Part of a film that
+    // looks like letters for once is not.
+    int letters=0;
+    bool near=false;
+    for (int id:text) if (!cells[std::size_t(id)].soft) {
         const Box b=m.box(id);
-        if (std::abs(b.x+16-s->focusX)<=112 && std::abs(b.y+16-s->focusY)<=80) {s->workedAt=now;break;}
+        near|=s->focusX>=0 && std::abs(b.x+16-s->focusX)<=112 && std::abs(b.y+16-s->focusY)<=80;
+        ++letters;
     }
+    if (near || (letters && letters<=4)) s->workedAt=now;
     const bool working=finer && now-s->workedAt<700000;
     const bool film=moving*2>photos.size();
     // Pictures beside someone's work wait for their turn like those of a film.
-    const bool held=(film || working) && !allowance.film && !photos.empty();
+    const bool held=((film || working) && !allowance.film && !photos.empty()) || waiting;
     if (held) photos.clear();
     const bool polish=copies.empty() && text.empty() && photos.empty() && !film && !held;
     if (photos.empty() && (film || !held)) s->paging=0;
@@ -642,14 +667,19 @@ Bytes HostScreen::next(const Allowance &allowance,std::int64_t now) {
         }
     };
     int count=0;
-    s->canvas.quick=finer && allowance.pens>1;
+    std::int64_t news=0;
+    for (int id:text) news+=cells[std::size_t(id)].fresh;
+    // A few letters take no time either way.
+    s->canvas.quick=finer && (allowance.pens>1 || (allowance.brisk && news>=4000));
+    s->canvas.pen(0).film.brisk=allowance.brisk;
     // Pictures between words scroll with them.
     Film::Vector tips[2];
     int tip=0;
     for (const auto &k:s->plan.known) if (tip<2 && !k.age && (k.dx || k.dy) && std::abs(k.dx)<8000 && std::abs(k.dy)<8000)
         tips[tip++]={std::int16_t(k.dx*4),std::int16_t(k.dy*4)};
     const auto prepare=[&](Pen &p,bool still){
-        p.film.careful=allowance.pens==1 && !s->done.film;
+        p.film.careful=allowance.pens==1 && !allowance.brisk && !s->done.film;
+        p.film.brisk=allowance.brisk;
         p.film.still=still;
         std::copy_n(tips,2,p.film.tips);
     };
@@ -796,9 +826,13 @@ Bytes HostScreen::next(const Allowance &allowance,std::int64_t now) {
     // packet, every other one goes to pictures, unless the words are where the
     // person is working.
     s->done.working=working;
-    const bool pictures=finer && !photos.empty() && s->worded && s->workedAt!=now;
+    // The edges of a film reach into tiles that are sent exactly. They belong
+    // to its picture and go with it.
+    const bool edges=film && finer && !photos.empty() && !s->worded && text.size()*8<photos.size() &&
+                     std::all_of(text.begin(),text.end(),[&](int id){return cells[std::size_t(id)].rush>=4;});
+    const bool pictures=finer && !photos.empty() && s->worded && s->workedAt!=now && !edges;
     if (pictures) text.clear();
-    s->worded=!text.empty();
+    s->worded=!text.empty() && !edges;
     // As many words as fit, going by how much is new about them.
     std::size_t expected=c.size();
     int words=0,heavy=0;
@@ -807,21 +841,28 @@ Bytes HostScreen::next(const Allowance &allowance,std::int64_t now) {
         const int news=cells[std::size_t(id)].fresh;
         expected+=std::size_t(news)/4+1;heavy+=news;++words;
     }
-    if (allowance.pens>1 && heavy>=8000) {
+    // Only one kind of tile is shared out in a packet.
+    if (allowance.pens>1 && heavy>=8000 && !edges) {
         text.resize(std::size_t(words));
         s->done.text=share(text,std::size_t(-1));
     } else while (s->done.text<words && !full()) {
         s->done.text+=draw(&text[std::size_t(s->done.text)],words-s->done.text);
     }
+    // Edges that fill a packet by themselves take turns with the film.
+    if (edges && s->done.text<int(text.size())) s->worded=true;
     // Words come first. Pictures follow in the next packet unless this one
     // had nothing else to carry.
-    if (!photos.empty() && text.empty() && (copies.empty() || finer) && !full()) {
+    if (!photos.empty() && (text.empty() || (edges && s->done.text==int(text.size()))) && (copies.empty() || finer) && !full()) {
         const auto soon=film?allowance.soon/4:allowance.soon;
         const auto before=c.size();
         s->done.film=film;
         prepare(pen,false);
         // Judge a page of pictures once, when its first part is sent.
-        if (film && finer) {s->pageStep=s->filmStep=s->pace(photos,working?allowance.soon/2:allowance.soon,now);s->filmAt=now;}
+        if (film && finer) {
+            // Without a limit every picture has to be exact.
+            const int least=allowance.soon==std::size_t(-1)?0:allowance.finest;
+            s->pageStep=s->filmStep=s->pace(photos,working?allowance.soon/2:allowance.soon,now,least,allowance.brisk);s->filmAt=now;
+        }
         else if (film || s->paging<int(photos.size())) s->pageStep=finer?s->fitting(photos,soon):s->affordable(photos,soon);
         s->paging=int(photos.size());
         const int step=s->pageStep;
@@ -834,7 +875,8 @@ Bytes HostScreen::next(const Allowance &allowance,std::int64_t now) {
             return cells[std::size_t(a)].drawn<cells[std::size_t(b)].drawn;
         });
         std::rotate(photos.begin(),oldest,photos.end());
-        if (!film && int(photos.size())>allowance.tiles) photos.resize(std::size_t(allowance.tiles));
+        const int most=!film?allowance.tiles:working?allowance.scene:1<<30;
+        if (int(photos.size())>most) photos.resize(std::size_t(most));
         for (int id:photos) cells[std::size_t(id)].move.step=step;
         if (allowance.pens>1 && photos.size()>=48) s->done.photo=share(photos,limit);
         else for (const int &id:photos) {
@@ -842,8 +884,10 @@ Bytes HostScreen::next(const Allowance &allowance,std::int64_t now) {
             draw(&id);++s->done.photo;
         }
         if (film && finer) {
-            s->saved-=double(c.size()-before);
-            for (const auto &part:parts) s->saved-=double(part.bytes.size());
+            double price=double(c.size()-before);
+            for (const auto &part:parts) price+=double(part.bytes.size());
+            s->saved-=price;
+            s->filmPrice=price/std::max(1,s->done.photo);
         }
     }
     // Sharpen the whole picture evenly, a layer at a time, or at once if the

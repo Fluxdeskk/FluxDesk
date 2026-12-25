@@ -49,10 +49,12 @@ void offer(QDialog *dialog,QBoxLayout *row,Team *team,int checkout,const QString
     }
     button->setToolTip(tr("Types the secret where the cursor is in a session that allows control and text input. The clipboard is not used."));
     QObject::connect(button,&QPushButton::clicked,dialog,[dialog,team,checkout,secret,note,button]{
-        const auto found=sessions();
+        // Any of them may end while a question is open.
+        QList<QPointer<ViewingSession>> found;
+        for (auto *session:sessions()) found<<session;
         if (found.isEmpty()) return note->setText(tr("No open session accepts typed text. It needs control, and a Windows, macOS or X11 Linux computer on the other side."));
         QStringList labels;
-        for (auto *session:found) labels<<session->label();
+        for (const auto &session:found) labels<<session->label();
         int pick=0;
         if (found.size()>1) {
             bool ok=false;
@@ -60,7 +62,8 @@ void offer(QDialog *dialog,QBoxLayout *row,Team *team,int checkout,const QString
             if (!ok) return;
             pick=int(labels.indexOf(choice));
         }
-        QPointer<ViewingSession> target=found.value(pick);
+        const auto target=found.value(pick);
+        if (!target) return;
         QMessageBox ask(QMessageBox::Question,tr("Type into session"),tr("Type the secret into %1? Put the cursor in the field there first. The workspace records that you typed it, without the secret.").arg(labels.value(pick)),
             QMessageBox::Yes|QMessageBox::Cancel,dialog);
         ask.setTextFormat(Qt::PlainText);ask.setDefaultButton(QMessageBox::Cancel);

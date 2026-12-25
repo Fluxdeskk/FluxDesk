@@ -261,6 +261,7 @@ De werkruimte heeft een andere upload.
 %1 gearchiveerd in %2. De werkruimte heeft de upload geverifieerd.
 %1 is niet gearchiveerd: %2
 Schermen van de andere computer
+Schermen van alle computers
 %1%2 is geselecteerd. Met de pijltoetsen verplaats je het naar een kant van de andere.
 , het hoofdscherm,
 Schermen rangschikken
@@ -342,6 +343,12 @@ Bestanden van de browsergast opslaan
 Kan geen watermerk op dit scherm plaatsen.
 Kan dit scherm niet coderen.
 Kan het browserbeeld niet voorbereiden.
+Kies per keer maximaal 1 TiB in 1.000.000 bestanden.
+Kies leesbare bestanden of mappen op deze computer.
+De bestanden zijn niet goed aangekomen.
+Schrijven van het bestand mislukt.
+Kan niet opslaan in de map voor ontvangen bestanden.
+Kan %1 niet opslaan.
 Kwijt
 Je camera staat uit
 Wachten op video van de ander
@@ -409,6 +416,8 @@ Ongeldige afbeelding.
 Afbeelding ontvangen. Kies Afbeelding kopiëren om die op je klembord te zetten.
 De selectie voorbereiden...
 Kan %1 niet versturen. %2
+1 koppeling of onleesbaar bestand wordt niet gekopieerd.
+%1 koppelingen of onleesbare bestanden worden niet gekopieerd.
 Er wacht een bestand. Rond het open dialoogvenster af en kies dan Bestand opslaan in deze sessie.
 Binnenkomend bestand opslaan (%1)
 Meer opties
@@ -418,6 +427,10 @@ Selecteer een deelbestand
 FluxDesk-deelbestand (*.fluxpart)
 Hervatten vanaf %1
 Afdrukvoorbeeld
+Bestaat al
+%1 staat daar al.
+Vervangen
+Kies een map voor %1 onderdelen (%2)
 Zet bestanden of mappen hier neer of op een sessievenster. Gebruik Bladeren om gedeelde bestanden tussen sessies te slepen.
 Zet bestanden neer op het externe bureaublad of een geopende map om ze daar op te slaan. Andere bestanden worden opgeslagen in %1.
 Downloads > FluxDesk
@@ -444,8 +457,10 @@ Hervatten
 Het bestandsverzoek is verlopen. Sleep het gedeelde bestand opnieuw om het nog eens te proberen.
 Bestemming niet beschikbaar. De tijdelijke kopie is verwijderd.
 %1 aanbieden aan de ontvanger.
+De andere sessie is beëindigd, dus daar is niets naartoe gestuurd.
 Het bestand is gewijzigd. Deel de lijst opnieuw.
 %1 opgevraagd bij %2.
+Kan %1 niet voorbereiden voor de andere computer.
 Opslaan in %1 op de andere computer.
 Gedeeld bestand doorsturen
 %1 (%2) van %3 ontvangen en naar %4 versturen?
@@ -545,6 +560,12 @@ Beheerderstoegang kon niet starten. Laat FluxScreen.exe naast FluxDesk staan.
 %1 heeft de beheerderstoegang beëindigd.
 Beheerderstoegang is beëindigd omdat het hulpprogramma is gestopt.
 Beheerderstoegang is beëindigd.
+%1 accepteert geen bestanden in deze sessie.
+%1 onderdelen
+Laat los om naar het bureaublad van deze computer te kopiëren
+Kopiëren naar %1
+%1 accepteert geen bestanden
+Kopiëren naar deze computer
 FluxDesk · Door gedeelde bestanden bladeren
 Kies maximaal 96 bestanden. Alleen de namen en groottes worden gedeeld. Sleep een rij naar een sessie om dat bestand te versturen of op te vragen. Trek de lijst in om niet meer te delen.
 Door jou gedeeld
@@ -838,6 +859,8 @@ Iemand kijkt mee op dit scherm
  gebruikt deze computer
  kijkt mee op dit scherm
 Microfoons uitzetten
+Alle schermen rangschikken…
+Geef aan hoe de schermen van alle computers naast elkaar liggen. Zo gaat de aanwijzer van het ene naar het andere.
 Alle sessies hier naast elkaar
 Alle sessies over de beeldschermen verdelen
 Toetsenbord en muis spiegelen naar %1 sessies
@@ -967,6 +990,9 @@ Wachten tot %1 terugkomt
 De verbinding is verbroken. Het bezoek gaat door zoals goedgekeurd als hetzelfde apparaat op tijd terugkomt. Niemand anders kan het gebruiken.
 1 scherm
 %1 schermen
+Gaat weer open zodra de computer antwoordt: %1
+Niet openen
+%1 staat deze computer niet meer toe. Vraag om een nieuwe code.
 Verbinding hersteld.
 Niet-ondersteunde schermselectie. Selecteer minder of kleinere schermen.
 Kan geen TLS-identiteit maken. Controleer de OpenSSL-ondersteuning.
@@ -1323,18 +1349,17 @@ Ze kunnen de SSH-server van deze computer bereiken via %1. Die vraagt hier nog s
 FluxDesk afsluiten
 De verbinding is verbroken. Het bezoek gaat vanzelf verder als de host op tijd antwoordt. Kies Niet meer proberen om het te beëindigen.
 De host heeft niet op tijd geantwoord. Vraag om een nieuwe code.
-%1 staat deze computer niet meer toe. Vraag om een nieuwe code.
 Dit bezoek is één keer toegestaan. De toegang kon niet worden opgeslagen. Zie Instellingen, Toegang.
 Deze computer kan nog steeds verbinden zonder te vragen, zoals je eerder koos.
 Kan dit niet wijzigen. Sluit FluxDesk om geen verbindingen meer te accepteren.
 Hij moet het de volgende keer opnieuw vragen. Dit bezoek gaat door tot je het stopt.
 Opgeslagen toegang is niet beschikbaar. Koppel je computers opnieuw.
 Opgeslagen toegang is niet beschikbaar. %1
-De schermen zijn veranderd. Toon een nieuwe code voor dit apparaat.
 %1 verbinden
 Dit apparaat heeft opgeslagen toegang.
    ·   Bestanden delen
    ·   Privacymodus
+De schermen zijn veranderd. Toon een nieuwe code voor dit apparaat.
 Document
 FluxDesk-sessie
 Er was geen lokale poort vrij voor de printer.
@@ -1399,6 +1424,13 @@ Kan het bureaublad niet uitbreiden met de huidige schermindeling.
 De host heeft geen virtueel scherm goedgekeurd.
 Wacht een paar seconden voordat je nog een scherm vraagt.
 De host kon geen virtueel scherm maken. Kijk naar het bericht op de host.
+Alle schermen rangschikken
+Dit zijn de schermen van elke computer die hier open is. Sleep een scherm naar de gewenste plek, of een hele computer aan zijn naam.
+Op volledig scherm gaat de aanwijzer aan de rand door naar het volgende scherm
+Zoals mijn monitoren
+Zet de schermen naast elkaar zoals hun vensters op uw monitoren staan.
+Naast elkaar
+%1 houdt de eigen indeling van de schermen. De aanwijzer volgt toch dit bord.
 In sessie typen…
 Er kan alleen één regel van maximaal 1024 tekens zonder besturingstekens worden getypt.
 Typt het geheim waar de cursor staat in een sessie die besturing en tekstinvoer toestaat. Het klembord wordt niet gebruikt.
@@ -1431,6 +1463,8 @@ Openen als ik me aanmeld
 %1 wacht op de achtergrond, zodat je computers na een herstart kunnen verbinden.
 De opstartinstellingen van je systeem hebben %1 uitgezet. Zet het eerst daar aan.
 Kan dit niet wijzigen. Controleer de opstartinstellingen van je systeem.
+Laatste sessies weer openen
+Sessies die open waren, komen terug als %1 start, met hun vensters en virtuele schermen.
 Vensters openen op
 Het scherm waarop andere computers verschijnen.
 Kan niet wijzigen welke app uitnodigingslinks opent.
@@ -1581,7 +1615,6 @@ Geen bestand hier komt overeen met “%1”.
 Deze map is leeg.\nZet hier bestanden neer om ze te uploaden.
 Hier staan alleen verborgen bestanden.
 1 onderdeel
-%1 onderdelen
  · %1 niet getoond
 Selecteer eerst wat je wilt downloaden.
 Downloaden naar
@@ -1752,11 +1785,8 @@ Onthouden op deze computer
 Bewaard in %1.
 Ontgrendelen
 Zonder deze sleutel
-Bestaat al
-%1 staat daar al.
 Vervangen of beide bewaren?
 Beide bewaren
-Vervangen
 Overslaan
 Voor de rest hetzelfde doen
 Aanmelden met een sleutel
@@ -1973,12 +2003,13 @@ Direct
 Aanraken verplaatst de aanwijzer. Overschakelen naar direct aanraken
 Aanraken werkt waar je aanraakt. Overschakelen naar trackpad
 Time-out bij de overdracht.
-Kies een leesbaar, gewoon bestand tot 1 GiB met een overdraagbare naam.
+Dit bestand is te groot voor de versie van FluxDesk op de andere computer. Werk FluxDesk daar bij om bestanden van meer dan 1 GiB te versturen.
+Kies een leesbaar, gewoon bestand met een overdraagbare naam.
 Kan geen tijdelijke privémap maken.
+Niet genoeg vrije ruimte voor %1 (%2).
 Kies een gewoon bestand als bestemming.
 Kan de bestemming niet openen.
 Kan de map voor ontvangen bestanden niet maken.
-Kan niet opslaan in de map voor ontvangen bestanden.
 Kies een nieuwe bestemming voor een hervatbare overdracht.
 Kan hier geen deelbestand maken.
 Kies een onvolledig FluxDesk-deelbestand voor dit aanbod.
@@ -1986,18 +2017,25 @@ Kan het deelbestand niet voorbereiden.
 Verbinding beëindigd.
 Buiten de groottelimiet voor voorbeelden.
 Overdracht geannuleerd.
+Gepauzeerd
+Ontvangen
+Verzenden
+%1 en nog %2
 Lezen van het bestand mislukt.
 De ander heeft de overdracht geweigerd of geannuleerd.
 Ongeldige hervattingspositie.
 Het deelbestand komt niet overeen met het aanbod.
 Ongeldige ontvangstbevestiging van de overdracht.
 Ongeldig gecomprimeerd bestandsblok.
-Schrijven van het bestand mislukt.
+Controle van integriteit of protocol van de overdracht mislukt.
 Ontvangen en geverifieerd.
 Bestand opgeslagen en geverifieerd.
+Opgeslagen
+%1 onderdelen in %2
+1 bestand kon niet worden gelezen op de andere computer.
+%1 bestanden konden niet worden gelezen op de andere computer.
 Kan niet op de nieuwe bestemming opslaan.
 Kan het bestand niet opslaan.
-Controle van integriteit of protocol van de overdracht mislukt.
 Een eerdere update is onderbroken en de bestanden ervan konden niet worden teruggezet: %1
 Kan %1 niet voorbereiden.
 De download komt niet overeen met de controlesom van de release.
@@ -2203,6 +2241,8 @@ Alle schermen in deze sessie loskoppelen
 FluxDesk  /  Sessie %1  /  %2  ·  %3 × %4  ·  %5
   ·  Invoer naar %1 sessies
   ·  Microfoon aan
+Nieuwe virtuele schermen passen bij uw monitor
+Anders hebben ze 1920 × 1080 pixels, wat minder werk is voor een trage computer.
 Dit virtuele scherm verwijderen
 Een virtueel scherm verwijderen
 Schermen rangschikken…
@@ -2391,7 +2431,6 @@ Wanneer
 Verloopt
 Laatst gemeld
 Melding
-Opgeslagen
 Afspraak
 Alle kolommen doorzoeken
 Activiteit exporteren

@@ -48,6 +48,7 @@ public:
     bool canMark() const {return false;}
     void mark(int,int,quint16,quint16) {}
 signals:
+    void recorded(int display); // Never here, as a phone records nothing.
     void pasteReady();
     void fileActionChanged(QString action);
     void available(bool on);

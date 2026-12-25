@@ -44,6 +44,8 @@ target_link_libraries(FluxScreen PRIVATE swdevice setupapi advapi32 ole32 oleaut
 if(MSVC)
   target_link_options(FluxScreen PRIVATE /DEPENDENTLOADFLAG:0x800)
 endif()
+flux_describe(FluxScreen "FluxDesk virtual screens and administrator input")
+flux_sign(FluxScreen)
 # Access before sign-in and the cover for privacy mode. See packaging/service.cpp.
 set_property(SOURCE packaging/service.rc PROPERTY COMPILE_DEFINITIONS
   "FLUX_MAJOR=${PROJECT_VERSION_MAJOR};FLUX_MINOR=${PROJECT_VERSION_MINOR};FLUX_PATCH=${PROJECT_VERSION_PATCH}")
@@ -51,6 +53,16 @@ set_source_files_properties(packaging/service.rc PROPERTIES OBJECT_DEPENDS "${CM
 add_executable(FluxService WIN32 packaging/service.cpp packaging/servicelink.h packaging/curtain.h packaging/service.rc)
 set_target_properties(FluxService PROPERTIES AUTOMOC OFF MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 target_link_libraries(FluxService PRIVATE advapi32 crypt32 gdi32 ole32 oleaut32 shell32 user32 userenv wtsapi32)
+# It is installed by an administrator from a folder that anyone may write to,
+# so it takes its libraries from the system folder only, like FluxScreen.
+if(MSVC)
+  target_link_options(FluxService PRIVATE /DEPENDENTLOADFLAG:0x800)
+endif()
+flux_manifest(FluxService)
+flux_sign(FluxService)
+if(FLUX_SAFE_MODE)
+  target_compile_definitions(FluxService PRIVATE FLUX_SAFE_MODE)
+endif()
 if(flux_branded)
   # The service starts the renamed program (packaging/brand.py).
   target_compile_definitions(FluxService PRIVATE "FLUX_PROGRAM=L\"${FLUX_BRAND_FILE_NAME}.exe\"")

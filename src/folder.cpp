@@ -5,8 +5,8 @@
 #include <QDirIterator>
 #include <QFile>
 #include <QRegularExpression>
+#include <QRandomGenerator>
 #include <QSet>
-#include <QTemporaryDir>
 #include <QThread>
 #include <QtEndian>
 #include <algorithm>
@@ -36,6 +36,7 @@ quint32 crc32(const QByteArray &bytes) {
     for (char b:bytes) crc=table[(crc^quint8(b))&255]^(crc>>8);
     return crc^0xffffffffu;
 }
+}
 bool portable(const QString &name) {
     static const QRegularExpression reserved(R"([\\/:*?"<>|\p{C}]|[. ]$|^(?:con|prn|aux|nul|com\d|lpt\d)(?:\.|$))",
                                               QRegularExpression::CaseInsensitiveOption);
@@ -43,7 +44,6 @@ bool portable(const QString &name) {
 }
 bool linked(const QFileInfo &info) {
     return info.isSymLink() || info.isJunction() || info.isShortcut() || info.isAlias();
-}
 }
 FolderArchive packFolder(QString path) {
     auto bad=[&path](QString why,const QString &item={}){
@@ -118,6 +118,13 @@ void setHidden(const QString &path,bool hidden) {
     Q_UNUSED(path);Q_UNUSED(hidden); // The names already start with a dot.
 #endif
 }
+GrowingFolder::GrowingFolder(const QString &into) {
+    const auto name=".fluxdesk-"+QString::number(QRandomGenerator::system()->generate64(),36);
+    if (!QDir(into).mkdir(name)) return;
+    place=QDir(into).filePath(name);
+    setHidden(place,true);
+}
+GrowingFolder::~GrowingFolder() {if (isValid()) QDir(place).removeRecursively();}
 QString unusedPath(const QString &folder,const QString &name,int attempt) {
     const QDir dir(folder);
     if (!attempt) return dir.filePath(name);
@@ -130,12 +137,11 @@ QString unpackFolder(QIODevice &zip,const QString &into,const QString &name) {
     // The peer wrote this archive, so treat every field as untrusted. Accept
     // only the stored entries packFolder produces and refuse anything else.
     if (!portable(name) || !zip.seek(0)) return {};
-    QTemporaryDir work(QDir(into).filePath(".fluxdesk-XXXXXX"));
+    GrowingFolder work(into);
     if (!work.isValid()) {
-        qCWarning(lcFiles).noquote()<<"Could not unpack the received folder"<<QString("\"%1\" in").arg(name)<<QDir::toNativeSeparators(into)+":"<<work.errorString();
+        qCWarning(lcFiles).noquote()<<"Could not unpack the received folder"<<QString("\"%1\" in").arg(name)<<QDir::toNativeSeparators(into)+": a folder cannot be made there.";
         return {};
     }
-    setHidden(work.path(),true);
     const QDir root(work.path());
     QSet<QString> seen;
     for (int count=0;;++count) {
@@ -175,7 +181,7 @@ QString unpackFolder(QIODevice &zip,const QString &into,const QString &name) {
     for (int i=0,tries=0;i<10000;) {
         const auto target=unusedPath(into,name,i);
         if (QFileInfo::exists(target) || QFileInfo(target).isSymLink()) {++i;continue;}
-        if (QDir().rename(work.path(),target)) {work.setAutoRemove(false);setHidden(target,false);return target;}
+        if (QDir().rename(work.path(),target)) {work.keep();setHidden(target,false);return target;}
         // Antivirus may hold a file it has just seen. Runs on the file worker.
         if (++tries==20) {
             qCWarning(lcFiles).noquote()<<"Could not move the received folder to"<<QDir::toNativeSeparators(target)<<"after 20 attempts.";

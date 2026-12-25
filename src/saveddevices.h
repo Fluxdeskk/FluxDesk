@@ -18,6 +18,10 @@ struct Device {
     QByteArray shell;
     QString account;
     bool restore(Config &cfg,const QVector<Display> &available) const;
+    // The same when the displays it was allowed to see are not all there, such
+    // as with the lid closed or the monitor off. Only a device that may control
+    // this computer gets others in their place, as it has all of it anyway.
+    bool settle(Config &cfg,const QVector<Display> &available) const;
 };
 QByteArray seed(Identity role,bool create=false);
 QByteArray viewerSecret(const QByteArray &root,const QByteArray &hostKey);

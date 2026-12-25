@@ -1,10 +1,13 @@
+#include "rescue.h"
 #include "model.h"
 #include "keymapper.h"
 #include "portal.h"
 #include "virtualscreen.h"
 #include "linuxinput.h"
 #include "x11.h"
+#include "x11watch.h"
 #include "log.h"
+#include <QThread>
 #include <QUuid>
 #include <QGuiApplication>
 #include <QMap>
@@ -73,6 +76,7 @@ class RandrDesk {
     std::mutex guard;
     Connection connection;
     QSize original,mm,extended;
+    int edge=0;             // Where the virtual monitors begin.
     QVector<Display> before;
     QMap<QString,QRect> screens; // The monitors this process added.
     QList<std::pair<RRCrtc,XRRPanning>> panning;
@@ -83,7 +87,7 @@ class RandrDesk {
     bool unchanged() const {
         auto current=connection.monitors(false);
         current.removeIf([&](const Display &d){return screens.contains(d.id);});
-        return before.size()==current.size() && displaysIntact(before,current);
+        return before.size()==current.size() && (before.isEmpty() || displaysIntact(before,current));
     }
     // The X server keeps the pointer inside the physical screens, so nothing
     // on a new monitor could be clicked. Widen the area each screen tracks
@@ -140,9 +144,12 @@ class RandrDesk {
         resize(need);
         if (!screens.isEmpty()) trackPointer();
     }
+    // The next screen gets the same place, and its windows back.
+    static QString keyOf(const QRect &area) {return QString("%1,%2").arg(area.x()).arg(area.y());}
     void forget(const QString &name) {
         qCInfo(lcCapture).noquote()<<"Removing virtual monitor"<<name;
-        screens.remove(name);
+        // Nothing can get to a window there once the desktop has shrunk.
+        if (const auto area=screens.take(name);!area.isEmpty() && Rescue::bringHome(keyOf(area),area)) QThread::msleep(150);
         for (const auto &d:connection.monitors(false)) if (d.id==name) {
             XRRDeleteMonitor(connection.display,connection.root,XInternAtom(connection.display,name.toLatin1().constData(),False));
             XSync(connection.display,False);
@@ -153,15 +160,20 @@ class RandrDesk {
 public:
     QString open() {
         before=connection.monitors(false);
-        if (before.isEmpty()) {
-            int major=0,minor=0;
-            if (connection.display) XRRQueryVersion(connection.display,&major,&minor);
+        int major=0,minor=0;
+        if (connection.display) XRRQueryVersion(connection.display,&major,&minor);
+        // With the lid closed or the monitor off there may be none. The
+        // desktop is still there, so the first virtual screen takes its place.
+        const bool alone=before.isEmpty() && (major>1 || (major==1 && minor>=5));
+        if (before.isEmpty() && !alone) {
             qCWarning(lcCapture).noquote()<<QString("Cannot add virtual monitors: %1.").arg(connection.display ?
                 QString("the X server has RandR %1.%2 and lists no monitors").arg(major).arg(minor) : QString("the X display does not open"));
             return "Virtual screens require RandR 1.5.";
         }
         const int screen=DefaultScreen(connection.display);
         extended=original=size();
+        if (alone) edge=0;
+        else edge=original.width();
         mm={DisplayWidthMM(connection.display,screen),DisplayHeightMM(connection.display,screen)};
         return original.isEmpty() || mm.isEmpty() ? "Cannot read the X11 desktop size." : QString();
     }
@@ -175,9 +187,9 @@ public:
         auto used=self.screens.values();
         std::sort(used.begin(),used.end(),[](const QRect &a,const QRect &b){return a.x()<b.x();});
         QRect area;
-        for (const QSize pixels:{QSize(1920,1080),QSize(1280,720)}) {
+        for (const QSize pixels:virtualSizes()) {
             // The first gap beside the physical screens that is wide enough.
-            int left=self.original.width();
+            int left=self.edge;
             for (const auto &other:used) if (left+pixels.width()>other.x()) left=other.right()+1;
             if (left+pixels.width()>maxW || pixels.height()>maxH || left>32767) continue;
             area=QRect(QPoint(left,0),pixels);
@@ -214,6 +226,7 @@ public:
             d.name="Virtual screen";
             qCInfo(lcCapture).noquote()<<QString("Added virtual monitor %1 at %2x%3+%4+%5; the X screen is %6x%7.").arg(name).arg(area.width())
                 .arg(area.height()).arg(area.x()).arg(area.y()).arg(target.width()).arg(target.height());
+            Rescue::welcome(keyOf(area),[area]{return area;});
             return {d,std::shared_ptr<void>(desk.get(),[desk,name](void *){
                 std::lock_guard lock(desk->guard);
                 desk->forget(name);
@@ -239,16 +252,16 @@ bool wayland() {
 class Desktop final : public Capture {
     Connection conn;
     Display screen;
-    QImage image;
+    X11Screen reader;
     qint64 nextCheck=0;
-public:
-    explicit Desktop(Display d):screen(std::move(d)) {
-        if (!conn.display) {
-            qCWarning(lcCapture).noquote()<<"Cannot open the X display"<<QString::fromLocal8Bit(qgetenv("DISPLAY"))<<"to capture"<<screen.id;
-            throw std::runtime_error("Cannot open the X display.");
-        }
+    static ::Display *opened(::Display *display,const Display &screen) {
+        if (display) return display;
+        qCWarning(lcCapture).noquote()<<"Cannot open the X display"<<QString::fromLocal8Bit(qgetenv("DISPLAY"))<<"to capture"<<screen.id;
+        throw std::runtime_error("Cannot open the X display.");
     }
-    bool acquire(int) override {
+public:
+    explicit Desktop(Display d):screen(std::move(d)),reader(opened(conn.display,screen)) {}
+    bool acquire(int timeout) override {
         const auto now=micros();
         if (now>=nextCheck || screen.virtualScreen) {
             const auto list=conn.monitors(!screen.virtualScreen);
@@ -277,24 +290,12 @@ public:
             }
             nextCheck=now+250000;
         }
-        const auto &r=screen.bounds;
-        auto *raw=XGetImage(conn.display,conn.root,r.x(),r.y(),r.width(),r.height(),AllPlanes,ZPixmap);
-        if (!raw) {
-            qCWarning(lcCapture).noquote()<<QString("XGetImage returned nothing for %1 at %2x%3+%4+%5.").arg(screen.id).arg(r.width())
-                .arg(r.height()).arg(r.x()).arg(r.y());
-            throw std::runtime_error("Unable to capture the selected X11 display.");
-        }
-        if (raw->bits_per_pixel==32 && raw->byte_order==LSBFirst && raw->red_mask==0xff0000 &&
-            raw->green_mask==0xff00 && raw->blue_mask==0xff)
-            image=QImage(reinterpret_cast<uchar *>(raw->data),r.width(),r.height(),raw->bytes_per_line,QImage::Format_RGB32).copy();
-        else qCWarning(lcCapture).noquote()<<QString("The X display has %1 bits per pixel, byte order %2 and masks %3/%4/%5, not 32-bit BGRX.")
-            .arg(raw->bits_per_pixel).arg(raw->byte_order).arg(raw->red_mask,0,16).arg(raw->green_mask,0,16).arg(raw->blue_mask,0,16);
-        XDestroyImage(raw);
-        if (image.isNull()) throw std::runtime_error("Use an X11 display with 8-bit RGB channels.");
-        return true;
+        return reader.read(screen.bounds,timeout);
     }
-    QImage pixels() override {return image;}
-    void release() override {image={};}
+    QImage pixels() override {return reader.picture();}
+    bool nativeDamage() const override {return true;}
+    std::span<const weave::Box> damage() const override {return reader.changes();}
+    void release() override {}
 };
 KeySym symbol(int key) {
     if (key&keypadFlag) {
@@ -346,7 +347,17 @@ QSet<int> buttons,keys;
 }
 QVector<Display> displays() {
     if (wayland()) return {{"portal","Wayland screen picker",{0,0,1920,1080},{1920,1080},true}};
-    return x11()?Connection().monitors():QVector<Display>{};
+    if (!x11()) return {};
+    // Hosts ask twice each second. A new connection every time takes the X
+    // server and this computer longer than the answer.
+    static std::mutex guard;
+    // Never closed, as that is not safe while the app ends.
+    static auto &one=*new Connection;
+    std::lock_guard lock(guard);
+    return one.monitors();
+}
+void wakeDisplays() {
+    if (auto *x=openX11()) {XResetScreenSaver(x);XCloseDisplay(x);}
 }
 VirtualScreen createVirtualScreen(const CancelScreen &cancelled) {
     if (cancelled->load()) return {};
@@ -397,8 +408,8 @@ std::unique_ptr<Capture> capture(const Display &d,int,Sound) {
     if (d.portal || !x11()) throw std::runtime_error("Display session changed. Start a new share.");
     return std::make_unique<Desktop>(d);
 }
-PointerShape pointerShape(quint64) {return {};}
-bool pointerHidden() {return false;}
+PointerShape pointerShape(quint64 known) {return x11()?x11Pointer(input.display,known):PointerShape{};}
+PointerState pointerState() {return PointerState::Shown;}
 QPoint cursorPosition() {
     if (!x11()) return {-1,-1};
     Window root,child;int x,y,wx,wy;unsigned mask;
@@ -429,6 +440,7 @@ std::optional<char32_t> keyMakes(int code,bool shift) {
 bool terminalInFront() {
     if (!input.display) return false;
     // The window may close meanwhile, and Xlib ends the program over that.
+    std::lock_guard errors(x11Errors());
     const auto before=XSetErrorHandler([](::Display *,XErrorEvent *){return 0;});
     static const char *const names[]{"terminal","konsole","xterm","alacritty","kitty","ghostty","wezterm","terminator","tilix","rxvt","ptyxis","kgx","foot","rio"};
     bool found=false;
@@ -478,8 +490,7 @@ void inject(const Display &d,Input e) {
         // The tablet spans the whole X screen, which virtual screens can widen.
         XWindowAttributes root{};
         if (!XGetWindowAttributes(x,input.root,&root)) return;
-        const auto &r=d.bounds;
-        return moveTablet({r.x()+int((r.width()-1)*e.x/65535.),r.y()+int((r.height()-1)*e.y/65535.)},{root.width,root.height},e.pen);
+        return moveTablet(spotOn(d.bounds,e.x,e.y),{root.width,root.height},e.pen);
     }
     if (e.action==Action::KeyDown || e.action==Action::KeyUp) {
         const bool down=e.action==Action::KeyDown;
@@ -493,9 +504,8 @@ void inject(const Display &d,Input e) {
         if (down) keys.insert(key);else if (!keys.remove(key)) return;
         XTestFakeKeyEvent(x,key,down,0);
     } else {
-        auto r=d.bounds;
-        if (!e.free) XTestFakeMotionEvent(x,DefaultScreen(x),r.x()+int((r.width()-1)*e.x/65535.),
-                            r.y()+int((r.height()-1)*e.y/65535.),0);
+        const auto at=spotOn(d.bounds,e.x,e.y);
+        if (!e.free) XTestFakeMotionEvent(x,DefaultScreen(x),at.x(),at.y(),0);
         else if (e.action==Action::Move) XTestFakeRelativeMotionEvent(x,e.distance().x(),e.distance().y(),0);
         if ((e.action==Action::Scroll || e.action==Action::Pan) && e.code) {
             const int button=(e.action==Action::Pan?6:4)+(e.code<0);

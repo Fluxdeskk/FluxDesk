@@ -86,6 +86,8 @@ private:
 
     // Sessions and displays an agent names, or the one in front.
     ViewingSession *session(const QJsonObject &args,QString &error) const;
+    ViewingSession *choose(const QJsonObject &args,QString &error) const;
+    mutable bool rested=false;  // Its windows got no pictures until now.
     Viewer *display(ViewingSession *session,const QJsonObject &args,int &index,QString &error) const;
     QString sessionLine(ViewingSession *session) const;
     // From screenshot pixels to the 0 to 65535 of the wire.

@@ -185,6 +185,9 @@ private:
     void checkAccessVersion();
     void leaveForUpdate();
     void returnAfterUpdate();
+public:
+    void reopenSessions(); // Those that were open when the app last ended.
+private:
     Stats *stats;
     Team *team;
     TeamShare *teamShare=nullptr;
@@ -241,16 +244,39 @@ private:
     // A saved computer that went away for a moment, such as for a restart or
     // because someone signed in there. Its windows open again as they were.
     struct Comeback {
-        struct Place {QRect area;bool shown,full,maximized;};
         Saved::Device device;
-        QList<Place> windows;
+        QList<WindowPlace> windows;
         qint64 until=0;
         int hasty=0;
         bool announced=false,privacy=false;
+        bool quiet=false; // Nobody has to watch it, such as after a start of the app.
+        int refusals=0;       // It answered, and then it did not open.
+        qint64 notBefore=0;
         std::shared_ptr<std::atomic<quint8>> given;
         Resume resume; // A visit by invitation, not a saved computer.
     };
     std::optional<Comeback> comeback;
+    // Sessions that open again when the app starts, see lastsessions.cpp.
+    static bool reopens();
+    void setReopens(bool on);
+    void watchSessions();
+    void keepSessions();
+    void rejoin();
+    bool waitOn(const QString &reason);
+    void showWaiting();
+    void beforeQuit();
+    QList<Comeback> waiting;
+    QTimer *keeping=nullptr,*rejoining=nullptr;
+    QElapsedTimer asked;
+    QString waitingText;    // What the notice says about them.
+    bool closing=false;     // The window closes once a quiet attempt has stopped.
+    bool going=false;       // The app or the computer goes off.
+    // A visit while no display is on, such as with the lid closed.
+    void admitWithoutDisplays(const Saved::Device &device,std::shared_ptr<std::atomic_bool> left,
+                              std::function<bool(Config)> admit,std::function<void()> refuse);
+    int admitting=0;        // Visitors who wait for a screen.
+    void releaseScreen();
+    std::shared_ptr<void> onlyScreen;
     bool expectReturn(const ViewingSession &client);
     void showReturn();
     void lookForReturn();
@@ -299,7 +325,9 @@ private:
     void updateCountdown();
     void sessionCode(QString code);
     void resizeEvent(QResizeEvent *) override;
+public:
     bool eventFilter(QObject *,QEvent *) override;
+private:
     void showEvent(QShowEvent *) override;
     void hideEvent(QHideEvent *) override;
     void closeEvent(QCloseEvent *) override;
@@ -343,6 +371,7 @@ private:
     QVBoxLayout *monitorList;
     QVector<QCheckBox *> choices;
     QVector<Display> monitors,originalDisplays;
+    QVector<Display> pendingDisplays; // What a saved device gets to see, until its visit has begun.
     QList<ViewingSession *> sessions;
     int sessionCounter=0;
     QStringList engines;

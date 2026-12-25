@@ -1,4 +1,5 @@
 #include "link.h"
+#include "pointershape.h"
 #include "language.h"
 #include "log.h"
 #include "printqueue.h"
@@ -38,6 +39,7 @@ struct NetState {
 const Gauge *fx_gauge(const Net *);
 void fx_gauge_read(const Gauge *,NetState *);
 void fx_gauge_free(const Gauge *);
+void fx_focus(const Gauge *,int display);
 void fx_log_sink(void (*sink)(uintptr_t,int,const uint8_t *,size_t));
 }
 // What the transport says about a session: why a connection could not be made
@@ -92,6 +94,13 @@ public:
         NetState s{};
         fx_gauge_read(gauge,&s);
         return {qint64(s.rate),qint64(s.waiting)};
+    }
+    void prefer(int display) override {fx_focus(gauge,display);}
+    QString summary() const override {
+        NetState s{};
+        fx_gauge_read(gauge,&s);
+        return QString("Its connection carried up to %1 Mbit/s lately, with a round trip of %2 ms and %3% loss. %4 kB came back without waiting for them to be sent again.")
+            .arg(double(s.rate)/125000,0,'f',1).arg(double(s.tripUs)/1000,0,'f',0).arg(double(s.loss)/1000,0,'f',1).arg(double(s.repaired)/1000,0,'f',1);
     }
 };
 // A local TLS connection has no such numbers. Acknowledgements stand in.
@@ -348,6 +357,7 @@ void Link::openSaved(quint16 listenPort,QByteArray seed,QByteArray peers,RelayAc
                       reinterpret_cast<const uint8_t *>(peers.constData()),size_t(peers.size()),savedOptions(cfg.relays),
                       reinterpret_cast<uintptr_t>(this),&Link::postInternet);
     OPENSSL_cleanse(seed.data(),size_t(seed.size()));
+    lanes=net!=nullptr;
     if (!net) stop(tr("Could not open the saved device connection."));
 }
 Link::Answer Link::askSaved(QByteArray seed,const QByteArray &peer,RelayAccess relays,const std::atomic<quint8> &cancel) {
@@ -385,6 +395,7 @@ void Link::openInternet() {
         <<QString("with %1 local route(s), relays %2.").arg((routes.size()-49)/6).arg(relayText);
     net=fx_open_v3(int(hosting),reinterpret_cast<const uint8_t *>(routes.constData()),size_t(routes.size()),options,
                 reinterpret_cast<uintptr_t>(this),&Link::postInternet);
+    lanes=net!=nullptr;
     if (!net) stop(tr("Could not start the connection. Check your network and try again."));
 }
 void Link::adopt(Config config,QString invitation,quint64 guest) {
@@ -400,6 +411,7 @@ void Link::adopt(Config config,QString invitation,quint64 guest) {
     timer->start(1000);
     qCInfo(lcSession).noquote()<<tag()<<"admits another viewer who came with the same invitation.";
     net=fx_adopt(guest,reinterpret_cast<uintptr_t>(this),&Link::postInternet);
+    lanes=net!=nullptr;
     if (!net) stop(tr("The other viewer left before the session started."));
 }
 void Link::turnAway(quint64 guest,bool full) {fx_turn_away(guest,int(full));}
@@ -568,6 +580,7 @@ void Link::stop(QString message) {
             message.isEmpty()?QString("ended here."):message);
         if (failed) qCWarning(lcSession).noquote()<<line;
         else qCInfo(lcSession).noquote()<<line;
+        if (const auto more=pipe?pipe->summary():QString();!more.isEmpty()) qCInfo(lcSession).noquote()<<tag()+":"<<more;
     } else if (phase!=Phase::Idle) {
         const auto line=QString("%1 stopped while %2: %3").arg(tag(),QString::fromLatin1(stage()),
                                                                message.isEmpty()?QString("cancelled here."):message);
@@ -585,6 +598,7 @@ void Link::stop(QString message) {
     cover.reset();
     endHostControls(message);
     if (net) fx_close(std::exchange(net,nullptr),int(comingBack));
+    freight.clear();
     if (socket) {
         socket->disconnect(this); socket->abort(); socket->deleteLater(); socket = nullptr;
     }
@@ -993,9 +1007,10 @@ bool Link::handle(Kind kind,int id,QByteArray b) {
             if (event.action==Action::Text && (!cfg.unicodeInput || !textScalar(event.code))) return false;
             if (event.action!=Action::Release && event.action!=Action::Locks) activeAt=micros();
             if (event.action==Action::Move && !event.free) ++motions;
+            if (event.action==Action::KeyDown || event.action==Action::Text) typedAt=micros();
             inputSink(cfg.screens[id],event);
             if (pipe) {
-                if (event.action!=Action::Release && event.action!=Action::Locks) {pipe->worked=id;pipe->workedAt=micros();}
+                if (event.action!=Action::Release && event.action!=Action::Locks) {if (pipe->worked.exchange(id)!=id) pipe->prefer(id);pipe->workedAt=micros();}
                 if (event.action==Action::KeyDown || event.action==Action::Text) {pipe->typedAt=micros();++pipe->inputs;}
                 else if (!event.free && (event.action<=Action::Scroll || event.action==Action::Pen))
                     pipe->pointer=id<<26|(event.x>>3)<<13|event.y>>3;
@@ -1143,7 +1158,7 @@ void Link::approve() {
 // What this side may do. Permissions and the platform limit the host's part.
 quint32 Link::abilities() const {
     quint32 result=FreePointer|PenInput|ManyScreens|Gamepads|PrivacyMode|DeepColor|DisplayModes|PowerControl|ResumeVisit|
-        ArrangeDisplays|SecureShell|SmartKeys|FinerWeave;
+        ArrangeDisplays|SecureShell|SmartKeys|FinerWeave|ScreenWishes;
     // A host tells only when several viewers can share its displays.
     if (!hosting || displayUsers) result|=DisplayUsers;
     result|=ColorProfiles; // A host that cannot read one says so.
@@ -1402,19 +1417,21 @@ void Link::begin() {
         std::array<QPoint,maxDisplays> last;
         last.fill(QPoint(-1,-1));
         connect(pointer,&QTimer::timeout,this,[this,last]() mutable {
+            // Gone because of the typing: the viewer keeps the one that it has.
+            const auto pos = cursorPosition();
+            const bool kept = shapeSent && typingPointer.keep(pos.x()<=-100000,typedAt,motions,micros());
 #ifdef __APPLE__
             // Pictures of a Mac include the pointer until the viewer has its
             // shape and draws it. It then moves with the mouse there, and
             // moving it no longer takes a new picture.
             if (!modern || !cfg.control || !can(HostPointer)) return;
-            sendShape();
+            if (!kept) sendShape();
             if (!shapeSent) return;
             for (auto &s:senders) if (s) s->drawPointer(false);
 #else
-            if (modern && cfg.control) sendShape();
+            if (modern && cfg.control && !kept) sendShape();
 #endif
-            const auto pos = cursorPosition();
-            for (int i=0; i<cfg.screens.size(); ++i) {
+            for (int i=0; i<cfg.screens.size() && !kept; ++i) {
                 if (!rates[i]) continue;
                 const auto &r = cfg.screens[i].bounds;
                 QPoint p = r.contains(pos) ? pos-r.topLeft() : QPoint(-1,-1);
@@ -1428,7 +1445,7 @@ void Link::begin() {
             }
             if (!cfg.control || revoked || phase!=Phase::Live) return;
             keepPen();
-            if (can(FreePointer) && hold.update(pointerHidden(),motions,micros())) send(Hold,0,QByteArray(1,char(hold.held())));
+            if (can(FreePointer) && hold.update(pointerState(),motions,micros())) send(Hold,0,QByteArray(1,char(hold.held())));
         });
         pointer->setTimerType(Qt::PreciseTimer); pointer->start(12);
     }
@@ -1445,7 +1462,7 @@ void Link::sendShape() {
 void Link::tellShape(const PointerShape &shape) {
     QByteArray b;
     const auto image=shape.image.convertToFormat(QImage::Format_ARGB32);
-    if (shape.system<0 && !image.isNull() && image.width()<=128 && image.height()<=128) {
+    if (shape.system<0 && visibleShape(image) && image.width()<=128 && image.height()<=128) {
         const QByteArray pixels(reinterpret_cast<const char *>(image.constBits()),image.sizeInBytes());
         const auto name=qHash(pixels,size_t(image.width()));
         const bool again=sentShapes.contains(name);
@@ -1499,11 +1516,13 @@ bool Link::receiveShape(const QByteArray &b) {
 void Link::startDisplay(int i) {
     const bool temporary=cfg.screens.at(i).virtualScreen;
     const auto serial=places[i].serial;
-    auto failure=[this,i,temporary,serial](const QString &reason){
+    // The viewer comes back at once, to whatever displays there are then.
+    const bool returns=cfg.unattended || (hosting && saved && cfg.control);
+    auto failure=[this,i,temporary,serial,returns](const QString &reason){
         if (phase==Phase::Live && serial==places[i].serial)
             qCWarning(lcSession).noquote()<<tag()<<"lost"<<cfg.displayName(i)+":"<<reason
-                <<(temporary?"The virtual screen closes.":cfg.unattended?"The visit ends, and the viewer may come back by itself.":"The session ends.");
-        if (!temporary) return cfg.unattended ? leave() : stop(reason);
+                <<(temporary?"The virtual screen closes.":returns?"The visit ends, and the viewer may come back by itself.":"The session ends.");
+        if (!temporary) return returns ? leave() : stop(reason);
         if (phase!=Phase::Live || serial!=places[i].serial) return;
         emit warning(reason);
         if (hosting) closeScreen(i,true);
@@ -1679,14 +1698,15 @@ bool Link::handleTool(const QByteArray &data) {
     if (!permitted(cfg.options.tools,data)) return false;
     const auto now=micros();
     if (now-toolWindow>=1000000) {toolWindow=now;toolCount=filePackets=0;}
-    // A fast sender can deliver three data blocks per millisecond. Keep
-    // the original limits for chat, offers and all other session tools.
+    // Keep the original limits for chat, offers and all other session tools.
     // A USB device sends many pieces too, and they count like file blocks.
     // So do larger contents of the clipboard, which go the way of a file.
     const int at=extended && data[0]==Files ? 1 : extended && data[0]==Clipboard && data[1]==0 && data.size()>3 && (data[2]==1 || data[2]==2) ? 3 : 0;
     const bool fileBlock=quint8(data[0])==Usb || (at &&
         ((data.size()>at+9 && (data[at]=='D' || data[at]=='C')) || (data.size()==at+17 && data[at]=='W')));
-    if (pendingTools>=128 || (fileBlock ? ++filePackets>4096 : ++toolCount>1024)) {
+    // Files of a newer version come as fast as the connection allows. As many
+    // as FileWindow lets out may wait here, and a few other messages.
+    if (pendingTools>=1100 || (fileBlock ? ++filePackets>65536 : ++toolCount>1024)) {
         qCWarning(lcSession).noquote()<<tag()<<QString("got more tool messages than it allows: %1 waiting, %2 file blocks and %3 others "
                                                        "in the last second.").arg(pendingTools).arg(filePackets).arg(toolCount);
         return false;
@@ -1708,7 +1728,35 @@ void Link::sendTool(QByteArray data) {
     // Video may be dropped on a slow network. Placing and removing marks may not.
     if (bulkReady && data[0]==Camera && !QByteArrayView("ADN").contains(data[1])) kind=CameraFrame;
     if (kind==CameraFrame && socket && socket->bytesToWrite()+socket->encryptedBytesToWrite()>131072) return;
+    if (kind==Bulk && net) return haul(std::move(data));
     send(kind,0,data);
+}
+// The transport takes files as fast as the connection does. The rest waits
+// here, in order. Each sender bounds how much that can be, see FileWindow.
+void Link::haul(QByteArray data) {
+    if (freight.size()>=2048) {
+        qCWarning(lcNet).noquote()<<tag()<<"has"<<freight.size()<<"messages with files waiting for the network.";
+        return stop(tr("Network queues are full. Lower the stream rate and reconnect."));
+    }
+    freight.append(std::move(data));
+    if (freight.size()==1) unload();
+}
+void Link::unload() {
+    while (net && !freight.isEmpty()) {
+        const auto &next=freight.first();
+        const int taken=fx_send_parts(net,Bulk,0,int(freight.size()>1),nullptr,0,
+                                      reinterpret_cast<const uint8_t *>(next.constData()),size_t(next.size()));
+        if (taken<0) return freight.clear(); // It says why in a moment.
+        if (!taken) {
+            if (!unloading) {
+                unloading=new QTimer(this);
+                unloading->setSingleShot(true);unloading->setTimerType(Qt::PreciseTimer);unloading->setInterval(1);
+                connect(unloading,&QTimer::timeout,this,&Link::unload);
+            }
+            return unloading->start();
+        }
+        freight.removeFirst();
+    }
 }
 void Link::revokeTools() {
     if (phase!=Phase::Live || !hosting || !hasTools || toolsRevoked) return;

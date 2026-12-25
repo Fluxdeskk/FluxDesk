@@ -12,6 +12,7 @@ class Collaboration;
 class ViewingSession final : public QObject {
     Q_OBJECT
     friend class McpTools; // AI agents see and use the session, see mcptools.h.
+    friend class ScreenMap; // Puts its displays beside those of other computers, see screenmap.h.
 public:
     ViewingSession(Link *link,QString route,QObject *parent);
     ~ViewingSession() override;
@@ -27,6 +28,13 @@ public:
     void sendFile();
     void end();
     QString label() const;
+    // Where the windows are, those of virtual screens too.
+    QList<WindowPlace> places() const;
+    // Asks for the virtual screens that there were, one after the other, and
+    // puts their windows where they had been.
+    void addScreens(const QList<WindowPlace> &screens);
+    // The name of the other computer, or the number of the session.
+    QString name() const;
     Link *const transport;
     QByteArray computer; // Saved key of the other side, if there is one.
     qint64 begun=0;      // When the windows opened.
@@ -40,6 +48,8 @@ public:
     // Show the host's colors the way they look there. Off unless chosen.
     void setColorMatching(bool on);
     bool ending() const {return stopping;}
+    // The other computer said where its displays are, and moves them if asked.
+    bool arrangeable() const {return !layout.isEmpty();}
 signals:
     void sessionsRequested(QMenu *menu,Viewer *origin);
     void keyboardChanged(int profile);
@@ -74,8 +84,15 @@ private:
         QPoint global,push;   // Against which edge of the monitor here.
         QPointF part;
         QPointF shift;        // How far pushing took it into the other display.
+        int there=-1;         // Where the pointer of the host is.
+        quint16 x=0,y=0;
     } drag;
     QTimer *pushing=nullptr;
+    // Files were dragged out of the session, see filedrag.h. The button comes
+    // up there once nothing on that computer takes them.
+    QTimer *parting=nullptr;
+    void part(Action action,int button);
+    int mirrored=0;
     bool carry(int from,Action action,QPoint global,QPointF part,int button,bool held);
     bool carryTo(Action action,QPointF beyond,int button);
     QVector<int> unseen(const Viewer *from) const;
@@ -107,6 +124,10 @@ private:
     QPointer<Viewer> screenOrigin;
     qint64 targetAt=0;
     void placeNew(Viewer *w);
+    QList<WindowPlace> owed;    // Virtual screens still to come.
+    bool owing=false,offered=false; // One was asked for. The host can add one now.
+    int refusals=0;
+    void askOwed();
     MicSelection microphones;
     bool control=false;
     bool hdrOffered=false; // Also while it is switched off here.

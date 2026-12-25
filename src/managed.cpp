@@ -96,7 +96,7 @@ QString capped(const QString &text,int bytes) {
     return QString::fromUtf8(utf8);
 }
 // Runs a local tool without a shell. Null on start failure, crash or timeout.
-std::optional<QByteArray> tool(const QString &program,const QStringList &args,int timeout,int *code=nullptr) {
+std::optional<QByteArray> tool(const QString &program,const QStringList &args,int timeout,int *code=nullptr,const QByteArray &input={}) {
     QProcess process;
     // Inventories repeat every 15 minutes, so each program's failure is logged once.
     const auto failed=[&program](const QString &why){
@@ -109,9 +109,10 @@ std::optional<QByteArray> tool(const QString &program,const QStringList &args,in
         }
         return std::nullopt;
     };
-    process.setStandardInputFile(QProcess::nullDevice());
-    process.start(program,args,QIODevice::ReadOnly);
+    if (input.isEmpty()) process.setStandardInputFile(QProcess::nullDevice());
+    process.start(program,args,input.isEmpty()?QIODevice::ReadOnly:QIODevice::ReadWrite);
     if (!process.waitForStarted(5000)) return failed(process.errorString());
+    if (!input.isEmpty()) {process.write(input);process.closeWriteChannel();}
     if (!process.waitForFinished(timeout)) {process.kill();process.waitForFinished(2000);return failed("no result within "+Log::duration(timeout));}
     if (process.exitStatus()!=QProcess::NormalExit) return failed("it crashed");
     if (code) *code=process.exitCode();
@@ -270,9 +271,8 @@ void platformInventory(int sections,QJsonObject &hw,QJsonArray &software,QJsonOb
         updates["build"]=clean(QSysInfo::kernelVersion().section('.',2),64);
     }
     if (!(sections&(Managed::Hardware|Managed::Software|Managed::Updates|Managed::Posture))) return;
-    const auto script=QString::fromLatin1(windowsProbe);
-    const auto encoded=QByteArray(reinterpret_cast<const char *>(script.utf16()),script.size()*2).toBase64();
-    const auto out=tool(powershell(),{"-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-EncodedCommand",QString::fromLatin1(encoded)},120000);
+    // Through its input, where security software can read what runs.
+    const auto out=tool(powershell(),{"-NoProfile","-NonInteractive","-Command","-"},120000,nullptr,QByteArray(windowsProbe)+"\n\n");
     const auto probe=out?QJsonDocument::fromJson(*out).object():QJsonObject();
     if (sections&Managed::Hardware) {
         if (probe["cpu"].isString()) hw["cpu"]=clean(probe["cpu"].toString(),100);
@@ -1032,7 +1032,7 @@ void Managed::launch(const QJsonObject &entry,QByteArray payload,const QJsonObje
     QString shell;
     QStringList arguments;
 #ifdef Q_OS_WIN
-    if (interpreter=="powershell") {shell=powershell();arguments={"-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-File"};}
+    if (interpreter=="powershell") {shell=powershell();arguments={"-NoProfile","-NonInteractive","-ExecutionPolicy","RemoteSigned","-File"};}
 #else
     if (QStringList{"sh","bash","zsh"}.contains(interpreter))
         for (const auto *dir:{"/bin/","/usr/bin/"}) if (shell.isEmpty() && QFileInfo(dir+interpreter).isExecutable()) shell=dir+interpreter;

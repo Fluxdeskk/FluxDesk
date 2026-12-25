@@ -230,9 +230,12 @@ bool lasting() {
     return true;
 }
 }
+QString program() {
+    const auto image=qEnvironmentVariable("APPIMAGE");
+    return image.isEmpty()?QCoreApplication::applicationFilePath():image;
+}
 void reopen() {
-    auto program=qEnvironmentVariable("APPIMAGE");
-    if (program.isEmpty()) program=QCoreApplication::applicationFilePath();
+    const auto program=Startup::program();
     bool ok;
 #ifdef Q_OS_MACOS
     // As from the Finder, so that macOS counts the new one as itself and not as a part of this one.

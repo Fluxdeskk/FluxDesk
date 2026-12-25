@@ -10,10 +10,36 @@ struct VirtualScreen {
     Display display;
     std::shared_ptr<void> lease;
     QString error;
-    static VirtualScreen failed(QString reason) {return {{},{},std::move(reason)};}
+    bool refused=false; // By a person, or nobody was there to agree.
+    static VirtualScreen failed(QString reason,bool refused=false) {return {{},{},std::move(reason),refused};}
 };
 using ScreenFactory = std::function<VirtualScreen(const CancelScreen &)>;
 VirtualScreen createVirtualScreen(const CancelScreen &cancelled);
+// Turns displays on that sleep, as moving the mouse would. A Mac does not count
+// them as displays meanwhile.
+void wakeDisplays();
+// The size that the viewer wants, for the thread that creates the screen.
+inline QSize &wishedScreen() {thread_local QSize size;return size;}
+// Sizes that a new virtual screen may have, best first. Without a wish, or if
+// it cannot be had, a common one that every system offers.
+inline QVector<QSize> virtualSizes() {
+    QVector<QSize> all{QSize(1920,1080),QSize(1280,720)};
+    if (const auto wish=wishedScreen();supported(wish) && !all.contains(wish)) all.prepend(wish);
+    else if (wish==all.last()) std::swap(all.first(),all.last());
+    return all;
+}
+// What to wish for so that the picture fits a monitor pixel by pixel. A fine
+// monitor gets one with half its pixels, which it shows exactly twice as large:
+// four times the pixels would only make both computers slow.
+inline QSize fittingScreen(QSize pixels,double scale) {
+    constexpr qint64 most=2560LL*1600;
+    if (pixels.isEmpty()) return {};
+    auto size=pixels;
+    if (scale>=1.75 || qint64(size.width())*size.height()>most*2) size/=2;
+    if (qint64(size.width())*size.height()>most) size.scale(2560,1600,Qt::KeepAspectRatio);
+    size=QSize(size.width()&~1,size.height()&~1);
+    return supported(size) && size.width()>=1024 && size.height()>=640?size:QSize();
+}
 #if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
 // True while the system rearranges the desktop for a virtual screen.
 bool changingVirtualScreen();

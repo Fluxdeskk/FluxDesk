@@ -99,7 +99,7 @@ target_link_libraries(weave PUBLIC Threads::Threads)
 # The session, codecs and sound, as in `core`, with a platform layer that only views.
 add_library(mobile_core STATIC src/link.cpp src/screenlink.cpp src/profilelink.cpp src/colorprofile.cpp src/media.cpp
   src/stream.cpp src/gamepad.cpp src/audio.cpp src/soundcodec.cpp src/microphones.cpp src/scale.cpp src/echo.cpp
-  src/hostcontrol.cpp src/hostlink.cpp src/arrange.cpp src/arrangelink.cpp src/elevation.cpp src/elevationlink.cpp src/log.cpp third_party/lz4/lz4.c mobile/platform.cpp)
+  src/hostcontrol.cpp src/hostlink.cpp src/arrange.cpp src/arrangelink.cpp src/elevation.cpp src/elevationlink.cpp src/log.cpp src/revive.cpp third_party/lz4/lz4.c mobile/platform.cpp)
 target_include_directories(mobile_core PUBLIC src mobile PRIVATE third_party/lz4 third_party/miniaudio)
 target_link_libraries(mobile_core PUBLIC weave Qt6::Widgets Qt6::Network Qt6::Concurrent OpenSSL::Crypto)
 if(NOT IOS)
@@ -134,7 +134,7 @@ add_library(mobile_ui OBJECT mobile/connect.cpp mobile/connect.h mobile/collabor
   mobile/settings.cpp mobile/settings.h mobile/phonewidgets.cpp mobile/phonewidgets.h mobile/sheet.cpp mobile/sheet.h
   mobile/lastseen.cpp mobile/lastseen.h mobile/computers.cpp mobile/computers.h mobile/connectpages.cpp mobile/connectpages.h
   mobile/phonemenu.cpp mobile/phonemenu.h mobile/chatview.cpp mobile/chatview.h mobile/phone.qrc
-  src/saveddevices.cpp src/presence.cpp src/clipboard.cpp src/localclipboard.cpp src/toolchannel.h src/transfer.cpp src/folder.cpp
+  src/saveddevices.cpp src/presence.cpp src/clipboard.cpp src/localclipboard.cpp src/toolchannel.h src/transfer.cpp src/bundle.cpp src/folder.cpp
   src/team.cpp src/teamvisit.cpp mobile/managed.cpp src/managed.h
   "${CMAKE_CURRENT_BINARY_DIR}/mobile/viewingsession.cpp" src/viewingsession.h src/viewer.cpp src/systemkeys.cpp src/touch.cpp
   src/micmenu.cpp src/performance.cpp src/design.cpp src/foresight.cpp src/elevationmenu.cpp

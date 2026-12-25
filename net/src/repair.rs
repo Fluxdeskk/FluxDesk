@@ -5,12 +5,15 @@
 //! travels in datagrams beside the ordinary QUIC streams, which still resend
 //! whatever is missing. Repair only ever makes data arrive earlier.
 //!
-//! The covered bytes are laid out in rows one packet long. A lost packet is
-//! one unbroken stretch of the stream, so it hits every column at most once,
-//! wherever it started. Each parity row therefore makes up for any one packet.
+//! The covered bytes are laid out in rows. A lost packet is one unbroken
+//! stretch of the stream. What fits into one packet is one row, and one parity
+//! row makes up for it. Anything longer has rows of half a packet: a packet
+//! then hits every column at most twice, wherever it started, and two parity
+//! rows, together no longer than itself, make up for it. A row as long as a
+//! packet would do too, but its parity needs a header and would not fit.
 use std::collections::VecDeque;
 
-/// Bytes in a full row. Leaves room for headers in the smallest QUIC packet.
+/// The longest row. Leaves room for headers in the smallest QUIC packet.
 pub const ROW: usize = 1100;
 const ROWS: usize = 64;
 const HEADER: usize = 16;
@@ -86,6 +89,8 @@ pub struct Guard {
     lane: u8,
     start: u64,
     recent: Vec<u8>,
+    /// The most bytes of a stream that one packet carries now.
+    piece: usize,
 }
 impl Guard {
     /// `offset` is how much of the stream was written before.
@@ -94,32 +99,46 @@ impl Guard {
             lane,
             start: offset,
             recent: Vec::new(),
+            piece: 1200,
         }
+    }
+    /// Packets grow once the path has proven to carry larger ones.
+    pub fn pieces(&mut self, most: usize) {
+        self.piece = most.clamp(1000, 2 * ROW);
+    }
+    fn half(&self) -> usize {
+        self.piece.div_ceil(2)
     }
     pub fn wrote(&mut self, bytes: &[u8]) {
         self.recent.extend_from_slice(bytes);
         // Very large writes are for fast links. Cover the end of them.
-        if self.recent.len() > ROW * ROWS {
-            let extra = self.recent.len() - ROW * ROWS;
+        let most = self.half() * ROWS;
+        if self.recent.len() > most {
+            let extra = self.recent.len() - most;
             self.recent.drain(..extra);
             self.start += extra as u64;
         }
     }
     pub fn packets(&self) -> usize {
-        self.recent.len().div_ceil(ROW)
+        self.recent.len().div_ceil(self.piece)
     }
     pub fn skip(&mut self) {
         self.start += self.recent.len() as u64;
         self.recent.clear();
     }
-    /// Parity for everything written since the last call.
-    pub fn parity(&mut self, count: usize) -> Vec<Vec<u8>> {
+    /// Parity for everything written since the last call, enough for `spare`
+    /// lost packets.
+    pub fn parity(&mut self, spare: usize) -> Vec<Vec<u8>> {
         let len = self.recent.len();
         if len == 0 {
             return Vec::new();
         }
-        let row = len.min(ROW);
-        let out = (0..count.min(16))
+        let (row, each) = if len <= ROW.min(self.piece) {
+            (len, 1)
+        } else {
+            (self.half(), 2)
+        };
+        let out = (0..(spare * each).min(16))
             .map(|index| {
                 let mut packet = Vec::with_capacity(HEADER + row);
                 packet.extend_from_slice(&[self.lane, index as u8]);
@@ -434,24 +453,33 @@ mod tests {
             guard.skip();
             guard.wrote(&data[before..]);
             let spare = 1 + noise(&mut seed) as usize % 4;
+            let full = [1166, 1200, 1418, 1452][round % 4];
+            guard.pieces(full);
+            let each = if len > ROW { 2 } else { 1 };
             let mut parity = guard.parity(spare);
+            assert_eq!(parity.len(), spare * each);
             let mut rope = Rope::new(offset, 1 << 20);
             let mut got = Vec::new();
             rope.insert(offset, &data[..before]).unwrap();
             take(&mut rope, &mut got);
-            // QUIC cuts packets wherever it likes, none longer than a row.
+            // QUIC cuts packets wherever it likes. Most are full, and larger
+            // once it knows that the path carries them.
             let mut pieces = Vec::new();
             let mut at = before;
             while at < data.len() {
-                let n = (300 + noise(&mut seed) as usize % 800).min(data.len() - at);
+                let short = 300 + noise(&mut seed) as usize % 800;
+                let n = if noise(&mut seed) % 4 == 0 { short } else { full };
+                let n = n.min(data.len() - at);
                 pieces.push((at, n));
                 at += n;
             }
             let count = pieces.len();
             for _ in 0..spare.min(count) {
-                if noise(&mut seed) % 4 == 0 && parity.len() > 1 {
-                    let i = noise(&mut seed) as usize % parity.len();
-                    parity.remove(i);
+                if noise(&mut seed) % 4 == 0 && parity.len() > each {
+                    for _ in 0..each {
+                        let i = noise(&mut seed) as usize % parity.len();
+                        parity.remove(i);
+                    }
                 } else {
                     let i = noise(&mut seed) as usize % pieces.len();
                     pieces.remove(i);

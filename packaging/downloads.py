@@ -1,9 +1,10 @@
 """Show how often the release packages were downloaded, or add today's counts to a CSV history.
 
 GitHub counts each release file and keeps only the running total, so growth
-needs a daily record: .github/workflows/downloads.yml keeps it on the branch
-"stats". The counts are public and cover downloads, not people. Bots, repeated
-downloads and in-app updates are among them.
+needs a regular record: .github/workflows/downloads.yml keeps it in
+packaging/downloads.csv, once a week. The counts are public and cover
+downloads, not people. Bots, repeated downloads and in-app updates are among
+them.
 """
 import argparse
 import csv

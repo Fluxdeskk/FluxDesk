@@ -310,10 +310,12 @@ void windows(Server &server,const QString &pictures) {
     check(wait([&]{return t->everything().startsWith("full");}),"the other screen");
     QTest::keyClick(t,Qt::Key_Up);
     check(shows("033   O   A"),"an arrow for the program: "+t->everything().right(200));
-    type("cat");
-    check(shows("cat\n"),"cat");wait([]{return false;},300);
+    // Into a file, as on the screen an answer can come in the middle of what is typed.
+    const auto typed=server.at("typed.txt");
+    type("cat > "+typed);
+    check(shows("typed.txt\n"),"cat");wait([]{return false;},300);
     t->paste("one\ntwo",false);QTest::keyClick(t,Qt::Key_Return);
-    check(shows("one\ntwo\none\ntwo\n"),"pasting: "+t->everything().right(200));
+    check(wait([&]{return read(typed)=="one\ntwo\n";}),"pasting: "+t->everything().right(200));
 #ifdef Q_OS_MACOS
     QTest::keyClick(t,Qt::Key_C,Qt::MetaModifier);
 #else

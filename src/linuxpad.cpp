@@ -113,9 +113,13 @@ class UinputPads final : public VirtualPads {
         }
     }
 public:
-    explicit UinputPads(Rumble r):rumble(std::move(r)),listener([this]{listen();}) {}
+    explicit UinputPads(Rumble r):rumble(std::move(r)) {
+        try {listener=std::thread([this]{listen();});}
+        catch (const std::system_error &) {} // Then they do not rumble.
+    }
     ~UinputPads() override {
-        stopping=true;listener.join();
+        stopping=true;
+        if (listener.joinable()) listener.join();
     }
     void set(int index,bool connected,const PadState &s) override {
         std::lock_guard lock(mutex);

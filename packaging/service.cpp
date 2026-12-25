@@ -515,6 +515,8 @@ DWORD WINAPI talk(void *) {
     SECURITY_ATTRIBUTES security{sizeof(security),access,FALSE};
     Handle event(CreateEventW(nullptr,TRUE,FALSE,nullptr));
     const auto finish=[&](HANDLE pipe,OVERLAPPED &state,DWORD ms,DWORD &size) {
+        // The other side may have hung up already. Then nobody signals the event.
+        if (const DWORD e=GetLastError();e!=ERROR_SUCCESS && e!=ERROR_IO_PENDING) return false;
         const HANDLE waits[]{stopping,event};
         if (GetLastError()==ERROR_IO_PENDING && WaitForMultipleObjects(2,waits,FALSE,ms)!=WAIT_OBJECT_0+1) {
             CancelIoEx(pipe,&state);
@@ -562,7 +564,9 @@ void WINAPI serve(DWORD,wchar_t **) {
     report(SERVICE_RUNNING);
     // After a restart in safe mode, the next normal start takes its copy of the
     // boot entry and the registration for safe mode away.
+#ifdef FLUX_SAFE_MODE
     fluxservice::settleSafeBoot();
+#endif
     Host host;
     int failures=0;
     ULONGLONG again=0;

@@ -28,6 +28,7 @@ void releaseInput() {}
 bool penSupported() {return false;}
 void keepPen() {}
 QPoint cursorPosition() {return {-1,-1};}
+PointerState pointerState() {return PointerState::Shown;}
 bool pointerHidden() {return false;}
 PointerShape pointerShape(quint64) {return {};}
 #if !defined(_WIN32) && !defined(__APPLE__)

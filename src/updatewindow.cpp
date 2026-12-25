@@ -305,6 +305,7 @@ void Home::checkAccessVersion() {
 #endif
 }
 void Home::leaveForUpdate() {
+    beforeQuit(); // With the windows as they are now.
     QSettings prefs;
     prefs.remove(returnKey);
     for (auto *client:sessions) if (!client->computer.isEmpty() && !client->ending())

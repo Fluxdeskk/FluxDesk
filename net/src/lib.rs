@@ -293,9 +293,11 @@ fn transport_config(host: bool, gauge: &Arc<Gauge>) -> QuicTransportConfig {
     QuicTransportConfig::builder()
         .max_concurrent_bidi_streams(u32::from(host).into())
         .max_concurrent_uni_streams(if host { 3u32 } else { LANES as u32 - 1 }.into())
-        .stream_receive_window((4u32 * 1024 * 1024).into())
-        .receive_window((12u32 * 1024 * 1024).into())
-        .send_window(12 * 1024 * 1024)
+        // A file on a fast connection far away needs this much on its way.
+        // Pictures and everything else fit in beside it.
+        .stream_receive_window((16u32 * 1024 * 1024).into())
+        .receive_window((40u32 * 1024 * 1024).into())
+        .send_window(40 * 1024 * 1024)
         .ack_frequency_config(Some(acks))
         .datagram_receive_buffer_size(Some(256 * 1024))
         .congestion_controller_factory(Arc::new(Pilots(gauge.clone())))
@@ -748,6 +750,19 @@ fn lane(kind: u8, id: u8) -> Option<usize> {
 fn guarded(index: usize) -> bool {
     index == 0 || (index < BULK && !matches!(index, SOUND | MIC))
 }
+/// Which lane goes first when several have something to send. Among pictures
+/// those of the display that somebody works on do, which may change at any time.
+fn standing(index: usize, gauge: &Gauge) -> i32 {
+    let focus = u8::try_from(gauge.focus.load(Relaxed)).ok();
+    match index {
+        0 => 8,
+        SOUND | MIC => 1,
+        BULK => -3,
+        CAMERA => -2,
+        _ if focus.and_then(|id| lane(3, id)) == Some(index) => 0,
+        _ => -1,
+    }
+}
 /// Give one lane to QUIC in order. `offset` is how much of the stream has been
 /// written already.
 async fn writer(
@@ -763,6 +778,7 @@ async fn writer(
     let (mut since, mut due, mut last): (_, Option<Instant>, _) =
         (Instant::now(), None, Instant::now());
     let mut next = first;
+    let mut place = i32::MIN;
     loop {
         let parcel = match next.take() {
             Some(parcel) => Some(parcel),
@@ -773,6 +789,10 @@ async fn writer(
                     // Sent a moment after the data, so that one burst of
                     // losses doesn't take both.
                     due = None;
+                    if let Some(most) = conn.max_datagram_size() {
+                        // A stream has a slightly shorter header.
+                        guard.pieces(most + 16);
+                    }
                     for packet in guard.parity(spares(guard.packets(), gauge.loss())) {
                         gauge.accept(packet.len());
                         gauge.write(packet.len());
@@ -785,11 +805,30 @@ async fn writer(
         let Some(Parcel { bytes, more }) = parcel else {
             return Ok(());
         };
+        let now = standing(index, &gauge);
+        if now != place {
+            place = now;
+            let _ = stream.set_priority(now);
+        }
+        // Answers and requests in this lane are small, and somebody waits for them.
+        if index == BULK && bytes.len() > 4096 {
+            // Should the numbers ever be wrong, it still goes on slowly.
+            let latest = Instant::now() + Duration::from_millis(200);
+            while gauge.crowded() && Instant::now() < latest {
+                let _ = timeout(Duration::from_millis(20), gauge.room.notified()).await;
+            }
+        }
+        if index == BULK {
+            gauge.load(bytes.len());
+        }
         stream
             .write_all(&bytes)
             .await
             .map_err(|e| quiet("Failed to deliver a stream.", e))?;
-        gauge.write(bytes.len());
+        // Files wait behind everything else, so nothing waits for them.
+        if index != BULK {
+            gauge.write(bytes.len());
+        }
         guard.wrote(&bytes);
         if !guarded(index) || !gauge.protect.load(Relaxed) {
             guard.skip();
@@ -988,12 +1027,7 @@ async fn pump(
                 .open_uni()
                 .await
                 .map_err(|e| cause("Could not open a media stream.", e))?;
-            let _ = s.set_priority(match index {
-                SOUND | MIC => 1,
-                BULK => -3,
-                CAMERA => -2,
-                _ => -1,
-            });
+            let _ = s.set_priority(standing(index, &gauge));
             s.write_all(&[index as u8])
                 .await
                 .map_err(|e| quiet("Media channel failed.", e))?;
@@ -1267,7 +1301,7 @@ async fn run(
     let seeking = async {
         match &ep {
             Some(ep) if !ep.bound_sockets().is_empty() => {
-                routes::seek_direct(ep, &connection).await
+                routes::seek_direct(ep, &connection, routes::open_router).await
             }
             _ => std::future::pending().await,
         }
@@ -1343,6 +1377,7 @@ async fn run(
     drop(connection);
     if let Some(ep) = ep {
         let _ = timeout(Duration::from_millis(250), ep.close()).await;
+        routes::closed().await;
     }
     if let Some(text) = refused {
         return Err(text);
@@ -1618,7 +1653,9 @@ pub unsafe extern "C" fn fx_send_parts(
     if len > 0 {
         packet.extend_from_slice(unsafe { slice::from_raw_parts(data, len) });
     }
-    net.gauge.accept(packet.len());
+    if i != BULK {
+        net.gauge.accept(packet.len());
+    }
     permit.send(Parcel {
         bytes: packet,
         more: more != 0,
@@ -1630,6 +1667,12 @@ pub unsafe extern "C" fn fx_send_parts(
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn fx_protect(net: *const Net) {
     unsafe { &*net }.gauge.protect.store(true, Relaxed);
+}
+
+/// Somebody works on this display now, or on none of them if it is negative.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn fx_focus(gauge: *const Gauge, display: i32) {
+    unsafe { &*gauge }.focus.store(display, Relaxed);
 }
 
 /// A handle to the live numbers. It stays valid after fx_close, so another

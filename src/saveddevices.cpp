@@ -359,6 +359,19 @@ Device fromHost(const QByteArray &info) {
     device.name=cleanName(QString::fromUtf8(info.mid(offset)));
     return device;
 }
+bool Device::settle(Config &cfg,const QVector<Display> &available) const {
+    if (!control || displays.isEmpty()) return false;
+    // As many as before, those that are still there first and then the main one.
+    QVector<Display> chosen;
+    for (const auto &id:displays) for (const auto &d:available)
+        if (!d.portal && displayId(d)==id && std::none_of(chosen.begin(),chosen.end(),[&](const Display &c){return c.id==d.id;})) chosen.append(d);
+    for (const auto &d:available)
+        if (!d.portal && chosen.size()<displays.size() && std::none_of(chosen.begin(),chosen.end(),[&](const Display &c){return c.id==d.id;})) chosen.append(d);
+    auto stand=*this;
+    stand.displays.clear();
+    for (const auto &d:std::as_const(chosen)) stand.displays.append(displayId(d));
+    return stand.restore(cfg,available);
+}
 bool Device::restore(Config &cfg,const QVector<Display> &available) const {
     if (key.size()!=32 || displays.isEmpty() || duration<0 || idle<0) return false;
     Config restored;

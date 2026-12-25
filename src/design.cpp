@@ -26,6 +26,7 @@
 #include <QSettings>
 #include <QStyleHints>
 #include <QStyleOption>
+#include <QThread>
 #include <QTimer>
 #include <QWheelEvent>
 #include <QWindow>
@@ -663,6 +664,61 @@ void fixIcon(QAbstractButton *button,int size,int width) {
     button->setProperty("iconAt",QSize(width?width:size,size));
     fit(button);
 }
+namespace {
+bool asking() {return QThread::currentThread()->loopLevel()>1 || QApplication::activeModalWidget();}
+// What waits for an answer to be given.
+class Leftovers final : public QTimer {
+    QList<QPointer<QWidget>> parts;
+public:
+    explicit Leftovers(QObject *parent):QTimer(parent) {
+        setInterval(150);
+        callOnTimeout(this,[this]{
+            if (asking()) return;
+            stop();
+            // Not deleteLater(), which counts only once.
+            for (const auto &part:std::exchange(parts,{})) delete part.data();
+        });
+    }
+    void keep(QWidget *part) {if (!parts.contains(part)) parts.append(part);start();}
+};
+Leftovers *leftovers() {
+    static QPointer<Leftovers> all;
+    if (!all) all=new Leftovers(qApp);
+    return all;
+}
+// The same for every window that is closed or deleted while a question is open
+// in it, also by Qt: its own file window asks before it replaces a file, and
+// goes on afterwards.
+class KeepAsked final : public QObject {
+public:
+    using QObject::QObject;
+private:
+    bool eventFilter(QObject *object,QEvent *event) override {
+        if (event->type()!=QEvent::DeferredDelete || !object->isWidgetType() || QThread::currentThread()->loopLevel()<2) return false;
+        if (!qobject_cast<QDialog *>(object) && !object->findChild<QDialog *>()) return false;
+        leftovers()->keep(static_cast<QWidget *>(object));
+        return true;
+    }
+};
+}
+void discard(QWidget *part) {
+    if (!part) return;
+    part->hide();
+    if (!asking()) return part->deleteLater();
+    part->setParent(nullptr);
+    leftovers()->keep(part);
+}
+void silenceDialogs(QWidget *window) {
+    const auto all=window->findChildren<QDialog *>();
+    for (auto *dialog:all) dialog->blockSignals(true);
+    if (!asking()) return;
+    for (auto *dialog:all) {
+        // Those inside of another one go with it.
+        bool inside=false;
+        for (auto *p=dialog->parentWidget();p && p!=window && !inside;p=p->parentWidget()) inside=qobject_cast<QDialog *>(p);
+        if (!inside && dialog->isVisible()) discard(dialog);
+    }
+}
 void announce(QWidget *where,const QString &text) {
 #if QT_VERSION >= QT_VERSION_CHECK(6,8,0)
     if (!where || text.isEmpty() || !QAccessible::isActive()) return;
@@ -986,6 +1042,8 @@ private:
 }
 void styleApp() {
     using namespace ui;
+    static QPointer<ui::KeepAsked> asked;
+    if (!asked) {asked=new ui::KeepAsked(qApp);qApp->installEventFilter(asked);}
     static QPointer<OwnWindow> questions;
     if (!questions) qApp->installEventFilter(questions=new OwnWindow(qApp));
     const QSettings prefs;

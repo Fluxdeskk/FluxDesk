@@ -13,6 +13,8 @@ BEGIN
             VALUE "CompanyName", "TLK Industries"
             VALUE "FileDescription", "FluxDesk unattended access"
             VALUE "FileVersion", FLUX_VERSION
+            VALUE "InternalName", "FluxService"
+            VALUE "LegalCopyright", "Copyright (C) 2026 TLK Industries. AGPL-3.0."
             VALUE "ProductName", "FluxDesk"
             VALUE "ProductVersion", FLUX_VERSION
             VALUE "OriginalFilename", "FluxService.exe"

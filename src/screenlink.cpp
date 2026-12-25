@@ -2,6 +2,7 @@
 #include "language.h"
 #include "log.h"
 #include <QFutureWatcher>
+#include <QScopeGuard>
 #include <QtConcurrentRun>
 #include <QtEndian>
 
@@ -19,7 +20,9 @@ int Link::freePlace() const {
     int used=0;
     for (int i=originals;i<maxDisplays;++i) used+=present(i) || (hosting && places[i].leaving);
     if (used>=limit) return -1;
-    for (int i=originals;i<maxDisplays;++i) if (!present(i) && !(hosting && places[i].leaving)) return i;
+    // Never beyond the end of the list. It gets shorter as soon as a display goes,
+    // while its number is still in use for a moment.
+    for (int i=originals;i<maxDisplays && i<=cfg.screens.size();++i) if (!present(i) && !(hosting && places[i].leaving)) return i;
     return -1;
 }
 
@@ -49,7 +52,7 @@ void Link::announceScreens() {
     }
 }
 
-void Link::requestVirtualScreen() {
+void Link::requestVirtualScreen(QSize wish) {
     if (phase!=Phase::Live || extra!=Extra::Available || stalledAt || freePlace()<0) return;
     if (hosting) {
         // Both entry points use the same permission dialog and state machine.
@@ -58,7 +61,13 @@ void Link::requestVirtualScreen() {
     }
     extra=Extra::Requested;
     announceScreens();
-    send(Screen,0,"add");
+    QByteArray add("add");
+    if (can(ScreenWishes) && supported(wish)) {
+        add+=QByteArray(4,'\0');
+        qToBigEndian<quint16>(quint16(wish.width()),add.data()+3);
+        qToBigEndian<quint16>(quint16(wish.height()),add.data()+5);
+    }
+    send(Screen,0,add);
 }
 
 void Link::answerVirtualScreen(bool allow) {
@@ -85,7 +94,10 @@ void Link::answerVirtualScreen(bool allow) {
         work->deleteLater();
         finishSetup(work->result());
     });
-    work->setFuture(QtConcurrent::run([factory=screenFactory,cancel=cancelScreen]{
+    work->setFuture(QtConcurrent::run([factory=screenFactory,cancel=cancelScreen,wish=std::exchange(wishedSize,{})]{
+        // Threads of the pool serve others later.
+        wishedScreen()=wish;
+        const auto done=qScopeGuard([]{wishedScreen()={};});
         try {return factory(cancel);}
         catch (const std::exception &error) {
             qCWarning(lcCapture).noquote()<<"Creating a virtual screen threw:"<<error.what();
@@ -122,7 +134,9 @@ void Link::finishSetup(VirtualScreen screen) {
         lastScreenRequest=micros();
         emit warning(screen.error.isEmpty() ? tr("Cannot extend the desktop with the current display layout.") : screen.error);
         announceScreens();
-        send(Screen,0,"unavailable");
+        // Nobody should be asked again and again. Version 1.0.0 does not know
+        // the word, nor how to wish for a size.
+        send(Screen,0,screen.refused && can(ScreenWishes)?"refused":"unavailable");
         return settleScreens();
     }
     qCInfo(lcCapture).noquote()<<tag()<<"made virtual screen"<<output.name<<QString("(%1x%2 at %3,%4) and offers it as display %5.")
@@ -148,7 +162,9 @@ bool Link::screenMessage(const QByteArray &b) {
         return id>=originals && id<maxDisplays ? id : -1;
     };
     if (hosting) {
-        if (b=="add" && extra==Extra::Available) {
+        const bool wishes=b.size()==7 && b.startsWith("add") && can(ScreenWishes);
+        if ((b=="add" || wishes) && extra==Extra::Available) {
+            wishedSize=wishes?QSize(qFromBigEndian<quint16>(b.constData()+3),qFromBigEndian<quint16>(b.constData()+5)):QSize();
             // Every failed request could have shown a prompt. Space them out.
             const auto now=micros();
             if (stalledAt || freePlace()<0 || (lastScreenRequest && now-lastScreenRequest<5000000)) {
@@ -169,6 +185,8 @@ bool Link::screenMessage(const QByteArray &b) {
             screenDeadline=lastScreenRequest=0;
             extra=Extra::Available;
             auto screen=std::exchange(pendingScreen,{});
+            // Others may have gone since this place was offered. The viewer counts them.
+            while (cfg.screens.size()<i) {Display gone;gone.removed=true;cfg.screens.append(gone);}
             if (i==cfg.screens.size()) cfg.screens.append(screen.display);
             else cfg.screens[i]=screen.display;
             places[i].lease=std::move(screen.lease);
@@ -217,10 +235,12 @@ bool Link::screenMessage(const QByteArray &b) {
         return true;
     }
     if ((extra==Extra::Requested && (b=="declined" || b=="busy")) ||
-        (extra==Extra::Creating && b=="unavailable")) {
+        (extra==Extra::Creating && (b=="unavailable" || b=="refused"))) {
+        const bool person=b=="declined" || b=="refused";
         extra=Extra::Available;
+        emit virtualScreenRefused(person);
         announceScreens();
-        emit warning(b=="declined" ? tr("The host did not approve a virtual screen.") :
+        emit warning(person ? tr("The host did not approve a virtual screen.") :
             b=="busy" ? tr("Wait a few seconds before requesting another screen.") :
             tr("The host could not create a virtual screen. Check the message on the host."));
         return true;

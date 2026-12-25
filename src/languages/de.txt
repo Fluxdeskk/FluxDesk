@@ -261,6 +261,7 @@ Der Arbeitsbereich enthält einen anderen Upload.
 %1 in %2 archiviert. Der Arbeitsbereich hat den Upload überprüft.
 %1 wurde nicht archiviert: %2
 Bildschirme des anderen Computers
+Bildschirme aller Computer
 %1%2 ist ausgewählt. Die Pfeiltasten verschieben ihn an eine Seite der anderen.
 , der Hauptbildschirm,
 Bildschirme anordnen
@@ -342,6 +343,12 @@ Dateien vom Browser-Gast speichern
 Für diesen Bildschirm ist kein Wasserzeichen möglich.
 Dieser Bildschirm kann nicht codiert werden.
 Das Browserbild kann nicht vorbereitet werden.
+Wählen Sie auf einmal höchstens 1.000.000 Dateien mit zusammen bis zu 1 TiB.
+Wählen Sie lesbare Dateien oder Ordner auf diesem Computer.
+Die Dateien sind nicht richtig angekommen.
+Datei konnte nicht geschrieben werden.
+Im Ordner für empfangene Dateien kann nicht gespeichert werden.
+%1 konnte nicht gespeichert werden.
 Verloren
 Ihre Kamera ist aus
 Warten auf Video der Gegenseite
@@ -409,6 +416,8 @@ Ungültiges Bild.
 Bild empfangen. Wählen Sie „Bild kopieren“, um es in Ihre Zwischenablage zu legen.
 Auswahl wird vorbereitet...
 %1 konnte nicht gesendet werden. %2
+1 Verknüpfung oder unlesbare Datei wird nicht mitkopiert.
+%1 Verknüpfungen oder unlesbare Dateien werden nicht mitkopiert.
 Datei wartet. Schließen Sie den offenen Dialog und wählen Sie dann in dieser Sitzung „Datei speichern“.
 Eingehende Datei speichern (%1)
 Weitere Optionen
@@ -418,6 +427,10 @@ Teildatei auswählen
 FluxDesk-Teildatei (*.fluxpart)
 Ab %1 fortsetzen
 Druckvorschau
+Schon vorhanden
+%1 ist schon vorhanden.
+Ersetzen
+Wählen Sie einen Ordner für %1 Objekte (%2)
 Ziehen Sie Dateien oder Ordner hierher oder auf ein Sitzungsfenster. Mit „Durchsuchen“ ziehen Sie freigegebene Dateien zwischen Sitzungen.
 Ziehen Sie Dateien auf den entfernten Desktop oder einen geöffneten Ordner, um sie dort zu speichern. Andere Dateien werden in %1 gespeichert.
 Downloads > FluxDesk
@@ -444,8 +457,10 @@ Fortsetzen
 Dateianfrage abgelaufen. Ziehen Sie die freigegebene Datei erneut, um es noch einmal zu versuchen.
 Ziel nicht verfügbar. Die temporäre Kopie wurde verworfen.
 %1 wird dem Empfänger angeboten.
+Die andere Sitzung wurde beendet, deshalb wurde nichts dorthin gesendet.
 Datei geändert. Teilen Sie die Liste erneut.
 %1 von %2 angefordert.
+%1 konnte nicht für den anderen Computer vorbereitet werden.
 Wird auf dem anderen Computer unter %1 gespeichert.
 Freigegebene Datei weiterleiten
 %1 (%2) von %3 empfangen und an %4 senden?
@@ -545,6 +560,12 @@ Der Administratorzugriff konnte nicht starten. Lassen Sie FluxScreen.exe neben F
 %1 hat den Administratorzugriff beendet.
 Der Administratorzugriff wurde beendet, weil sein Hilfsprogramm angehalten hat.
 Der Administratorzugriff ist beendet.
+%1 nimmt in dieser Sitzung keine Dateien an.
+%1 Objekte
+Loslassen, um auf den Desktop dieses Computers zu kopieren
+Auf %1 kopieren
+%1 nimmt keine Dateien an
+Auf diesen Computer kopieren
 FluxDesk · Freigegebene Dateien durchsuchen
 Wählen Sie bis zu 96 Dateien. Nur ihre Namen und Größen werden geteilt. Ziehen Sie eine Zeile auf eine Sitzung, um diese Datei zu senden oder anzufordern. Ziehen Sie die Liste zurück, um sie nicht mehr zu teilen.
 Von Ihnen geteilt
@@ -838,6 +859,8 @@ Jemand sieht diesen Bildschirm
  verwendet diesen Computer
  sieht diesen Bildschirm
 Mikrofone ausschalten
+Alle Bildschirme anordnen…
+Legen Sie fest, wie die Bildschirme aller Computer nebeneinander liegen. So wandert der Zeiger von einem zum nächsten.
 Alle Sitzungen hier nebeneinander
 Alle Sitzungen auf Monitore verteilen
 Tastatur und Maus auf %1 Sitzungen spiegeln
@@ -967,6 +990,9 @@ Warten, bis %1 zurückkommt
 Die Verbindung wurde unterbrochen. Der Besuch läuft wie genehmigt weiter, wenn dasselbe Gerät rechtzeitig zurückkommt. Niemand sonst kann ihn nutzen.
 1 Bildschirm
 %1 Bildschirme
+Öffnet sich wieder, sobald der Computer antwortet: %1
+Nicht öffnen
+%1 erlaubt diesen Computer nicht mehr. Bitten Sie um einen neuen Code.
 Verbindung wiederhergestellt.
 Nicht unterstützte Bildschirmauswahl. Wählen Sie weniger oder kleinere Bildschirme.
 Es konnte keine TLS-Identität erstellt werden. Prüfen Sie die OpenSSL-Unterstützung.
@@ -1323,18 +1349,17 @@ Sie können den SSH-Server dieses Computers über %1 erreichen. Er verlangt hier
 FluxDesk beenden
 Die Verbindung wurde unterbrochen. Der Besuch geht von selbst weiter, wenn der Host rechtzeitig antwortet. Wählen Sie „Versuch beenden“, um ihn zu beenden.
 Der Host hat nicht rechtzeitig geantwortet. Bitten Sie um einen neuen Code.
-%1 erlaubt diesen Computer nicht mehr. Bitten Sie um einen neuen Code.
 Dieser Besuch ist einmal erlaubt. Der Zugriff konnte nicht gespeichert werden. Siehe „Einstellungen“, „Zugriff“.
 Dieser Computer kann sich weiterhin ohne Nachfrage verbinden, wie Sie es zuvor gewählt haben.
 Dies konnte nicht geändert werden. Schließen Sie FluxDesk, um keine Verbindungen mehr anzunehmen.
 Beim nächsten Mal muss erneut gefragt werden. Dieser Besuch läuft weiter, bis Sie ihn beenden.
 Der gespeicherte Zugriff ist nicht verfügbar. Koppeln Sie Ihre Computer erneut.
 Der gespeicherte Zugriff ist nicht verfügbar. %1
-Die Bildschirme haben sich geändert. Zeigen Sie einen neuen Code für dieses Gerät an.
 Verbindung mit %1
 Dieses Gerät hat gespeicherten Zugriff.
    ·   Dateifreigabe
    ·   Datenschutzmodus
+Die Bildschirme haben sich geändert. Zeigen Sie einen neuen Code für dieses Gerät an.
 Dokument
 FluxDesk-Sitzung
 Für den Drucker war kein lokaler Port frei.
@@ -1399,6 +1424,13 @@ Mit der aktuellen Bildschirmanordnung kann der Desktop nicht erweitert werden.
 Der Host hat keinen virtuellen Bildschirm genehmigt.
 Warten Sie ein paar Sekunden, bevor Sie einen weiteren Bildschirm anfordern.
 Der Host konnte keinen virtuellen Bildschirm erstellen. Sehen Sie sich die Meldung auf dem Host an.
+Alle Bildschirme anordnen
+Das sind die Bildschirme aller Computer, die hier geöffnet sind. Ziehen Sie einen Bildschirm an die gewünschte Stelle oder einen ganzen Computer an seinem Namen.
+Im Vollbild geht der Zeiger am Rand zum nächsten Bildschirm weiter
+Wie meine Monitore
+Ordnet die Bildschirme so an, wie ihre Fenster auf Ihren Monitoren liegen.
+Nebeneinander
+%1 behält die eigene Anordnung der Bildschirme. Der Zeiger folgt trotzdem dieser Übersicht.
 In Sitzung eingeben…
 Eingegeben werden kann nur eine Zeile mit bis zu 1.024 Zeichen ohne Steuerzeichen.
 Gibt das Geheimnis dort ein, wo in einer Sitzung mit erlaubter Steuerung und Texteingabe der Cursor steht. Die Zwischenablage wird nicht verwendet.
@@ -1431,6 +1463,8 @@ Bei der Anmeldung öffnen
 %1 wartet im Hintergrund, damit sich Ihre Computer nach einem Neustart verbinden können.
 Die Starteinstellungen Ihres Systems haben %1 ausgeschaltet. Schalten Sie es zuerst dort ein.
 Dies konnte nicht geändert werden. Prüfen Sie die Starteinstellungen Ihres Systems.
+Letzte Sitzungen wieder öffnen
+Sitzungen, die geöffnet waren, kommen beim Start von %1 mit ihren Fenstern und virtuellen Bildschirmen zurück.
 Fenster öffnen auf
 Der Bildschirm, auf dem andere Computer erscheinen.
 Die App, die Einladungslinks öffnet, konnte nicht geändert werden.
@@ -1581,7 +1615,6 @@ Keine Datei hier passt zu „%1“.
 Dieser Ordner ist leer.\nZiehen Sie Dateien hierher, um sie hochzuladen.
 Hier sind nur verborgene Dateien.
 1 Objekt
-%1 Objekte
  · %1 nicht angezeigt
 Wählen Sie zuerst aus, was heruntergeladen werden soll.
 Herunterladen nach
@@ -1752,11 +1785,8 @@ Auf diesem Computer merken
 Gespeichert in %1.
 Entsperren
 Ohne diesen Schlüssel
-Schon vorhanden
-%1 ist schon vorhanden.
 Ersetzen oder beide behalten?
 Beide behalten
-Ersetzen
 Überspringen
 Für den Rest ebenso
 Mit einem Schlüssel anmelden
@@ -1973,12 +2003,13 @@ Direkt
 Berührung bewegt den Zeiger. Zu direkter Berührung wechseln
 Berührung wirkt dort, wo Sie berühren. Zum Touchpad wechseln
 Zeitüberschreitung bei der Übertragung.
-Wählen Sie eine lesbare, normale Datei bis 1 GiB mit einem auf allen Systemen gültigen Namen.
+Diese Datei ist zu groß für die Version von FluxDesk auf dem anderen Computer. Aktualisieren Sie FluxDesk dort, um Dateien über 1 GiB zu senden.
+Wählen Sie eine lesbare, normale Datei mit einem auf allen Systemen gültigen Namen.
 Es kann kein privater temporärer Ordner erstellt werden.
+Nicht genug freier Speicherplatz für %1 (%2).
 Wählen Sie eine normale Datei als Ziel.
 Das Ziel kann nicht geöffnet werden.
 Der Ordner für empfangene Dateien kann nicht erstellt werden.
-Im Ordner für empfangene Dateien kann nicht gespeichert werden.
 Wählen Sie ein neues Ziel für eine fortsetzbare Übertragung.
 Hier kann keine Teildatei erstellt werden.
 Wählen Sie eine unvollständige FluxDesk-Teildatei für dieses Angebot.
@@ -1986,18 +2017,25 @@ Die Teildatei konnte nicht vorbereitet werden.
 Verbindung beendet.
 Außerhalb der Größengrenze für die Vorschau.
 Übertragung abgebrochen.
+Pausiert
+Wird empfangen
+Wird gesendet
+%1 und %2 weitere
 Datei konnte nicht gelesen werden.
 Die Gegenseite hat die Übertragung abgelehnt oder abgebrochen.
 Ungültige Fortsetzungsposition.
 Die Teildatei passt nicht zum Angebot.
 Ungültige Übertragungsbestätigung.
 Ungültiger komprimierter Dateiblock.
-Datei konnte nicht geschrieben werden.
+Die Integritäts- oder Protokollprüfung der Übertragung ist fehlgeschlagen.
 Empfangen und überprüft.
 Datei gespeichert und überprüft.
+Gespeichert
+%1 Objekte in %2
+1 Datei konnte auf dem anderen Computer nicht gelesen werden.
+%1 Dateien konnten auf dem anderen Computer nicht gelesen werden.
 Am neuen Ziel konnte nicht gespeichert werden.
 Die Datei konnte nicht gespeichert werden.
-Die Integritäts- oder Protokollprüfung der Übertragung ist fehlgeschlagen.
 Ein früheres Update wurde unterbrochen, und seine Dateien konnten nicht zurückgelegt werden: %1
 %1 konnte nicht vorbereitet werden.
 Der Download passt nicht zur Prüfsumme der Version.
@@ -2203,6 +2241,8 @@ Alle Bildschirme dieser Sitzung trennen
 FluxDesk  /  Sitzung %1  /  %2  ·  %3 × %4  ·  %5
   ·  Eingabe an %1 Sitzungen
   ·  Mikrofon an
+Neue virtuelle Bildschirme passen zu Ihrem Monitor
+Sonst haben sie 1920 × 1080 Pixel, was einem langsamen Computer weniger Arbeit macht.
 Diesen virtuellen Bildschirm entfernen
 Einen virtuellen Bildschirm entfernen
 Bildschirme anordnen…
@@ -2391,7 +2431,6 @@ Wann
 Läuft ab
 Letzter Check-in
 Check-in
-Gespeichert
 Termin
 Alle Spalten durchsuchen
 Aktivität exportieren

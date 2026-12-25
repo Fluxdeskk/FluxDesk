@@ -19,6 +19,10 @@ class Pipe {
 public:
     virtual ~Pipe()=default;
     virtual Flow flow() const=0;
+    // Pictures of this display go before those of the others now.
+    virtual void prefer(int) {}
+    // For the log, once the session is over.
+    virtual QString summary() const {return {};}
     std::atomic<qint64> passing{0};   // Emitted, but not yet handed over.
     std::atomic<quint32> inputs{0};   // Key presses handled so far.
     std::atomic<qint64> typedAt{0};   // When the last one was a key.

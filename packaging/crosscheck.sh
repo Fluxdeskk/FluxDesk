@@ -37,7 +37,7 @@ if [ "$os" = windows ]; then
   target="$target -idirafter$root/packaging/crosscheck"
   default="src/*.cpp packaging/screen.cpp packaging/screeninput.cpp packaging/service.cpp packaging/icons.cpp"
   # printing.cpp needs C++/WinRT, which MinGW-w64 lacks.
-  skip="$skip linuxpad.cpp printing.cpp"
+  skip="$skip linuxpad.cpp x11watch.cpp printing.cpp"
 elif [ "$os" = linux ]; then
   qt="$tools/qt-linux/6.8.3/gcc_64/include"
   # Homebrew links the headers of libx11 and xorgproto into one shared folder.

@@ -1508,11 +1508,11 @@ RdpWindow::RdpWindow(const QString &hostName,quint16 portNumber,QWidget *parent)
         link->open(host,port,wanted());
     });
 }
-RdpWindow::~RdpWindow()=default;
+RdpWindow::~RdpWindow() {ui::silenceDialogs(this);}
 RdpWindow *RdpWindow::open(const QString &host,quint16 port,QWidget *parent) {
     Q_UNUSED(parent);
     auto *window=new RdpWindow(host,port);
-    window->setAttribute(Qt::WA_DeleteOnClose);
+    // It deletes itself, but not under a question that is open, see closeEvent().
     window->show();window->raise();window->activateWindow();
     return window;
 }
@@ -1570,7 +1570,10 @@ void RdpWindow::credentials(bool required,const QString &user,const QString &dom
     connect(secret,&QLineEdit::textChanged,&dialog,complete);
     complete();
     (name->text().isEmpty()?name:secret)->setFocus();
-    if (dialog.exec()!=QDialog::Accepted) {
+    const QPointer<QObject> here(this);
+    const bool given=dialog.exec()==QDialog::Accepted;
+    if (!here) return; // The window went while the question was open.
+    if (!given) {
         secret->clear();
         return link->cancelSignIn();
     }
@@ -1613,7 +1616,9 @@ void RdpWindow::certificate(const QString &where,quint16 at,const QString &sha25
     v->addWidget(buttons);
     connect(buttons,&QDialogButtonBox::accepted,&dialog,&QDialog::accept);
     connect(buttons,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);
-    link->trust(dialog.exec()==QDialog::Accepted);
+    const QPointer<QObject> here(this);
+    const bool yes=dialog.exec()==QDialog::Accepted;
+    if (here) link->trust(yes);
 }
 void RdpWindow::changeEvent(QEvent *event) {
     if (event->type()==QEvent::WindowStateChange) link->setPaused(isMinimized());
@@ -1630,6 +1635,7 @@ void RdpWindow::hideEvent(QHideEvent *event) {
 void RdpWindow::closeEvent(QCloseEvent *event) {
     link->close();
     QWidget::closeEvent(event);
+    if (event->isAccepted()) ui::discard(this);
 }
 void RdpWindow::resizeEvent(QResizeEvent *event) {
     QWidget::resizeEvent(event);

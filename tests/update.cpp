@@ -456,6 +456,7 @@ void badge(const QString &pictures) {
         home.resize(home.minimumSize()+QSize(1,1));home.resize(home.minimumSize()); // As someone would.
         pass(50);
         if (!pictures.isEmpty()) home.grab().save(pictures+(both?"/8-badges.png":"/7-badge.png"));
+        for (int i=0;i<60 && update->width()<update->sizeHint().width();++i) pass(50); // A busy computer lays it out later.
         QList<QWidget *> shown;
         for (auto *w:bar->findChildren<QWidget *>(QString(),Qt::FindDirectChildrenOnly)) if (w->isVisible()) shown<<w;
         for (auto *a:shown) {

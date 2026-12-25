@@ -6,10 +6,11 @@ use std::{
     any::Any,
     sync::{
         Arc,
-        atomic::{AtomicBool, AtomicU64, Ordering::Relaxed},
+        atomic::{AtomicBool, AtomicI32, AtomicU64, Ordering::Relaxed},
     },
     time::{Duration, Instant},
 };
+use tokio::sync::Notify;
 
 /// Headers and encryption in a packet that carries stream data.
 const OVERHEAD: u64 = 34;
@@ -33,9 +34,20 @@ pub struct Gauge {
     accepted: AtomicU64,
     written: AtomicU64,
     sent: AtomicU64,
+    /// The same for files, which go when nothing else does.
+    loaded: AtomicU64,
+    loaded_at: AtomicU64,
+    hauled: AtomicU64,
+    /// Bytes on their way, and how many of them may be there for files.
+    flying: AtomicU64,
+    cargo: AtomicU64,
+    /// Something arrived, so there may be room again.
+    pub room: Notify,
     pub repaired: AtomicU64,
     /// The other side understands parity.
     pub protect: AtomicBool,
+    /// The display that somebody works on, or -1.
+    pub focus: AtomicI32,
 }
 
 #[repr(C)]
@@ -73,8 +85,15 @@ impl Gauge {
             accepted: AtomicU64::new(0),
             written: AtomicU64::new(0),
             sent: AtomicU64::new(0),
+            loaded: AtomicU64::new(0),
+            loaded_at: AtomicU64::new(0),
+            hauled: AtomicU64::new(0),
+            flying: AtomicU64::new(0),
+            cargo: AtomicU64::new(u64::MAX),
+            room: Notify::new(),
             repaired: AtomicU64::new(0),
             protect: AtomicBool::new(false),
+            focus: AtomicI32::new(-1),
         })
     }
     pub fn accept(&self, bytes: usize) {
@@ -82,6 +101,24 @@ impl Gauge {
     }
     pub fn write(&self, bytes: usize) {
         self.written.fetch_add(bytes as u64, Relaxed);
+    }
+    pub fn load(&self, bytes: usize) {
+        self.loaded.fetch_add(bytes as u64, Relaxed);
+        self.loaded_at
+            .store(self.epoch.elapsed().as_micros() as u64, Relaxed);
+    }
+    fn hauling(&self, now: u64) -> bool {
+        let at = self.loaded_at.load(Relaxed);
+        at > 0 && now.saturating_sub(at) < 1_000_000
+    }
+    /// More files would only wait in front of the narrowest link, and
+    /// everything after them as well.
+    pub fn crowded(&self) -> bool {
+        let waiting = self
+            .loaded
+            .load(Relaxed)
+            .saturating_sub(self.hauled.load(Relaxed));
+        self.flying.load(Relaxed) + waiting >= self.cargo.load(Relaxed)
     }
     pub fn loss(&self) -> f64 {
         self.loss.load(Relaxed) as f64 / 100_000.0
@@ -106,11 +143,16 @@ impl Gauge {
     fn left(&self, bytes: u64) {
         // Packets also carry acknowledgements and probes. Never count ahead.
         let sent = self.sent.load(Relaxed) + bytes;
-        self.sent
-            .store(sent.min(self.written.load(Relaxed)), Relaxed);
+        let written = self.written.load(Relaxed);
+        self.sent.store(sent.min(written), Relaxed);
+        // Files have the lowest priority, so theirs is what goes beyond that.
+        let hauled = self.hauled.load(Relaxed) + sent.saturating_sub(written);
+        self.hauled
+            .store(hauled.min(self.loaded.load(Relaxed)), Relaxed);
     }
     fn emptied(&self) {
         self.sent.store(self.written.load(Relaxed), Relaxed);
+        self.hauled.store(self.loaded.load(Relaxed), Relaxed);
     }
 }
 
@@ -156,6 +198,9 @@ impl Pilot {
         g.floor.store(self.tide.floor(), Relaxed);
         g.trip.store(self.tide.smooth(), Relaxed);
         g.queue.store(self.tide.queue(), Relaxed);
+        g.flying.store(self.tide.inflight(), Relaxed);
+        g.cargo.store(self.tide.cargo(), Relaxed);
+        g.room.notify_one();
         g.loss.store((self.tide.loss() * 100_000.0) as u64, Relaxed);
         g.phase.store(
             match self.tide.phase() {
@@ -173,6 +218,9 @@ impl Controller for Pilot {
         let now = self.time(now);
         self.tide.on_sent(now, number, u32::from(bytes));
         self.gauge.left(u64::from(bytes).saturating_sub(OVERHEAD));
+        if self.gauge.owner.load(Relaxed) == self.id {
+            self.gauge.flying.store(self.tide.inflight(), Relaxed);
+        }
         let past = now.saturating_sub(self.recent_at) as f64 / 500_000.0;
         self.recent = self.recent * (-past).exp() + f64::from(bytes);
         self.recent_at = now;
@@ -191,6 +239,7 @@ impl Controller for Pilot {
     }
     fn on_end_acks(&mut self, now: Instant, _in_flight: u64, idle: bool, _largest: Option<u64>) {
         let now = self.time(now);
+        self.tide.hauling = self.gauge.hauling(now);
         self.tide.on_end(now, idle);
         if idle {
             self.gauge.emptied();

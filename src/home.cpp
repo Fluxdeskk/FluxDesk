@@ -1,4 +1,5 @@
 #include "home.h"
+#include "screenmap.h"
 #include "language.h"
 #include "awake.h"
 #include "code.h"
@@ -334,7 +335,9 @@ Home::Home() {
     settingsTimer=new QTimer(this);settingsTimer->setSingleShot(true);settingsTimer->setInterval(1000);
     connect(settingsTimer,&QTimer::timeout,this,[this]{Unattended::apply(streamSettings());});
     setObjectName("root");setWindowTitle(qApp->applicationName());setMinimumSize(770,558);
-    auto space=QGuiApplication::primaryScreen()->availableGeometry().size();
+    // There may be no monitor at all, for example with the lid closed.
+    const auto *monitor=QGuiApplication::primaryScreen();
+    auto space=monitor?monitor->availableGeometry().size():QSize(1280,800);
     resize(QSize(1120,720).boundedTo(space-QSize(36,66)).expandedTo(minimumSize()));
     auto *base=horizontal(this,0);base->setSizeConstraint(QLayout::SetNoConstraint);
     side=sidebar();base->addWidget(side);
@@ -378,25 +381,31 @@ Home::Home() {
     connect(qApp,&QGuiApplication::primaryScreenChanged,this,changed);
     connect(qApp,&QGuiApplication::screenRemoved,this,[this,changed](QScreen *s){
         // Detaching a temporary monitor also delivers screenRemoved.
-        // End the share only if an originally approved display changed.
+        // End the share only if an originally approved display changed. The
+        // first screen of a computer without a monitor also takes the place of
+        // one that Qt made up. What is still being chosen may be out of date.
         auto verify=[this]{
-            if ((link || sharing) && hosting && (!sharing || !displaysPresent(originalDisplays,displays()))) {
+            const auto &shown=sharing?originalDisplays:pendingDisplays;
+            if ((link || sharing) && hosting && (shown.isEmpty() || !displaysPresent(shown,displays()))) {
                 qCWarning(lcSession)<<(sharing?"A shared display is gone or changed after a monitor was removed. Sharing ends.":
                                        "A monitor was removed before sharing started. The pending share ends.");
-                end();
+                // A device with saved access and control comes back by itself,
+                // to the displays there are then or to a virtual one.
+                if (sharing && link && reconnecting && pendingDevice.control && pendingDevice.key.size()==32)
+                    QMetaObject::invokeMethod(link,&Link::leave);
+                else end();
             }
         };
 #if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
         // The system reports half-finished layouts while a virtual screen comes
         // or goes. Capture checks its own output, so look again once settled.
-        if (sharing && changingVirtualScreen()) afterScreensSettle(this,verify);
+        if ((sharing || !pendingDisplays.isEmpty()) && changingVirtualScreen()) afterScreensSettle(this,verify);
         else
 #endif
         verify();
         // Its windows move to the monitors with the most room, one at a time.
         for (auto *client:sessions) for (auto *w:client->windows())
-            if (w->screen()==s && !w->isHidden() && !w->isMinimized())
-                w->moveToMonitor(Viewer::freeMonitors({w},s).value(0,QApplication::primaryScreen()));
+            w->leaveMonitor(s);
         changed();
     });
     presence=new Presence(this);
@@ -411,6 +420,7 @@ Home::Home() {
     // A resolution a session changed comes back if the app ended without that.
     if (!ModeRecord::entries().isEmpty()) if (auto modes=flux::resolutions()) ModeRecord::restore(*modes,displays());
     listenForSaved();
+    watchSessions();
     if (served && !Unattended::status().current)
         showNotice(tr("Access before sign-in uses another version of %1. Update it under Settings, Access.").arg(product));
     // AI agents, if the person here turned them on. See mcp.h.
@@ -430,6 +440,7 @@ Home::Home() {
     }
 }
 Home::~Home() {
+    ui::silenceDialogs(this);
     // Agents first, so that nothing they asked for runs while the rest goes.
     delete std::exchange(agents,nullptr);
     search.reset();desk.reset();
@@ -518,6 +529,7 @@ bool Home::eventFilter(QObject *obj,QEvent *event) {
         if (obj==field) setFlag(inputBox,"active",event->type()==QEvent::FocusIn);
         if (obj==mbps) setFlag(streamLimit,"active",event->type()==QEvent::FocusIn);
     }
+    if (obj==qApp && event->type()==QEvent::Quit) beforeQuit();
     return QWidget::eventFilter(obj,event);
 }
 void Home::setError(QString message) {
@@ -773,7 +785,7 @@ void Home::refreshNetworks(bool reset) {
 void Home::showPage(int id) {
     if(busy() || id<0 || id>2 || (id==1 && !sessions.isEmpty())) return;
     if (id==1 && (team->role()=="viewer" || team->role()=="guest")) return;
-    showNotice({});tabs[id]->setChecked(true);pages->setCurrentIndex(id);
+    showWaiting();tabs[id]->setChecked(true);pages->setCurrentIndex(id);
     if (id==1) refresh();
     if (id==0) {
         setError({});
@@ -789,7 +801,7 @@ void Home::openLibrary(int index,QString filter) {
     showNotice({});
     libraryNav[index]->setChecked(true);
     libraryTitle->setText(Library::title(section));
-    if (library) {library->hide();library->deleteLater();}
+    if (library) ui::discard(library);
     library=new Library(section);
     libraryLayout->addWidget(library,1);
     connect(library,&Library::verifiedHost,this,[this](QString text){
@@ -1140,7 +1152,7 @@ void Home::startTransport(Link *transport) {
 // Everything else waits while one connection is made.
 void Home::enterSession() {
     if (pages->currentIndex()!=3) previous=pages->currentIndex()==4?0:pages->currentIndex();
-    disconnecting=false;sharing=false;hosting=false;showNotice({});
+    disconnecting=false;sharing=false;hosting=false;pendingDisplays.clear();showNotice({});
     sessionLabel->setText(online?tr("Private session"):tr("Same network"));sessionCode({});
     routeName=online?tr("Automatic"):tr("Local network");verificationCode.clear();
     for (auto *tab:tabs) tab->setEnabled(false);
@@ -1438,7 +1450,7 @@ void Home::showScreens(const QString &label,bool enabled) {
     auto *menu=new QMenu(screenButton);
     menu->setObjectName("hostScreens");
     menu->addAction(ui::glyph(Icon::Plus,Tone::Accent),label,this,[this]{
-        if (link && !disconnecting) QMetaObject::invokeMethod(link,&Link::requestVirtualScreen);
+        if (link && !disconnecting) QMetaObject::invokeMethod(link,[l=link]{l->requestVirtualScreen();});
     })->setEnabled(enabled);
     menu->addSeparator();
     auto ids=extraScreens;
@@ -1518,8 +1530,14 @@ void Home::running(const Config &cfg,ViewingSession *client) {
     QScreen *target=chosenScreen;
     if (!target && !sessions.isEmpty() && cfg.screens.size()==1) target=Viewer::freeMonitors().value(0);
     sessions.append(client);link=nullptr;
+    // One that comes back by itself leaves the keyboard where someone types.
+    const QPointer<QWidget> typing=comeback && comeback->quiet?QApplication::activeWindow():nullptr;
     client->start(cfg,++sessionCounter,target);
+    // Also when somebody opens it by hand before it answered.
+    if (!comeback) for (int i=0;i<waiting.size();++i) if (waiting[i].device.key==client->computer) {comeback=waiting.takeAt(i);break;}
     if (comeback) restoreWindows(client);
+    if (typing && typing!=this && typing->isVisible()) {typing->raise();typing->activateWindow();}
+    keepSessions();
     updateTabs();showPage(0);
     hide();
 }
@@ -1539,6 +1557,14 @@ void Home::populateSessions(QMenu *menu,ViewingSession *current,Viewer *origin) 
         item->setEnabled(!client->ending());
         if (client==current) item->setIcon(ui::glyph(Icon::Check,Tone::Accent));
         connect(client,&QObject::destroyed,item,[item]{item->setEnabled(false);});
+    }
+    if (ScreenMap::here().screens().size()>1) {
+        menu->addSeparator();
+        auto *action=menu->addAction(ui::glyph(Icon::MonitorPair),tr("Arrange all screens…"),this,[this,w=QPointer<Viewer>(origin)]{
+            ScreenMap::open(w?static_cast<QWidget *>(w.data()):this);
+        });
+        action->setObjectName("arrangeScreens");
+        action->setToolTip(tr("Say where the screens of all computers are beside each other. The pointer goes from one to the next that way."));
     }
     if (sessions.size()>1) {
         menu->addSeparator();
@@ -1586,10 +1612,12 @@ void Home::end() {
 void Home::cleanup(ViewingSession *client,const QString &message) {
     auto text=message;
     const bool wasHosting=hosting && !client;
+    const bool closes=std::exchange(closing,false); // The window waits for this to close.
     if (client && sessions.removeOne(client)) {
         setMirroring(false);
         const bool returning=expectReturn(*client) || expectResume(*client);
         auto *transport=client->transport;delete client;transport->deleteLater();
+        keepSessions();
         if (returning) return showReturn();
         updateTabs();
         // Another connection or approval may be using the launcher already.
@@ -1608,7 +1636,15 @@ void Home::cleanup(ViewingSession *client,const QString &message) {
         tools.reset();toolsButton->hide();sendFileButton->hide();screenButton->hide();
         restoreDisplays->hide();
         if (old) old->deleteLater();
+        if (wasHosting) releaseScreen();
+        const bool quietly=!sharing && waitOn(message);
         if (comeback && !sharing) return showReturn();
+        if (quietly) {
+            sharing=false;clearInvitation();updateTabs();resetPermissions();showPage(previous);
+            refreshDevices();listenForSaved();
+            if (closes) QTimer::singleShot(0,this,&QWidget::close);
+            return;
+        }
         if (!disconnecting && participants && participants->handedOff()) {
             sessionLabel->setText(tr("Sharing · Handed off"));
             status(tr("Sharing your screen"),tr("Manage permissions in Viewers. Disconnecting the lead viewer ends sharing for everyone."));
@@ -1625,10 +1661,11 @@ void Home::cleanup(ViewingSession *client,const QString &message) {
     }
     refreshDevices();listenForSaved();
     const bool expired=wasHosting && text==tr("The connection request or approval expired.");
-    showNotice(expired?tr("Nobody connected in time, so the code no longer works."):text);
+    if (text.isEmpty()) showWaiting();
+    else showNotice(expired?tr("Nobody connected in time, so the code no longer works."):text);
     // The same as before, also when it was less than what is offered by default.
     if (expired) offerRemedy(tr("Show a new code"),[this,full=shareRequest.control]{quickLevel->setCurrent(full?0:1);quickShare();});
-    else if (!wasHosting && lastAttempt) offerRemedy(tr("Try again"),lastAttempt);
+    else if (!wasHosting && lastAttempt && !text.isEmpty()) offerRemedy(tr("Try again"),lastAttempt);
     if (text.isEmpty() && served && !allSaved) {
         showNotice(tr("Windows has to approve the new computer for access before sign-in."),true);
         offerRemedy(tr("Open settings"),[this]{showSetting(startup);});
@@ -1678,8 +1715,24 @@ void Home::startInBackground() {
     qCInfo(lcApp)<<"Opened at sign-in, minimized: no allowed device can connect without the window.";
     showMinimized();
 }
+namespace {
+// Quitting closes this window as well. A second request to quit in the middle of
+// that makes a Mac end the process on the spot, with a session open, its keys
+// held down and its screens left behind. So it always comes from the event loop.
+void quitSoon() {QMetaObject::invokeMethod(qApp,&QCoreApplication::quit,Qt::QueuedConnection);}
+}
 void Home::closeEvent(QCloseEvent *e) {
     if (search) end(); // Nobody is here to see what it finds.
+    if (comeback && comeback->quiet && link && !going) {
+        // An attempt that nobody asked for just now goes back to waiting first.
+        // It must not keep the app from the background, or end it.
+        e->ignore();
+        if (!std::exchange(closing,true)) {
+            --comeback->refusals;
+            QMetaObject::invokeMethod(link,[l=link]{l->stop();});
+        }
+        return;
+    }
     stopWaiting();
     clearInvitation();
     if (availableInBackground()) {
@@ -1691,11 +1744,11 @@ void Home::closeEvent(QCloseEvent *e) {
         // SSH connections go on. The app ends with the last of them.
         e->ignore();hide();
         for (auto *w:SshWindow::windows()) connect(w,&QObject::destroyed,this,[this]{
-            if (isHidden() && SshWindow::windows().isEmpty() && sessions.isEmpty() && !busy() && !availableInBackground()) qApp->quit();
+            if (isHidden() && SshWindow::windows().isEmpty() && sessions.isEmpty() && !busy() && !availableInBackground()) quitSoon();
         });
         return;
     }
-    if (sessions.isEmpty()) qApp->quit();
+    if (sessions.isEmpty()) quitSoon();
     else if (link) end();
 }
 Launch Launch::parse(const QStringList &arguments) {

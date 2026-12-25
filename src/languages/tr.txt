@@ -261,6 +261,7 @@ Geçersiz arşiv yanıtı.
 %1, %2 içinde arşivlendi. Çalışma alanı yüklemeyi doğruladı.
 %1 arşivlenmedi: %2
 Diğer bilgisayarın ekranları
+Tüm bilgisayarların ekranları
 %1%2 seçili. Ok tuşları onu diğerlerinin bir yanına taşır.
 , ana ekran,
 Ekranları düzenle
@@ -342,6 +343,12 @@ Alınıyor: %1…
 Bu ekrana filigran eklenemiyor.
 Bu ekran kodlanamıyor.
 Tarayıcı karesi hazırlanamıyor.
+Tek seferde en fazla 1 TiB ve 1.000.000 dosya seçin.
+Bu bilgisayardan okunabilir dosya veya klasörler seçin.
+Dosyalar gerektiği gibi ulaşmadı.
+Dosya yazılamadı.
+Alınan dosyaların klasörüne kaydedilemiyor.
+%1 kaydedilemedi.
 Kayboldu
 Kameranız kapalı
 Karşı tarafın görüntüsü bekleniyor
@@ -409,6 +416,8 @@ Geçersiz görüntü.
 Görüntü alındı. Panonuza koymak için Görüntüyü kopyala'yı seçin.
 Seçim hazırlanıyor...
 %1 gönderilemedi. %2
+1 bağlantı veya okunamayan dosya kopyalanmayacak.
+%1 bağlantı veya okunamayan dosya kopyalanmayacak.
 Dosya bekliyor. Açık iletişim kutusunu kapatıp bu oturumda Dosyayı kaydet'i seçin.
 Gelen dosyayı kaydet (%1)
 Diğer seçenekler
@@ -418,6 +427,10 @@ Kısmi bir dosya seçin
 FluxDesk kısmi dosyası (*.fluxpart)
 Sürdürme noktası: %1
 Baskı önizleme
+Zaten orada
+%1 zaten orada.
+Değiştir
+%1 öğe için bir klasör seçin (%2)
 Dosya veya klasörleri buraya ya da bir oturum penceresine bırakın. Paylaşılan dosyaları oturumlar arasında sürüklemek için Gözat'ı kullanın.
 Dosyaları oraya kaydetmek için uzak masaüstüne veya açık bir klasöre bırakın. Diğer dosyalar %1 içine kaydedilir.
 İndirilenler > FluxDesk
@@ -444,8 +457,10 @@ Sürdür
 Dosya isteğinin süresi doldu. Yeniden denemek için paylaşılan dosyayı tekrar sürükleyin.
 Hedef kullanılamıyor. Geçici kopya silindi.
 %1 alıcıya sunuluyor.
+Diğer oturum sona erdi, bu yüzden oraya hiçbir şey gönderilmedi.
 Dosya değişti. Listeyi yeniden paylaşın.
 %1 istendi. Kaynak: %2.
+%1 diğer bilgisayar için hazırlanamadı.
 Diğer bilgisayarda %1 konumuna kaydediliyor.
 Paylaşılan dosyayı ilet
 %1 (%2) %3 kaynağından alınıp %4 hedefine gönderilsin mi?
@@ -545,6 +560,12 @@ Yönetici erişimi başlatılamadı. FluxScreen.exe dosyasını FluxDesk ile ayn
 %1 yönetici erişimini sonlandırdı.
 Yardımcısı durduğu için yönetici erişimi sona erdi.
 Yönetici erişimi sona erdi.
+%1 bu oturumda dosya kabul etmiyor.
+%1 öğe
+Bu bilgisayarın masaüstüne kopyalamak için bırakın
+%1 bilgisayarına kopyala
+%1 dosya kabul etmiyor
+Bu bilgisayara kopyala
 FluxDesk · Paylaşılan dosyalara göz at
 En fazla 96 dosya seçin. Yalnızca adları ve boyutları paylaşılır. Bir dosyayı göndermek veya istemek için satırını bir oturumun üzerine sürükleyin. Paylaşımı durdurmak için listeyi geri çekin.
 Sizin paylaştıklarınız
@@ -838,6 +859,8 @@ Birisi bu ekranı izliyor
  bu bilgisayarı kullanıyor
  bu ekranı izliyor
 Mikrofonları kapat
+Tüm ekranları düzenle…
+Tüm bilgisayarların ekranlarının yan yana nasıl durduğunu belirtin. İşaretçi birinden diğerine böyle geçer.
 Tüm oturumları buraya döşe
 Oturumları monitörlere dağıt
 Klavye ve fareyi %1 oturuma yansıt
@@ -967,6 +990,9 @@ Görüntüleyenin geri gelmesi bekleniyor
 Bağlantı koptu. Aynı aygıt zamanında dönerse ziyaret onaylandığı gibi sürer. Onu başka kimse kullanamaz.
 1 ekran
 %1 ekran
+Yanıt verir vermez yeniden açılır: %1
+Açılmasın
+%1 artık bu bilgisayara izin vermiyor. Yeni bir kod isteyin.
 Bağlantı yeniden kuruldu.
 Desteklenmeyen ekran seçimi. Daha az veya daha küçük ekran seçin.
 TLS kimliği oluşturulamadı. OpenSSL desteğini denetleyin.
@@ -1323,18 +1349,17 @@ Bu bilgisayarın SSH sunucusuna %1 üzerinden ulaşabilirler. Sunucu yine de bur
 FluxDesk'ten çık
 Bağlantı koptu. Ana bilgisayar zamanında yanıt verirse ziyaret kendiliğinden sürer. Bitirmek için Denemeyi durdur'u seçin.
 Ana bilgisayar zamanında yanıt vermedi. Yeni bir kod isteyin.
-%1 artık bu bilgisayara izin vermiyor. Yeni bir kod isteyin.
 Bu ziyarete bir kereliğine izin verildi. Erişimi kaydedilemedi. Ayarlar, Erişim bölümüne bakın.
 Daha önce seçtiğiniz gibi, bu bilgisayar hâlâ sormadan bağlanabilir.
 Bu değiştirilemedi. Bağlantı kabul etmeyi durdurmak için FluxDesk'i kapatın.
 Bir dahaki sefere yeniden sorması gerekir. Bu ziyaret siz durdurana kadar sürer.
 Kayıtlı erişim kullanılamıyor. Bilgisayarlarınızı yeniden eşleştirin.
 Kayıtlı erişim kullanılamıyor. %1
-Ekranlar değişti. Bu aygıt için yeni bir kod gösterin.
 Bağlanılıyor: %1
 Bu aygıtın kayıtlı erişimi var.
    ·   Dosya paylaşımı
    ·   Gizlilik modu
+Ekranlar değişti. Bu aygıt için yeni bir kod gösterin.
 Belge
 FluxDesk oturumu
 Yazıcı için boş yerel bağlantı noktası yoktu.
@@ -1399,6 +1424,13 @@ Masaüstü mevcut ekran düzeniyle genişletilemiyor.
 Ana bilgisayar sanal ekranı onaylamadı.
 Başka bir ekran istemeden önce birkaç saniye bekleyin.
 Ana bilgisayar sanal ekran oluşturamadı. Ana bilgisayardaki mesajı denetleyin.
+Tüm ekranları düzenle
+Bunlar burada açık olan her bilgisayarın ekranlarıdır. Bir ekranı istediğiniz yere, bütün bir bilgisayarı da adından sürükleyin.
+Tam ekranda işaretçi kenarda sonraki ekrana geçer
+Monitörlerim gibi
+Ekranları, pencerelerinin monitörlerinizdeki yerine göre dizer.
+Yan yana
+%1 kendi ekran düzenini korur. İşaretçi yine de bu düzeni izler.
 Oturuma yaz…
 Yalnızca denetim karakteri içermeyen, en fazla 1.024 karakterlik tek bir satır yazılabilir.
 Gizli bilgiyi, denetime ve metin girişine izin veren bir oturumda imlecin bulunduğu yere yazar. Pano kullanılmaz.
@@ -1431,6 +1463,8 @@ Oturum açtığımda aç
 %1 arka planda bekler; böylece bilgisayarlarınız yeniden başlatmadan sonra bağlanabilir.
 Sisteminizin kendi başlangıç ayarları %1 uygulamasını kapatmış. Önce orada açın.
 Bu değiştirilemedi. Sisteminizin başlangıç ayarlarını denetleyin.
+Son oturumları yeniden aç
+Açık kalan oturumlar, %1 başlatıldığında pencereleri ve sanal ekranlarıyla birlikte geri gelir.
 Pencerelerin açılacağı ekran
 Diğer bilgisayarların görüneceği ekran.
 Davet bağlantılarını hangi uygulamanın açacağı değiştirilemedi.
@@ -1581,7 +1615,6 @@ Burada "%1" ile eşleşen dosya yok.
 Bu klasör boş.\nYüklemek için dosyaları buraya bırakın.
 Burada yalnızca gizli dosyalar var.
 1 öğe
-%1 öğe
  · %1 öğe gösterilmiyor
 Önce indirilecekleri seçin.
 İndirme konumu
@@ -1752,11 +1785,8 @@ Bu bilgisayarda hatırla
 Saklandığı yer: %1.
 Kilidi aç
 Bu anahtar olmadan
-Zaten orada
-%1 zaten orada.
 Değiştirilsin mi, yoksa ikisi de saklansın mı?
 İkisini de sakla
-Değiştir
 Atla
 Kalanlar için de aynısını yap
 Anahtarla oturum aç
@@ -1973,12 +2003,13 @@ Doğrudan
 Dokunuş işaretçiyi hareket ettirir. Doğrudan dokunmaya geç
 Dokunuş dokunduğunuz yerde etki eder. Dokunmatik yüzeye geç
 Aktarım zaman aşımına uğradı.
-Adı taşınabilir, okunabilir, normal ve en fazla 1 GiB boyutunda bir dosya seçin.
+Bu dosya, diğer bilgisayardaki FluxDesk sürümü için fazla büyük. 1 GiB'den büyük dosyalar göndermek için FluxDesk'i orada güncelleyin.
+Adı taşınabilir, okunabilir ve normal bir dosya seçin.
 Özel geçici klasör oluşturulamıyor.
+%1 için yeterli boş alan yok (%2).
 Hedef olarak normal bir dosya seçin.
 Hedef açılamıyor.
 Alınan dosyalar için klasör oluşturulamıyor.
-Alınan dosyaların klasörüne kaydedilemiyor.
 Sürdürülebilir bir aktarım için yeni bir hedef seçin.
 Burada kısmi dosya oluşturulamıyor.
 Bu teklif için tamamlanmamış bir FluxDesk kısmi dosyası seçin.
@@ -1986,18 +2017,25 @@ Kısmi dosya hazırlanamadı.
 Bağlantı sona erdi.
 Önizleme boyut sınırının dışında.
 Aktarım iptal edildi.
+Duraklatıldı
+Alınıyor
+Gönderiliyor
+%1 ve %2 öğe daha
 Dosya okunamadı.
 Karşı taraf aktarımı reddetti veya iptal etti.
 Geçersiz sürdürme konumu.
 Kısmi dosya teklifle eşleşmiyor.
 Geçersiz aktarım onayı.
 Geçersiz sıkıştırılmış dosya bloğu.
-Dosya yazılamadı.
+Aktarım bütünlüğü veya protokol denetimi başarısız oldu.
 Alındı ve doğrulandı.
 Dosya kaydedildi ve doğrulandı.
+Kaydedildi
+%2 konumunda %1 öğe
+Diğer bilgisayarda 1 dosya okunamadı.
+Diğer bilgisayarda %1 dosya okunamadı.
 Yeni hedefe kaydedilemedi.
 Dosya kaydedilemedi.
-Aktarım bütünlüğü veya protokol denetimi başarısız oldu.
 Önceki bir güncelleme yarıda kaldı ve dosyaları geri konamadı: %1
 %1 hazırlanamadı.
 İndirilen dosya sürümün sağlama toplamıyla eşleşmiyor.
@@ -2203,6 +2241,8 @@ Bu oturumdaki tüm ekranların bağlantısını kes
 FluxDesk  /  Oturum %1  /  %2  ·  %3 × %4  ·  %5
   ·  %1 oturuma giriş
   ·  Mikrofon açık
+Yeni sanal ekranlar monitörünüze uyar
+Aksi halde 1920 × 1080 piksel olurlar; bu, yavaş bir bilgisayar için daha az iştir.
 Bu sanal ekranı kaldır
 Bir sanal ekranı kaldır
 Ekranları düzenle…
@@ -2391,7 +2431,6 @@ Zaman
 Bitiş
 Son bildirim
 Durum bildirimi
-Kaydedildi
 Randevu
 Tüm sütunlarda ara
 Etkinliği dışa aktar

@@ -1,4 +1,8 @@
 #include "viewingsession.h"
+#include "saveddevices.h"
+#ifndef FLUX_MOBILE
+#include "screenmap.h"
+#endif
 #include "language.h"
 #include "collaboration.h"
 #include "log.h"
@@ -33,6 +37,7 @@ ViewingSession::ViewingSession(Link *link,QString path,QObject *parent)
         hostColors.remove(id);
         if (id>=0 && id<maxDisplays) pictures[size_t(id)]={};
     });
+    connect(tools.get(),&Collaboration::recorded,this,[this](int id){if (auto v=views.value(id)) v->attend(5);});
     connect(tools.get(),&Collaboration::notice,this,[this](const QString &message){
         auto v=active?active:views.value(0);
         if (v) QToolTip::showText(v->mapToGlobal(QPoint(32,44)),message,v,{},4500);
@@ -50,9 +55,18 @@ ViewingSession::ViewingSession(Link *link,QString path,QObject *parent)
         microphones.send=sending;microphones.listen=listening;
         for (auto &v:views) if (v) v->setMicrophones(microphones,revoked);
     });
+    connect(link,&Link::virtualScreenRefused,this,[this](bool person){
+        if (!std::exchange(owing,false)) return;
+        // Windows refuses while its displays still change. Nobody who said no
+        // is asked again.
+        refusals=person?4:refusals+1;
+        if (refusals<4) QTimer::singleShot(7000*refusals,this,&ViewingSession::askOwed);
+    });
     connect(link,&Link::virtualScreenAction,this,[this](const QString &label,bool enabled){
         for (auto &v:views) if (v) v->setVirtualAction(label,enabled);
         auto origin=active?active:views.value(0);
+        offered=enabled;
+        if (!refusals) askOwed();
         if (origin && !enabled) QToolTip::showText(origin->mapToGlobal(QPoint(32,44)),label,origin,{},4000);
     });
     connect(link,&Link::abilitiesChanged,this,[this](quint32 allowed){
@@ -205,13 +219,44 @@ void ViewingSession::settleGamepads() {
     gamepads->setActive(use && std::any_of(shown.begin(),shown.end(),[](Viewer *v){return v->isActiveWindow();}));
 }
 ViewingSession::~ViewingSession() {
-    for (auto &v:views) if (v) {v->removeEventFilter(this);v->disconnect(this);v->close();}
+    // The windows go a moment later, and may still get the end of a drag.
+    for (auto &v:views) if (v) {v->removeEventFilter(this);v->disconnect(this);v->setCarry({});v->close();}
 }
 // A screen added during the session opens on the monitor that was chosen for
 // it, or on the one with the fewest windows. Open windows keep their place and
 // full screen. On a monitor of its own it is shown like the window it was asked
 // from, full screen too.
+QList<WindowPlace> ViewingSession::places() const {
+    QList<WindowPlace> all;
+    for (const auto &v:views) if (v) {
+        auto p=v->home();
+        const auto &shown=config.screens[v->displayIndex()];
+        p.extra=shown.virtualScreen;p.pixels=shown.pixels;
+        all.append(p);
+    }
+    // Those that are still to come, so that none is lost by a restart meanwhile.
+    for (auto p:owed) {p.extra=true;all.append(p);}
+    return all;
+}
+void ViewingSession::addScreens(const QList<WindowPlace> &screens) {
+    owed=screens;owing=false;refusals=0;
+    askOwed();
+}
+void ViewingSession::askOwed() {
+    if (owed.isEmpty() || owing || refusals>3 || !offered || stopping) return;
+    owing=true;
+    QMetaObject::invokeMethod(transport,[l=transport,wish=owed.first().pixels]{l->requestVirtualScreen(wish);});
+}
 void ViewingSession::placeNew(Viewer *w) {
+    // Also one that is added by hand after the computer there had refused. If a
+    // monitor was picked for that one, it goes there.
+    if (!owed.isEmpty()) {
+        const bool picked=!owing && screenTarget && micros()-targetAt<180000000;
+        owing=false;refusals=0;
+        const auto place=owed.takeFirst();
+        QTimer::singleShot(0,this,&ViewingSession::askOwed);
+        if (!picked) return w->restore(place);
+    }
 #ifdef FLUX_MOBILE
     // One display fills a phone, so the new one takes the place of the last.
     screenTarget=nullptr;screenOrigin=nullptr;
@@ -240,6 +285,9 @@ void ViewingSession::start(const Config &cfg,int id,QScreen *destination) {
     if (windows.size()>1) Viewer::arrange(windows,windows.first(),destination?Viewer::Tile:Viewer::Spread,0,destination);
     else if (destination) windows.first()->moveToMonitor(destination);
     else windows.first()->show();
+#ifndef FLUX_MOBILE
+    ScreenMap::here().add(this);
+#endif
     focus();
 }
 Viewer *ViewingSession::addView(int i) {
@@ -250,10 +298,14 @@ Viewer *ViewingSession::addView(int i) {
     w->setHostColors(hostColors.value(i));w->setColorMatching(matchColors);
     views[i]=w;
     if (pointer.known) w->setPointer(pointer.system,pointer.image,pointer.hot);
+    connect(w,&Viewer::pointerRefused,this,[this,w]{for (auto &v:views) if (v && v!=w) v->refusePointerHold();});
     connect(w,&Viewer::virtualScreenRequested,this,[this,w](QScreen *target){
         if (stopping) return;
         screenTarget=target;screenOrigin=w;targetAt=micros();
-        QMetaObject::invokeMethod(transport,&Link::requestVirtualScreen);
+        // Made to measure for the monitor that will show it.
+        const auto *shown=target?target:Viewer::freeMonitors().value(0,w->screen());
+        const auto wish=shown && QSettings().value("fittingScreens",true).toBool()?fittingScreen(shown->size()*shown->devicePixelRatio(),shown->devicePixelRatio()):QSize();
+        QMetaObject::invokeMethod(transport,[l=transport,wish]{l->requestVirtualScreen(wish);});
     });
     connect(w,&Viewer::modeRequested,this,[this,i](DisplayMode mode){
         if (!stopping) QMetaObject::invokeMethod(transport,[l=transport,i,mode]{l->requestDisplayMode(i,mode);});
@@ -286,7 +338,8 @@ Viewer *ViewingSession::addView(int i) {
                 auto *ink=menu->addMenu(tr("Mark this display"));
                 QStringList labels{tr("Off"),tr("Laser pointer"),tr("Fading pen")};
                 for (int i=0;i<labels.size();++i) {
-                    auto *a=ink->addAction(labels[i],w,[this,w,i]{if (tools->canMark()) w->setInk(i);});
+                    // The menu may still be open when the session has ended.
+                    auto *a=ink->addAction(labels[i],this,[this,w=QPointer(w),i]{if (w && tools->canMark()) w->setInk(i);});
                     a->setCheckable(true);a->setChecked(w->inkMode()==i);
                 }
             }
@@ -365,6 +418,7 @@ QList<Viewer *> ViewingSession::windows() const {
     return result;
 }
 void ViewingSession::setMirrored(int peers) {
+    mirrored=peers;
     if (canControl()) deliver(0,{Action::Release});
     for (auto &v:views) if (v) v->setMirrored(canControl()?peers:0);
 }
@@ -482,6 +536,10 @@ QString ViewingSession::fileAction() const {
 void ViewingSession::sendFile() {
     if (!stopping) tools->sendFile();
 }
+QString ViewingSession::name() const {
+    if (!computer.isEmpty()) for (const auto &d:Saved::devices(false)) if (d.key==computer) return d.name;
+    return tr("Session %1").arg(number);
+}
 QString ViewingSession::label() const {
     const int count=int(windows().size());
     return tr("Session %1").arg(number)+"    ·    "+route+"    ·    "
@@ -497,6 +555,9 @@ void ViewingSession::focus() {
         if (!target || target->isHidden()) target=v;
         if (v->isMinimized()) v->setWindowState(v->windowState() & ~Qt::WindowMinimized);
         v->raise();
+#ifndef FLUX_MOBILE
+        ScreenMap::here().raised(v);
+#endif
     }
 #ifdef FLUX_MOBILE
     // The one in front went away, and the others were hidden behind it.

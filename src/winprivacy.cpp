@@ -4,6 +4,7 @@
 #include <QStringList>
 #include <QUuid>
 #include <atomic>
+#include <system_error>
 #include <thread>
 
 namespace flux {
@@ -82,7 +83,8 @@ private:
 };
 }
 std::unique_ptr<Cover> coverDisplays(const QString &who,std::function<void(Cover::Event)> tell) {
-    return std::make_unique<WindowsCover>(who,std::move(tell));
+    try {return std::make_unique<WindowsCover>(who,std::move(tell));}
+    catch (const std::system_error &) {return {};} // Windows has no more threads.
 }
 bool coverSupported() {
     // Earlier versions would show the cover to the viewer too.

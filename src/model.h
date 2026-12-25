@@ -12,6 +12,7 @@
 #include <utility>
 #include <algorithm>
 #include "weave.h"
+#include "pointerhold.h"
 
 namespace flux {
 using Clock = std::chrono::steady_clock;
@@ -58,6 +59,7 @@ enum Ability : quint32 {
     HostPointer=131072, // A Mac sends its pointer apart from the pictures, as others always do, and the viewer draws it.
     SecureShell=262144, // The host tells a saved device the way to its SSH server. See shelldoor.h.
     FinerWeave=1048576, // Weave 2 with film.h and letters.h, which takes far less on slow connections.
+    ScreenWishes=2097152, // The viewer says which size a new virtual screen should have.
 };
 struct Display {
     QString id, name;
@@ -200,6 +202,11 @@ struct Input {
 };
 // Left, right, middle, back and forward.
 constexpr int mouseButtons = 5;
+// The pixel of a display that a position means. A viewer that shows it one to
+// one reaches every pixel this way, and hits the one it points at.
+inline QPoint spotOn(const QRect &area,quint16 x,quint16 y) {
+    return area.topLeft()+QPoint(qRound((area.width()-1)*x/65535.),qRound((area.height()-1)*y/65535.));
+}
 // Keep the codec's allocation alive across queued Qt signals. Views are
 // borrowed only for synchronous decoding or copying into the transport.
 class FrameBytes {
@@ -269,7 +276,7 @@ void keepPen();          // Call often while a pen may rest in place.
 bool textSupported();    // Whether inject() can type any character. Windows and macOS always can.
 #endif
 QPoint cursorPosition();
-bool pointerHidden();    // A program took the pointer away. False if unknown.
+PointerState pointerState(); // Shown if unknown.
 // What the pointer looks like. `system` is a Qt::CursorShape, or -1 when the
 // picture has to be sent. A key of zero means this platform cannot tell.
 struct PointerShape {

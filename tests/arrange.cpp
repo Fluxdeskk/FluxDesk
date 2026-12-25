@@ -3,6 +3,11 @@
 // menus and dialogs. The desktop is made up, so no display ever moves here.
 #include "arrangedialog.h"
 #include "viewingsession.h"
+#include "screenmap.h"
+#include "workload.h"
+#include "shrink.h"
+#include "viewer.h"
+#include <QCursor>
 #include <QAction>
 #include <QApplication>
 #include <QElapsedTimer>
@@ -482,6 +487,234 @@ void drags() {
     qInfo()<<"Drags between displays passed";
 }
 }
+// Going from one display to the next over their edges, on one board for the
+// displays of several computers.
+void crossing() {
+    using namespace Arrange;
+    // Two of one computer with one of another between them, and one above.
+    const QVector<QRect> all{{0,0,1920,1080},{4480,100,1920,1080},{1920,0,2560,1440},{300,-800,1280,800}};
+    auto door=beyond(all,0,{1,0},.5);
+    check(door.to==2 && qAbs(door.along-540/1440.)<.001,"to the right");
+    door=beyond(all,2,{1,0},.5);
+    check(door.to==1 && qAbs(door.along-620/1080.)<.001,"on to the next computer");
+    door=beyond(all,1,{-1,0},0);
+    check(door.to==2 && qAbs(door.along-100/1440.)<.001,"back to the left");
+    check(beyond(all,2,{1,0},.99).to==1,"below the edge of the next one it still goes there");
+    check(beyond(all,0,{-1,0},.5).to==-1 && beyond(all,0,{0,1},.5).to==-1,"there is nothing on that side");
+    door=beyond(all,0,{0,-1},.5);
+    check(door.to==3 && qAbs(door.along-660/1280.)<.001,"upward");
+    check(beyond(all,3,{0,1},.5).to==0,"and down again");
+    check(beyond(all,0,{1,0},.5,{2}).to==1,"over one that cannot be entered");
+    check(beyond(all,0,{1,1},.5).to==-1 && beyond(all,9,{1,0},.5).to==-1 && beyond({},0,{1,0},.5).to==-1,"nonsense");
+    // There and back ends where it began, for any two that touch.
+    std::mt19937 random(8);
+    const auto number=[&](int below){return int(random()%unsigned(below));};
+    for (int n=0;n<4000;++n) {
+        const QRect a(0,0,800+number(3000),600+number(2000)),b(a.width(),number(a.height()*2)-a.height(),800+number(3000),600+number(2000));
+        const double part=number(1000)/999.;
+        const auto to=beyond({a,b},0,{1,0},part);
+        const bool level=b.y()<a.height() && b.y()+b.height()>0;
+        check(level==(to.to==1),"it went where nothing is");
+        if (!level) continue;
+        const double y=part*a.height();
+        if (y<=b.y() || y>=b.y()+b.height()) continue;
+        const auto back=beyond({a,b},1,{-1,0},to.along);
+        check(back.to==0 && qAbs(back.along-part)<.002,"the way back is another");
+    }
+    // A computer moves as a whole until it touches the others.
+    for (int n=0;n<3000;++n) {
+        QVector<QRect> some{{number(9000)-4500,number(7000)-3500,1920,1080}};
+        some.append(QRect(some[0].x()+1920,some[0].y()+number(900),1280,800));
+        QVector<QRect> others{{0,0,2560,1440},{2560,200,1920,1080}};
+        const auto by=dock(some,others);
+        QVector<QRect> together=others;
+        for (const auto &r:some) together.append(r.translated(by));
+        check(fits(together),"a computer does not fit beside the others");
+        check(dock({some[0].translated(by),some[1].translated(by)},others).isNull(),"it moves on although it fits");
+    }
+    // What a computer hears about its own displays hangs together.
+    const auto own=joined({all[0],all[1]},0);
+    check(fits(own) && own[0].topLeft().isNull() && own[1].x()==1920,"a gap reached the computer");
+    check(joined({{100,50,800,600},{900,50,800,600}},1)==QVector<QRect>({{-800,0,800,600},{0,0,800,600}}),"the main display is not at 0,0");
+}
+// Two computers with two displays each in windows here. One says where its
+// displays are, the other never does, like one with Linux.
+void computers() {
+    QHash<Viewer *,int> fps;    // Windows report until the very end.
+    Link first,second;
+    ViewingSession mac(&first,"Local",nullptr),linux_(&second,"Local",nullptr);
+    mac.computer=QByteArray(32,'a');linux_.computer=QByteArray(32,'b');
+    const auto config=[](QSize a,QSize b){
+        Config cfg;cfg.control=cfg.liveControls=true;cfg.fps=60;
+        cfg.screens={{"1","one",{QPoint(0,0),a},a},{"2","two",{QPoint(a.width(),0),b},b}};
+        return cfg;
+    };
+    mac.start(config({1920,1080},{1920,1080}),1);
+    linux_.start(config({1600,900},{1280,800}),2);
+    auto &map=ScreenMap::here();
+    emit first.displayLayout(1,{{0,{0,0,1920,1080}},{1,{1920,0,1920,1080}}});
+    QCoreApplication::processEvents();
+    const auto areas=[&]{QVector<QRect> all;for (const auto &s:map.screens()) all.append(s.area);return all;};
+    check(map.sessions().size()==2 && map.screens().size()==4 && Arrange::fits(areas()),"the board does not have every screen once");
+    check(mac.arrangeable() && !linux_.arrangeable(),"which computer can be arranged");
+    // From the first display of one computer over the other computer to its second.
+    QVector<QRect> between{{0,0,1920,1080},{4800,0,1920,1080},{1920,0,1600,900},{3520,0,1280,800}};
+    check(map.arrange(between)==0,"a gap was sent to the computer, whose displays are where they should be");
+    check(areas()==between,"the board forgot what was chosen");
+    auto turned=between;turned[1]=QRect(0,1080,1920,1080);
+    check(map.arrange(turned)==1,"the computer did not hear of its new arrangement");
+    emit first.displayLayout(2,{{0,{0,0,1920,1080}},{1,{0,1080,1920,1080}}});
+    QCoreApplication::processEvents();
+    check(areas()==turned,"the answer of the computer changed the board");
+    emit first.displayLayout(3,{{0,{0,0,1920,1080}},{1,{1920,0,1920,1080}}});
+    QCoreApplication::processEvents();
+    check(areas()!=turned && Arrange::fits(areas()),"someone else arranged the displays there, and the board did not follow");
+    map.arrange(between);
+
+    const auto all=mac.windows()+linux_.windows();
+    check(all.size()==4,"windows");
+    for (auto *w:all) QObject::connect(w,&Viewer::frameRate,w,[&fps,w](int rate){fps[w]=rate;});
+    for (auto *w:{all[3],all[2],all[1],all[0]}) {w->showFullScreen();w->raise();w->activateWindow();QCoreApplication::processEvents();map.raised(w);}
+    check(all[0]->isActiveWindow() && !all[0]->covered() && all[1]->covered() && all[2]->covered() && all[3]->covered(),"which windows can be seen");
+    check(fps.value(all[1],-1)==0 && fps.value(all[3],-1)==0,"a display that nobody sees still takes its share");
+    const auto screen=all[0]->screen()->geometry();
+    const auto move=[&](Viewer *w,QPoint to,Qt::MouseButtons buttons=Qt::NoButton){
+        auto *canvas=w->findChild<QWidget *>("desktop");
+        const QPointF at=canvas->mapFromGlobal(QPointF(to));
+        QMouseEvent e(QEvent::MouseMove,at,QPointF(to),Qt::NoButton,buttons,Qt::NoModifier);
+        QApplication::sendEvent(canvas,&e);
+    };
+    const auto front=[&]{for (int i=0;i<4;++i) if (all[i]->isActiveWindow()) return i;return -1;};
+    const auto rest=[](int ms){until(ms,[]{return false;});};
+    const int middle=screen.center().y();
+    // Slowly to the edge, and a moment there.
+    rest(300);
+    for (int x=screen.right()-12;x<=screen.right();x+=2) {move(all[0],{x,middle});rest(12);}
+    check(front()==0,"the pointer went on although it only came to the edge");
+    check(until(700,[&]{return front()==2;}),"resting at the edge did not go on to the next computer");
+    check(!all[2]->covered() && all[0]->covered() && fps.value(all[2])==60 && fps.value(all[0])==0,"the wrong display is being sent");
+    check(until(500,[&]{return QCursor::pos().x()<screen.x()+20 && qAbs(QCursor::pos().y()-middle)<120;}),"the pointer did not come in on the other side");
+    // Who comes to the edge to press something there stays.
+    rest(300);
+    for (int x=screen.right()-12;x<=screen.right();x+=2) {move(all[2],{x,middle});rest(12);}
+    {
+        auto *canvas=all[2]->findChild<QWidget *>("desktop");
+        const QPointF at=canvas->mapFromGlobal(QPointF(screen.right(),middle));
+        QMouseEvent down(QEvent::MouseButtonPress,at,QPointF(screen.right(),middle),Qt::LeftButton,Qt::LeftButton,Qt::NoModifier);
+        QApplication::sendEvent(canvas,&down);
+        rest(500);
+        check(front()==2,"the display changed under a press at the edge");
+        QMouseEvent up(QEvent::MouseButtonRelease,at,QPointF(screen.right(),middle),Qt::LeftButton,Qt::NoButton,Qt::NoModifier);
+        QApplication::sendEvent(canvas,&up);
+    }
+    // Something else needs the pictures of a display that is out of sight.
+    check(all[0]->covered() && all[0]->attend(1) && fps.value(all[0])==60 && !all[0]->attend(1),"nobody gets pictures of a covered display");
+    check(until(2500,[&]{return fps.value(all[0])==0;}),"it never rests again");
+    // Thrown over the edge it does not stop there.
+    rest(300);
+    move(all[2],{screen.right()-300,middle});rest(8);move(all[2],{screen.right(),middle});
+    check(until(150,[&]{return front()==3;}),"a fast pointer stopped at the edge");
+    rest(300);
+    // Back, with a button held, nothing happens: that is a drag.
+    move(all[3],{screen.x()+300,middle},Qt::LeftButton);rest(8);move(all[3],{screen.x(),middle},Qt::LeftButton);rest(400);
+    check(front()==3,"a drag switched the display");
+    move(all[3],{screen.x()+300,middle});rest(8);move(all[3],{screen.x(),middle});
+    check(until(150,[&]{return front()==2;}),"the way back");
+    rest(300);
+    // Upward there is nothing.
+    move(all[2],{screen.center().x(),screen.y()+300});rest(8);move(all[2],{screen.center().x(),screen.y()});rest(400);
+    check(front()==2,"it left where no screen is");
+    map.setCrossing(false);
+    move(all[2],{screen.right()-300,middle});rest(8);move(all[2],{screen.right(),middle});rest(400);
+    check(front()==2,"it goes on although that is switched off");
+    map.setCrossing(true);
+
+    // The dialog. A whole computer moves by its name.
+    ScreenMap::open(all[2]);
+    auto *dialog=until(1000,[]{return true;})?qobject_cast<ScreenBoard *>(QApplication::activeModalWidget()):nullptr;
+    for (auto *w:QApplication::topLevelWidgets()) if (auto *d=qobject_cast<ScreenBoard *>(w)) dialog=d;
+    check(dialog,"no dialog");
+    auto *board=dialog->findChild<ArrangeBoard *>();
+    auto *save=dialog->findChild<QPushButton *>("primary");
+    check(board && save && !save->isEnabled() && board->areas()==between,"the dialog shows something else");
+    const auto drag=[&](QPoint from,QPoint to){
+        for (const auto &[type,at,held]:{std::tuple(QEvent::MouseButtonPress,from,true),std::tuple(QEvent::MouseMove,to,true),std::tuple(QEvent::MouseButtonRelease,to,false)}) {
+            QMouseEvent e(type,QPointF(at),board->mapToGlobal(QPointF(at)),type==QEvent::MouseMove?Qt::NoButton:Qt::LeftButton,held?Qt::LeftButton:Qt::NoButton,Qt::NoModifier);
+            QApplication::sendEvent(board,&e);
+        }
+    };
+    const auto name=board->nameRect(1);
+    check(name.isValid(),"a computer has no name on the board");
+    drag(name.center(),name.center()+QPoint(0,board->height()/3));
+    const auto after=board->areas();
+    check(after[3].topLeft()-after[2].topLeft()==between[3].topLeft()-between[2].topLeft() && after[2]!=between[2],"the computer did not move as a whole");
+    check(!after[2].intersects(after[0]) && !after[2].intersects(after[1]) && save->isEnabled(),"it was put down on another");
+    save->click();
+    check(until(2000,[&]{return areas()==after;}),"the board was not kept");
+    // Known computers come back to their places.
+    check(!QSettings().value("screenBoard/"+QString::fromLatin1(linux_.computer.toHex().left(32))).toStringList().isEmpty(),"nothing was remembered");
+}
+// A slow computer with several displays: the ones that nobody uses give way.
+void slowComputer() {
+    ViewLoad load;
+    check(!load.look(.9,0) && !load.level(),"one busy second counts already");
+    check(load.look(.9,0) && load.level()==1 && ViewLoad::ceiling(1,false)==30 && !ViewLoad::ceiling(1,true),"it did not give way");
+    for (int i=0;i<2;++i) load.look(.2,150);
+    check(load.level()==2,"a late interface does not count");
+    for (int i=0;i<20;++i) load.look(.99,300);
+    check(load.level()==3 && ViewLoad::ceiling(3,false)>0 && ViewLoad::ceiling(3,true)>=30,"the level has no end");
+    // Neither busy nor idle, it stays as it is.
+    for (int i=0;i<100;++i) check(!load.look(.55,10),"it wavers");
+    int changes=0;
+    for (int i=0;i<30;++i) changes+=load.look(.1,2);
+    check(changes==3 && !load.level(),"it did not come back");
+    // Too much again as soon as it is faster: it tries less and less often.
+    ViewLoad edge;
+    int tries=0;
+    for (int i=0;i<900;++i) tries+=edge.look(edge.level()?.3:.8,0);
+    check(tries<60,"it goes back and forth all the time");
+}
+// How displays share the processors of a host.
+void sharedWork() {
+    // Whoever asks for less than there is never waits.
+    for (int cost=50;cost<60000;cost+=37) for (const double wanted:{30.,60.,29.97,120.}) {
+        Workload one(1e9);Workload::Turn film;one.join(&film);
+        check(!one.done(&film,cost,wanted,true,1000000),"a film waits although nothing else has to be done");
+        one.leave(&film);
+    }
+    // Two processors: the display in use goes first, and the other one still moves.
+    Workload two(1000000);
+    Workload::Turn used,beside;
+    two.join(&used);two.join(&beside);
+    qint64 a=0,b=0;
+    for (int i=0;i<20;++i) {a=two.done(&used,20000,60,true,1000000+i*20000);b=two.done(&beside,40000,30,false,1000000+i*20000);}
+    check(a>=24000 && a<=26000 && b>=190000 && b<=210000,"the time is divided in another way");
+    // Letters take next to nothing, and then the other one has nearly all of it.
+    for (int i=0;i<40;++i) {a=two.done(&used,200,60,true,2000000+i*20000);b=two.done(&beside,40000,30,false,2000000+i*20000);}
+    check(!a && b>=38000 && b<=44000,"a display that needs little takes more");
+    two.leave(&used);two.leave(&beside);
+}
+// Only what changed is scaled down, and it looks the same as all of it.
+void smallWindow() {
+    std::mt19937 random(3);
+    QImage large(1920,1080,QImage::Format_RGB32);
+    for (int y=0;y<1080;++y) for (int x=0;x<1920;++x) large.setPixel(x,y,(x/7+y/9)%3?0xfff0f0f0:0xff202020);
+    for (int n=0;n<60;++n) {
+        const QSize size(130+int(random()%820),80+int(random()%450));
+        QImage whole(size,QImage::Format_RGB32),parts(size,QImage::Format_RGB32);
+        shrink(large,parts,parts.rect());
+        const QRect change(int(random()%1900),int(random()%1060),1+int(random()%300),1+int(random()%200));
+        for (int y=change.y();y<qMin(1080,change.y()+change.height());++y) for (int x=change.x();x<qMin(1920,change.x()+change.width());++x) large.setPixel(x,y,0xff000000u|random()%0xffffff);
+        shrink(large,parts,touched(large.size(),size,change));
+        shrink(large,whole,whole.rect());
+        check(whole==parts,"a change was left out of the small picture");
+    }
+    QImage one(1920,1080,QImage::Format_RGB32),small(700,400,QImage::Format_RGB32);
+    one.fill(0xff123456);shrink(one,small,small.rect());
+    check(small.pixel(0,0)==0xff123456 && small.pixel(699,399)==0xff123456 && small.pixel(350,200)==0xff123456,"a plain color changed");
+    one.fill(0xffffffff);small=QImage(121,68,QImage::Format_RGB32);shrink(one,small,small.rect());
+    check(small.pixel(60,30)==0xffffffff,"white does not stay white");
+}
 int main(int argc,char **argv) {
     QApplication app(argc,argv);
     if (app.platformName()!="offscreen") return 2;
@@ -494,7 +727,7 @@ int main(int argc,char **argv) {
     QSslSocket::setActiveBackend("openssl");
     const bool quic=app.arguments().contains("--quic");
     try {
-        if (!quic) {geometry();memory();wire();earlier();returning();drags();}
+        if (!quic) {geometry();crossing();slowComputer();sharedWork();smallWindow();computers();memory();wire();earlier();returning();drags();}
         follow(quic);dialogs(quic);
     } catch (const std::exception &e) {qCritical()<<e.what();return 1;}
     return 0;

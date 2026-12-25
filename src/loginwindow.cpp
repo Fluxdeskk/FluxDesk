@@ -216,7 +216,12 @@ Outcome elevated(const QStringList &arguments,const QString &prompt) {
     args<<QCoreApplication::applicationFilePath()<<prompt<<arguments;
     QProcess p;
     p.start("/usr/bin/osascript",args);
-    if (!p.waitForFinished(600000)) {
+    bool over=false;
+    for (int i=0;i<3000 && !over && !QCoreApplication::closingDown();++i) {
+        over=p.waitForFinished(200);
+        if (!over && (p.state()==QProcess::NotRunning || p.error()!=QProcess::Timedout)) break;
+    }
+    if (!over) {
         qCWarning(lcAccess).noquote()<<"The administrator step"<<arguments.value(0)<<"did not finish:"<<p.errorString();
         p.kill();return Outcome::Failed;
     }

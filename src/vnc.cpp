@@ -1753,11 +1753,11 @@ VncWindow::VncWindow(const QString &hostName,quint16 port,QWidget *parent) : QWi
     });
     link->open(host,port);
 }
-VncWindow::~VncWindow()=default;
+VncWindow::~VncWindow() {ui::silenceDialogs(this);}
 VncWindow *VncWindow::open(const QString &host,quint16 port,QWidget *) {
     // The session asks before signing in without encryption, once it knows what the computer offers.
     auto *window=new VncWindow(host,port);
-    window->setAttribute(Qt::WA_DeleteOnClose);
+    // It deletes itself, but not under a question that is open, see closeEvent().
     window->show();window->raise();window->activateWindow();
     return window;
 }
@@ -1796,6 +1796,7 @@ void VncWindow::layoutView() {
     display->showPointer();
 }
 void VncWindow::credentials(bool user) {
+    const QPointer<QObject> here(this);
     QString name,password;
     bool ok=false;
     // Anonymous TLS hides the sign-in from eavesdroppers, not from someone in the middle.
@@ -1817,6 +1818,7 @@ void VncWindow::credentials(bool user) {
     } else {
         password=QInputDialog::getText(this,tr("VNC password"),tr("VNC password for %1. Nothing is saved.%2").arg(host,exposed),QLineEdit::Password,{},&ok);
     }
+    if (!here) return; // The window went while the question was open.
     if (!ok) return link->close(tr("Sign-in cancelled."));
     status->setText(tr("Signing in…"));
     link->authenticate(name,password);
@@ -1830,8 +1832,9 @@ void VncWindow::confirmUnencrypted() {
     box.setTextFormat(Qt::PlainText);
     auto *go=box.addButton(tr("Connect inside my VPN"),QMessageBox::AcceptRole);
     box.setDefaultButton(QMessageBox::Cancel);
+    const QPointer<QObject> here(this);
     box.exec();
-    link->allowUnencrypted(box.clickedButton()==go);
+    if (here) link->allowUnencrypted(box.clickedButton()==go);
 }
 void VncWindow::confirmIdentity(const QByteArray &fingerprint,const QString &details) {
     // The details come from the server, so they stay plain text.
@@ -1843,7 +1846,9 @@ void VncWindow::confirmIdentity(const QByteArray &fingerprint,const QString &det
     box.setTextInteractionFlags(Qt::TextSelectableByMouse);
     auto *go=box.addButton(tr("Trust and connect"),QMessageBox::AcceptRole);
     box.setDefaultButton(QMessageBox::Cancel);
+    const QPointer<QObject> here(this);
     box.exec();
+    if (!here) return;
     const bool yes=box.clickedButton()==go;
     if (yes) remember("identity",QString::fromLatin1(fingerprint.toHex()));
     link->trust(yes);
@@ -1883,5 +1888,6 @@ void VncWindow::hideEvent(QHideEvent *event) {
 void VncWindow::closeEvent(QCloseEvent *event) {
     link->close();
     QWidget::closeEvent(event);
+    if (event->isAccepted()) ui::discard(this);
 }
 }

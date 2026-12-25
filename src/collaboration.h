@@ -22,6 +22,7 @@ class QVBoxLayout;
 namespace flux {
 class BoardCanvas;
 class CameraPane;
+class DragCatcher;
 class InkOverlay;
 class FileList;
 class PrintPanel;
@@ -44,6 +45,24 @@ public:
     // Draws the host's pointer where its pictures leave it out.
     std::function<void(int id,QImage &image)> addPointer;
     void attachDropTarget(QWidget *target);
+    // The session that files dropped on this window go to, if any.
+    static Collaboration *of(const QWidget *window);
+    bool takesFiles() const {return flags&Files;}
+    // Viewer: files that are being dragged on the other computer, see
+    // filedrag.h. dragFound() answers askDrag().
+    bool canFetch() const {return !hosting && controlled && (peerSkills&DragsOut) && (flags&Files);}
+    void askDrag();
+    void letDrag();
+    // They go to this folder here or to the one at this point of the desktop,
+    // or through here to another computer.
+    void takeDrag(const QString &folder);
+    void takeDrag(QPoint at);
+    void takeDrag(Collaboration *to,quint8 place);
+    // A drop on the remote screen. The viewer numbers it and sends its
+    // position at once. The host looks up the folder there, then each file of
+    // that drop refers to the number. Zero means no particular place.
+    quint8 placeAt(QWidget *target,QPoint point);
+    void say(const QString &message) {tell(message);}
     // Incoming files go here without a prompt unless the user asks for one.
     void setSaveFolder(const QString &folder) {saveFolder=folder;}
     void setFolderLookup(std::function<QString(QPoint)> lookup) {folderLookup=std::move(lookup);}
@@ -62,8 +81,13 @@ signals:
     void pasteReady();
     void fileActionChanged(QString action);
     void available(bool on);
+    void recorded(int display); // Another picture of it went into a clip.
     void notice(QString message);
     void outgoing(QByteArray data);
+    // How many files are being dragged there, and the name of the first.
+    void dragFound(int count,const QString &name);
+    // A button that comes up there now puts them nowhere on that computer.
+    void dragReady();
 private:
     void hideEvent(QHideEvent *event) override;
     void updateFileAction();
@@ -74,20 +98,24 @@ private:
     void buildChat();
     void buildImages(QVBoxLayout *layout);
     void buildFiles();
-    bool offerPath(const QString &path,quint8 place=0);
+    bool offerPath(const QString &path,quint8 place=0) {return offerNext({{path},place,{},{}});}
     bool eventFilter(QObject *,QEvent *) override;
     bool canOffer() const;
     bool handleDrop(QDropEvent *event,bool commit,QWidget *target);
     bool sendPaths(const QStringList &paths,quint8 place=0);
     void sendNext();
-    struct Outgoing {QString path;quint8 place;};
+    // What was chosen in one go, or a file on its way to another session.
+    // `kept` is where files are that came from one, until all have gone.
+    struct Outgoing {QStringList paths;quint8 place=0;ForwardCopy copy,kept;};
+    bool offerNext(Outgoing next);
+    void chooseFolder();
+    void replaceFile(const QString &path,bool keep,const QString &partial);
+    void passOn(const ForwardCopy &copy,quint8 place);
     QList<Outgoing> queue;
+    Outgoing sending;
+    int peerSkills=0;       // See FileSkill.
     QString saveFolder;
     std::function<QString(QPoint)> folderLookup;
-    // A drop on the remote screen. The viewer numbers it and sends its
-    // position at once. The host looks up the folder there, then each file of
-    // that drop refers to the number. Zero means no particular place.
-    quint8 placeAt(QWidget *target,QPoint point);
     void placeMessage(const QByteArray &body);
     void saveOffered();
     QString placeLabel(const QString &folder) const;
@@ -96,6 +124,16 @@ private:
     QHash<quint8,QFuture<QString>> places;
     QHash<quint8,QString> placeNames;
     QElapsedTimer lastNotice;
+    // Files dragged out of the other computer. Only as many as it named may
+    // use the place they were dropped on.
+    void dragMessage(const QByteArray &body);
+    quint8 newFetch();
+    void requestDrag(quint8 number);
+    std::unique_ptr<DragCatcher> catcher;
+    struct Fetch {int left=0;QPointer<Collaboration> to;quint8 place=0;bool passes=false;};
+    QHash<quint8,Fetch> fetches;
+    quint8 dragNumber=0,lastFetch=0,passingPlace=0;
+    int dragCount=0;
     bool confirmForward();
     QPointer<Collaboration> destination;
     FileList::Selection requested;

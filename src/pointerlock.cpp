@@ -1,4 +1,5 @@
 #include "pointerlock.h"
+#include "pointershape.h"
 #include <QCoreApplication>
 #include <QCursor>
 #include <QGuiApplication>
@@ -39,7 +40,7 @@ void PointerLock::release(QPoint at) {
     if (raw) QCoreApplication::instance()->removeNativeEventFilter(this);
     else area->removeEventFilter(this);
     raw=false;
-    if (at.x()>=0) QCursor::setPos(area->mapToGlobal(at));
+    if (at.x()>=0) movePointerHere(area->mapToGlobal(at));
 }
 void PointerLock::follow() {
     if (!on) return;
@@ -54,7 +55,7 @@ void PointerLock::follow() {
         return;
     }
 #endif
-    QCursor::setPos(middle());
+    movePointerHere(middle());
 }
 // Elsewhere, put the pointer back after every motion and measure how far it got.
 bool PointerLock::eventFilter(QObject *,QEvent *event) {
@@ -62,7 +63,7 @@ bool PointerLock::eventFilter(QObject *,QEvent *event) {
     const auto distance=static_cast<QMouseEvent *>(event)->globalPosition().toPoint()-middle();
     if (!distance.isNull()) {
         emit moved(distance*area->devicePixelRatioF());
-        if (on) QCursor::setPos(middle());
+        if (on) movePointerHere(middle());
     }
     return true;
 }

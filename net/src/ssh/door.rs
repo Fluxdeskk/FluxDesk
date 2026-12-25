@@ -194,7 +194,7 @@ impl Visit {
                 let (from, to) = (endpoint.clone(), conn.clone());
                 let seek = tokio::spawn(async move {
                     if !from.bound_sockets().is_empty() {
-                        match routes::seek_direct(&from, &to).await {}
+                        match routes::seek_direct(&from, &to, routes::open_router).await {}
                     }
                 });
                 Ok((Stream(join(recv, send)), Passage { conn, seek, endpoint }))
@@ -374,6 +374,7 @@ pub unsafe extern "C" fn fx_door_open(
             if let Err(why) = tend(pairing, options, ours, stopped).await {
                 note(NOTE, format_args!("{why}"));
             }
+            routes::closed().await;
         });
         runtime.shutdown_timeout(Duration::from_millis(200));
     });

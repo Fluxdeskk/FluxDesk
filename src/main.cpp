@@ -7,6 +7,7 @@
 #include "virtualmic.h"
 #include "mcp.h"
 #include "sshhosts.h"
+#include "revive.h"
 #include "startup.h"
 #include "update.h"
 #ifdef Q_OS_WIN
@@ -60,6 +61,7 @@ private:
 };
 }
 int main(int argc,char **argv) {
+    const int crashes=flux::Revive::arrived(argc,argv);
 #ifdef Q_OS_LINUX
     XInitThreads();
 #endif
@@ -247,6 +249,13 @@ int main(int argc,char **argv) {
     if (!request.empty() || request.rejected) window.open(request);
     if (!app.arguments().contains("--ui-check") && !offscreen) window.startStatistics();
     if (!app.arguments().contains("--ui-check")) window.startUpdates();
+    if (!app.arguments().contains("--ui-check") && !offscreen) {
+        if (flux::Log::stumbled()) qCWarning(flux::lcApp)<<"The sessions of the last run stay closed, as it ended within a minute.";
+        else window.reopenSessions();
+        // The sandbox of Flatpak ends with this process, and all in it.
+        if (!QFile::exists("/.flatpak-info")) flux::Revive::enable(flux::Startup::program(),crashes);
+        if (crashes) qCInfo(flux::lcApp)<<"Started again by itself after a crash, number"<<crashes<<"in a row.";
+    }
     if (app.arguments().contains("--ui-check")) {
         QTimer shots;shots.setInterval(180);
         QObject::connect(&shots,&QTimer::timeout,&window,[&window,i=0]() mutable {

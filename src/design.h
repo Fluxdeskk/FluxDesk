@@ -53,6 +53,14 @@ enum class Depth { Control, Key, Card, Overlay };
 void lift(QWidget *widget,Depth depth);
 // Room a card needs around it so that nothing cuts off its shadow.
 constexpr int shadowRoom=24;
+// First thing in the destructor of a window with questions of its own. A dialog
+// of the system that is still open reports when it goes, and that would reach a
+// window without most of its parts.
+void silenceDialogs(QWidget *window);
+// Deletes a part of a window. A question that somebody still has to answer
+// waits in a loop of its own, inside the code that asked it, and that may
+// belong to this part. Then it is only hidden, and goes after the answer.
+void discard(QWidget *part);
 // Tells people who use a screen reader what changed.
 void announce(QWidget *where,const QString &text);
 #ifdef FLUX_MOBILE

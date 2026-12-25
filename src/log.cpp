@@ -1,4 +1,6 @@
 #include "log.h"
+#include "revive.h"
+#include <csignal>
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QDir>
@@ -10,6 +12,7 @@
 #include <QScreen>
 #include <QStandardPaths>
 #include <QSysInfo>
+#include <QTimer>
 #include <QThread>
 #include <QTimeZone>
 #include <atomic>
@@ -28,7 +31,6 @@ extern "C" {
 #include <windows.h>
 #else
 #include <cerrno>
-#include <csignal>
 #include <ctime>
 #include <fcntl.h>
 #include <pthread.h>
@@ -326,14 +328,22 @@ LONG WINAPI crashed(EXCEPTION_POINTERS *info) {
         for (const char *c=path;*c;++c) if (*c=='\\' || *c=='/') name=c+1;
     }
     crashLine("The process crashed",", exception 0x",info->ExceptionRecord->ExceptionCode,name,name?address-quintptr(module):0);
+    Revive::now();
     return earlierFilter ? earlierFilter(info) : EXCEPTION_CONTINUE_SEARCH;
 }
+// Windows ends a program with a broken heap without asking the filter above.
+LONG CALLBACK broken(EXCEPTION_POINTERS *info) {
+    if (info->ExceptionRecord->ExceptionCode==0xC0000374) {crashLine("The process crashed",", its memory was damaged, exception 0x",0xC0000374);Revive::now();}
+    return EXCEPTION_CONTINUE_SEARCH;
+}
+void aborted(int) {crashLine("The process aborted (SIGABRT)");Revive::now();}
 #else
 void crashed(int number) {
     const char *name=number==SIGSEGV?"The process crashed with SIGSEGV":number==SIGBUS?"The process crashed with SIGBUS":
                      number==SIGILL?"The process crashed with SIGILL":number==SIGFPE?"The process crashed with SIGFPE":
                      "The process aborted (SIGABRT)";
     crashLine(name);
+    Revive::now();
     // SA_RESETHAND made the default action current again. It ends the process
     // as it would have, so that the system still writes its crash report.
     ::raise(number);
@@ -347,7 +357,8 @@ std::terminate_handler earlierTerminate=nullptr;
         catch (const std::exception &error) {what="after an exception nobody caught: "+QString::fromUtf8(error.what());}
         catch (...) {what="after an exception nobody caught";}
     }
-    qCCritical(lcApp).noquote()<<"Terminating"<<what;
+    // Not through the log as usual, which this thread may be in the middle of.
+    crashLine(("Terminating "+what).toUtf8().constData());
     if (earlierTerminate) earlierTerminate();
     std::abort();
 }
@@ -456,11 +467,21 @@ void start(Role role) {
     s.previous=qInstallMessageHandler(&handle);
 #ifdef Q_OS_WIN
     earlierFilter=SetUnhandledExceptionFilter(&crashed);
+    AddVectoredExceptionHandler(0,&broken);
+    signal(SIGABRT,&aborted);
+    _set_abort_behavior(0,_WRITE_ABORT_MSG|_CALL_REPORTFAULT); // No window that waits for someone.
+    ULONG spare=65536;
+    SetThreadStackGuarantee(&spare); // For the line in the log when the stack is full.
 #else
+    // The handler needs a stack of its own when that of the main thread is full.
+    alignas(16) static char spare[65536];
+    stack_t own{};
+    own.ss_sp=spare;own.ss_size=sizeof spare;
+    sigaltstack(&own,nullptr);
     struct sigaction action{};
     action.sa_handler=&crashed;
     sigemptyset(&action.sa_mask);
-    action.sa_flags=SA_RESETHAND;
+    action.sa_flags=SA_RESETHAND|SA_ONSTACK;
     for (const int number:{SIGSEGV,SIGBUS,SIGILL,SIGFPE,SIGABRT}) sigaction(number,&action,nullptr);
 #endif
     earlierTerminate=std::set_terminate(&terminated);
@@ -519,14 +540,18 @@ void environment() {
         qCInfo(lcNet).noquote()<<"Network now uses"<<QString::fromLatin1(medium(value))+".";
     });
 }
+namespace {bool hasty=false;}
+bool stumbled() {return hasty;}
 void claim() {
     auto &s=sink();
     if (s.folder.isEmpty() || !s.marker.isEmpty()) return;
     s.marker=s.folder+"/"+s.base+".running";
     QFile earlier(s.marker);
     if (earlier.open(QIODevice::ReadOnly)) {
-        const auto what=QString::fromUtf8(earlier.read(256)).trimmed();
+        auto what=QString::fromUtf8(earlier.read(256)).trimmed();
         earlier.close();
+        hasty=!what.endsWith("settled");
+        what=what.section('\n',0,0);
         qCWarning(lcApp).noquote()<<"The previous run ("+what+") did not exit normally. It may have crashed, or the system "
                                     "ended it, for example at sign-out. Its last lines are earlier in this log.";
     }
@@ -534,8 +559,13 @@ void claim() {
     if (mark.open(QIODevice::WriteOnly|QIODevice::Truncate))
         mark.write(QString("process %1, started %2").arg(QCoreApplication::applicationPid())
                    .arg(QDateTime::fromMSecsSinceEpoch(s.started).toString(Qt::ISODate)).toUtf8());
+    QTimer::singleShot(60000,qApp,[path=s.marker]{
+        QFile mark(path);
+        if (mark.open(QIODevice::WriteOnly|QIODevice::Append)) mark.write("\nsettled");
+    });
 }
 int finish(int code) {
+    Revive::stop();
     auto &s=sink();
     if (!s.started) return code;
     qCInfo(lcApp).noquote()<<QString("Exiting with code %1 after %2.").arg(code).arg(duration(QDateTime::currentMSecsSinceEpoch()-s.started));

@@ -115,6 +115,10 @@ pub struct Tide {
     smooth: f64,
     /// How long packets wait beyond what all recent ones waited.
     jitter: f64,
+    /// The same without files on the way, whose own bursts look like jitter.
+    calm: f64,
+    /// Files are on their way.
+    pub hauling: bool,
     /// Number and round trip of the newest packet in this acknowledgement.
     latest: (u64, u64),
     trips: VecDeque<(u64, u64)>,
@@ -154,6 +158,8 @@ impl Tide {
             floor_since: now,
             smooth: 0.0,
             jitter: 0.0,
+            calm: 0.0,
+            hauling: false,
             latest: (0, 0),
             trips: VecDeque::new(),
             marks: VecDeque::new(),
@@ -219,6 +225,26 @@ impl Tide {
             Phase::Sharing { window, .. } => window,
         };
         bytes.max(3.0 * MTU) as u64
+    }
+    pub fn inflight(&self) -> u64 {
+        self.inflight
+    }
+    /// How much may be on its way when files are what fills the connection.
+    /// Enough to keep the link busy, and no queue that somebody typing would
+    /// then wait in. Until the link is known, where others fill it anyway and
+    /// where every packet takes another time, as on a busy Wi-Fi, files go like
+    /// everything else. There it would only make them slower.
+    pub fn cargo(&self) -> u64 {
+        match self.phase {
+            Phase::Steady => {
+                let floor = self.floor_or(50_000);
+                let spare = (floor / 40.0).max(1_500.0)
+                    + self.calm
+                    + 8.0 * (self.calm - 2_500.0).max(0.0);
+                ((self.rate * (floor + spare) + 1.5 * MTU) as u64).min(self.window())
+            }
+            _ => self.window(),
+        }
     }
     /// Bytes per second. Bursts leave a little faster than the link is
     /// believed to be, which is how a faster one gets noticed.
@@ -417,6 +443,12 @@ impl Tide {
         }
         let above = (self.smooth - self.floor() as f64 - self.queue() as f64).max(0.0);
         self.jitter += (above - self.jitter) / 32.0;
+        // While files go, only a lasting change counts.
+        if !self.hauling {
+            self.calm += (above - self.calm) / 32.0;
+        } else if self.phase == Phase::Steady {
+            self.calm += (above - self.calm) / 4096.0;
+        }
         // Delivery over about one round trip.
         self.marks.push_back((now, self.delivered));
         let span = (self.smooth as u64).clamp(40_000, 400_000);

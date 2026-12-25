@@ -261,6 +261,7 @@ Weryfikowanie %1 w archiwum przestrzeni roboczej
 Zarchiwizowano %1 w %2. Przestrzeń robocza zweryfikowała przesłany plik.
 Nie zarchiwizowano %1: %2
 Ekrany drugiego komputera
+Ekrany wszystkich komputerów
 Wybrany: %1%2. Strzałki przenoszą go na wybraną stronę pozostałych.
 , ekran główny,
 Rozmieść ekrany
@@ -342,6 +343,12 @@ Odrzucono %1.
 Nie można nałożyć znaku wodnego na ten ekran.
 Nie można zakodować tego ekranu.
 Nie można przygotować klatki dla przeglądarki.
+Wybierz jednorazowo najwyżej 1 TiB i 1 mln plików.
+Wybierz czytelne pliki lub foldery na tym komputerze.
+Pliki nie dotarły tak, jak powinny.
+Błąd zapisu pliku.
+Nie można zapisać w folderze na odebrane pliki.
+Nie można zapisać %1.
 Utracono
 Twoja kamera jest wyłączona
 Czekanie na obraz z drugiej strony
@@ -409,6 +416,8 @@ Nieprawidłowy obraz.
 Obraz odebrany. Wybierz Kopiuj obraz, aby umieścić go w schowku.
 Przygotowywanie zaznaczenia...
 Nie można wysłać %1. %2
+Pominięto 1 dowiązanie lub nieczytelny plik.
+Pominięto dowiązania lub nieczytelne pliki: %1.
 Plik czeka. Zamknij otwarte okno dialogowe, a potem wybierz Zapisz plik w tej sesji.
 Zapisz przychodzący plik (%1)
 Więcej opcji
@@ -418,6 +427,10 @@ Wybierz częściowy plik
 Częściowy plik FluxDesk (*.fluxpart)
 Wznów z %1
 Podgląd wydruku
+Już tam jest
+%1 już tam jest.
+Zastąp
+Wybierz folder na elementy: %1 (%2)
 Upuść pliki lub foldery tutaj albo na okno sesji. Użyj opcji Przeglądaj, aby przeciągać udostępnione pliki między sesjami.
 Upuść pliki na zdalny pulpit lub otwarty folder, aby tam je zapisać. Pozostałe pliki są zapisywane w %1.
 Pobrane > FluxDesk
@@ -444,8 +457,10 @@ Wznów
 Prośba o plik wygasła. Przeciągnij udostępniony plik jeszcze raz, aby ponowić.
 Miejsce docelowe niedostępne. Kopia tymczasowa została usunięta.
 Oferowanie %1 odbiorcy.
+Druga sesja się zakończyła, więc nic tam nie wysłano.
 Plik się zmienił. Udostępnij listę ponownie.
 Zażądano %1 od %2.
+Nie można przygotować %1 dla drugiego komputera.
 Zapisywanie w %1 na drugim komputerze.
 Przekaż udostępniony plik
 Odebrać %1 (%2) od %3 i wysłać do %4?
@@ -545,6 +560,12 @@ Nie można uruchomić dostępu administratora. Plik FluxScreen.exe musi być obo
 Dostęp administratora zakończony przez: %1.
 Dostęp administratora zakończył się, ponieważ jego program pomocniczy przestał działać.
 Dostęp administratora się zakończył.
+%1 nie przyjmuje plików w tej sesji.
+Elementy: %1
+Upuść, aby skopiować na pulpit tego komputera
+Kopiuj do: %1
+%1 nie przyjmuje plików
+Kopiuj na ten komputer
 FluxDesk · Przeglądaj udostępnione pliki
 Wybierz do 96 plików. Udostępniane są tylko ich nazwy i rozmiary. Przeciągnij wiersz na sesję, aby wysłać ten plik lub o niego poprosić. Wycofaj listę, aby przestać ją udostępniać.
 Udostępnione przez Ciebie
@@ -838,6 +859,8 @@ Ktoś ogląda ten ekran
  korzysta z tego komputera
  ogląda ten ekran
 Wyłącz mikrofony
+Rozmieść wszystkie ekrany…
+Określ, jak ekrany wszystkich komputerów leżą obok siebie. Tak wskaźnik przechodzi z jednego na drugi.
 Ułóż wszystkie sesje obok siebie tutaj
 Rozmieść wszystkie sesje na monitorach
 Powielaj klawiaturę i mysz w sesjach: %1
@@ -967,6 +990,9 @@ Czekanie na powrót: %1
 Połączenie zostało utracone. Wizyta będzie trwać dalej zgodnie z zatwierdzeniem, jeśli to samo urządzenie wróci na czas. Nikt inny nie może z niej skorzystać.
 1 ekran
 Ekrany: %1
+Otworzy się ponownie, gdy tylko odpowie: %1
+Nie otwieraj
+%1 już nie zezwala temu komputerowi. Poproś o nowy kod.
 Przywrócono połączenie.
 Nieobsługiwany wybór ekranów. Wybierz mniej ekranów lub mniejsze.
 Nie można utworzyć tożsamości TLS. Sprawdź obsługę OpenSSL.
@@ -1323,18 +1349,17 @@ Mogą one łączyć się z serwerem SSH tego komputera przez %1. Nadal wymaga on
 Zakończ FluxDesk
 Połączenie zostało utracone. Wizyta będzie trwać dalej sama, jeśli host odpowie na czas. Wybierz Przestań próbować, aby ją zakończyć.
 Host nie odpowiedział na czas. Poproś o nowy kod.
-%1 już nie zezwala temu komputerowi. Poproś o nowy kod.
 Ta wizyta jest dozwolona jednorazowo. Nie można zapisać dostępu. Zobacz Ustawienia, Dostęp.
 Ten komputer nadal może łączyć się bez pytania, zgodnie z wcześniejszym wyborem.
 Nie można tego zmienić. Zamknij FluxDesk, aby przestać przyjmować połączenia.
 Następnym razem musi zapytać ponownie. Ta wizyta trwa, dopóki jej nie zakończysz.
 Zapisany dostęp jest niedostępny. Sparuj komputery ponownie.
 Zapisany dostęp jest niedostępny. %1
-Ekrany się zmieniły. Pokaż nowy kod dla tego urządzenia.
 Łączenie: %1
 To urządzenie ma zapisany dostęp.
    ·   Udostępnianie plików
    ·   Tryb prywatności
+Ekrany się zmieniły. Pokaż nowy kod dla tego urządzenia.
 Dokument
 Sesja FluxDesk
 Brak wolnego portu lokalnego dla drukarki.
@@ -1399,6 +1424,13 @@ Nie można rozszerzyć pulpitu przy obecnym układzie ekranów.
 Host nie zatwierdził ekranu wirtualnego.
 Poczekaj kilka sekund, zanim poprosisz o kolejny ekran.
 Host nie może utworzyć ekranu wirtualnego. Sprawdź komunikat na hoście.
+Rozmieść wszystkie ekrany
+To są ekrany wszystkich otwartych tu komputerów. Przeciągnij ekran w wybrane miejsce albo cały komputer za jego nazwę.
+Na pełnym ekranie wskaźnik przy krawędzi przechodzi na następny ekran
+Jak moje monitory
+Układa ekrany tak, jak ich okna leżą na Twoich monitorach.
+Obok siebie
+%1 zachowuje własny układ ekranów. Wskaźnik i tak trzyma się tej tablicy.
 Wpisz w sesji…
 Można wpisać tylko pojedynczy wiersz do 1024 znaków bez znaków sterujących.
 Wpisuje sekret w miejscu kursora w sesji, która pozwala na sterowanie i wprowadzanie tekstu. Schowek nie jest używany.
@@ -1431,6 +1463,8 @@ Otwieraj po zalogowaniu
 %1 czeka w tle, aby Twoje komputery mogły łączyć się po ponownym uruchomieniu.
 Ustawienia autostartu Twojego systemu wyłączają %1. Najpierw włącz go tam.
 Nie można tego zmienić. Sprawdź ustawienia autostartu systemu.
+Otwieraj ponownie ostatnie sesje
+Sesje, które były otwarte, wracają po uruchomieniu %1, razem z oknami i ekranami wirtualnymi.
 Otwieraj okna na
 Ekran, na którym pojawiają się inne komputery.
 Nie można zmienić aplikacji otwierającej linki z zaproszeniami.
@@ -1581,7 +1615,6 @@ Liczba elementów, których nie można skopiować: %1.
 Ten folder jest pusty.\nUpuść tu pliki, aby je przesłać.
 Są tu tylko ukryte pliki.
 1 element
-Elementy: %1
  · niepokazane: %1
 Najpierw zaznacz, co pobrać.
 Pobierz do
@@ -1752,11 +1785,8 @@ Zapamiętaj na tym komputerze
 Przechowywane w %1.
 Odblokuj
 Bez tego klucza
-Już tam jest
-%1 już tam jest.
 Zastąpić czy zachować oba?
 Zachowaj oba
-Zastąp
 Pomiń
 Tak samo dla pozostałych
 Logowanie kluczem
@@ -1973,12 +2003,13 @@ Bezpośrednio
 Dotyk przesuwa wskaźnik. Przełącz na dotyk bezpośredni
 Dotyk działa tam, gdzie dotykasz. Przełącz na gładzik
 Przekroczono czas przesyłania.
-Wybierz czytelny, zwykły plik do 1 GiB o przenośnej nazwie.
+Ten plik jest za duży dla wersji FluxDesk na drugim komputerze. Zaktualizuj tam FluxDesk, aby wysyłać pliki większe niż 1 GiB.
+Wybierz czytelny, zwykły plik o przenośnej nazwie.
 Nie można utworzyć prywatnego folderu tymczasowego.
+Za mało wolnego miejsca na %1 (%2).
 Jako miejsce docelowe wybierz zwykły plik.
 Nie można otworzyć miejsca docelowego.
 Nie można utworzyć folderu na odebrane pliki.
-Nie można zapisać w folderze na odebrane pliki.
 Wybierz nowe miejsce docelowe dla przesyłania z możliwością wznowienia.
 Nie można tu utworzyć częściowego pliku.
 Wybierz niekompletny częściowy plik FluxDesk dla tej oferty.
@@ -1986,18 +2017,25 @@ Nie można przygotować częściowego pliku.
 Połączenie zakończone.
 Poza limitem rozmiaru podglądu.
 Przesyłanie anulowane.
+Wstrzymano
+Odbieranie
+Wysyłanie
+%1 i jeszcze %2
 Błąd odczytu pliku.
 Druga strona odrzuciła lub anulowała przesyłanie.
 Nieprawidłowe miejsce wznowienia.
 Częściowy plik nie pasuje do oferty.
 Nieprawidłowe potwierdzenie przesyłania.
 Nieprawidłowy skompresowany blok pliku.
-Błąd zapisu pliku.
+Kontrola integralności lub protokołu przesyłania nie powiodła się.
 Odebrano i zweryfikowano.
 Plik zapisany i zweryfikowany.
+Zapisane
+Elementy (%1) w %2
+Nie można odczytać 1 pliku na drugim komputerze.
+Nie można odczytać plików na drugim komputerze: %1.
 Nie można zapisać w nowym miejscu docelowym.
 Nie można zapisać pliku.
-Kontrola integralności lub protokołu przesyłania nie powiodła się.
 Wcześniejsza aktualizacja została przerwana i nie można przywrócić jej plików: %1
 Nie można przygotować %1.
 Pobrany plik nie zgadza się z sumą kontrolną wydania.
@@ -2203,6 +2241,8 @@ Rozłącz wszystkie ekrany w tej sesji
 FluxDesk  /  Sesja %1  /  %2  ·  %3 × %4  ·  %5
   ·  Wprowadzanie do sesji: %1
   ·  Mikrofon włączony
+Nowe ekrany wirtualne pasują do Twojego monitora
+W przeciwnym razie mają 1920 × 1080 pikseli, co mniej obciąża wolny komputer.
 Usuń ten ekran wirtualny
 Usuń ekran wirtualny
 Rozmieść ekrany…
@@ -2391,7 +2431,6 @@ Kiedy
 Wygasa
 Ostatni meldunek
 Meldunek
-Zapisane
 Termin
 Szukaj we wszystkich kolumnach
 Eksportuj aktywność

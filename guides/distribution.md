@@ -44,6 +44,8 @@ python -B packaging/source-archives.py
 python -B packaging/verify-release.py
 ```
 
+**Signing and antivirus software.** Antivirus software for companies often blocks files that nobody has signed and few people have, whatever they do. Every FluxDesk file names its maker, product and version and is built with control flow guard, but only a signature removes that reason. Set the environment variable `FLUX_SIGN_COMMAND` before the build to a command that signs the file given as its last argument, with `;` between the parts, for example `signtool;sign;/fd;SHA256;/tr;http://timestamp.digicert.com;/td;SHA256;/n;Your Name`. Azure Artifact Signing works the same way with its library for `signtool`. The files are signed as they are linked, because FluxDesk.exe holds the SHA-256 of its two helpers and refuses changed ones, so never sign them afterwards. If software still reports a file, its administrator can allow it by its SHA-256 from `SHA256SUMS.txt`, and the vendor can correct a false detection. Do not switch the protection off for it.
+
 The verifier covers the Windows packages, source and Teams server archives for the active architecture. ARM64 output goes in the `arm64` subfolder. The unsigned MSIX is for validation. Use the extracted ZIP for development.
 
 ### macOS
@@ -281,7 +283,7 @@ Read the numbers from the events in Aptabase, not from its user count, which sta
 
 Filter by system, version, or the properties `country`, `processor` and `edition`. Aptabase's own map shows the relay, not the users. The numbers only include people who agreed, and Full and Lite on one computer count separately. Debug builds appear under Aptabase's debug mode.
 
-**Downloads.** `python3 packaging/downloads.py` shows how often each release was downloaded, by system. GitHub keeps only running totals, so the **Download counts** workflow adds each day's to `downloads.csv` on the branch `stats`. Downloads aren't people: bots, repeated downloads and app updates are included.
+**Downloads.** `python3 packaging/downloads.py` shows how often each release was downloaded, by system. GitHub keeps only running totals, so the **Download counts** workflow adds them to `packaging/downloads.csv` once a week. Downloads aren't people: bots, repeated downloads and app updates are included.
 
 ## Updates from releases
 

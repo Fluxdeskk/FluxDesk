@@ -8,11 +8,13 @@
 #include <QRandomGenerator>
 #include <QRegularExpression>
 #include <QtEndian>
+#include <filesystem>
 #include <lz4.h>
 
 namespace flux {
 namespace {
-constexpr qint64 maxFile=1024LL*1024*1024;
+constexpr qint64 maxFile=1024LL*1024*1024;   // What version 1.0.0 takes.
+constexpr qint64 maxWideFile=1024*maxFile;
 constexpr int chunk=FileWindow::chunk;
 constexpr int legacyWindow=16*chunk;
 bool validName(const QString &s) {
@@ -50,6 +52,10 @@ Transfer::Transfer(QObject *parent) : QObject(parent) {
     connect(&timeout,&QTimer::timeout,this,[this]{retainPartial();reset(tr("Transfer timed out."),true);});
 }
 Transfer::~Transfer() {retainPartial();}
+void Transfer::meet(int what,bool room) {
+    if (skills==what && spacious==room) return;
+    skills=what;spacious=room;flown=false;
+}
 void Transfer::advertiseFastFiles() {
     if (!windowed || fastLocal) return;
     // Older Transfers ignore packets shorter than a type and 8-byte ID.
@@ -58,19 +64,28 @@ void Transfer::advertiseFastFiles() {
     emit send("Z1");
     emit send("Z2"); // Restores folders.
 }
-bool Transfer::offer(QString path,ForwardCopy copy) {
+bool Transfer::offer(QString path,ForwardCopy copy,ForwardCopy kept) {
     if (busy()) return false;
+    holding=std::move(kept);
     const QFileInfo file(path);
     forwarding=std::move(copy);
     filename=forwarding?forwarding->label:file.fileName();
+    const auto most=wide()?maxWideFile:maxFile;
+    if (forwarding) {
+        bundle=forwarding->bundle;
+        folder=forwarding->archive && folderPeer;
+        if (forwarding->archive && !folder) filename+=".zip";
+    }
     source.setFileName(path);
     if (file.absoluteFilePath().startsWith("//") || !file.isFile() || file.isSymLink() ||
         file.isShortcut() || file.isAlias() || file.isJunction() || !validName(filename) || !source.open(QIODevice::ReadOnly)
-        || source.size()<0 || source.size()>maxFile) {
+        || source.size()<0 || source.size()>most) {
         qCWarning(lcFiles).noquote()<<"Could not send"<<QDir::toNativeSeparators(path)+":"<<(source.isOpen()?
-            QString("it has %1, more than the 1 GiB limit.").arg(Log::size(source.size())):
+            QString("it has %1, more than the limit of %2.").arg(Log::size(source.size()),Log::size(most)):
             QString("it is not a readable regular local file with a portable name."));
-        reset(tr("Choose a readable regular file up to 1 GiB with a portable name."));
+        const bool large=source.isOpen() && source.size()>most;
+        reset(large?tr("This file is too large for the version of FluxDesk on the other computer. Update it there to send files over 1 GiB.")
+                   :tr("Choose a readable regular file with a portable name."));
         return false;
     }
     return begin(source.size());
@@ -86,11 +101,18 @@ bool Transfer::offerFolder(QString zipName,QByteArray zip) {
     folder=false;
     return false;
 }
+bool Transfer::offerBundle(BundlePlan plan) {
+    if (busy() || !(skills&Bundles) || !plan.chosen || !validName(plan.first)) return false;
+    filename=plan.first;bundle=plan.chosen;
+    parts=std::make_unique<BundleSource>(std::move(plan));
+    return parts->start() && begin(parts->size());
+}
 bool Transfer::begin(qint64 size) {
     total=size;done=confirmed=0;hash.reset();
     id.resize(8);qToBigEndian(QRandomGenerator::system()->generate64(),id.data());
     QByteArray info(8,0);qToBigEndian(total,info.data());info+=filename.toUtf8();
-    if (folder) info+='/';
+    if (bundle) info+='/'+QByteArray::number(bundle);
+    if (folder || bundle) info+='/';
     state=Waiting;
     emit update(tr("Waiting for the other computer")+" · "+filename,0);
     packet('O',info);
@@ -100,14 +122,25 @@ void Transfer::acceptForForward() {
     if (state!=Offered) return;
     forwarding=std::make_shared<ForwardFile>();
     if (!forwarding->folder.isValid()) return reset(tr("Cannot create a private temporary folder."),true,forwarding->folder.errorString());
-    forwarding->label=filename;
+    forwarding->label=filename;forwarding->archive=folder;forwarding->bundle=bundle;
     accept(forwarding->path());
+}
+bool Transfer::fits(const QString &where) {
+    std::error_code error;
+    const auto space=std::filesystem::space(std::filesystem::path(where.toStdU16String()),error);
+    // Not every disk tells. Then it shows while writing.
+    if (error || space.available==static_cast<std::uintmax_t>(-1) || qint64(space.available/2)>total) return true;
+    if (qint64(space.available)-total>=64*1024*1024) return true;
+    reset(tr("Not enough free space for %1 (%2).").arg(filename,Log::size(total)),true,
+          QString("%1 are free in %2").arg(Log::size(qint64(space.available)),QDir::toNativeSeparators(where)));
+    return false;
 }
 void Transfer::accept(QString path) {
     if (state!=Offered || path.isEmpty()) return;
     const QFileInfo target(path);
     if (target.isSymLink() || target.isShortcut() || target.isAlias() || target.isJunction() ||
         (target.exists() && !target.isFile())) return reset(tr("Choose a regular file as the destination."),true,QDir::toNativeSeparators(path));
+    if (!fits(target.absolutePath())) return;
     output=std::make_unique<QSaveFile>(path);
     output->setDirectWriteFallback(false);
     if (!output->open(QIODevice::WriteOnly)) return reset(tr("Cannot open destination."),true,fileError(*output));
@@ -122,6 +155,23 @@ void Transfer::acceptInto(const QString &directory,const QString &otherwise) {
     }
     if (!QDir().mkpath(directory)) return reset(tr("Cannot create the folder for received files."),true,QDir::toNativeSeparators(directory));
     saveFolder=QDir(directory).absolutePath();
+    if (!fits(saveFolder)) return;
+    if (bundle) {
+        // Like the staging file below, it shows whether the folder can be written.
+        QTemporaryFile probe(QDir(saveFolder).filePath(".fluxdesk-XXXXXX.part"));
+        if (!probe.open()) {
+            const auto why=QDir::toNativeSeparators(saveFolder)+": "+probe.errorString();
+            if (!otherwise.isEmpty()) {
+                qCWarning(lcFiles).noquote()<<"Could not save"<<QString("\"%1\" in the drop folder %2. Using %3 instead.").arg(filename,why,
+                                              QDir::toNativeSeparators(otherwise));
+                return acceptInto(otherwise);
+            }
+            return reset(tr("Cannot save to the folder for received files."),true,why);
+        }
+        sink=std::make_unique<BundleSink>(saveFolder,bundle);
+        hash.reset();done=confirmed=0;state=Receiving;progress();acknowledge();
+        return;
+    }
     staging=std::make_unique<QTemporaryFile>(QDir(saveFolder).filePath(".fluxdesk-XXXXXX.part"));
     if (!staging->open() || staging->fileName().isEmpty()) {
         const auto why=QDir::toNativeSeparators(saveFolder)+": "+staging->errorString();
@@ -150,8 +200,9 @@ QString Transfer::keepReceived() {
     return {};
 }
 void Transfer::acceptResumable(const QString &path,const QString &partial) {
-    if (state!=Offered || !windowed || path.isEmpty()) return;
+    if (state!=Offered || !windowed || path.isEmpty() || bundle) return;
     const QFileInfo target(path);
+    if (!fits(target.absolutePath())) return;
     if (target.exists() || target.isSymLink())
         return reset(tr("Choose a new destination for a resumable transfer."),true,QDir::toNativeSeparators(path));
     destination=target.absoluteFilePath();
@@ -215,7 +266,7 @@ void Transfer::interrupt() {
 }
 void Transfer::acceptBytes(int limit) {
     if (state!=Offered) return;
-    if (total>limit || total==0) return reset(tr("Outside the preview size limit."),true,"the limit is "+Log::size(limit));
+    if (total>limit || total==0 || bundle) return reset(tr("Outside the preview size limit."),true,"the limit is "+Log::size(limit));
     buffer.clear();hash.reset();done=0;state=Receiving;progress();acknowledge();
 }
 void Transfer::reset(QString message,bool notify,const QString &detail) {
@@ -231,7 +282,8 @@ void Transfer::reset(QString message,bool notify,const QString &detail) {
 void Transfer::clear(const QString &message) {
     delayedAck.stop();fastSend=false;
     timeout.stop();lastPercent=-1;state=Idle;pumping=pausing=false;id.clear();source.close();output.reset();filename.clear();buffer.clear();
-    partialInput.close();staging.reset();forwarding.reset();destination.clear();offset=done=confirmed=0;
+    partialInput.close();staging.reset();forwarding.reset();holding.reset();destination.clear();offset=done=confirmed=0;
+    parts.reset();sink.reset();bundle=0;ending.clear();
     saveFolder.clear();folder=false;started.invalidate();
     emit update(message,0);
 }
@@ -245,7 +297,11 @@ void Transfer::cancel() {
 void Transfer::pause(bool enabled) {
     if (!canPause()) return;
     pausing=enabled;
-    if (state==Paused && !enabled) {state=Receiving;acknowledge();}
+    if (state==Paused && !enabled) {
+        state=Receiving;acknowledge();
+        // The last word of the sender came during the pause.
+        if (done==total && !ending.isEmpty()) return finish(std::exchange(ending,{}));
+    }
     progress();
 }
 void Transfer::acknowledge() {
@@ -258,7 +314,8 @@ void Transfer::acknowledge() {
 }
 bool Transfer::canSend() const {
     if (state!=Sending) return false;
-    if (done==total) return confirmed==done;
+    // A newer version takes the digest right behind the last block.
+    if (done==total) return wide() || confirmed==done;
     return done-confirmed<(fastSend?flight.bytes():legacyWindow);
 }
 // Bound work per event-loop turn. Check credit after each block, including
@@ -266,13 +323,18 @@ bool Transfer::canSend() const {
 void Transfer::pump() {
     if (pumping || !canSend()) return;
     pumping=true;
-    QTimer::singleShot(fastSend?1:2,Qt::PreciseTimer,this,[this,tag=id]{
+    const bool freely=fastSend && wide();
+    auto turn=[this,tag=id,freely]{
         if (tag!=id) return;
-        for (int n=fastSend?3:1;n && canSend();--n) next();
+        for (int n=freely?8:fastSend?3:1;n && canSend();--n) next();
         if (tag!=id) return;
         pumping=false;
         pump();
-    });
+    };
+    // The window alone sets the pace. Version 1.0.0 ends the session if more
+    // than 4,096 blocks come in a second, so there a clock does as well.
+    if (freely) QMetaObject::invokeMethod(this,std::move(turn),Qt::QueuedConnection);
+    else QTimer::singleShot(fastSend?1:2,Qt::PreciseTimer,this,std::move(turn));
 }
 void Transfer::progress() {
     // UI updates only change at percentage or state boundaries.
@@ -283,22 +345,24 @@ void Transfer::progress() {
         started.start();
         const bool in=state==Receiving;
         const auto where=output?output->fileName():!saveFolder.isEmpty()?saveFolder:destination;
-        qCInfo(lcFiles).noquote()<<QString("%1 %2\"%3\" (%4)%5%6.").arg(in?"Receiving":"Sending",folder?"folder ":"",filename,Log::size(total),
+        qCInfo(lcFiles).noquote()<<QString("%1 %2\"%3\" (%4)%5%6.").arg(in?"Receiving":"Sending",bundle?QString("%1 files or folders, first ").arg(bundle):folder?"folder ":"",filename,Log::size(total),
             !in?QString():where.isEmpty()?QString(" into memory"):" into "+QDir::toNativeSeparators(where),
             !offset?QString():", resuming at "+Log::size(offset)+(in?" from "+QDir::toNativeSeparators(partialInput.fileName()):QString()));
     }
     lastPercent=percent;lastState=state;lastPaused=paused();
-    auto prefix=paused() || state==Held?"Paused · ":state==Receiving?"Receiving · ":"Sending · ";
-    emit update(prefix+filename,percent);
+    const auto prefix=(paused() || state==Held?tr("Paused"):state==Receiving?tr("Receiving"):tr("Sending"))+QString::fromUtf8(" · ");
+    emit update(prefix+(bundle>1?tr("%1 and %2 more").arg(filename).arg(bundle-1):filename),percent);
 }
 void Transfer::next() {
     if (state!=Sending) return;
     if (done==total) {
         state=Finishing;source.close();packet('H',hash.result());return;
     }
-    auto data=source.isOpen()?source.read(qMin<qint64>(chunk,total-done)):buffer.mid(done,chunk);
-    if (data.size()!=qMin<qint64>(chunk,total-done)) return reset(tr("File read failed."),true,fileError(source));
-    done+=data.size();hash.addData(data);progress();
+    const auto part=qMin<qint64>(chunk,total-done);
+    auto data=parts?parts->read(part):source.isOpen()?source.read(part):buffer.mid(done,chunk);
+    if (data.size()!=part) return reset(tr("File read failed."),true,fileError(source));
+    done+=data.size();progress();
+    if (!bundle) hash.addData(data); // There each file has a digest of its own.
     if (state!=Sending) return;
     if (fastSend) {
         flight.sent(done,clock.nsecsElapsed()/1000);
@@ -318,22 +382,41 @@ void Transfer::receive(const QByteArray &b) {
     const auto type=b[0];
     const auto tag=b.mid(1,8);
     if (type=='O') {
-        if (busy() || b.size()<18 || b.size()>257) {
+        if (state==Waiting && wide() && b.size()>=18) {
+            // Both sides offered something at the same moment. The lower number
+            // goes first, and the other side knows that as well.
+            if (id<tag) return;
+            qCInfo(lcFiles).noquote()<<QString("Sending \"%1\" waits, as the other computer sends something at the same moment.").arg(filename);
+            clear({});
+            emit yielded();
+        }
+        if (busy() || b.size()<18 || b.size()>257+12) {
             qCWarning(lcFiles)<<"Refused a file offer from the other computer:"<<(busy()?"another transfer is in progress.":"the offer is malformed.");
             emit send('X'+tag);return;
         }
+        // "name", or "name/" for a folder in a ZIP file, or "name/3/" for three
+        // files and folders in one go of which this is the first.
         auto wire=b.mid(17);
-        const bool archive=windowed && wire.endsWith('/');
-        if (archive) wire.chop(1);
+        bool archive=windowed && wire.endsWith('/');
+        int several=0;
+        if (archive) {
+            wire.chop(1);
+            if (const auto at=wire.lastIndexOf('/');at>0) {
+                bool number=false;
+                several=wire.mid(at+1).toInt(&number);
+                wire=wire.first(at);archive=false;
+                if (!number || several<1) wire.clear();
+            }
+        }
         auto name=QString::fromUtf8(wire);
         auto size=qFromBigEndian<qint64>(b.constData()+9);
-        if (!validName(name) || name.toUtf8()!=wire || size<0 || size>(archive?maxFolderBytes:maxFile)) {
+        if (!validName(name) || name.toUtf8()!=wire || size<0 || size>(archive?maxFolderBytes:windowed?maxWideFile:maxFile)) {
             qCWarning(lcFiles).noquote()<<"Refused a file offer from the other computer:"<<(validName(name) && name.toUtf8()==wire?
                 QString("%1 is over the limit.").arg(Log::size(size)):QString("its name is not portable."));
             emit send('X'+tag);return;
         }
         ++offerNumber;
-        total=size;filename=name;folder=archive;state=Offered;id=tag;timeout.start(120000);
+        total=size;filename=name;folder=archive;bundle=several;state=Offered;id=tag;timeout.start(120000);
         emit update(QString("Offered · %1 (%2 bytes)").arg(name).arg(total),0);emit offered();return;
     }
     if (!busy() || tag!=id) return;
@@ -353,13 +436,19 @@ void Transfer::receive(const QByteArray &b) {
     if (type=='P' && b.size()==9 && state==Sending) {
         state=Held;timeout.start(600000);progress();return;
     }
+    if (state==Finishing && wide() && ((type=='W' && b.size()==17) || (type=='P' && b.size()==9))) {
+        // Everything is on its way already, and the last blocks are being saved.
+        timeout.start(type=='P'?600000:30000);return;
+    }
     if (windowed && type=='W' && b.size()==17 && (state==Waiting || state==Sending || state==Held)) {
         const auto ack=qFromBigEndian<qint64>(b.constData()+9);
         if (ack<confirmed || ack>done || (ack==confirmed && state!=Waiting) || (ack!=total && ack%chunk))
             return reset(tr("Invalid transfer acknowledgement."),true,QString("%1 acknowledged with %2 sent and %3 confirmed").arg(ack).arg(done).arg(confirmed));
         if (state==Waiting) {
             fastSend=fastLocal && fastPeer;
-            if (fastSend) {flight={};clock.start();}
+            // What the last file learned about the connection holds for this one.
+            if (fastSend && !(wide() && std::exchange(flown,true))) {flight=FileWindow(wide() && spacious);clock.start();}
+            else flight.restart();
         } else if (fastSend && state==Sending) {
             flight.acknowledged(ack,done,clock.nsecsElapsed()/1000);
         }
@@ -389,9 +478,12 @@ void Transfer::receive(const QByteArray &b) {
             data=unpacked;
         }
         auto *file=staging ? static_cast<QFileDevice *>(staging.get()) : output.get();
-        if (!file) buffer.append(data.data(),data.size());
+        if (sink) {
+            if (!sink->write(data)) return reset(sink->error,true,sink->detail);
+        } else if (!file) buffer.append(data.data(),data.size());
         else if (file->write(data.data(),data.size())!=data.size()) return reset(tr("File write failed."),true,fileError(*file));
-        hash.addData(data);done+=data.size();progress();
+        if (!bundle) hash.addData(data);
+        done+=data.size();progress();
         if (pausing) {
             if (state!=Paused) {state=Paused;packet('P');}
         } else if (!windowed || done==total || done-confirmed>=4*chunk) acknowledge();
@@ -402,27 +494,9 @@ void Transfer::receive(const QByteArray &b) {
         }
         return;
     }
-    if (state==Receiving && type=='H' && b.size()==41 && done==total && hash.result()==b.mid(9)) {
-        const bool memory=!output && !staging;
-        QString message=memory?tr("Received and verified."):tr("File saved and verified.");
-        if (!saveFolder.isEmpty()) {
-            const auto path=keepReceived();
-            if (path.isEmpty()) return reset("Could not save "+filename+".",true,folder?QString("unpacking failed"):fileError(*staging));
-            message="Saved · "+QDir::toNativeSeparators(path);
-        } else if (staging) {
-            if (!staging->flush() || staging->size()!=total || QFileInfo::exists(destination) ||
-                !staging->rename(destination)) return reset(tr("Could not save to the new destination."),true,
-                                                             QFileInfo::exists(destination)?QDir::toNativeSeparators(destination)+" exists":fileError(*staging));
-            staging->setAutoRemove(false);
-        }
-        if (output && !output->commit()) return reset(tr("Could not save file."),true,fileError(*output));
-        qCInfo(lcFiles).noquote()<<QString("Received \"%1\" (%2) %3, SHA-256 verified.").arg(filename,Log::size(total),pace(total-offset,started));
-        if (forwarding) emit verifiedCopy(offerNumber,std::move(forwarding));
-        auto bytes=std::move(buffer);
-        emit send('F'+id);
-        clear(message);
-        if (memory) emit receivedBytes(std::move(bytes));
-        emit complete(true);return;
+    if (type=='H' && b.size()==41 && done==total && (state==Receiving || (windowed && state==Paused))) {
+        if (state==Paused) {ending=b.mid(9);return;}
+        return finish(b.mid(9));
     }
     if (state==Finishing && type=='F' && b.size()==9) {
         qCInfo(lcFiles).noquote()<<QString("Sent \"%1\" (%2) %3.").arg(filename,Log::size(total),pace(total-offset,started));
@@ -431,6 +505,41 @@ void Transfer::receive(const QByteArray &b) {
     }
     reset(tr("Transfer integrity or protocol check failed."),true,type=='H' && done==total?QString("SHA-256 mismatch"):
           QString("unexpected packet 0x%1 of %2 bytes").arg(quint8(type),2,16,QChar('0')).arg(b.size()));
+}
+// The sender has nothing more. `digest` is what it read.
+void Transfer::finish(const QByteArray &digest) {
+    if (hash.result()!=digest) return reset(tr("Transfer integrity or protocol check failed."),true,"SHA-256 mismatch");
+    const bool memory=!output && !staging && !sink;
+    QString message=memory?tr("Received and verified."):tr("File saved and verified.");
+    if (sink) {
+        if (!sink->complete()) return reset(tr("Transfer integrity or protocol check failed."),true,"the files ended early");
+        const auto &places=sink->places;
+        message=places.size()==1?tr("Saved")+QString::fromUtf8(" · ")+QDir::toNativeSeparators(places.first()):
+            tr("Saved")+QString::fromUtf8(" · ")+tr("%1 items in %2").arg(places.size()).arg(QDir::toNativeSeparators(saveFolder));
+        if (places.isEmpty()) message.clear();
+        if (sink->damaged) {
+            const auto lost=sink->damaged==1?tr("1 file could not be read on the other computer."):
+                tr("%1 files could not be read on the other computer.").arg(sink->damaged);
+            message=message.isEmpty()?lost:message+". "+lost;
+        }
+    } else if (!saveFolder.isEmpty()) {
+        const auto path=keepReceived();
+        if (path.isEmpty()) return reset(tr("Could not save %1.").arg(filename),true,folder?QString("unpacking failed"):fileError(*staging));
+        message=tr("Saved")+QString::fromUtf8(" · ")+QDir::toNativeSeparators(path);
+    } else if (staging) {
+        if (!staging->flush() || staging->size()!=total || QFileInfo::exists(destination) ||
+            !staging->rename(destination)) return reset(tr("Could not save to the new destination."),true,
+                                                         QFileInfo::exists(destination)?QDir::toNativeSeparators(destination)+" exists":fileError(*staging));
+        staging->setAutoRemove(false);
+    }
+    if (output && !output->commit()) return reset(tr("Could not save file."),true,fileError(*output));
+    qCInfo(lcFiles).noquote()<<QString("Received \"%1\" (%2) %3, SHA-256 verified.").arg(filename,Log::size(total),pace(total-offset,started));
+    if (forwarding) emit verifiedCopy(offerNumber,std::move(forwarding));
+    auto bytes=std::move(buffer);
+    emit send('F'+id);
+    clear(message);
+    if (memory) emit receivedBytes(std::move(bytes));
+    emit complete(true);
 }
 
 Transfer *FileTransfer::start() {
@@ -442,14 +551,15 @@ Transfer *FileTransfer::start() {
     if (fast) w->advertiseFastFiles(); // Already advertised by this proxy.
     if (peerFast) w->receive("Z1");
     if (peerFolders) w->receive("Z2");
+    w->meet(skills,spacious);
     connect(w,&Transfer::update,w,[w](QString message,int percent){
         emit w->snapshot(message,percent,w->busy(),w->pending(),w->canPause(),w->paused(),
-                         w->ticket(),w->name(),w->size());
+                         w->ticket(),w->name(),w->size(),w->bundled());
     });
     connect(w,&Transfer::snapshot,this,[this](QString message,int percent,bool busy,bool pending,
-                                               bool canPause,bool paused,quint64 ticket,QString name,qint64 size){
+                                               bool canPause,bool paused,quint64 ticket,QString name,qint64 size,int several){
         active=busy;waiting=pending;pauseEnabled=canPause;held=paused;
-        number=ticket;label=name;length=size;
+        number=ticket;label=name;length=size;items=several;
         emit update(message,percent);
     });
     connect(w,&Transfer::send,this,&FileTransfer::send);
@@ -457,6 +567,7 @@ Transfer *FileTransfer::start() {
     connect(w,&Transfer::offered,this,&FileTransfer::offered);
     connect(w,&Transfer::complete,this,&FileTransfer::complete);
     connect(w,&Transfer::stopped,this,&FileTransfer::stopped);
+    connect(w,&Transfer::yielded,this,&FileTransfer::yielded);
     connect(w,&Transfer::receivedBytes,this,&FileTransfer::receivedBytes);
     connect(w,&Transfer::verifiedCopy,this,&FileTransfer::verifiedCopy);
     w->moveToThread(thread);
@@ -477,11 +588,11 @@ void FileTransfer::advertiseFastFiles() {
     if (worker) QMetaObject::invokeMethod(worker,&Transfer::advertiseFastFiles);
     else {emit send("Z1");emit send("Z2");}
 }
-bool FileTransfer::offer(QString path,ForwardCopy copy) {
+bool FileTransfer::offer(QString path,ForwardCopy copy,ForwardCopy kept) {
     if (active) return false;
     active=true;
     auto *w=start();
-    QMetaObject::invokeMethod(w,[w,path,copy=std::move(copy)]{w->offer(path,copy);});
+    QMetaObject::invokeMethod(w,[w,path,copy=std::move(copy),kept=std::move(kept)]{if (w->busy()) emit w->yielded();else w->offer(path,copy,kept);});
     return true;
 }
 bool FileTransfer::offerBytes(QString name,QByteArray data) {
@@ -497,6 +608,18 @@ bool FileTransfer::offerFolder(QString zipName,QByteArray zip) {
     auto *w=start();
     QMetaObject::invokeMethod(w,[w,zipName,zip=std::move(zip)]() mutable {w->offerFolder(zipName,std::move(zip));});
     return true;
+}
+bool FileTransfer::offerBundle(BundlePlan plan) {
+    if (active || !(skills&Bundles) || !plan.chosen) return false;
+    active=true;
+    auto *w=start();
+    // If an offer came in meanwhile, these wait for it.
+    QMetaObject::invokeMethod(w,[w,plan=std::move(plan)]() mutable {if (!w->offerBundle(std::move(plan))) emit w->yielded();});
+    return true;
+}
+void FileTransfer::meet(int what,bool room) {
+    skills=what;spacious=room;
+    if (worker) QMetaObject::invokeMethod(worker,[w=worker,what,room]{w->meet(what,room);});
 }
 void FileTransfer::receive(QByteArray data) {
     if (!worker && data=="Z1") {peerFast=true;emit consumed();return;}

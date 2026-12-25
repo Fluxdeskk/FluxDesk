@@ -22,6 +22,7 @@ namespace flux {
 struct QueueCommand {
     QString program;
     QStringList arguments;
+    QByteArray input={}; // What it reads, such as a script. Nothing by default.
     bool operator==(const QueueCommand &) const=default;
 };
 // Runs one command and returns its exit code, or -1 when it could not run.

@@ -67,29 +67,44 @@ public:
         if (!(v&flat)) ++uses[v];
         replace(id,v);
     }
-    // Record the pixels that were just drawn at this tile. Pens may do so at
+    // Record the pixels that were just drawn at these tiles. Pens may do so at
     // the same time, each for tiles of its own.
-    void store(int id) {
-        const Box b=box(id);
-        const Pixel *from=at(b.x,b.y);
-        bool plain=true;
-        for (int y=0;y<b.height && plain;++y) plain=uniform(from+std::ptrdiff_t(y)*stride,*from,b.width);
-        auto slot=flat|(*from&0xffffffu);
-        if (!plain) {
-            {
-                std::lock_guard lock(guard);
-                if (unused.empty()) throw std::runtime_error("Invalid Weave screen history.");
-                slot=unused.back();
-                unused.pop_back();
-                uses[slot]=1;
-                // Memory grows with use, so an idle session stays small.
-                auto &block=chunks[slot/chunk];
-                if (!block) block.reset(new Pixel[std::size_t(chunk)*area]);
-            }
-            carry(tile(slot),edge,from,stride,b.width,b.height);
+    void store(int id) {store(&id,1);}
+    void store(const int *ids,std::size_t count) {
+        constexpr std::size_t many=64;
+        for (;count>many;ids+=many,count-=many) store(ids,many);
+        std::uint32_t slots[many];
+        bool filled=false;
+        for (std::size_t i=0;i<count;++i) {
+            const Box b=box(ids[i]);
+            const Pixel *from=at(b.x,b.y);
+            bool plain=true;
+            for (int y=0;y<b.height && plain;++y) plain=uniform(from+std::ptrdiff_t(y)*stride,*from,b.width);
+            slots[i]=plain?flat|(*from&0xffffffu):0;
+            filled|=!plain;
         }
-        std::lock_guard lock(guard);
-        replace(id,slot);
+        {
+            // Once for all of them. Pens would wait for each other at every tile.
+            std::lock_guard lock(guard);
+            for (std::size_t i=0;i<count;++i) {
+                auto &slot=slots[i];
+                if (!(slot&flat)) {
+                    if (unused.empty()) throw std::runtime_error("Invalid Weave screen history.");
+                    slot=unused.back();
+                    unused.pop_back();
+                    uses[slot]=1;
+                    // Memory grows with use, so an idle session stays small.
+                    auto &block=chunks[slot/chunk];
+                    if (!block) block.reset(new Pixel[std::size_t(chunk)*area]);
+                }
+                replace(ids[i],slot);
+            }
+        }
+        // Until the packet ends nobody else looks at what is new.
+        if (filled) for (std::size_t i=0;i<count;++i) if (!(slots[i]&flat)) {
+            const Box b=box(ids[i]);
+            carry(tile(slots[i]),edge,at(b.x,b.y),stride,b.width,b.height);
+        }
     }
     // Copy a rectangle of the screen `age` steps back. Zero is the screen at
     // the start of this packet. Pixels beyond the display read as black.

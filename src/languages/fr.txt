@@ -261,6 +261,7 @@ Vérification de %1 dans l’archive de l’espace de travail
 %1 archivé dans %2. L’espace de travail a vérifié l’envoi.
 %1 n’a pas été archivé : %2
 Écrans de l’autre ordinateur
+Écrans de tous les ordinateurs
 %1%2 est sélectionné. Les flèches le déplacent d’un côté des autres.
 , l’écran principal,
 Disposer les écrans
@@ -342,6 +343,12 @@ Réception de %1…
 Impossible d’ajouter un filigrane à cet écran.
 Impossible d’encoder cet écran.
 Impossible de préparer l’image pour le navigateur.
+Choisissez au maximum 1 million de fichiers à la fois, totalisant 1 TiB au plus.
+Choisissez des fichiers ou dossiers lisibles sur cet ordinateur.
+Les fichiers ne sont pas arrivés correctement.
+Échec de l’écriture du fichier.
+Impossible d’enregistrer dans le dossier des fichiers reçus.
+Impossible d’enregistrer %1.
 Perdu
 Votre caméra est éteinte
 En attente de la vidéo de l’autre personne
@@ -409,6 +416,8 @@ Image non valide.
 Image reçue. Choisissez Copier l’image pour la placer dans votre presse-papiers.
 Préparation de la sélection...
 Impossible d’envoyer %1. %2
+1 lien ou fichier illisible ne sera pas copié.
+%1 liens ou fichiers illisibles ne seront pas copiés.
 Fichier en attente. Fermez la boîte de dialogue ouverte, puis choisissez Enregistrer le fichier dans cette session.
 Enregistrer le fichier entrant (%1)
 Plus d’options
@@ -418,6 +427,10 @@ Sélectionnez un fichier partiel
 Fichier partiel FluxDesk (*.fluxpart)
 Reprendre à partir de %1
 Aperçu avant impression
+Existe déjà
+%1 existe déjà là-bas.
+Remplacer
+Choisissez un dossier pour %1 éléments (%2)
 Déposez des fichiers ou dossiers ici ou sur une fenêtre de session. Utilisez Parcourir pour faire glisser des fichiers partagés entre sessions.
 Déposez des fichiers sur le bureau distant ou un dossier ouvert pour les y enregistrer. Les autres fichiers sont enregistrés dans %1.
 Téléchargements > FluxDesk
@@ -444,8 +457,10 @@ Reprendre
 La demande de fichier a expiré. Faites de nouveau glisser le fichier partagé pour réessayer.
 Destination indisponible. La copie temporaire a été supprimée.
 Proposition de %1 au destinataire.
+L’autre session est terminée, rien n’y a donc été envoyé.
 Le fichier a changé. Partagez de nouveau la liste.
 %1 demandé à %2.
+Impossible de préparer %1 pour l’autre ordinateur.
 Enregistrement dans %1 sur l’autre ordinateur.
 Transférer le fichier partagé
 Recevoir %1 (%2) de %3 et l’envoyer à %4 ?
@@ -545,6 +560,12 @@ L’accès administrateur n’a pas pu démarrer. Gardez FluxScreen.exe à côt�
 %1 a mis fin à l’accès administrateur.
 L’accès administrateur a pris fin parce que son assistant s’est arrêté.
 L’accès administrateur a pris fin.
+%1 n’accepte pas de fichiers dans cette session.
+%1 éléments
+Relâchez pour copier sur le bureau de cet ordinateur
+Copier sur %1
+%1 n’accepte pas de fichiers
+Copier sur cet ordinateur
 FluxDesk · Parcourir les fichiers partagés
 Choisissez jusqu’à 96 fichiers. Seuls leurs noms et leurs tailles sont partagés. Faites glisser une ligne sur une session pour envoyer ou demander ce fichier. Retirez la liste pour ne plus la partager.
 Partagés par vous
@@ -838,6 +859,8 @@ Quelqu’un regarde cet écran
  utilise cet ordinateur
  regarde cet écran
 Couper les microphones
+Disposer tous les écrans…
+Indiquez comment les écrans de tous les ordinateurs sont placés les uns par rapport aux autres. Le pointeur passe de l’un à l’autre de cette façon.
 Disposer toutes les sessions en mosaïque ici
 Répartir toutes les sessions sur les écrans
 Reproduire clavier et souris sur %1 sessions
@@ -967,6 +990,9 @@ En attente du retour de %1
 La connexion a été perdue. La session continue telle qu’approuvée si le même appareil revient à temps. Personne d’autre ne peut l’utiliser.
 1 écran
 %1 écrans
+Se rouvre dès que l’ordinateur répond : %1
+Ne pas ouvrir
+%1 n’autorise plus cet ordinateur. Demandez un nouveau code.
 Connexion rétablie.
 Sélection d’écrans non prise en charge. Sélectionnez des écrans moins nombreux ou plus petits.
 Impossible de créer une identité TLS. Vérifiez la prise en charge d’OpenSSL.
@@ -1323,18 +1349,17 @@ Ils peuvent atteindre le serveur SSH de cet ordinateur via %1. Il demande quand 
 Quitter FluxDesk
 La connexion a été perdue. La session reprend automatiquement si l’hôte répond à temps. Choisissez Arrêter d’essayer pour y mettre fin.
 L’hôte n’a pas répondu à temps. Demandez un nouveau code.
-%1 n’autorise plus cet ordinateur. Demandez un nouveau code.
 Cette session est autorisée une seule fois. Son accès n’a pas pu être enregistré. Voir Réglages, Accès.
 Cet ordinateur peut toujours se connecter sans demander, comme vous l’avez choisi auparavant.
 Impossible de modifier cela. Fermez FluxDesk pour ne plus accepter de connexions.
 Il devra redemander la prochaine fois. Cette session continue jusqu’à ce que vous l’arrêtiez.
 L’accès enregistré est indisponible. Associez de nouveau vos ordinateurs.
 L’accès enregistré est indisponible. %1
-Les écrans ont changé. Affichez un nouveau code pour cet appareil.
 Connexion de %1
 Cet appareil dispose d’un accès enregistré.
    ·   Partage de fichiers
    ·   Mode confidentialité
+Les écrans ont changé. Affichez un nouveau code pour cet appareil.
 Document
 Session FluxDesk
 Aucun port local n’était libre pour l’imprimante.
@@ -1399,6 +1424,13 @@ Impossible d’étendre le bureau avec la disposition actuelle des écrans.
 L’hôte n’a pas approuvé d’écran virtuel.
 Attendez quelques secondes avant de demander un autre écran.
 L’hôte n’a pas pu créer d’écran virtuel. Consultez le message sur l’hôte.
+Disposer tous les écrans
+Voici les écrans de tous les ordinateurs ouverts ici. Faites glisser un écran où vous le souhaitez, ou un ordinateur entier par son nom.
+En plein écran, le pointeur passe à l’écran suivant au bord
+Comme mes moniteurs
+Place les écrans comme leurs fenêtres le sont sur vos moniteurs.
+Côte à côte
+%1 garde la disposition de ses écrans. Le pointeur suit tout de même ce plan.
 Saisir dans une session…
 Seule une ligne de 1 024 caractères au maximum, sans caractères de contrôle, peut être saisie.
 Saisit le secret à l’emplacement du curseur dans une session qui autorise le contrôle et la saisie de texte. Le presse-papiers n’est pas utilisé.
@@ -1431,6 +1463,8 @@ Ouvrir à l’ouverture de session
 %1 attend en arrière-plan, pour que vos ordinateurs puissent se connecter après un redémarrage.
 Les réglages de démarrage de votre système ont désactivé %1. Activez-le d’abord là-bas.
 Impossible de modifier cela. Vérifiez les réglages de démarrage de votre système.
+Rouvrir les dernières sessions
+Les sessions qui étaient ouvertes reviennent au démarrage de %1, avec leurs fenêtres et leurs écrans virtuels.
 Ouvrir les fenêtres sur
 L’écran sur lequel les autres ordinateurs apparaissent.
 Impossible de changer l’application qui ouvre les liens d’invitation.
@@ -1581,7 +1615,6 @@ Aucun fichier ici ne correspond à « %1 ».
 Ce dossier est vide.\nDéposez des fichiers ici pour les envoyer.
 Seuls des fichiers masqués se trouvent ici.
 1 élément
-%1 éléments
  · %1 non affichés
 Sélectionnez d’abord ce que vous voulez télécharger.
 Télécharger dans
@@ -1752,11 +1785,8 @@ La mémoriser sur cet ordinateur
 Conservée dans %1.
 Déverrouiller
 Sans cette clé
-Existe déjà
-%1 existe déjà là-bas.
 Remplacer, ou conserver les deux ?
 Conserver les deux
-Remplacer
 Ignorer
 Faire de même pour le reste
 S’identifier avec une clé
@@ -1973,12 +2003,13 @@ Direct
 Le toucher déplace le pointeur. Passer au toucher direct
 Le toucher agit à l’endroit touché. Passer au pavé tactile
 Le transfert a expiré.
-Choisissez un fichier ordinaire lisible jusqu’à 1 GiB avec un nom portable.
+Ce fichier est trop volumineux pour la version de FluxDesk de l’autre ordinateur. Mettez-la à jour là-bas pour envoyer des fichiers de plus de 1 GiB.
+Choisissez un fichier ordinaire lisible avec un nom portable.
 Impossible de créer un dossier temporaire privé.
+Espace libre insuffisant pour %1 (%2).
 Choisissez un fichier ordinaire comme destination.
 Impossible d’ouvrir la destination.
 Impossible de créer le dossier des fichiers reçus.
-Impossible d’enregistrer dans le dossier des fichiers reçus.
 Choisissez une nouvelle destination pour un transfert pouvant être repris.
 Impossible de créer un fichier partiel ici.
 Choisissez un fichier partiel FluxDesk incomplet pour cette proposition.
@@ -1986,18 +2017,25 @@ Impossible de préparer le fichier partiel.
 La connexion est terminée.
 Dépasse la limite de taille de l’aperçu.
 Transfert annulé.
+En pause
+Réception
+Envoi
+%1 et %2 de plus
 Échec de la lecture du fichier.
 L’autre personne a refusé ou annulé le transfert.
 Position de reprise non valide.
 Le fichier partiel ne correspond pas à la proposition.
 Accusé de réception du transfert non valide.
 Bloc de fichier compressé non valide.
-Échec de l’écriture du fichier.
+Échec du contrôle d’intégrité ou de protocole du transfert.
 Reçu et vérifié.
 Fichier enregistré et vérifié.
+Enregistré
+%1 éléments dans %2
+1 fichier n’a pas pu être lu sur l’autre ordinateur.
+%1 fichiers n’ont pas pu être lus sur l’autre ordinateur.
 Impossible d’enregistrer dans la nouvelle destination.
 Impossible d’enregistrer le fichier.
-Échec du contrôle d’intégrité ou de protocole du transfert.
 Une mise à jour précédente a été interrompue, et ses fichiers n’ont pas pu être remis en place : %1
 Impossible de préparer %1.
 Le téléchargement ne correspond pas à la somme de contrôle de la version.
@@ -2203,6 +2241,8 @@ Déconnecter tous les écrans de cette session
 FluxDesk  /  Session %1  /  %2  ·  %3 × %4  ·  %5
   ·  Saisie vers %1 sessions
   ·  Micro activé
+Les nouveaux écrans virtuels s’adaptent à votre moniteur
+Sinon, ils ont 1920 × 1080 pixels, ce qui demande moins de travail à un ordinateur lent.
 Supprimer cet écran virtuel
 Supprimer un écran virtuel
 Disposer les écrans…
@@ -2391,7 +2431,6 @@ Date
 Expiration
 Dernier signalement
 Signalement
-Enregistré
 Rendez-vous
 Rechercher dans toutes les colonnes
 Exporter l’activité

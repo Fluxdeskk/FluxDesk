@@ -444,7 +444,7 @@ std::unique_ptr<Cover> coverDisplays(const QString &who,std::function<void(Cover
     std::shared_ptr<Curtain> curtain;
     @autoreleasepool {curtain=std::make_shared<Curtain>(std::make_unique<MacParts>(coverName(who)),std::move(tell));}
     // Every event on this Mac passes the tap, so it gets a thread of its own.
-    std::thread([curtain]{
+    try {std::thread([curtain]{
         pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE,0);
         CFRunLoopTimerContext context{0,curtain.get(),nullptr,nullptr,nullptr};
         auto timer=CFRunLoopTimerCreate(kCFAllocatorDefault,CFAbsoluteTimeGetCurrent(),0.04,0,0,[](CFRunLoopTimerRef,void *info){
@@ -453,7 +453,8 @@ std::unique_ptr<Cover> coverDisplays(const QString &who,std::function<void(Cover
         CFRunLoopAddTimer(CFRunLoopGetCurrent(),timer,kCFRunLoopCommonModes);
         CFRunLoopRun();
         CFRunLoopTimerInvalidate(timer);CFRelease(timer);
-    }).detach();
+    }).detach();}
+    catch (const std::system_error &) {return {};} // macOS has no more threads.
     return std::make_unique<MacCover>(std::move(curtain));
 }
 bool coverSupported() {return true;}

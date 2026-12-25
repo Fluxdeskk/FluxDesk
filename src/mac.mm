@@ -1,3 +1,4 @@
+#import <IOKit/pwr_mgt/IOPMLib.h>
 #import <Cocoa/Cocoa.h>
 #import <AVFoundation/AVFoundation.h>
 #import <ScreenCaptureKit/ScreenCaptureKit.h>
@@ -7,6 +8,7 @@
 #include <IOKit/hidsystem/IOHIDLib.h>
 #include <IOKit/hidsystem/IOHIDParameter.h>
 #include <IOKit/hidsystem/IOHIDShared.h>
+#include "rescue.h"
 #include "startup.h"
 #include "model.h"
 #include "arrange.h"
@@ -147,6 +149,7 @@ bool listed(CGDirectDisplayID id) {
 }
 // While layouts change, a capture that loses its display waits for it.
 std::atomic<int> changes{0},recovering{0};
+std::atomic<int> leavingScreens{0}; // Virtual screens whose windows still go home.
 std::atomic<qint64> calmAfter{0};
 void calm(int ms) {
     const auto until=micros()+ms*1000LL;
@@ -308,6 +311,7 @@ class Desktop final : public Capture, public DeepSwitch {
             if (slow || !ok) {
                 trouble(QString("ScreenCaptureKit did not start capturing display %1: %2.").arg(identifier)
                     .arg(slow?QString("no answer within 8 s"):nsError(refusal)));
+                close(); // It may still start, and has nobody to give its sound to.
                 throw std::runtime_error("Could not start ScreenCaptureKit.");
             }
             qCInfo(lcCapture).noquote()<<QString("Capturing display %1 (%2x%3) with ScreenCaptureKit at up to %4 fps%5%6.").arg(identifier)
@@ -785,6 +789,10 @@ VirtualScreen createVirtualScreen(const CancelScreen &cancelled) {
                 !NSClassFromString(@"CGVirtualDisplayMode") || !NSClassFromString(@"CGVirtualDisplaySettings"))
                 return VirtualScreen::failed("This version of macOS does not support virtual displays.");
             if (cancelled->load()) return {};
+            // One that is on its way out still counts as a display, and its
+            // number is what its windows find their way back with.
+            for (int i=0;i<150 && leavingScreens && !cancelled->load();++i) QThread::msleep(100);
+            if (cancelled->load()) return {};
             QString error;
             auto standIn=takePlaceholder(cancelled,error);
             if (!error.isEmpty()) return VirtualScreen::failed(error);
@@ -794,14 +802,40 @@ VirtualScreen createVirtualScreen(const CancelScreen &cancelled) {
             struct Lease {
                 FluxVirtualDisplay * __strong monitor=nil;
                 std::shared_ptr<void> standIn; // Goes after this one.
+                unsigned serial=0;
                 ~Lease() {
-                    @autoreleasepool {monitor=nil;}
-                    calm(4000);
+                    if (!monitor) return;
+                    // macOS brings most windows to another display, but one in
+                    // full screen keeps a space of its own that few find.
+                    const auto b=CGDisplayBounds(monitor.displayID);
+                    const QRect area(int(b.origin.x),int(b.origin.y),int(b.size.width),int(b.size.height));
+                    auto held=std::make_shared<std::pair<FluxVirtualDisplay * __strong,std::shared_ptr<void>>>(monitor,std::move(standIn));
+                    const auto id=monitor.displayID;
+                    monitor=nil;
+                    ++leavingScreens;
+                    Rescue::later([held,area,id,key=QString::number(serial)]() mutable {
+                        @autoreleasepool {
+                            if (!area.isEmpty()) Rescue::bringHome(key,area);
+                            held->first=nil;
+                        }
+                        // macOS lists it for a moment longer.
+                        for (int i=0;i<60 && listed(id);++i) QThread::msleep(50);
+                        calm(4000);
+                        held.reset();
+                        --leavingScreens;
+                    });
                 }
             };
             auto lease=std::make_shared<Lease>();
             lease->standIn=std::move(standIn);
-            lease->monitor=virtualDisplay(@"FluxDesk Virtual Screen",QSize(1920,1080),CGSizeMake(508,286),1,serial,virtualHz,error);
+            // At 96 dots per inch, so that macOS takes it for an ordinary monitor.
+            QSize wanted;
+            CGSize millimeters{};
+            for (const QSize size:virtualSizes()) {
+                wanted=size;millimeters=CGSizeMake(wanted.width()*25.4/96,wanted.height()*25.4/96);
+                lease->monitor=virtualDisplay(@"FluxDesk Virtual Screen",wanted,millimeters,1,serial,virtualHz,error);
+                if (lease->monitor) break;
+            }
             if (!lease->monitor) return VirtualScreen::failed(error);
             {
                 // One with a number of its own comes while the first one is
@@ -819,7 +853,7 @@ VirtualScreen createVirtualScreen(const CancelScreen &cancelled) {
                         return VirtualScreen::failed("macOS could not add a virtual screen of its own. Remove the virtual screens and try again.");
                     }
                     taken.push_back(lease->monitor);
-                    lease->monitor=virtualDisplay(@"FluxDesk Virtual Screen",QSize(1920,1080),CGSizeMake(508,286),1,freeSerial(),virtualHz,error);
+                    lease->monitor=virtualDisplay(@"FluxDesk Virtual Screen",wanted,millimeters,1,freeSerial(),virtualHz,error);
                     if (!lease->monitor) return VirtualScreen::failed(error);
                 }
                 if (cancelled->load()) return {};
@@ -834,14 +868,20 @@ VirtualScreen createVirtualScreen(const CancelScreen &cancelled) {
                 const auto current=displays();
                 const auto added=std::find_if(current.begin(),current.end(),[&](const Display &d){return d.id==QString::number(id);});
                 const bool placed=!CGDisplayIsInMirrorSet(id) && current.size()==before.size()+1 && added!=current.end() &&
-                    displaysIntact(before,current) && std::none_of(before.begin(),before.end(),
+                    (before.isEmpty() || displaysIntact(before,current)) && std::none_of(before.begin(),before.end(),
                         [&](const Display &old){return old.bounds.intersects(added->bounds);});
-                if (placed && added->pixels==QSize(1920,1080)) {
+                if (placed && added->pixels==wanted) {
                     auto d=*added;
                     d.name="Virtual screen";
                     qCInfo(lcCapture).noquote()<<QString("Added virtual display %1, %2x%3 at %4,%5%6.").arg(id).arg(d.pixels.width())
                         .arg(d.pixels.height()).arg(d.bounds.x()).arg(d.bounds.y())
                         .arg(arrangements?QString(" after %1 arrangement(s)").arg(arrangements):QString());
+                    // What was on this screen when it went away returns to it.
+                    lease->serial=CGDisplaySerialNumber(id);
+                    Rescue::welcome(QString::number(lease->serial),[id=d.id]{
+                        for (const auto &now:displays()) if (now.id==id) return now.bounds;
+                        return QRect();
+                    });
                     return {d,lease,{}};
                 }
                 // Let macOS apply its own choice first, then correct it.
@@ -869,6 +909,10 @@ VirtualScreen createVirtualScreen(const CancelScreen &cancelled) {
     return VirtualScreen::failed("macOS could not extend the desktop without changing other displays.");
 }
 std::unique_ptr<Capture> capture(const Display &d,int fps,Sound s) { return std::make_unique<Desktop>(d,fps,std::move(s)); }
+void wakeDisplays() {
+    static IOPMAssertionID held=kIOPMNullAssertionID;
+    IOPMAssertionDeclareUserActivity(CFSTR("Someone connects to this Mac"),kIOPMUserActiveLocal,&held);
+}
 bool requestPermissions(bool control,QString &why) {
     // Each once: people are asked again for every share.
     static std::atomic<bool> noRecording{false},noAccessibility{false};
@@ -956,7 +1000,7 @@ PointerShape pointerShape(quint64 known) {
     }
     return shape;
 }
-bool pointerHidden() { return false; }
+PointerState pointerState() {return PointerState::Shown;}
 void requestMicrophonePermission(QObject *context,std::function<void(bool)> done) {
     QPointer<QObject> guard(context);
     [AVCaptureDevice requestAccessForMediaType:AVMediaTypeAudio completionHandler:^(BOOL granted){
@@ -1014,7 +1058,12 @@ void inject(const Display &d,Input e) {
     if (e.action==Action::Pen)
         return post(tablet().move(CGPointMake(d.bounds.x()+(d.bounds.width()-1)*e.x/65535.,d.bounds.y()+(d.bounds.height()-1)*e.y/65535.),e.pen));
     const auto distance=e.free && e.action==Action::Move ? e.distance() : QPoint();
-    if (!e.free) lastPoint=CGPointMake(d.bounds.x()+(d.bounds.width()-1)*e.x/65535.,d.bounds.y()+(d.bounds.height()-1)*e.y/65535.);
+    // On a pixel of that display, of which a finer one has several in a point.
+    if (!e.free) {
+        const double fine=fineness(d.bounds.center());
+        const auto on=[&](int from,int size,quint16 at){return from+std::floor(((size*fine-1)*at/65535.)+.5)/fine;};
+        lastPoint=CGPointMake(on(d.bounds.x(),d.bounds.width(),e.x),on(d.bounds.y(),d.bounds.height(),e.y));
+    }
     else if (auto here=CGEventCreate(nullptr)) {
         // A program that holds the pointer reads only the distance.
         lastPoint=CGEventGetLocation(here);CFRelease(here);

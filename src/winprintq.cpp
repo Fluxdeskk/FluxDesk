@@ -22,8 +22,17 @@ constexpr int patience=20; // Looks at an unchanged file that is not a whole PDF
 // and PowerShell takes typographic single quotes for quotes as well.
 QString quoted(QString text) {
     text.removeIf([](QChar c){return c.category()==QChar::Other_Control;});
-    for (const char16_t q:{u'\'',u'\u2018',u'\u2019',u'\u201a',u'\u201b'}) text.replace(QChar(q),QString(2,QChar(q)));
-    return "'"+text+"'";
+    // PowerShell takes typographic quotes for plain ones. Those go by number.
+    text.replace('\'',"''");
+    // What the input reads depends on the code page beyond ASCII, so those
+    // characters go by their number: ('FluxDesk '+[char]8211+' Office').
+    QString safe;
+    bool plain=true;
+    for (const QChar c:std::as_const(text)) {
+        if (c.unicode()<128) safe+=c;
+        else {plain=false;safe+="'+[char]"+QString::number(c.unicode())+"+'";}
+    }
+    return plain?"'"+safe+"'":"('"+safe+"')";
 }
 // From the system rather than the environment, which another program of this
 // account could change before an elevated start. Other systems only test it.
@@ -38,13 +47,15 @@ QString systemFolder() {
     return QStringLiteral("C:\\Windows\\System32");
 #endif
 }
-// An encoded command needs no quoting on the command line at all.
-QueueCommand powershell(const QString &script) {
+// The script goes in through standard input, so it needs no quoting on the
+// command line, and security software can read what runs. A command needs no
+// exception from the rules for script files either. PowerShell takes this input
+// line by line, so it is one line. See quoted() for what is not ASCII.
+QueueCommand powershell(QString script) {
     const auto folder=systemFolder();
-    QStringEncoder utf16(QStringEncoder::Utf16LE);
-    const QByteArray bytes=utf16(script);
+    script.replace('\n',";  ");
     return {folder.isEmpty()?QString():folder+"\\WindowsPowerShell\\v1.0\\powershell.exe",
-            {"-NoLogo","-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-EncodedCommand",QString::fromLatin1(bytes.toBase64())}};
+            {"-NoLogo","-NoProfile","-NonInteractive","-Command","-"},script.toLatin1()+"\n\n"};
 }
 }
 QueueSpec windowsQueue(const QString &viewer,const QString &folder,const QString &tag) {

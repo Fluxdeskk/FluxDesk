@@ -130,7 +130,8 @@ Connect::~Connect() {
     auto *io=link->thread();
     link->disconnect(this);
     QMetaObject::invokeMethod(link,[l=link]{l->stop();l->deleteLater();});
-    io->wait(5000);
+    // A thread that is destroyed while it runs ends the whole program.
+    if (!io->wait(5000)) io->setParent(nullptr);
 }
 void Connect::open(const QUrl &url) {
     // One session at a time. The link stays in the field for later.

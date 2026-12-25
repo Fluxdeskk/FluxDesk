@@ -311,7 +311,14 @@ void McpTools::call(const QString &name,const QJsonObject &args,Reply reply) {
     if (name=="approve_connection") return approve(args,answer);
     if (name=="stop_sharing") return stopSharing(answer);
     if (name=="disconnect") return disconnect(args,answer);
-    if (name=="screenshot") return answer(screenshot(args));
+    if (name=="screenshot") {
+        // A window behind another one gets no pictures. What it shows may be old.
+        QString error;
+        rested=false;
+        session(args,error);
+        if (rested) return poll(1200,[]{return false;},[this,args,answer](bool){answer(screenshot(args));});
+        return answer(screenshot(args));
+    }
     if (name=="mouse") return mouse(args,answer);
     if (name=="type_text") return typeText(args,answer);
     if (name=="press_keys") return pressKeys(args,answer);
@@ -453,7 +460,13 @@ QJsonObject McpTools::computers(const QJsonObject &args,Reply reply) {
     return {};
 }
 
+// An agent that uses a session looks at it as well, also behind other windows.
 ViewingSession *McpTools::session(const QJsonObject &args,QString &error) const {
+    auto *found=choose(args,error);
+    if (found) for (auto *w:found->windows()) rested|=w->attend(60);
+    return found;
+}
+ViewingSession *McpTools::choose(const QJsonObject &args,QString &error) const {
     const auto &list=home->sessions;
     if (list.isEmpty()) {error="No remote session is open. Use connect first.";return nullptr;}
     if (args.contains("session")) {

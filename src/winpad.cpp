@@ -186,10 +186,13 @@ class ViGEmPads final : public VirtualPads {
         for (auto &pad:pads) if (pad.serial) remove(pad);
     }
 public:
-    explicit ViGEmPads(Rumble r):rumble(std::move(r)),worker([this]{run();}) {}
+    explicit ViGEmPads(Rumble r):rumble(std::move(r)) {
+        try {worker=std::thread([this]{run();});}
+        catch (const std::system_error &) {} // Then there are no gamepads.
+    }
     ~ViGEmPads() override {
         stopping=true;SetEvent(quit.value);SetEvent(changed.value);
-        worker.join();
+        if (worker.joinable()) worker.join();
     }
     void set(int index,bool connected,const PadState &state) override {
         {

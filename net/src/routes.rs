@@ -7,12 +7,16 @@
 //! attempt at a direct path fails, iroh waits up to a minute for the next.
 use iroh::{Endpoint, EndpointAddr, RelayUrl, SecretKey, endpoint::Connection};
 use std::{
+    cell::Cell,
     convert::Infallible,
-    net::{IpAddr, SocketAddr},
+    net::{IpAddr, SocketAddr, SocketAddrV4},
+    num::NonZeroU16,
     time::Duration,
 };
 use tokio::{
     net::{TcpStream, lookup_host},
+    runtime::Handle,
+    sync::watch,
     task::JoinSet,
     time::{Instant, sleep, timeout, timeout_at},
 };
@@ -118,15 +122,116 @@ fn near_misses(known: SocketAddr, own: u16) -> [SocketAddr; 2] {
     [kept, after].map(|port| SocketAddr::new(known.ip(), port))
 }
 
+/// Attempts in vain before the router is asked. Most connections find a direct
+/// path without that.
+const TRIES_FIRST: usize = 2;
+/// A way through the router, open until this is dropped.
+pub struct Opened {
+    /// The address that leads there, once there is one.
+    pub address: watch::Receiver<Option<SocketAddrV4>>,
+    /// Asks again, for a router that did not answer.
+    pub again: Box<dyn Fn() + Send>,
+}
+thread_local! {
+    /// Ports that the routers are being given back. Every session has a thread.
+    static CLOSING: Cell<usize> = const { Cell::new(0) };
+}
+/// Waits a moment for that. Call it before the runtime ends.
+pub async fn closed() {
+    // A search that was called off ends with the next turn of the runtime.
+    sleep(Duration::from_millis(10)).await;
+    for _ in 0..40 {
+        if CLOSING.get() == 0 {
+            return;
+        }
+        sleep(Duration::from_millis(20)).await;
+    }
+}
+/// Asks the router of this network to pass on what arrives at one of its ports
+/// to this one, by whichever of UPnP, PCP and NAT-PMP it understands.
+pub fn open_router(port: u16) -> Option<Opened> {
+    struct Way(portmapper::Client);
+    impl Drop for Way {
+        fn drop(&mut self) {
+            let client = self.0.clone();
+            client.deactivate();
+            // It gives the port back only while somebody still holds it.
+            if let Ok(runtime) = Handle::try_current() {
+                CLOSING.set(CLOSING.get() + 1);
+                runtime.spawn(async move {
+                    sleep(Duration::from_millis(400)).await;
+                    drop(client);
+                    CLOSING.set(CLOSING.get() - 1);
+                });
+            }
+        }
+    }
+    let client = portmapper::Client::new(portmapper::Config::default());
+    client.update_local_port(NonZeroU16::new(port)?);
+    let address = client.watch_external_address();
+    let way = Way(client);
+    let again = move || {
+        // PCP and NAT-PMP are only used once a look around has found them.
+        let client = way.0.clone();
+        tokio::spawn(async move {
+            let _ = timeout(Duration::from_secs(4), client.probe()).await;
+            client.procure_mapping();
+        });
+    };
+    again();
+    Some(Opened {
+        address,
+        again: Box::new(again),
+    })
+}
+
 /// Until a connection has a direct path, keep looking for one. iroh tries
 /// again as soon as the addresses of either side change, so one side is
-/// enough, and the other may run an earlier version.
-pub async fn seek_direct(ep: &Endpoint, conn: &Connection) -> Infallible {
+/// enough, and the other may run an earlier version. If nothing helps, `ask`
+/// opens a way through the router for as long as the connection lasts.
+pub async fn seek_direct(
+    ep: &Endpoint,
+    conn: &Connection,
+    ask: impl Fn(u16) -> Option<Opened>,
+) -> Infallible {
     let pauses = [1000, 1500, 5500, 5500, 5500, 10_000, 10_000, 20_000];
     let mut extra: Vec<SocketAddr> = Vec::new();
+    let (mut router, mut opened): (Option<Opened>, Option<SocketAddr>) = (None, None);
     let mut tries = 0;
     loop {
-        sleep(Duration::from_millis(*pauses.get(tries).unwrap_or(&30_000))).await;
+        let news = async {
+            match &mut router {
+                Some(way) => way.address.changed().await.is_ok(),
+                None => std::future::pending().await,
+            }
+        };
+        let told = tokio::select! {
+            _ = sleep(Duration::from_millis(*pauses.get(tries).unwrap_or(&30_000))) => None,
+            well = news => Some(well),
+        };
+        if let Some(well) = told {
+            let address = router.as_ref().and_then(|way| *way.address.borrow());
+            let address = address.map(SocketAddr::V4).filter(|_| well);
+            if !well {
+                router = None;
+            }
+            if address != opened {
+                if let Some(old) = opened.take() {
+                    ep.remove_external_addr(&old).await;
+                }
+                if let Some(new) = address {
+                    crate::note(
+                        crate::NOTE,
+                        format_args!("The router opened port {} for a direct route.", new.port()),
+                    );
+                    ep.add_external_addr(new).await;
+                    // It may have been guessed. From now on it is no guess.
+                    extra.retain(|a| *a != new);
+                }
+                opened = address;
+            }
+            continue;
+        }
         if direct(conn) {
             for addr in extra.drain(..) {
                 ep.remove_external_addr(&addr).await;
@@ -136,19 +241,29 @@ pub async fn seek_direct(ep: &Endpoint, conn: &Connection) -> Infallible {
             continue;
         }
         tries += 1;
+        if tries == TRIES_FIRST && router.is_none() {
+            let bound = ep.bound_sockets();
+            let own = bound.iter().find(|a| a.is_ipv4()).or(bound.first());
+            router = own.and_then(|a| ask(a.port()));
+        } else if let (Some(way), None) = (&router, opened) {
+            (way.again)();
+        }
         // An address that is new counts at once. Taking one away counts when
         // the last attempt was more than five seconds ago.
         let listed: Vec<_> = ep.addr().ip_addrs().copied().collect();
-        let guesses = guesses(&listed, &ep.bound_sockets(), &extra);
-        match guesses.iter().find(|a| !extra.contains(a)) {
+        let made: Vec<_> = extra.iter().copied().chain(opened).collect();
+        let guesses = guesses(&listed, &ep.bound_sockets(), &made);
+        let new = |a: &&SocketAddr| !extra.contains(a) && opened != Some(**a);
+        match guesses.iter().find(new) {
             Some(addr) if extra.len() < 2 => {
                 extra.push(*addr);
                 ep.add_external_addr(*addr).await;
             }
-            _ => {
+            _ if !extra.is_empty() => {
                 let addr = extra.remove(0);
                 ep.remove_external_addr(&addr).await;
             }
+            _ => {}
         }
     }
 }
@@ -246,7 +361,8 @@ mod tests {
 
     /// Two endpoints as in FluxDesk that reach each other through the public
     /// relays, and directly only while the gate is open.
-    async fn pair(open: Arc<AtomicBool>) -> (Endpoint, Endpoint, EndpointAddr) {
+    /// `known` tells whether the host lists that way from the beginning.
+    async fn pair(open: Arc<AtomicBool>, known: bool) -> (Endpoint, Endpoint, EndpointAddr, SocketAddr) {
         let relays: Vec<RelayUrl> = [
             prod::NA_EAST_RELAY_HOSTNAME,
             prod::NA_WEST_RELAY_HOSTNAME,
@@ -271,17 +387,19 @@ mod tests {
             bind("[::1]:0").await.unwrap(),
             bind("127.0.0.1:0").await.unwrap(),
         );
-        host.add_external_addr(gate(host.bound_sockets()[0], open))
-            .await;
+        let way = gate(host.bound_sockets()[0], open);
+        if known {
+            host.add_external_addr(way).await;
+        }
         host.online().await;
         let mut addr = EndpointAddr::new(host.id());
         for url in host.addr().relay_urls() {
             addr = addr.with_relay_url(url.clone());
         }
-        (host, viewer, addr)
+        (host, viewer, addr, way)
     }
     /// Answers every byte on the first stream, and looks for a direct path.
-    async fn serve(host: &Endpoint) -> Infallible {
+    async fn serve(host: &Endpoint, ask: impl Fn(u16) -> Option<Opened>) -> Infallible {
         let conn = host.accept().await.unwrap().await.unwrap();
         let echo = async {
             let (mut send, mut recv) = conn.accept_bi().await.unwrap();
@@ -293,7 +411,7 @@ mod tests {
         };
         tokio::select! {
             never = echo => never,
-            never = seek_direct(host, &conn) => never,
+            never = seek_direct(host, &conn, ask) => never,
         }
     }
     async fn until_direct(conn: &Connection) -> Duration {
@@ -311,7 +429,7 @@ mod tests {
     fn a_direct_path_is_used_soon_after_it_opens() {
         runtime().block_on(async {
             let open = Arc::new(AtomicBool::new(false));
-            let (host, viewer, addr) = pair(open.clone()).await;
+            let (host, viewer, addr, _) = pair(open.clone(), true).await;
             let test = async {
                 let start = Instant::now();
                 let conn = viewer.connect(addr, b"test").await.unwrap();
@@ -326,8 +444,62 @@ mod tests {
             };
             tokio::select! {
                 _ = test => {}
-                never = serve(&host) => match never {},
+                never = serve(&host, |_| None) => match never {},
             }
+        });
+    }
+    #[test]
+    #[ignore = "contacts the public relays"]
+    fn the_direct_path_of_a_router_is_used() {
+        runtime().block_on(async {
+            // Nobody but the router knows the way, and it takes its time.
+            let (host, viewer, addr, way) = pair(Arc::new(AtomicBool::new(true)), false).await;
+            let asked = Arc::new(Mutex::new(Vec::new()));
+            let port = Arc::new(AtomicBool::new(false));
+            let (seen, closed) = (asked.clone(), port.clone());
+            struct Way(Arc<AtomicBool>);
+            impl Drop for Way {
+                fn drop(&mut self) {
+                    self.0.store(true, Relaxed);
+                }
+            }
+            let router = move |own: u16| -> Option<Opened> {
+                seen.lock().unwrap().push(own);
+                let (tell, address) = watch::channel(None);
+                let SocketAddr::V4(way) = way else {
+                    panic!("the way is not IPv4")
+                };
+                tokio::spawn(async move {
+                    sleep(Duration::from_millis(800)).await;
+                    let _ = tell.send(Some(way));
+                    std::future::pending::<()>().await;
+                });
+                let way = Way(closed.clone());
+                Some(Opened {
+                    address,
+                    again: Box::new(move || {
+                        let _ = &way;
+                    }),
+                })
+            };
+            let test = async {
+                let conn = viewer.connect(addr, b"test").await.unwrap();
+                let _stream = conn.open_bi().await.unwrap();
+                sleep(Duration::from_millis(1800)).await;
+                assert!(!direct(&conn) && asked.lock().unwrap().is_empty());
+                let took = until_direct(&conn).await;
+                println!("direct {took:?} later, through the router");
+                assert!(took < Duration::from_secs(8));
+                // Asked once, and the way stays open while it is used.
+                sleep(Duration::from_secs(3)).await;
+                assert_eq!(asked.lock().unwrap().len(), 1);
+                assert!(direct(&conn) && !port.load(Relaxed));
+            };
+            tokio::select! {
+                _ = test => {}
+                never = serve(&host, router) => match never {},
+            }
+            assert!(port.load(Relaxed), "the router was left open");
         });
     }
     #[test]
@@ -335,7 +507,7 @@ mod tests {
     fn a_dead_direct_path_gives_way_to_the_relay() {
         runtime().block_on(async {
             let open = Arc::new(AtomicBool::new(true));
-            let (host, viewer, addr) = pair(open.clone()).await;
+            let (host, viewer, addr, _) = pair(open.clone(), true).await;
             let test = async {
                 let conn = viewer.connect(addr, b"test").await.unwrap();
                 let (mut send, mut recv) = conn.open_bi().await.unwrap();
@@ -359,7 +531,7 @@ mod tests {
             };
             tokio::select! {
                 _ = test => {}
-                never = serve(&host) => match never {},
+                never = serve(&host, |_| None) => match never {},
             }
         });
     }

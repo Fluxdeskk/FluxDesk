@@ -1,4 +1,5 @@
 #pragma once
+#include <optional>
 #include <functional>
 #include "media.h"
 #include "performance.h"
@@ -16,9 +17,20 @@ namespace flux {
 class Canvas;
 class SessionMenu;
 class TouchBar;
+// Where the window of a display is, to open it there again.
+struct WindowPlace {
+    QRect area;                 // When neither in full screen nor maximised.
+    bool shown=true,full=false,maximized=false;
+    bool extra=false;           // It shows a virtual screen, of this size.
+    QSize pixels;
+};
 class Viewer final : public QWidget {
     Q_OBJECT
     friend class McpTools; // AI agents use the session menu's features, see mcptools.h.
+    // The place it is to return to, and the one it got meanwhile. Whoever moves
+    // it in between has decided otherwise.
+    std::optional<WindowPlace> awaited;
+    WindowPlace stand;
 public:
     enum Layout { Focus, Tile, Spread, ToggleDisplay };
     Viewer(int index,const Config &cfg,int sessionNumber=1);
@@ -31,11 +43,28 @@ public:
     // from `moving`. A new window goes to the first. `gone` is going away.
     static QList<QScreen *> freeMonitors(const QList<Viewer *> &moving={},QScreen *gone=nullptr);
     void moveToMonitor(QScreen *screen);
+    WindowPlace place() const;
+    WindowPlace home() const; // The place before its monitor went away, if it did.
+    // Opens the window where it was. If that monitor is not there, it goes to
+    // another one and moves over once the monitor is back.
+    void restore(const WindowPlace &place);
+    // Its monitor goes away, or one was connected.
+    void leaveMonitor(QScreen *gone);
+    void lookForMonitor();
     // Shows a new window on that monitor, or where the system puts it.
     void openOn(QScreen *screen,bool fullScreen=false);
     void setVisibleDisplays(const QList<int> &ids);
     // On a phone another app is in front, so the host need not send pictures.
     void setAway(bool on) {away=on;updateRate();}
+    // Another window in full screen hides all of this one.
+    void setCovered(bool on) {if (std::exchange(hidden,on)!=on) updateRate();}
+    bool covered() const {return hidden;}
+    // Someone looks at this display in another way for the next seconds, such as
+    // an AI agent or a recording. True if it got no pictures until now.
+    bool attend(int seconds);
+    // No more pictures a second than this, while this computer is too slow for
+    // all of them. Zero for no limit.
+    void setCeiling(int fps) {if (std::exchange(ceiling,fps)!=fps) updateRate();}
 #ifdef FLUX_MOBILE
     void setComputer(const QString &name) {computer=name;updateMenu();}
     // What is on the display now. The rest of the work can be on another thread.
@@ -69,6 +98,8 @@ public:
     void setPointer(int system,const QImage &image,QPoint hot);
     // A program there turns its view with the mouse, or stopped doing so.
     void setPointerHeld(bool held);
+    // The mouse was taken back in another window of the session.
+    void refusePointerHold();
     // The picture is not live: say so, offer a way out, and give keys and mouse back.
     // `returns` tells whether the session could be opened again.
     void setStalled(bool on,bool returns=false);
@@ -113,6 +144,7 @@ signals:
     void sessionsRequested(QMenu *menu);
     void displaysRequested();
     void arrangeRequested();
+    void pointerRefused();
     // Where its window should open. Nothing means wherever there is room.
     void virtualScreenRequested(QScreen *target);
     void virtualScreenRemoval(int id);
@@ -156,7 +188,7 @@ private:
     void listMonitors();
     Canvas *canvas=nullptr;
     QString computer; // Its name on a phone, whose menu says whose screen this is.
-    SessionMenu *controls;
+    SessionMenu *controls=nullptr; // Comes after the canvas, which asks for it.
     QPushButton *full,*metrics,*sound=nullptr,*files=nullptr;
     QMenu *rate=nullptr;
     QMenu *displayMenu,*monitors=nullptr,*visibility=nullptr,*micMenu=nullptr;
@@ -181,7 +213,9 @@ private:
     Performance *panel;
     QTimer *meter;
     ViewSample sample;
-    bool audioMuted=false,away=false;
+    bool audioMuted=false,away=false,hidden=false;
+    int ceiling=0;
+    qint64 attended=0;
     bool textSupported=false, textMode=false;
     const int index;
     int count;

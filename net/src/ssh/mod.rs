@@ -159,7 +159,12 @@ impl Slot {
         lock(&self.input).as_ref().is_some_and(|to| to.send(typed).is_ok())
     }
     fn with<R>(&self, act: impl FnOnce(&mut Screen) -> R) -> Option<R> {
-        lock(&self.screen).as_mut().map(act)
+        // The window calls this from C. A fault in here must not end the app.
+        std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            lock(&self.screen).as_mut().map(act)
+        }))
+        .ok()
+        .flatten()
     }
     /// The window hears of a change once, until it takes the picture.
     fn changed(&self) {
@@ -991,7 +996,14 @@ async fn serve(
         let (handle, ways) = (line.handle.clone(), line.ways.clone());
         let (terminal, environment) = (settings.terminal.clone(), settings.environment.clone());
         shells.spawn(async move {
-            let end = shell(handle, ways, slot.clone(), what, terminal, environment).await;
+            // In a task of its own, so that a fault in it is told like any other end.
+            let work = shell(handle, ways, slot.clone(), what, terminal, environment);
+            let mut task = JoinSet::new();
+            task.spawn(work);
+            let end = match task.join_next().await {
+                Some(Ok(end)) => end,
+                _ => Err("The terminal ended with an error.".to_owned()),
+            };
             *lock(&slot.input) = None;
             (slot, end)
         });
@@ -1223,7 +1235,10 @@ pub unsafe extern "C" fn fx_ssh_open(
         let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build();
         match runtime {
             Ok(runtime) => {
-                runtime.block_on(live(ours, settings, inbox, stopped));
+                runtime.block_on(async {
+                    live(ours, settings, inbox, stopped).await;
+                    crate::routes::closed().await;
+                });
                 runtime.shutdown_timeout(Duration::from_millis(200));
             }
             Err(e) => {

@@ -31,6 +31,19 @@ QPoint beside(const QVector<Display> &displays);
 struct Landing {int display=-1;QPoint at;};
 Landing land(const QVector<Spot> &spots,int from,QPoint at,const QVector<int> &open);
 
+// The display that a pointer gets to beyond an edge of another, and where along
+// its own edge, from 0 to 1. `push` says which edge: one step to a side. `part`
+// is where along it the pointer left. Displays need not touch: whatever lies
+// next in that direction counts. Those in `closed` cannot be entered.
+struct Door {int to=-1;double along=0;};
+Door beyond(const QVector<QRect> &areas,int from,QPoint push,double part,const QVector<int> &closed={});
+// How far to move some displays together, as little as it takes, until they
+// touch the others and cover none.
+QPoint dock(const QVector<QRect> &some,const QVector<QRect> &others);
+// The same displays as a computer accepts them: joined, whatever lay between
+// them, and with this one at 0,0.
+QVector<QRect> joined(const QVector<QRect> &areas,int main);
+
 // What someone chose for a set of displays with a virtual screen among them.
 // The system forgets it with the screen, so it is kept here.
 void remember(const QVector<Display> &displays);

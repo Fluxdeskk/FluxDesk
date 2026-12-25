@@ -5,10 +5,14 @@
 //! viewer sees them, `delay` each way, `jitter` and `queue` in milliseconds,
 //! `loss` in percent, `burst` for the mean length of a run of losses. `later`
 //! holds a second `down` that applies from `at` seconds onward, until `until`.
+//! With `shared=1` all connections of this program go through one link, as
+//! several sessions of one home do. `nap` lets the link sleep that many
+//! microseconds at a time, which leaves the processor to what is measured.
 use std::{
     collections::VecDeque,
     env,
     net::{SocketAddr, UdpSocket},
+    sync::{Arc, Mutex, OnceLock},
     thread,
     time::{Duration, Instant},
 };
@@ -22,7 +26,7 @@ struct Lane {
     loss: f64,
     burst: f64,
     losing: bool,
-    busy: f64,
+    busy: Arc<Mutex<f64>>, // Until when it sends what it took, for all who share it.
     last: f64,
     random: u64,
     waiting: VecDeque<(f64, Vec<u8>)>,
@@ -46,7 +50,8 @@ impl Lane {
         if self.losing {
             return;
         }
-        let begin = self.busy.max(now);
+        let mut busy = self.busy.lock().unwrap();
+        let begin = busy.max(now);
         if begin - now > self.queue {
             return;
         }
@@ -56,9 +61,11 @@ impl Lane {
             .rev()
             .find(|(from, _)| now >= from * 1e6)
             .map_or(1e9, |(_, rate)| *rate);
-        self.busy = begin + (packet.len() + 28) as f64 / rate;
+        *busy = begin + (packet.len() + 28) as f64 / rate;
+        let sent = *busy;
+        drop(busy);
         let jitter = self.chance() * self.jitter;
-        self.last = (self.busy + self.delay + jitter).max(self.last);
+        self.last = (sent + self.delay + jitter).max(self.last);
         self.waiting.push_back((self.last, packet.to_vec()));
     }
 }
@@ -107,7 +114,14 @@ pub fn through(target: SocketAddr) -> SocketAddr {
             loss: get("loss", 0.0) / 100.0,
             burst: get("burst", 1.0).max(1.0),
             losing: false,
-            busy: 0.0,
+            busy: if get("shared", 0.0) > 0.0 {
+                static COMMON: [OnceLock<Arc<Mutex<f64>>>; 2] = [OnceLock::new(), OnceLock::new()];
+                COMMON[usize::from(key == "down")]
+                    .get_or_init(Default::default)
+                    .clone()
+            } else {
+                Arc::default()
+            },
             last: 0.0,
             random: seed ^ ((get("seed", 1.0) as u64) << 20) | 1,
             waiting: VecDeque::new(),
@@ -122,10 +136,12 @@ pub fn through(target: SocketAddr) -> SocketAddr {
     front.set_nonblocking(true).unwrap();
     back.set_nonblocking(true).unwrap();
     let address = front.local_addr().unwrap();
-    thread::spawn(move || {
+    let nap = get("nap", 0.0);
+    let link = move || {
         // The link must not slow down when the computer under test is busy.
         crate::urgent();
-        let start = Instant::now();
+        static BEGIN: OnceLock<Instant> = OnceLock::new();
+        let start = *BEGIN.get_or_init(Instant::now);
         let (mut viewer, mut buffer, mut idle) = (None, [0u8; 65536], Instant::now());
         // Spin for accuracy. A sleeping thread wakes milliseconds late.
         while idle.elapsed() < Duration::from_secs(20) {
@@ -149,12 +165,18 @@ pub fn through(target: SocketAddr) -> SocketAddr {
                     let _ = front.send_to(&packet, to);
                 }
             }
-            if quiet {
-                thread::yield_now();
-            } else {
+            if !quiet {
                 idle = Instant::now();
+            } else if nap > 0.0 {
+                thread::sleep(Duration::from_nanos((nap * 1e3) as u64));
+            } else {
+                thread::yield_now();
             }
         }
-    });
+    };
+    thread::Builder::new()
+        .name("(the link)".into())
+        .spawn(link)
+        .expect("emulated link");
     address
 }

@@ -1,9 +1,11 @@
 #include "model.h"
 #include "colorpass.h"
+#include "pointershape.h"
 #include "log.h"
 #include "winadmin.h"
 #include <windows.h>
 #include <sas.h>
+#include <d3d10.h>
 #include <d3d11.h>
 #include <dxgi1_5.h>
 #include <wrl/client.h>
@@ -255,6 +257,11 @@ class Desktop final : public Capture {
                     nullptr,D3D11_CREATE_DEVICE_BGRA_SUPPORT,nullptr,0,D3D11_SDK_VERSION,&device,nullptr,&context))) {
                     lastTry="Direct3D 11 on "+card+" failed with "+hresult(hr);return false;
                 }
+                // An encoder uses it from threads of its own.
+                ComPtr<ID3D10Multithread> threads;
+                if (SUCCEEDED(device.As(&threads))) threads->SetMultithreadProtected(TRUE);
+                // What was made with the device of an earlier attempt goes with it.
+                pass.reset();flat.Reset();
                 original=std::move(out);
                 if (FAILED(hr=openDuplication())) {original.Reset();lastTry="DuplicateOutput on "+card+" failed with "+hresult(hr);return false;}
                 handle=desc.Monitor;
@@ -621,6 +628,8 @@ int key(int k) {
     return 0;
 }
 QSet<int> held, buttons;
+// Two viewers may act at the same moment, each from a thread of its own.
+std::recursive_mutex acting;
 void keyboard(int vk,bool down) {
     INPUT e{}; e.type = INPUT_KEYBOARD;
     e.ki.wVk = WORD(vk&255);
@@ -786,6 +795,7 @@ void injectHere(const Display &d,const Input &in);
 void releaseHere();
 QPoint cursorHere();
 PointerShape shapeHere(quint64 known);
+PointerState stateHere();
 }
 void joinInputDesktop() {if (following) enterInputDesktop();}
 void followInputDesktop(std::function<void()> security) {askSecurity=std::move(security);following=true;}
@@ -798,19 +808,65 @@ void inject(const Display &d,Input in) {
 }
 bool penSupported() {return ink().available();}
 void keepPen() {if (following) stage().post([]{ink().keep();}); else ink().keep();}
-bool pointerHidden() {
-    // Without a mouse there never is a pointer, and touch only suppresses it.
-    const auto hidden=[]{
-        CURSORINFO info{sizeof(CURSORINFO)};
-        return GetCursorInfo(&info) && !info.flags && GetSystemMetrics(SM_MOUSEPRESENT);
-    };
-    return following ? stage().ask(hidden) : hidden();
-}
+PointerState pointerState() {return following ? stage().ask([]{return stateHere();}) : stateHere();}
 namespace {
 QPoint cursorHere() {
     CURSORINFO ci{sizeof(CURSORINFO)};
     if (!GetCursorInfo(&ci) || !(ci.flags & CURSOR_SHOWING)) return {-100000,-100000};
     return QPoint(ci.ptScreenPos.x,ci.ptScreenPos.y);
+}
+// Where the last position from the viewer put the pointer.
+std::atomic<qint64> placedAt{-1};
+PointerState stateHere() {
+    // Without a mouse there never is a pointer, and touch only suppresses it.
+    CURSORINFO info{sizeof(CURSORINFO)};
+    if (!GetCursorInfo(&info) || info.flags || !GetSystemMetrics(SM_MOUSEPRESENT)) return PointerState::Shown;
+    // A program that turns a view keeps the pointer in its window, or puts it
+    // back after every motion.
+    const RECT all{GetSystemMetrics(SM_XVIRTUALSCREEN),GetSystemMetrics(SM_YVIRTUALSCREEN),
+                   GetSystemMetrics(SM_XVIRTUALSCREEN)+GetSystemMetrics(SM_CXVIRTUALSCREEN),
+                   GetSystemMetrics(SM_YVIRTUALSCREEN)+GetSystemMetrics(SM_CYVIRTUALSCREEN)};
+    RECT clip{};
+    if (GetClipCursor(&clip) && (clip.left>all.left || clip.top>all.top || clip.right<all.right || clip.bottom<all.bottom)) return PointerState::Held;
+    const auto placed=placedAt.load();
+    if (placed!=-1 && (std::abs(info.ptScreenPos.x-LONG(qint32(placed>>32)))>3 || std::abs(info.ptScreenPos.y-LONG(qint32(quint32(placed))))>3))
+        return PointerState::Held;
+    return PointerState::Hidden;
+}
+// The picture of a pointer that is none of the usual ones.
+QImage pictureOf(HCURSOR cursor,QPoint &hot) {
+    ICONINFO icon{};
+    if (!GetIconInfo(cursor,&icon)) return {};
+    hot=QPoint(int(icon.xHotspot),int(icon.yHotspot));
+    BITMAP about{};
+    QImage picture;
+    const bool colored=icon.hbmColor;
+    if (GetObjectW(colored?icon.hbmColor:icon.hbmMask,sizeof(about),&about) && about.bmWidth>0 && about.bmHeight>0 && about.bmWidth<=256 && about.bmHeight<=512) {
+        // Without colors the mask is twice as high: what stays, then what turns.
+        const QSize size(about.bmWidth,colored?about.bmHeight:about.bmHeight/2);
+        const auto read=[&](HBITMAP from,int height){
+            BITMAPINFO info{};
+            info.bmiHeader={sizeof(BITMAPINFOHEADER),about.bmWidth,-height,1,32,BI_RGB,0,0,0,0,0};
+            std::vector<QRgb> pixels(std::size_t(about.bmWidth)*std::size_t(height));
+            HDC screen=GetDC(nullptr);
+            const bool ok=GetDIBits(screen,from,0,UINT(height),pixels.data(),&info,DIB_RGB_COLORS)==height;
+            ReleaseDC(nullptr,screen);
+            if (!ok) pixels.clear();
+            return pixels;
+        };
+        const auto count=std::size_t(size.width())*std::size_t(size.height());
+        auto mask=read(icon.hbmMask,colored?size.height():2*size.height());
+        auto color=colored?read(icon.hbmColor,size.height()):std::vector<QRgb>();
+        if (!colored && mask.size()==2*count) for (std::size_t i=0;i<count;++i) color.push_back(mask[count+i]&0xffffffu);
+        if (mask.size()>=count && color.size()==count) {
+            std::vector<bool> keep(count);
+            for (std::size_t i=0;i<count;++i) keep[i]=mask[i]&0xffffffu;
+            picture=pointerPicture(size,keep,color);
+        }
+    }
+    if (icon.hbmColor) DeleteObject(icon.hbmColor);
+    if (icon.hbmMask) DeleteObject(icon.hbmMask);
+    return picture;
 }
 PointerShape shapeHere(quint64 known) {
     CURSORINFO info{sizeof(CURSORINFO)};
@@ -823,21 +879,26 @@ PointerShape shapeHere(quint64 known) {
         {IDC_APPSTARTING,Qt::BusyCursor},{IDC_CROSS,Qt::CrossCursor},{IDC_SIZEALL,Qt::SizeAllCursor},{IDC_SIZENS,Qt::SizeVerCursor},
         {IDC_SIZEWE,Qt::SizeHorCursor},{IDC_SIZENWSE,Qt::SizeFDiagCursor},{IDC_SIZENESW,Qt::SizeBDiagCursor},{IDC_NO,Qt::ForbiddenCursor}};
     for (const auto &[name,qt]:standard) if (LoadCursorW(nullptr,name)==info.hCursor) {shape.system=qt;return shape;}
-    ICONINFO icon{};
-    if (!GetIconInfo(info.hCursor,&icon)) return {known};
-    shape.hot=QPoint(int(icon.xHotspot),int(icon.yHotspot));
-    if (icon.hbmColor) DeleteObject(icon.hbmColor);
-    if (icon.hbmMask) DeleteObject(icon.hbmMask);
-    shape.image=QImage::fromHICON(info.hCursor);
-    return shape.image.isNull()?PointerShape{known}:shape;
+    shape.image=pictureOf(info.hCursor,shape.hot);
+    if (shape.image.isNull()) return {known};
+    // Messages carry up to 128 pixels, and Accessibility can make it larger.
+    if (const int most=qMax(shape.image.width(),shape.image.height());most>128) {
+        shape.image=shape.image.scaled(shape.image.size()*128/most,Qt::KeepAspectRatio,Qt::SmoothTransformation);
+        shape.hot=shape.hot*128/most;
+    }
+    shape.hot={qBound(0,shape.hot.x(),shape.image.width()-1),qBound(0,shape.hot.y(),shape.image.height()-1)};
+    // One that nobody can see becomes an arrow, see Link::tellShape.
+    return shape;
 }
 void releaseHere() {
+    const std::lock_guard one(acting);
     ink().release();
     for (int k : std::as_const(held)) keyboard(k,false);
     for (int b : std::as_const(buttons)) button(b,false);
     held.clear(); buttons.clear();
 }
 void injectHere(const Display &d,const Input &in) {
+    const std::lock_guard one(acting);
     if (in.action==Action::WindowsSecurity) {
         if (windowsSecurityAvailable() && defaultDesktop()) SendSAS(TRUE);
         return;
@@ -887,7 +948,12 @@ void injectHere(const Display &d,const Input &in) {
         LONG x = norm(r.x(),r.width(),GetSystemMetrics(SM_XVIRTUALSCREEN),GetSystemMetrics(SM_CXVIRTUALSCREEN),in.x);
         LONG y = norm(r.y(),r.height(),GetSystemMetrics(SM_YVIRTUALSCREEN),GetSystemMetrics(SM_CYVIRTUALSCREEN),in.y);
         mouse(MOUSEEVENTF_MOVE|MOUSEEVENTF_ABSOLUTE|MOUSEEVENTF_VIRTUALDESK,x,y);
-    } else if (in.action==Action::Move) mouse(MOUSEEVENTF_MOVE,in.distance().x(),in.distance().y());
+        const auto spot=spotOn(r,in.x,in.y);
+        placedAt=qint64(spot.x())<<32|quint32(spot.y());
+    } else if (in.action==Action::Move) {
+        placedAt=-1;
+        mouse(MOUSEEVENTF_MOVE,in.distance().x(),in.distance().y());
+    }
     // Windows counts to the right, and Qt to the left.
     if (in.action==Action::Pan) mouse(MOUSEEVENTF_HWHEEL,0,0,DWORD(-qBound(-2400,in.code,2400)));
     if (in.action==Action::Scroll) mouse(MOUSEEVENTF_WHEEL,0,0,DWORD(qBound(-2400,in.code,2400)));

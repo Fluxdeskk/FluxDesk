@@ -204,7 +204,7 @@ public:
                              edge?nullptr:&trails[std::size_t(id-(below?memory.cols:1))],below,b.width,b.height);
             }
         });
-        crew->split(filmed.size(),96,[&](std::size_t first,std::size_t end){for (auto i=first;i<end;++i) memory.store(filmed[i]);});
+        crew->split(filmed.size(),96,[&](std::size_t first,std::size_t end){memory.store(filmed.data()+first,end-first);});
         for (int id:filmed) trails[std::size_t(id)].step=0;
     }
     // Light, orange and green of a tile that should be shown. A narrow one

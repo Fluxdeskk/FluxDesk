@@ -710,6 +710,7 @@ struct Decoder::Impl : Engine {
                 screen.reset();
                 weaveDecoder = std::make_unique<weave::Decoder>();
                 if (!surface) surface = std::make_shared<Surface>();
+                std::lock_guard lock(surface->guard); // The window may be painting it.
                 surface->image = QImage(size,QImage::Format_RGB32);
             }
             std::lock_guard lock(surface->guard);

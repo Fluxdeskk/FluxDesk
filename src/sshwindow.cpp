@@ -67,7 +67,7 @@ SshWindow *SshWindow::open(const SshHost &host,QWidget *parent,bool files) {
     }
     auto *window=new SshWindow(host);
     window->filesFirst=files;
-    window->setAttribute(Qt::WA_DeleteOnClose);
+    // It deletes itself, but not under a question that is open, see closeEvent().
     window->show();window->raise();window->activateWindow();
     Workspace::log("SSH",host.title());
     return window;
@@ -345,6 +345,7 @@ void SshWindow::resizeEvent(QResizeEvent *e) {
     for (auto *b:{add,filesButton,tunnelsButton,more}) b->setText(narrow?QString():b->property("label").toString());
 }
 SshWindow::~SshWindow() {
+    ui::silenceDialogs(this);
     all().removeOne(this);
     // The answers of an open question have nowhere to go anymore.
     if (asking) asking->disconnect(this);
@@ -647,6 +648,7 @@ void SshWindow::closeEvent(QCloseEvent *e) {
     }
     link->close();
     QWidget::closeEvent(e);
+    if (e->isAccepted()) ui::discard(this);
 }
 
 SshTunnels::SshTunnels(SshSession *session,QWidget *parent):QWidget(parent),link(session) {

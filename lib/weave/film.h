@@ -48,6 +48,11 @@ private:
 };
 // The same for something that is already worked out.
 struct Tally : Meter {};
+// Works a tile out without asking for the price.
+struct Sketch : Meter {
+    int bit(const Bit &,int value) {return value;}
+    std::uint32_t raw(std::uint32_t value,int) {return value;}
+};
 // Light, orange and green of a tile, with what surrounds it: a line above, twice
 // as far to the right, and one to the left.
 struct Field {
@@ -162,6 +167,9 @@ public:
     // For the writer. Try more ways to say the same, if the connection is slower
     // than that takes.
     bool careful=false;
+    // Or fewer, if the processor is slower than the connection. That takes about
+    // a third of the time and a little more of the connection.
+    bool brisk=false;
     // The picture before the packet shows the same, only less exactly, or has
     // nothing to do with it.
     bool still=false,anew=false;
@@ -214,7 +222,7 @@ public:
     template<class C,class F> void code(C &c,Plan &plan,const Field *want,Field &got,int step,F &&old,const Trail *left,const Trail *above,const Trail &last) {
         const Hints hints(left,above,last);
         const int beside=int(left && left->moves)+int(above && above->moves);
-        if constexpr (C::writing) search(plan,*want,got,step,old,hints,beside);
+        if constexpr (C::writing) brisk?glance(plan,*want,got,step,old,hints):search(plan,*want,got,step,old,hints,beside);
         plan.moves=c.bit(moving[beside],plan.moves);
         if (plan.moves) {
             vectors(c,plan,hints);
@@ -253,8 +261,10 @@ public:
             const int strength=!t.moves || !before.moves?2:
                 busy(t,x,y) || busy(before,below?x:(x+3)&3,below?(y+3)&3:y) || !(t.at[q]==before.at[o]);
             if (!strength) continue;
-            line(reinterpret_cast<std::uint8_t *>(to+std::ptrdiff_t(y*8)*stride+x*8),below?std::ptrdiff_t(stride)*4:4,below?4:std::ptrdiff_t(stride)*4,
-                 std::min(8,wide-k*8),(unit(t.step)+unit(before.step))/64,strength);
+            Pixel *at=to+std::ptrdiff_t(y*8)*stride+x*8;
+            const int unit_=(unit(t.step)+unit(before.step))/64;
+            if (wide-k*8>=8) lines(at,stride,below,unit_,strength);
+            else line(reinterpret_cast<std::uint8_t *>(at),below?std::ptrdiff_t(stride)*4:4,below?4:std::ptrdiff_t(stride)*4,wide-k*8,unit_,strength);
         }
     }
 private:
@@ -365,8 +375,8 @@ private:
         for (int p=1;p<3;++p) tint(c,plan,p,q,16,want,got,step);
     }
     // The writer has worked everything out while it was choosing.
-    template<class C> static constexpr bool drawing=!C::writing || std::is_same_v<C,Meter>;
-    template<class C> static constexpr bool trying=std::is_same_v<C,Meter>;
+    template<class C> static constexpr bool trying=std::is_same_v<C,Meter> || std::is_same_v<C,Sketch>;
+    template<class C> static constexpr bool drawing=!C::writing || trying<C>;
     template<class C> void block(C &c,Plan &plan,int q,int i,int size,const Field *want,Field &got,int step) {
         const int x=q%2*16+i%2*8,y=q/2*16+i/2*8;
         auto *levels=plan.light[q]+i*64;
@@ -384,7 +394,7 @@ private:
             for (int j=0;j<size;++j) for (int k=0;k<size;k+=8) store(rest+j*size+k,load(w+j*Field::row+k)-load(guess+j*size+k));
             end=std::uint16_t(round(rest,size,levels,unit(step)));
         }
-        end=std::uint16_t(waves(c,levels,end,std::min(size,span),(size==8?0:size==16?1:2)+(moved?5:0)));
+        if constexpr (!std::is_same_v<C,Sketch>) end=std::uint16_t(waves(c,levels,end,std::min(size,span),(size==8?0:size==16?1:2)+(moved?5:0)));
         if (end) plan.busy|=std::uint16_t((size==8?1u:size==16?0x33u:0xffffu)<<(x/8+y/8*4));
         if constexpr (drawing<C>) {
             auto *to=got.at(0,x,y);
@@ -413,7 +423,7 @@ private:
             }
             end=std::uint16_t(round(rest,half,levels,unit(step,p)));
         }
-        end=std::uint16_t(waves(c,levels,end,half,2+p+(moved?5:0)));
+        if constexpr (!std::is_same_v<C,Sketch>) end=std::uint16_t(waves(c,levels,end,half,2+p+(moved?5:0)));
         if constexpr (drawing<C>) {
             auto *to=got.at(p,x,y);
             if (!end) return copy(guess,size,to,Field::row,size);
@@ -873,6 +883,109 @@ private:
         }
         if (!plan.rest) stay();
     }
+    // ------------------------------------------- the same choices in a hurry
+    // Draws a tile once, divided by what the rounding would leave of it.
+    void sketch(Plan &plan,const Field &want,Field &got,int step) {
+        const int u=unit(step);
+        Sketch once;
+        plan.small=0;plan.busy=0;
+        if (moved) {
+            // One block has no fine waves. It is for tiles with little left.
+            plan.whole=distance(want.at(0,0,0),Field::row,moved->at(0,0,0),Field::row,n)<u*8;
+        } else {
+            int left=0;
+            plan.mode[0]=std::uint8_t(mode(want,got,0,0,n,u,&left));
+            plan.whole=left<u*8;
+        }
+        if (plan.whole) return leaf(once,plan,0,n,&want,got,step);
+        for (int q=0;q<4;++q) {
+            plan.mode[q*4]=std::uint8_t(mode(want,got,q%2*16,q/2*16,16,u));
+            leaf(once,plan,q,16,&want,got,step);
+        }
+    }
+    // The distance between a tile and a place between pixels, from every other
+    // line and with straight lines between pixels. Enough to compare places.
+    static int nearly(const std::int16_t *want,const std::int16_t *from,int row,int fx,int fy) {
+        auto s=four(0);
+        const auto one=eight(1);
+        const auto a=eight((4-fx)*(4-fy)),b=eight(fx*(4-fy)),c=eight((4-fx)*fy),d=eight(fx*fy);
+        for (int j=0;j<n;j+=2) for (int i=0;i<n;i+=8) {
+            const auto *f=from+j*row+i;
+            const auto v=!(fx|fy)?load(f):down<4>(load(f)*a+load(f+1)*b+load(f+row)*c+load(f+row+1)*d);
+            s=s+pairs(weave::size(load(want+j*Field::row+i)-v),one);
+        }
+        return 2*sum(s);
+    }
+    static bool empty(const Plan &plan) {
+        return !plan.busy && std::all_of(&plan.colorEnd[0][0],&plan.colorEnd[0][0]+8,[](int end){return !end;});
+    }
+    template<class F> void glance(Plan &plan,const Field &want,Field &got,int step,F &&old,const Hints &hints) {
+        const int u=unit(step),begun=wasMode;
+        std::fill_n(&plan.lightEnd[0],16,std::uint16_t(0));std::fill_n(&plan.colorEnd[0][0],8,std::uint16_t(0));
+        plan.moves=!anew;plan.rest=true;plan.apart=false;
+        if (anew) {sketch(plan,want,got,step);wasMode=begun;return;}
+        // What the tiles around did, or this one before. Most often that is it.
+        constexpr int reach=8,room=n+2*reach+8;
+        Pixel pixels[room*room];
+        std::int16_t light[room*room];
+        const auto bring=[&](int x,int y,int size){
+            old(x,y,size,size,pixels,size);
+            for (int i=0;i<size*size;i+=8) {
+                const auto r=channel(pixels+i,16),g=channel(pixels+i,8),b=channel(pixels+i,0),t=b+down<1>(r-b);
+                store(light+i,t+down<1>(g-t));
+            }
+        };
+        Vector best{};
+        int least=INT_MAX;
+        for (int i=0;i<7 && !still && least>=u*4;++i) {
+            Vector v=i<4?i<hints.count?hints.at[i]:Vector{}:i<6?tips[i-4]:Vector{};
+            if (i<6 && (i>=4 || i>=hints.count) && v==Vector{}) continue;
+            v={std::int16_t((v.x+2)&~3),std::int16_t((v.y+2)&~3)};
+            bring(v.x>>2,v.y>>2,n);
+            if (const int d=distance(want.at(0,0,0),Field::row,light,n,n);d<least) {least=d;best=v;}
+        }
+        const int enough=u*6;
+        if (least>=enough && !still) {
+            const int left=(best.x>>2)-reach-3,above=(best.y>>2)-reach-3;
+            bring(left,above,room);
+            const auto look=[&](Vector v){
+                const int x=(v.x>>2)-left,y=(v.y>>2)-above;
+                if (x<3 || y<3 || x+n+5>room || y+n+5>room) return false;
+                const int d=nearly(want.at(0,0,0),light+y*room+x,room,v.x&3,v.y&3);
+                if (d>=least) return false;
+                least=d;best=v;
+                return true;
+            };
+            look(best);
+            for (const auto &v:hints.at) if ((v.x|v.y)&3) look(v);
+            const auto around=[&](int d){
+                const Vector c=best;
+                bool better=false;
+                for (auto [dx,dy]:{std::pair{d,0},{-d,0},{0,d},{0,-d}}) better|=look({std::int16_t(c.x+dx),std::int16_t(c.y+dy)});
+                return better;
+            };
+            for (int d=16;d>=4 && least>=enough;) if (!around(d)) d/=2;
+            for (int d:{2,1}) if (least>=enough) around(d);
+        }
+        std::fill_n(plan.at,4,best);
+        follow(plan,old,there);
+        // A tile that shows something else now is described by what is around it.
+        if (least>u*40 && !still) {
+            std::int16_t guess[n*n];
+            int around=0;
+            copy(there.at(0,0,0),Field::row,guess,n,n);
+            mode(want,got,0,0,n,u,&around);
+            if (around<differ(want,0,0,n,guess)) {
+                plan.moves=false;sketch(plan,want,got,step);wasMode=begun;
+                return;
+            }
+        }
+        moved=&there;
+        sketch(plan,want,got,step);
+        moved=nullptr;
+        plan.rest=!empty(plan);
+        wasMode=begun;
+    }
     // ---------------------------------------------------------- where blocks meet
     // `across` steps over the line and `along` follows it.
     static void line(std::uint8_t *at,std::ptrdiff_t across,std::ptrdiff_t along,int length,int unit,int strength) {
@@ -902,6 +1015,48 @@ private:
             if (calmP) q[-2*across]=std::uint8_t(p1+std::clamp((p2+((p0+q0+1)>>1)-2*p1)>>1,-most,most));
             if (calmQ) q[across]=std::uint8_t(q1+std::clamp((q2+((p0+q0+1)>>1)-2*q1)>>1,-most,most));
         }
+    }
+    // Eight of those at once, all three colors in one go. The result is the same
+    // to the bit, as both sides must agree on it.
+    static void lines(Pixel *at,std::ptrdiff_t stride,bool level,int unit,int strength) {
+        const int most_=unit*strength/32+1,far_=unit*5/4;
+        const auto wide=eight(far_),near=eight(far_/4+2),flat=eight(std::min(unit/4+2,18)),bound=eight(most_),zero=eight(0);
+        // From four pixels before the line to the fourth behind it.
+        Eight v[3][8];
+        const auto shift=[](int c){return 16-8*c;};
+        for (int k=0;k<8;++k) for (int c=0;c<3;++c) v[c][k]=channel(level?at+(k-4)*stride:at+k*stride-4,shift(c));
+        if (!level) for (auto &one:v) turn(one);
+        auto any=zero;
+        const auto within=[&](Eight a,Eight by){return most(least(a,by),zero-by);};
+        for (auto &one:v) {
+            const auto p3=one[0],p2=one[1],p1=one[2],p0=one[3],q0=one[4],q1=one[5],q2=one[6],q3=one[7];
+            const auto step=weave::size(p0-q0);
+            const auto on=below(step,wide)&below(weave::size(p1-p0),flat)&below(weave::size(q1-q0),flat);
+            if (none(on)) continue;
+            any=any|on;
+            const auto calmP=below(weave::size(p2-p0),flat),calmQ=below(weave::size(q2-q0),flat);
+            const auto middle=p0+q0;
+            // Masks are -1, so this widens the limit by one for each calm side.
+            const auto d=within(down<3>((q0-p0)*eight(4)+p1-q1+eight(4)),bound-calmP-calmQ);
+            const auto top=eight(255),half=down<1>(middle+eight(1));
+            Eight n[6]{p2,choose(calmP,p1+within(down<1>(p2+half-p1-p1),bound),p1),most(least(p0+d,top),zero),
+                       most(least(q0-d,top),zero),choose(calmQ,q1+within(down<1>(q2+half-q1-q1),bound),q1),q2};
+            if (const auto strong=strength>1?below(step,near):zero;!none(strong&on)) {
+                const auto two=eight(2),four_=eight(4);
+                const auto put=[&](int k,Eight value){n[k]=choose(strong,value,n[k]);};
+                const auto sumP=p2+p1+middle,sumQ=q2+q1+middle;
+                put(0,choose(calmP,down<3>(p3+p3+p2+p2+sumP+four_),p2));
+                put(1,choose(calmP,down<2>(sumP+two),p1));
+                put(2,choose(calmP,down<3>(sumP+p1+middle+q1+four_),down<2>(p1+p1+p0+q1+two)));
+                put(3,choose(calmQ,down<3>(sumQ+q1+middle+p1+four_),down<2>(q1+q1+q0+p1+two)));
+                put(4,choose(calmQ,down<2>(sumQ+two),q1));
+                put(5,choose(calmQ,down<3>(q3+q3+q2+q2+sumQ+four_),q2));
+            }
+            for (int k=0;k<6;++k) one[k+1]=choose(on,n[k],one[k+1]);
+        }
+        if (none(any)) return;
+        if (!level) for (auto &one:v) turn(one);
+        for (int k=level?1:0;k<(level?7:8);++k) mix(level?at+(k-4)*stride:at+k*stride-4,v[0][k],v[1][k],v[2][k]);
     }
     struct Set {
         Bit any[2],some[5][8],more[2][8][15],second[15];

@@ -120,11 +120,12 @@ void agreement(int w,int h,unsigned seed,int rounds) {
         Allowance tight;
         tight.room=40+rng()%(rng()%3?3000:90000);tight.soon=200+rng()%20000;tight.polish=rng()%2;
         tight.pens=1+int(rng()%8);tight.text=1+int(rng()%60000);tight.tiles=1+int(rng()%400);
+        tight.brisk=rng()%2;
         settle(int(rng()%6),tight);
         if (rng()%7==0) {
             now+=200000;
             Allowance any;
-            any.pens=1+int(rng()%8);
+            any.pens=1+int(rng()%8);any.brisk=rng()%2;
             verify(settle(40000,any),"The picture never settled");
             verify(host.matches() && !host.behind() && seen.px==desk.px,"The viewer's picture is not exact at rest");
         }
@@ -209,7 +210,7 @@ void switching() {
         now+=1000000;
         Allowance any;
         for (int i=0;i<100000;++i) {
-            any.pens=1+int(rng()%6);
+            any.pens=1+int(rng()%6);any.brisk=rng()%2;
             if (!send(any)) break;
             host.tidy();
         }
@@ -327,7 +328,7 @@ void smoothed(bool colored) {
 // A photograph that glides past, not by whole pixels, inside a page at rest.
 // Every packet must leave host and viewer with the same picture, and a film
 // must stay recognizable at a megabit per second.
-void film(int pens) {
+void film(int pens,bool brisk=false,bool grain=false) {
     constexpr int w=700,h=430;
     Picture desk(w,h,0xfff0f0f0u),seen(w,h);
     HostScreen host(w,h,finer);
@@ -336,17 +337,20 @@ void film(int pens) {
         const double v=120+50*std::sin(x*0.031+std::sin(y*0.02))+40*std::sin(y*0.047+x*0.014)+20*std::sin(x*0.21)*std::sin(y*0.17);
         return 0xff000000u|Pixel(std::clamp(int(v),0,255))<<16|Pixel(std::clamp(int(v*0.8+20),0,255))<<8|Pixel(std::clamp(int(230-v),0,255));
     };
+    std::mt19937 rng(9);
     std::int64_t now=1;
     double total=0;
     std::size_t bytes=0;
     int frames=0;
     for (int n=0;n<60;++n) {
         for (int y=50;y<350;++y) for (int x=40;x<600;++x) desk.at(x,y)=color(x+n*2.3,y-n*0.7);
+        // Grain makes the edges expensive, which are sent exactly with the rest.
+        if (grain) for (int y=50;y<350;++y) for (int x=40;x<600;++x) desk.at(x,y)^=rng()&0x030303u;
         now+=33333;
         const Box area{40,50,560,300};
         host.update(desk.view(),n?std::span<const Box>(&area,1):std::span<const Box>{},n>0,now);
         Allowance link;
-        link.room=5000;link.soon=20000;link.pens=pens;
+        link.room=grain?40000:5000;link.soon=grain?200000:20000;link.pens=pens;link.brisk=brisk;
         for (int k=0;k<4;++k) {
             const auto packet=host.next(link,now);
             if (packet.empty()) break;
@@ -365,8 +369,82 @@ void film(int pens) {
         tally(packet);viewer.decode(packet,&seen,Picture::draw);
     }
     verify(host.matches() && seen.px==desk.px,"A film did not come to rest exactly");
-    printf("Film%s: %.1f dB on average, %.1f kB for each picture\n",pens>1?" from several processors":"",total/frames,double(bytes)/60000);
+    printf("Film%s%s%s: %.1f dB on average, %.1f kB for each picture\n",grain?" with grain":"",pens>1?" from several processors":"",brisk?" in a hurry":"",total/frames,double(bytes)/60000);
     verify(total/frames>(finer?33:20),"A film was not recognizable");
+}
+// A film that a slow host shows only three times a second is still a film. It
+// would otherwise be sent exactly, which takes such a host far longer.
+void slowFilm() {
+    constexpr int w=700,h=430;
+    std::mt19937 rng(5);
+    Picture desk(w,h,0xfff0f0f0u),seen(w,h);
+    HostScreen host(w,h,finer);
+    ViewerScreen viewer(w,h);
+    std::int64_t now=1;
+    std::size_t bytes=0;
+    int sharpened=0;
+    for (int n=0;n<24;++n) {
+        for (int y=50;y<350;++y) for (int x=40;x<600;++x) {
+            const int v=128+int(60*std::sin((x+n*9)*.02)+50*std::cos((y-n*7)*.017)+rng()%5);
+            desk.at(x,y)=0xff000000u|Pixel(v)<<16|Pixel(v*7/8)<<8|Pixel(255-v);
+        }
+        now+=n<8?33333:330000;
+        host.pace(n<8?0:330000);
+        const Box area{40,50,560,300};
+        host.update(desk.view(),n?std::span<const Box>(&area,1):std::span<const Box>{},n>0,now);
+        Allowance link;
+        link.room=60000;link.soon=300000;link.brisk=true;link.finest=16;
+        for (int k=0;k<12;++k) {
+            const auto packet=host.next(link,now+k*20000);
+            if (packet.empty()) continue;
+            tally(packet);
+            const auto done=viewer.decode(packet,&seen,Picture::draw);
+            if (n>=9) {bytes+=packet.size();sharpened+=done.polished+host.progress().polished;}
+            host.tidy();
+        }
+    }
+    printf("Film three times a second: %.1f kB for each picture\n",double(bytes)/15000);
+    verify(!finer || (!sharpened && bytes/15<16000),"A slow film was sent as something else");
+}
+// A film whose last lines reach into tiles full of letters. Those are sent
+// exactly, in the same packet as the film, and must not be shared out as well.
+void strips(int pens) {
+    constexpr int w=1984,h=800;
+    std::mt19937 rng(21);
+    Picture desk(w,h),seen(w,h);
+    for (int y=0;y<h;++y) for (int x=0;x<w;++x) desk.at(x,y)=(x*7+y*13+(x>>3)*(y>>4)*5)%11<4?0xff202020u:0xfffafafau;
+    HostScreen host(w,h,finer);
+    ViewerScreen viewer(w,h);
+    std::int64_t now=1;
+    int together=0;
+    const Box area{32,90,1920,587};   // Whole tiles, and a few lines above and below.
+    for (int n=0;n<40;++n) {
+        for (int y=area.y;y<area.y+area.height;++y) for (int x=area.x;x<area.x+area.width;++x) {
+            const int v=128+int(60*std::sin((x+n*3)*.02)+50*std::cos((y-n*2)*.017)+rng()%5);
+            desk.at(x,y)=0xff000000u|Pixel(v)<<16|Pixel(v*7/8)<<8|Pixel(255-v);
+        }
+        now+=33333;
+        host.update(desk.view(),n?std::span<const Box>(&area,1):std::span<const Box>{},n>0,now);
+        Allowance link;
+        link.room=60000;link.soon=300000;link.pens=pens;link.brisk=n%2;
+        for (int k=0;k<6;++k) {
+            const auto packet=host.next(link,now);
+            if (packet.empty()) break;
+            tally(packet);
+            const auto done=viewer.decode(packet,&seen,Picture::draw);
+            together+=done.text && done.photo;
+            host.tidy();
+        }
+    }
+    now+=1000000;
+    for (int k=0;k<4000;++k,now+=20000) {
+        const auto packet=host.next({},now);
+        if (packet.empty()) {if (!host.behind()) break;continue;}
+        tally(packet);viewer.decode(packet,&seen,Picture::draw);
+    }
+    verify(host.matches() && seen.px==desk.px,"A film over letters did not come to rest exactly");
+    printf("Film over letters with %d at work: %d packets carried both\n",pens,together);
+    verify(!finer || together>10,"The edges of a film did not travel with it");
 }
 // Damage packets from several sessions and make sure that nothing worse than
 // an error comes of it. With `pens` most of them have more than one part.
@@ -384,6 +462,7 @@ void tampering(int pens) {
             now+=400000;host.update(desk.view(),{},false,now);
             Allowance link{900,4000,true};
             if (pens>1) {link.room=6000;link.pens=pens;}
+            link.brisk=i%2;
             for (;;) {
                 now+=120000;
                 auto p=host.next(link,now);
@@ -431,7 +510,7 @@ int main(int argc,char **argv) {
         }
         printf("Random desktops: host and viewer agreed after every packet, %d of them shared between processors\n",shared);
         verify(shared>100,"Large updates were not shared");
-        remembered();switching();narrow();smoothed(false);smoothed(true);film(1);film(4);tampering(1);
+        remembered();switching();narrow();smoothed(false);smoothed(true);film(1);film(4);film(1,true);film(4,true);film(4,false,true);film(4,true,true);slowFilm();strips(1);strips(4);strips(6);tampering(1);
         shared=0;tampering(4);
         verify(shared>20,"No damaged packet had several parts");
         // Build with WEAVE_PORTABLE as well. Both must print the same number.

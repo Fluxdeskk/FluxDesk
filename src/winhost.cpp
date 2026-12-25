@@ -112,16 +112,25 @@ QString reasonText(DWORD code) {
     if (text) LocalFree(text);
     return result;
 }
+// Restarting in safe mode changes the boot entries, which is also what programs
+// do that encrypt a computer, so security software stops it or the whole app.
+// A build for your own computers can have it: -DFLUX_SAFE_MODE=ON.
+#ifdef FLUX_SAFE_MODE
+constexpr bool safeModeOffered=true;
+#else
+constexpr bool safeModeOffered=false;
+#endif
 class WinPower final : public Power {
 public:
     // Not in safe mode, where the copy of the boot entry is what runs.
-    int actions() override {return Restart|ShutDown|(elevated() && serviceInstalled() && !fluxservice::safeMode()?SafeMode:0);}
+    int actions() override {return Restart|ShutDown|(safeModeOffered && elevated() && serviceInstalled() && !fluxservice::safeMode()?SafeMode:0);}
     void act(PowerAction action,std::function<void(QString)> done) override {
         if (!qApp) return done("FluxDesk is not ready.");
         QMetaObject::invokeMethod(qApp,[action,done]{
             if (!shutdownRight()) return done("Windows did not let FluxDesk "+powerName(action)+" this computer.");
             std::wstring entry;
-            if (action==SafeMode && (!elevated() || !fluxservice::startSafeBoot(fluxservice::bootStore(),entry))) {
+            if (action==SafeMode && !safeModeOffered) return done("This version does not restart in safe mode.");
+            if constexpr (safeModeOffered) if (action==SafeMode && (!elevated() || !fluxservice::startSafeBoot(fluxservice::bootStore(),entry))) {
                 qCWarning(lcAccess).noquote()<<"Could not prepare a restart in safe mode:"<<(elevated() ?
                     "the boot entry for safe mode could not be made." : "FluxDesk does not run as an administrator.");
                 return done("Windows could not prepare safe mode with networking. It needs an administrator.");
@@ -134,12 +143,12 @@ public:
                 const auto fallback=GetLastError();
                 qCWarning(lcAccess).noquote()<<QString("Windows did not %1: InitiateShutdown gave %2, ExitWindowsEx %3.")
                     .arg(powerName(action),Log::systemError(error),Log::systemError(fallback));
-                if (action==SafeMode) fluxservice::endSafeBoot(fluxservice::bootStore(),entry);
+                if constexpr (safeModeOffered) if (action==SafeMode) fluxservice::endSafeBoot(fluxservice::bootStore(),entry);
                 return done("Windows did not "+powerName(action)+": "+reasonText(error));
             }
             // Still here five minutes later, someone cancelled the restart. A
             // later restart must not end up in safe mode by surprise.
-            if (action==SafeMode) QTimer::singleShot(300000,qApp,[entry]{
+            if constexpr (safeModeOffered) if (action==SafeMode) QTimer::singleShot(300000,qApp,[entry]{
                 qCInfo(lcAccess)<<"The restart did not happen within 5 minutes. The next start is an ordinary one again.";
                 fluxservice::endSafeBoot(fluxservice::bootStore(),entry);
             });

@@ -381,7 +381,7 @@ void guestControl(QObject *share,bool on) {
     if (!on) delete held;
 }
 }
-BrowserShare::~BrowserShare() {finish({});}
+BrowserShare::~BrowserShare() {ui::silenceDialogs(this);finish({});}
 std::optional<Display> BrowserShare::nativeDisplay(QScreen *screen) {
     if (!screen) return {};
     const auto all=flux::displays();

@@ -126,10 +126,9 @@ inline bool cover() {
         ShowWindow(window,SW_SHOWNOACTIVATE);
         UpdateWindow(window);
     }
-    // The old sheets stay until the new ones are up.
-    std::swap(sheets,next);
+    // The old sheets stay until all the new ones are up, or if one of them fails.
+    if (ok) {std::swap(sheets,next);covered=areas;}
     for (auto window:next) DestroyWindow(window);
-    if (ok) covered=areas;
     return ok;
 }
 inline bool same(const std::vector<RECT> &a,const std::vector<RECT> &b) {

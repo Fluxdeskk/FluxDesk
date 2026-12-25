@@ -18,9 +18,18 @@ struct Allowance {
     // and most tiles of new pictures. The viewer can draw the first part of a
     // large update while the host prepares the next.
     int text=1<<30,tiles=1<<30;
+    // Most tiles of a film in one packet while someone works beside it, so that
+    // the next letter never waits until all of the film is drawn.
+    int scene=1<<30;
     // Processors that may share a large update. Each one after the first costs
     // some compression, so this pays off on fast connections only.
     int pens=1;
+    // The processor is what takes long, not the connection. Settle for the first
+    // good way to draw something, which takes a little more of the connection.
+    bool brisk=false;
+    // No picture of a film is sharper than this step while it moves. Nobody sees
+    // the difference, but both computers take longer for it.
+    int finest=10;
 };
 struct Progress {
     bool whole=true;                   // Every place that changed shows its new content.
@@ -40,6 +49,9 @@ public:
     // `partial` means only the pixels inside `damage` can be read. An empty
     // list means anything may have changed. Times are in microseconds.
     void update(View frame,std::span<const Box> damage,bool partial,std::int64_t now);
+    // The host itself leaves this much time between two pictures, to spare the
+    // processor. A film then changes less often, and still is one.
+    void pace(std::int64_t apart);
     // Where the person is working. Changes near it go first.
     void focus(int x,int y);
     // Empty when there is nothing worth sending yet.

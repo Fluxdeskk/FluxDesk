@@ -236,14 +236,17 @@ int fakeLpadmin(const QueueCommand &c,QByteArray *output) {
 }
 // The script of a PowerShell command, or nothing. Safe on any thread.
 QString scriptOf(const QueueCommand &c) {
-    const auto at=c.arguments.indexOf("-EncodedCommand");
-    if (at<0 || at+1>=c.arguments.size()) return {};
-    QStringDecoder utf16(QStringDecoder::Utf16LE);
-    return utf16(QByteArray::fromBase64(c.arguments.at(at+1).toLatin1()));
+    if (!c.arguments.contains("-Command") || !c.input.endsWith("\n\n") || c.input.count('\n')!=2) return {};
+    // Characters beyond ASCII come by number, in brackets.
+    auto script=QString::fromLatin1(c.input);
+    static const QRegularExpression number(R"('\+\[char\](\d+)\+')"),brackets(R"(\(('(?:[^']|'')*')\))");
+    for (auto m=number.match(script);m.hasMatch();m=number.match(script))
+        script.replace(m.capturedStart(),m.capturedLength(),QChar(char16_t(m.captured(1).toUInt())));
+    return script.replace(brackets,"\\1").replace(";  ","\n");
 }
 QString decodedScript(const QueueCommand &c) {
     const auto script=scriptOf(c);
-    check(!script.isEmpty(),"PowerShell runs without an encoded command");
+    check(!script.isEmpty(),"PowerShell gets no script that can be read");
     return script;
 }
 // A CUPS queue that needs no account of this system, so it works anywhere.
@@ -1026,7 +1029,7 @@ void commands() {
     check(adding.size()==1 && adding[0].program.endsWith("\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",Qt::CaseInsensitive) &&
           adding[0].arguments.contains("-NonInteractive") && adding[0].arguments.contains("-NoProfile"),"PowerShell is not started safely");
     const auto script=decodedScript(adding[0]);
-    check(script.contains(QString::fromUtf8("$name='FluxDesk – Bob’’s PC'")),"The printer name is not quoted: "+script);
+    check(script.contains(QString::fromUtf8("$name='FluxDesk – Bob’s PC'")),"The printer name is not quoted: "+script);
     check(script.contains("O''Brien") && script.contains("fluxdesk-1a2b3c4d.pdf'"),"The port is not quoted: "+script);
     check(script.contains("Add-PrinterPort -Name $port") && script.contains("-DriverName 'Microsoft Print To PDF' -PortName $port") &&
           script.contains("exit 3") && script.contains("exit 5") && script.contains("Remove-PrinterPort"),"Unexpected script "+script);

@@ -549,7 +549,7 @@ void PrintPanel::present(QByteArray pdf,PrintOptions options) {
             emit notice(tr("Printed “%1” on %2.").arg(options.title,printer));
             return advance();
         }
-        auto *dialog=previewPages(window(),std::move(pages),options);
+        auto *dialog=previewPages(nullptr,std::move(pages),options); // It may outlast the session.
         if (!dialog) return advance();
         qCInfo(lcPrint).noquote()<<QString("Opened %1 in the print preview.").arg(what);
         connect(dialog,&QObject::destroyed,this,&PrintPanel::advance);

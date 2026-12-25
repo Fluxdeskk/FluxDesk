@@ -5,7 +5,12 @@
 #include "sessionmenu.h"
 #include "foresight.h"
 #include "pointerlock.h"
+#include "pointershape.h"
+#ifndef FLUX_MOBILE
+#include "screenmap.h"
+#endif
 #include "touch.h"
+#include "shrink.h"
 #include "colorprofile.h"
 #include "log.h"
 #include <QApplication>
@@ -198,6 +203,7 @@ class Canvas final : public QWidget, public TouchView {
     QSize source;
     QRect dest,raster;
     QImage image,reduced;
+    QRect outdated;             // What `reduced` does not show yet, in the large picture.
     std::shared_ptr<Surface> surface;
 #ifdef FLUX_DESKTOP_GL
     Planes *planes=nullptr;
@@ -285,12 +291,15 @@ class Canvas final : public QWidget, public TouchView {
     int pressed=0;          // Buttons that went down in the picture, as bits.
     qint64 sent=0;
     int scale=0;
-    QCursor remote{Qt::CrossCursor};
+    QCursor remote{Qt::ArrowCursor};
     bool shaped=false;          // `remote` came from the host.
     QImage shape;               // Its picture in pixels of the host, unless it is a standard one.
     QPoint hot;
     std::pair<double,double> sized{0,0}; // What `remote` was made for: points for each of them, and pixels here for each point.
     bool pictured=false;        // The host draws its pointer into its pictures, and has sent no shape.
+    bool away=false;            // Its pointer is hidden there, as while someone types on a Mac.
+    bool beside=false;          // This mouse is next to the picture.
+    QTimer *still;              // This mouse moved a moment ago.
     qint64 movedAt=0,typedAt=0;
     bool byTouch=false;         // A finger moved the host's pointer last, like on a trackpad.
     QTimer *landed;             // Its last move has arrived there by then.
@@ -325,7 +334,15 @@ class Canvas final : public QWidget, public TouchView {
         // Bilinear filtering can skip whole strokes below half size. Average
         // the source area once and reuse it for exposure and cursor repaints.
         if (2*raster.width()<frame.width() || 2*raster.height()<frame.height()) {
-            if (reduced.isNull()) reduced=frame.scaled(raster.size(),Qt::IgnoreAspectRatio,Qt::SmoothTransformation);
+            // A tiny window is left to Qt, whose sums have more room.
+            const bool own=frame.depth()==32 && 16*raster.width()>=frame.width() && 16*raster.height()>=frame.height();
+            if (reduced.size()!=raster.size()) {
+                reduced=own?QImage(raster.size(),QImage::Format_RGB32):QImage();
+                outdated=frame.rect();
+            }
+            if (own && !reduced.isNull()) shrink(frame,reduced,touched(frame.size(),reduced.size(),outdated));
+            else if (reduced.isNull() || !outdated.isEmpty()) reduced=frame.scaled(raster.size(),Qt::IgnoreAspectRatio,Qt::SmoothTransformation);
+            outdated={};
             if (!reduced.isNull()) {p.drawImage(raster.topLeft(),reduced);return;}
         }
         p.setRenderHint(QPainter::SmoothPixmapTransform,raster.size()!=frame.size());
@@ -333,11 +350,13 @@ class Canvas final : public QWidget, public TouchView {
     }
 public:
     Viewer::Carry carry;
-    Canvas(Viewer *v,QSize size,bool c) : QWidget(v),owner(v),source(size),pointer(new Pointer(this)),control(c),settle(new QTimer(this)),landed(new QTimer(this)),
+    Canvas(Viewer *v,QSize size,bool c) : QWidget(v),owner(v),source(size),pointer(new Pointer(this)),control(c),still(new QTimer(this)),settle(new QTimer(this)),landed(new QTimer(this)),
         lock(new PointerLock(this)) {
         connect(lock,&PointerLock::moved,this,[this](QPoint distance){emit owner->input(Input::moveBy(distance));});
         setTabletTracking(true);
         qApp->installEventFilter(this);
+        still->setInterval(2500);still->setSingleShot(true);
+        connect(still,&QTimer::timeout,this,[this]{if (away) settleCursor();});
         settle->setInterval(80);
         landed->setInterval(500);landed->setSingleShot(true);
         connect(landed,&QTimer::timeout,this,[this]{placePointer();});
@@ -348,7 +367,6 @@ public:
         setObjectName("desktop");
         setAttribute(Qt::WA_OpaquePaintEvent);
         setMouseTracking(true);
-        if (control) setCursor(Qt::CrossCursor);
         if (TouchControl::available()) touch=new TouchControl(this,this);
     }
     ~Canvas() override {lock->release();}
@@ -394,12 +412,13 @@ public:
         }
         if (planes) {planes->submit(p.video);return;}
 #endif
-        reduced={};
+        if (!p.surface || surface!=p.surface) outdated=QRect(0,0,1<<20,1<<20);
         surface=p.surface;
         if (surface) {
             std::lock_guard lock(surface->guard);
             QRect change=std::exchange(surface->changed,QRect());
             matchSurface(change);
+            outdated|=change;
             // Half an update says nothing about the key that caused it.
             unseen|=change;
             if (p.whole && !unseen.isEmpty() && p.codec==Codec::Weave2) {
@@ -432,13 +451,28 @@ public:
     void interrupt() {if (typedAt) repaint(foresight.interrupt());}
     void setDelay(double ms) {foresight.setDelay(ms);}
     void setRemote(int system,const QImage &image,QPoint at) {
-        shape=system>=0?QImage():image;hot=at;sized={};
-        if (system>=0) remote=QCursor(Qt::CursorShape(system));
-        else sizePointer();
+        // Hidden there, it keeps the shape it had. That one shows as soon as the
+        // mouse moves, without waiting for the other computer.
+        away=system==Qt::BlankCursor;
+        if (!away) {
+            // Earlier hosts send some shapes as next to nothing.
+            const bool seen=system>=0 || (qMax(image.width(),image.height())>8 && visibleShape(image));
+            shape=system>=0 || !seen?QImage():image;hot=at;sized={};
+            if (!shape.isNull()) sizePointer();
+            else remote=QCursor(system>=0?Qt::CursorShape(system):Qt::ArrowCursor);
+        }
         shaped=true;pictured=false;
-        setPan(pan);
+        if (!dragging) settleCursor();
         placePointer();
     }
+    // The mouse moved to this place. Wherever it is, there is a pointer.
+    void moved(QPointF pos) {
+        const bool out=!inPicture(pos),back=away && !still->isActive();
+        if (away) still->start();
+        if ((std::exchange(beside,out)!=out || back) && !dragging) settleCursor();
+        showCursorNow(this);
+    }
+    bool inPicture(QPointF pos) const {return dest.contains(QPoint(qFloor(pos.x()),qFloor(pos.y())));}
     // As large as in the picture, because a host with a finer display sends
     // more pixels. Never larger than those, and still easy to see where the
     // picture is small. Says whether that changed.
@@ -473,8 +507,9 @@ public:
         // person at the host, and while the pointer is held for a game.
         const bool mine=!byTouch && (underMouse() || micros()-movedAt<1000000 || (ownPointer.x()>=0 && (p-ownPointer).manhattanLength()<=4));
         if (p.x()<0 || (control && !lock->active() && mine)) { pointer->hide(); return; }
-        pointer->move(dest.left()+int(double(p.x())*dest.width()/source.width()),
-                      dest.top()+int(double(p.y())*dest.height()/source.height()));
+        const auto dpr=devicePixelRatioF();
+        pointer->move(qRound((raster.x()+(p.x()+.5)*raster.width()/source.width())/dpr)-1,
+                      qRound((raster.y()+(p.y()+.5)*raster.height()/source.height())/dpr)-1);
         pointer->show(); pointer->raise();
     }
     void arrange() {
@@ -510,17 +545,22 @@ public:
     void settleLock() {
         const bool possible=control && !owner->isStalled() && (owner->allowed()&FreePointer) && !pan && !ink && isVisible() &&
             owner->isActiveWindow() && !owner->menuOpen();
-        const bool on=possible && (wanted || (held && !refused && owner->automaticHold()));
+        // A program holds the mouse only where the mouse is. It would otherwise
+        // vanish from another monitor.
+        const bool here=lock->active() || rect().contains(mapFromGlobal(QCursor::pos()));
+        const bool on=possible && (wanted || (held && here && !refused && owner->automaticHold()));
         if (on==lock->active()) return;
         if (on) {
             interrupt();penAway();
             lock->engage();
             owner->tellHeld();
         } else {
-            // Leave the local pointer where the other one is.
+            // Leave the local pointer where the other one is, unless the person
+            // has turned to something else.
             QPoint at=rect().center();
             if (cursor.x()>=0) at=placed({cursor,QSize(1,1)}).topLeft().toPoint();
-            lock->release(rect().contains(at)?at:rect().center());
+            if (!owner->isActiveWindow()) lock->release();
+            else lock->release(rect().contains(at)?at:rect().center());
         }
         setPan(pan);
         placePointer();
@@ -530,8 +570,10 @@ public:
         if (!on) refused=false;
         settleLock();
     }
+    // Someone took the mouse back, here or in another window of the session.
+    void refuse() {if (held) refused=true;wanted=false;settleLock();}
     void toggleLock() {
-        if (lock->active()) {wanted=false;refused=true;}
+        if (lock->active()) {wanted=false;refused=true;emit owner->pointerRefused();}
         else {wanted=true;refused=false;}
         settleLock();
     }
@@ -545,8 +587,10 @@ public:
         arrange();
     }
     void settleCursor() {
-        setCursor(owner->isStalled() ? QCursor(Qt::ArrowCursor) : lock->active() ? QCursor(Qt::BlankCursor) : ink ? QCursor(Qt::CrossCursor) : pan ? QCursor(Qt::OpenHandCursor) :
-                  control ? (pictured ? QCursor(Qt::BlankCursor) : remote) : QCursor(Qt::ArrowCursor));
+        const bool unseen=pictured || (away && !still->isActive());
+        setCursor(owner->isStalled() || owner->menuOpen() ? QCursor(Qt::ArrowCursor) : lock->active() ? QCursor(Qt::BlankCursor) : ink ? QCursor(Qt::CrossCursor) : pan ? QCursor(Qt::OpenHandCursor) :
+                  control && !beside ? (unseen ? QCursor(Qt::BlankCursor) : remote) : QCursor(Qt::ArrowCursor));
+        if (underMouse()) showCursorNow(this);
     }
     void setPan(bool on) {
         dragging=false; pan=on;
@@ -562,7 +606,7 @@ public:
     bool panning() const { return pan; }
     void resizeEvent(QResizeEvent *) override { arrange(); }
     // The mouse is back here, and with it the only pointer.
-    void enterEvent(QEnterEvent *e) override { placePointer(); QWidget::enterEvent(e); }
+    void enterEvent(QEnterEvent *e) override { moved(e->position()); placePointer(); QWidget::enterEvent(e); }
     void showEvent(QShowEvent *) override {
         if (auto *w=window()->windowHandle(); w && !screenMoved)
             screenMoved=connect(w,&QWindow::screenChanged,this,[this]{settleColors(true);});
@@ -608,8 +652,11 @@ public:
         }
     }
     void normalize(QPointF pos,quint16 &x,quint16 &y) const {
+        // By the pixels here, like the picture. A scaled monitor has more of them
+        // than whole positions, and each stands for another place there.
+        const auto at=pos*devicePixelRatioF()-QPointF(raster.topLeft());
         auto norm=[](double v,int size){return quint16(qBound(0,qRound(v*65535/qMax(1,size-1)),65535));};
-        x=norm(pos.x()-dest.x(),dest.width());y=norm(pos.y()-dest.y(),dest.height());
+        x=norm(at.x(),raster.width());y=norm(at.y(),raster.height());
     }
     bool locate(QPoint pos,quint16 &x,quint16 &y) const {
         if (!dest.contains(pos)) return false;
@@ -625,11 +672,13 @@ public:
           // A drag goes on beside the picture, to its edge or to another display.
           const int others=pressed&~(1<<code);
           const bool drag=pressed && control && !pan && !ink && (a==Action::Move || a==Action::Up || a==Action::Down);
-          if (dest.isEmpty() || (!dest.contains(pos.toPoint()) && a!=Action::Up && !drag)) return;
+          if (dest.isEmpty() || (!inPicture(pos) && a!=Action::Up && !drag)) return;
           if (a==Action::Down) pressed|=1<<code;
           if (a==Action::Up) pressed&=~(1<<code);
-          if ((drag || a==Action::Down) && carry && carry(a,mapToGlobal(pos).toPoint(),
-              {(pos.x()-dest.x())/qMax(1,dest.width()-1),(pos.y()-dest.y())/qMax(1,dest.height()-1)},code,drag && others)) return;
+          // In pixels here, so that the last one is still on the display.
+          const auto on=pos*devicePixelRatioF()-QPointF(raster.topLeft());
+          if ((drag || a==Action::Down) && carry && carry(a,spot(mapToGlobal(pos)),
+              {std::floor(on.x())/qMax(1,raster.width()-1),std::floor(on.y())/qMax(1,raster.height()-1)},code,drag && others)) return;
           quint16 x=0,y=0;
           normalize(pos,x,y);
           if (ink) {
@@ -693,27 +742,44 @@ public:
         byTouch=false;
         if (dragging) {offset+=e->pos()-anchor;anchor=e->pos();arrange();return;}
         if (!e->buttons() && std::exchange(pressed,0) && carry) carry(Action::Release,{},{},0,false); // The release went elsewhere.
-        mouse(Action::Move,e->pos());
+        moved(e->position());
+        mouse(Action::Move,e->position());
+#ifndef FLUX_MOBILE
+        if (!lock->active()) ScreenMap::here().moved(owner,spot(e->globalPosition()),e->buttons());
+#endif
     }
+    void leaveEvent(QEvent *e) override {
+#ifndef FLUX_MOBILE
+        ScreenMap::here().stay();
+#endif
+        QWidget::leaveEvent(e);
+    }
+    // The whole position that a finer one is in. Rounding would leave the monitor
+    // at its last pixels.
+    static QPoint spot(QPointF at) {return {qFloor(at.x()),qFloor(at.y())};}
     void mousePressEvent(QMouseEvent *e) override {
         owner->setFocus();
+#ifndef FLUX_MOBILE
+        ScreenMap::here().stay();
+#endif
         settleLock();
         if (!ink && pan && e->button()==Qt::LeftButton) {
             dragging=true; anchor=e->pos();setCursor(Qt::ClosedHandCursor);return;
         }
-        if (const int which=button(e)) mouse(Action::Down,e->pos(),which);
+        moved(e->position());
+        if (const int which=button(e)) mouse(Action::Down,e->position(),which);
     }
     void mouseDoubleClickEvent(QMouseEvent *e) override { mousePressEvent(e); }
     void mouseReleaseEvent(QMouseEvent *e) override {
         if (dragging && e->button()==Qt::LeftButton) {setPan(true);return;}
-        if (const int which=button(e)) mouse(Action::Up,e->pos(),which);
+        if (const int which=button(e)) mouse(Action::Up,e->position(),which);
     }
     void wheelEvent(QWheelEvent *e) override {
         auto turn=e->angleDelta();
         // Qt turns the wheel sideways with Alt down. The other computer decides about that itself.
         if (e->modifiers()&Qt::AltModifier && !turn.y()) turn=turn.transposed();
-        if (turn.y() || !turn.x()) mouse(Action::Scroll,e->position().toPoint(),turn.y());
-        if (turn.x() && (owner->allowed()&SmartKeys)) mouse(Action::Pan,e->position().toPoint(),turn.x());
+        if (turn.y() || !turn.x()) mouse(Action::Scroll,e->position(),turn.y());
+        if (turn.x() && (owner->allowed()&SmartKeys)) mouse(Action::Pan,e->position(),turn.x());
     }
     // Touch screens. The gestures are in touch.cpp.
     bool event(QEvent *e) override {
@@ -766,7 +832,7 @@ Viewer::Viewer(int id,const Config &cfg,int sessionNumber)
     panel=new Performance(this);
     controls=new SessionMenu(this,canvas);
     connect(controls,&SessionMenu::opened,this,[this]{releaseKeys();updateMenu();});
-    connect(controls,&SessionMenu::toggled,this,[this]{canvas->settleLock();});
+    connect(controls,&SessionMenu::toggled,this,[this]{canvas->settleLock();canvas->settleCursor();});
 #ifdef FLUX_MOBILE
     if (cfg.control) {
         auto *quick=new QuickKeys(cfg.keyboardHost,cfg.securityKeys,cfg.unicodeInput);
@@ -944,11 +1010,13 @@ void Viewer::setVirtualAction(const QString &text,bool enabled) {
 #endif
     virtualAction->setIcon(ui::glyph(text==tr("Remove virtual screen") ? ui::Icon::Minus : ui::Icon::Plus,ui::Tone::Accent));
 }
-Viewer::~Viewer() {SystemKeys::give(this);}
+Viewer::~Viewer() {ui::silenceDialogs(this);SystemKeys::give(this);}
 void Viewer::setAbilities(quint32 allowed) {
     if (abilities==allowed) return;
     abilities=allowed;
     setDisplays(Config(config));
+    // Its shape is on the way. Until then an arrow is better than nothing.
+    if (allowed&HostPointer) canvas->pointerInPicture(false);
     canvas->settleLock();
     sendLocks();
 }
@@ -964,6 +1032,13 @@ void Viewer::setDisplays(const Config &cfg) {
     visibility=nullptr;
     menu->clear();
     menu->addAction(virtualAction);
+    if (abilities&ScreenWishes) {
+        auto *fits=menu->addAction(tr("New virtual screens fit your monitor"));
+        fits->setObjectName("fittingScreens");fits->setCheckable(true);
+        fits->setChecked(QSettings().value("fittingScreens",true).toBool());
+        fits->setToolTip(tr("Otherwise they have 1920 × 1080 pixels, which is less work for a slow computer."));
+        connect(fits,&QAction::triggered,this,[](bool on){QSettings().setValue("fittingScreens",on);});
+    }
     if (abilities&ManyScreens) {
         QList<int> extras;
         for (int i=0;i<count;++i) if (cfg.screens[i].virtualScreen && !cfg.screens[i].removed) extras.append(i);
@@ -1046,7 +1121,8 @@ void Viewer::fillModes(QMenu *menu) {
     list->addSeparator();
     auto *one=new QActionGroup(list);one->setExclusionPolicy(QActionGroup::ExclusionPolicy::ExclusiveOptional);
     // Only the host changes the resolution. Until it does, the old one is marked.
-    connect(one,&QActionGroup::triggered,this,[this,one]{
+    connect(one,&QActionGroup::triggered,this,[this,one=QPointer(one)]{
+        if (!one) return; // The host changed it already.
         const auto all=one->actions();
         for (int i=0;i<all.size();++i) all[i]->setChecked(i==currentMode);
     },Qt::QueuedConnection);
@@ -1146,6 +1222,53 @@ void Viewer::openOn(QScreen *s,bool fullScreen) {
     }
     moveToMonitor(s);
     if (fullScreen) showFullScreen();
+}
+WindowPlace Viewer::place() const {
+    WindowPlace p{normalGeometry(),!isHidden() && !isMinimized(),isFullScreen(),isMaximized(),false,{}};
+    if (!p.area.isValid()) p.area=geometry();
+    return p;
+}
+WindowPlace Viewer::home() const {
+    const auto now=place();
+    if (!awaited || now.area!=stand.area || now.full!=stand.full || now.maximized!=stand.maximized) return now;
+    auto back=*awaited;
+    back.shown=now.shown;
+    return back;
+}
+void Viewer::restore(const WindowPlace &p) {
+    awaited.reset();
+    const auto screens=QApplication::screens();
+    const bool there=std::any_of(screens.begin(),screens.end(),[&](QScreen *s){return s->geometry().contains(p.area.center());});
+    setWindowState(Qt::WindowNoState);
+    if (there) setGeometry(p.area);
+    else if (auto *other=freeMonitors({this}).value(0)) {
+        const auto room=other->availableGeometry();
+        auto area=QRect(QPoint(),p.area.size().boundedTo(room.size()*0.9));
+        area.moveCenter(room.center());
+        setScreen(other);setGeometry(area);
+    }
+    if (p.full) showFullScreen();
+    else if (p.maximized) showMaximized();
+    else showNormal();
+    if (!p.shown) hide();
+    if (!there) {awaited=p;stand=place();}
+}
+void Viewer::leaveMonitor(QScreen *gone) {
+    if (screen()!=gone || isHidden() || isMinimized()) return;
+    // The first place counts if one monitor after the other goes.
+    if (!awaited) awaited=place();
+    moveToMonitor(freeMonitors({this},gone).value(0,QApplication::primaryScreen()));
+    stand=place();
+}
+void Viewer::lookForMonitor() {
+    if (!awaited) return;
+    const auto now=place();
+    if (now.area!=stand.area || now.full!=stand.full || now.maximized!=stand.maximized) return awaited.reset();
+    const auto screens=QApplication::screens();
+    if (std::none_of(screens.begin(),screens.end(),[this](QScreen *s){return s->geometry().contains(awaited->area.center());})) return;
+    auto back=*awaited;
+    back.shown=now.shown;
+    restore(back);
 }
 void Viewer::moveToMonitor(QScreen *s) {
     if (!s || !QApplication::screens().contains(s)) {
@@ -1270,6 +1393,9 @@ void Viewer::arrange(const QList<Viewer *> &windows,Viewer *origin,Layout layout
         w->setMinimumSize(QSize(340,224).boundedTo(tile.size()).expandedTo({164,90}));
         w->setGeometry(tile);
         w->raise();
+#ifndef FLUX_MOBILE
+        ScreenMap::here().raised(w);
+#endif
     }
     origin->activateWindow();origin->setFocus();
 }
@@ -1341,16 +1467,32 @@ void Viewer::setStalled(bool on,bool returns) {
 }
 void Viewer::resizeEvent(QResizeEvent *) {layoutParts();}
 void Viewer::showEvent(QShowEvent *) {layoutParts();updateRate();meter->start(1000);}
-void Viewer::hideEvent(QHideEvent *) {meter->stop();controls->dismiss();releaseKeys();canvas->settleLock();updateRate();SystemKeys::give(this);}
+void Viewer::hideEvent(QHideEvent *) {meter->stop();controls->dismiss();releaseKeys();canvas->settleLock();updateRate();SystemKeys::give(this);
+#ifndef FLUX_MOBILE
+    ScreenMap::here().settle();
+#endif
+}
 void Viewer::changeEvent(QEvent *event) {
     QWidget::changeEvent(event);
     if (event->type()==QEvent::WindowStateChange) {controls->dismiss();layoutParts();updateRate();settleSystemKeys();}
     if (event->type()==QEvent::ActivationChange && !isActiveWindow() && !QApplication::activePopupWidget()) controls->dismiss();
     if (event->type()==QEvent::ActivationChange && canvas) canvas->settleLock();
+#ifndef FLUX_MOBILE
+    if (event->type()==QEvent::ActivationChange && isActiveWindow()) ScreenMap::here().raised(this);
+    else if (event->type()==QEvent::WindowStateChange) ScreenMap::here().settle();
+#endif
+}
+bool Viewer::attend(int seconds) {
+    const bool rested=hidden && micros()>=attended;
+    attended=micros()+seconds*1000000LL;
+    if (rested) updateRate();
+    if (hidden) QTimer::singleShot(seconds*1000+100,this,[this]{updateRate();});
+    return rested && isVisible() && !isMinimized();
 }
 void Viewer::updateRate() {
     if (!rate) return;
-    int next=isVisible() && !isMinimized() && !away ? fps : 0;
+    const bool rests=hidden && micros()>=attended;
+    int next=isVisible() && !isMinimized() && !away && !rests ? ceiling?qMin(fps,ceiling):fps : 0;
     if (next==requested) return;
     requested=next;emit frameRate(next);
     sample.median=sample.p95=-1;sample.pace=0;sample.fps=0;sample.mbps=0;
@@ -1410,12 +1552,13 @@ void Viewer::setHostColors(const QByteArray &icc) {canvas->setHostColors(profile
 void Viewer::setColorMatching(bool on) {canvas->setColorMatching(on);}
 void Viewer::setPointer(int system,const QImage &image,QPoint hot) {canvas->setRemote(system,image,hot);}
 void Viewer::setPointerHeld(bool held) {canvas->setHeld(held);}
+void Viewer::refusePointerHold() {canvas->refuse();}
 void Viewer::setDisplayUser(const QString &name) {
     userBadge->setProperty("user",name);
     userBadge->setVisible(!name.isEmpty());
     layoutParts();
 }
-bool Viewer::menuOpen() const {return controls->isOpen();}
+bool Viewer::menuOpen() const {return controls && controls->isOpen();}
 void Viewer::tellHeld() {
     // Once in a while is enough for someone who plays.
     if (toldHeld.isValid() && toldHeld.elapsed()<60000) return;
@@ -1580,6 +1723,7 @@ bool Viewer::sendText(const QString &text) {
     return true;
 }
 void Viewer::key(QKeyEvent *e,bool down) {
+    if (down) keepCursorWhileTyping();
     int k=e->key();
     if (inkMode() && k==Qt::Key_Escape) {if (down) setInk(0);return;}
 #ifndef FLUX_MOBILE

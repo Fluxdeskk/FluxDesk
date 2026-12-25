@@ -278,7 +278,7 @@ QVBoxLayout *Workspace::page(QString title) {
 }
 void Workspace::render() {
     auto selected=tabs->tabText(tabs->currentIndex());
-    while (tabs->count()) {auto *w=tabs->widget(0);tabs->removeTab(0);w->deleteLater();}
+    while (tabs->count()) {auto *w=tabs->widget(0);tabs->removeTab(0);ui::discard(w);}
     status->clear();tabs->setEnabled(true);
     if (team->signedIn()) {
         data=team->directory();

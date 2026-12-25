@@ -261,6 +261,7 @@ Verificando %1 en el archivo del espacio de trabajo
 %1 se archivó en %2. El espacio de trabajo verificó la subida.
 %1 no se archivó: %2
 Pantallas del otro equipo
+Pantallas de todos los equipos
 %1%2 está seleccionada. Las flechas la mueven a un lado de las demás.
 , la pantalla principal,
 Organizar pantallas
@@ -342,6 +343,12 @@ Se rechazó %1.
 No se puede poner marca de agua en esta pantalla.
 No se puede codificar esta pantalla.
 No se puede preparar el fotograma para el navegador.
+Elige como máximo 1 millón de archivos a la vez, que sumen hasta 1 TiB.
+Elige archivos o carpetas legibles de este equipo.
+Los archivos no llegaron como debían.
+Falló la escritura del archivo.
+No se puede guardar en la carpeta de archivos recibidos.
+No se pudo guardar %1.
 Perdida
 Tu cámara está apagada
 Esperando el vídeo de la otra persona
@@ -409,6 +416,8 @@ Imagen no válida.
 Imagen recibida. Elige Copiar imagen para ponerla en tu portapapeles.
 Preparando la selección...
 No se pudo enviar %1. %2
+1 enlace o archivo ilegible no se copiará.
+%1 enlaces o archivos ilegibles no se copiarán.
 Hay un archivo en espera. Termina el diálogo abierto y elige Guardar archivo en esta sesión.
 Guardar archivo entrante (%1)
 Más opciones
@@ -418,6 +427,10 @@ Selecciona un archivo parcial
 Parcial de FluxDesk (*.fluxpart)
 Reanudar desde %1
 Vista previa de impresión
+Ya existe
+%1 ya está allí.
+Reemplazar
+Elige una carpeta para %1 elementos (%2)
 Suelta archivos o carpetas aquí o en una ventana de sesión. Usa Explorar para arrastrar archivos compartidos entre sesiones.
 Suelta archivos en el escritorio remoto o en una carpeta abierta para guardarlos ahí. Los demás se guardan en %1.
 Descargas > FluxDesk
@@ -444,8 +457,10 @@ Reanudar
 La solicitud de archivo caducó. Arrastra de nuevo el archivo compartido para reintentarlo.
 Destino no disponible. Se descartó la copia temporal.
 Ofreciendo %1 al destinatario.
+La otra sesión ha terminado, así que no se envió nada allí.
 El archivo cambió. Vuelve a compartir la lista.
 Se pidió %1 a %2.
+No se pudo preparar %1 para el otro equipo.
 Guardando en %1 en el otro equipo.
 Reenviar archivo compartido
 ¿Recibir %1 (%2) de %3 y enviarlo a %4?
@@ -545,6 +560,12 @@ No se pudo iniciar el acceso de administrador. Mantén FluxScreen.exe junto a Fl
 %1 terminó el acceso de administrador.
 El acceso de administrador terminó porque se detuvo su asistente.
 El acceso de administrador ha terminado.
+%1 no acepta archivos en esta sesión.
+%1 elementos
+Suelta para copiar en el escritorio de este equipo
+Copiar en %1
+%1 no acepta archivos
+Copiar en este equipo
 FluxDesk · Explorar archivos compartidos
 Elige hasta 96 archivos. Solo se comparten sus nombres y tamaños. Arrastra una fila a una sesión para enviar o pedir ese archivo. Retira la lista para dejar de compartirla.
 Compartido por ti
@@ -838,6 +859,8 @@ Alguien está mirando esta pantalla
  está usando este equipo
  está mirando esta pantalla
 Apagar micrófonos
+Organizar todas las pantallas…
+Indique cómo están colocadas las pantallas de todos los equipos. El puntero pasa de una a otra de esa manera.
 Poner aquí todas las sesiones en mosaico
 Repartir las sesiones entre los monitores
 Replicar teclado y ratón en %1 sesiones
@@ -967,6 +990,9 @@ Esperando a que vuelva %1
 Se perdió la conexión. La sesión continuará como se aprobó si el mismo dispositivo vuelve a tiempo. Nadie más puede usarla.
 1 pantalla
 %1 pantallas
+Se abrirá de nuevo en cuanto responda: %1
+No abrir
+%1 ya no permite este equipo. Pide un nuevo código.
 Conexión restablecida.
 Selección de pantallas no admitida. Selecciona menos pantallas o más pequeñas.
 No se pudo crear una identidad TLS. Comprueba la compatibilidad con OpenSSL.
@@ -1323,18 +1349,17 @@ Pueden llegar al servidor SSH de este equipo a través de %1. Aun así, pide una
 Salir de FluxDesk
 Se perdió la conexión. La sesión continuará sola si el anfitrión responde a tiempo. Elige Dejar de intentar para terminarla.
 El anfitrión no respondió a tiempo. Pide un nuevo código.
-%1 ya no permite este equipo. Pide un nuevo código.
 Esta sesión se permite una vez. No se pudo guardar su acceso. Consulta Ajustes, Acceso.
 Este equipo aún puede conectarse sin preguntar, como elegiste antes.
 No se pudo cambiar. Cierra FluxDesk para dejar de aceptar conexiones.
 La próxima vez tendrá que preguntar de nuevo. Esta sesión continúa hasta que la detengas.
 El acceso guardado no está disponible. Vuelve a emparejar tus equipos.
 El acceso guardado no está disponible. %1
-Las pantallas cambiaron. Muestra un nuevo código para este dispositivo.
 Conectando con %1
 Este dispositivo tiene acceso guardado.
    ·   Compartir archivos
    ·   Modo de privacidad
+Las pantallas cambiaron. Muestra un nuevo código para este dispositivo.
 Documento
 Sesión de FluxDesk
 No había ningún puerto local libre para la impresora.
@@ -1399,6 +1424,13 @@ No se puede ampliar el escritorio con la distribución de pantallas actual.
 El anfitrión no aprobó la pantalla virtual.
 Espera unos segundos antes de pedir otra pantalla.
 El anfitrión no pudo crear una pantalla virtual. Consulta el mensaje en el anfitrión.
+Organizar todas las pantallas
+Estas son las pantallas de todos los equipos abiertos aquí. Arrastre una pantalla a donde quiera, o un equipo entero por su nombre.
+En pantalla completa, el puntero pasa a la pantalla siguiente en el borde
+Como mis monitores
+Coloca las pantallas tal como están sus ventanas en sus monitores.
+Una al lado de otra
+%1 conserva la disposición de sus pantallas. El puntero sigue este tablero de todos modos.
 Escribir en la sesión…
 Solo se puede escribir una línea de hasta 1024 caracteres sin caracteres de control.
 Escribe el secreto donde está el cursor en una sesión que permita control e introducción de texto. No se usa el portapapeles.
@@ -1431,6 +1463,8 @@ Abrir al iniciar sesión
 %1 espera en segundo plano para que tus equipos puedan conectarse tras un reinicio.
 Los ajustes de arranque de tu sistema desactivaron %1. Actívalo primero allí.
 No se pudo cambiar. Revisa los ajustes de arranque de tu sistema.
+Volver a abrir las últimas sesiones
+Las sesiones que estaban abiertas vuelven al iniciar %1, con sus ventanas y pantallas virtuales.
 Abrir ventanas en
 La pantalla donde aparecen los otros equipos.
 No se pudo cambiar qué app abre los enlaces de invitación.
@@ -1581,7 +1615,6 @@ Ningún archivo de aquí coincide con "%1".
 Esta carpeta está vacía.\nSuelta archivos aquí para subirlos.
 Aquí solo hay archivos ocultos.
 1 elemento
-%1 elementos
  · %1 sin mostrar
 Primero selecciona qué descargar.
 Descargar en
@@ -1752,11 +1785,8 @@ Recordarla en este equipo
 Guardada en %1.
 Desbloquear
 Sin esta clave
-Ya existe
-%1 ya está allí.
 ¿Reemplazarlo o conservar ambos?
 Conservar ambos
-Reemplazar
 Omitir
 Hacer lo mismo con el resto
 Entrar con una clave
@@ -1973,12 +2003,13 @@ Directo
 El toque mueve el puntero. Cambiar a toque directo
 El toque actúa donde tocas. Cambiar a panel táctil
 Se agotó el tiempo de la transferencia.
-Elige un archivo normal y legible de hasta 1 GiB con un nombre compatible.
+Este archivo es demasiado grande para la versión de FluxDesk del otro equipo. Actualízala allí para enviar archivos de más de 1 GiB.
+Elige un archivo normal y legible con un nombre compatible.
 No se puede crear una carpeta temporal privada.
+No hay espacio libre suficiente para %1 (%2).
 Elige un archivo normal como destino.
 No se puede abrir el destino.
 No se puede crear la carpeta para los archivos recibidos.
-No se puede guardar en la carpeta de archivos recibidos.
 Elige un destino nuevo para una transferencia reanudable.
 No se puede crear un archivo parcial aquí.
 Elige un archivo parcial incompleto de FluxDesk para esta oferta.
@@ -1986,18 +2017,25 @@ No se pudo preparar el archivo parcial.
 La conexión terminó.
 Supera el límite de tamaño de la vista previa.
 Transferencia cancelada.
+En pausa
+Recibiendo
+Enviando
+%1 y %2 más
 Falló la lectura del archivo.
 La otra persona rechazó o canceló la transferencia.
 Posición de reanudación no válida.
 El archivo parcial no coincide con la oferta.
 Confirmación de transferencia no válida.
 Bloque de archivo comprimido no válido.
-Falló la escritura del archivo.
+Falló la comprobación de integridad o de protocolo de la transferencia.
 Recibido y verificado.
 Archivo guardado y verificado.
+Guardado
+%1 elementos en %2
+No se pudo leer 1 archivo en el otro equipo.
+No se pudieron leer %1 archivos en el otro equipo.
 No se pudo guardar en el nuevo destino.
 No se pudo guardar el archivo.
-Falló la comprobación de integridad o de protocolo de la transferencia.
 Una actualización anterior se interrumpió y sus archivos no pudieron volver a su sitio: %1
 No se pudo preparar %1.
 La descarga no coincide con la suma de verificación de la versión.
@@ -2203,6 +2241,8 @@ Desconectar todas las pantallas de esta sesión
 FluxDesk  /  Sesión %1  /  %2  ·  %3 × %4  ·  %5
   ·  Entrada a %1 sesiones
   ·  Micro activado
+Las pantallas virtuales nuevas se ajustan a su monitor
+De lo contrario tienen 1920 × 1080 píxeles, lo que supone menos trabajo para un equipo lento.
 Quitar esta pantalla virtual
 Quitar una pantalla virtual
 Organizar pantallas…
@@ -2391,7 +2431,6 @@ Cuándo
 Caduca
 Último contacto
 Contacto
-Guardado
 Cita
 Buscar en todas las columnas
 Exportar actividad

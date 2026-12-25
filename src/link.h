@@ -85,6 +85,8 @@ public:
     void selectMicrophones(bool send,bool listen,QByteArray output);
     void revokeMicrophones();
     void sendTool(QByteArray message);
+    // Files, pictures and input each have their own way through the connection.
+    bool hasLanes() const {return lanes;}
     void toolConsumed() {if (pendingTools) --pendingTools;}
     void recordSound(quint64 id) {audioCapture=id;}
     void soundConsumed() {if (queuedSound) --queuedSound;}
@@ -94,7 +96,8 @@ public:
     void holdTools(bool hold);
     void renewLease(qint64 until);
     void enableVirtualScreen(ScreenFactory factory);
-    void requestVirtualScreen();
+    // `wish` is the size it should have, if that computer can make it.
+    void requestVirtualScreen(QSize wish={});
     void answerVirtualScreen(bool allow);
     // The newest one unless a display is named.
     void removeVirtualScreen(int id=-1);
@@ -170,6 +173,7 @@ signals:
     void virtualScreenRequested();
     void virtualScreenSetupFinished();
     void virtualScreenAction(QString text,bool enabled);
+    void virtualScreenRefused(bool person); // By someone there, or it did not work.
     void displayAdded(int id,flux::Display display);
     void displayRemoved(int id);
     void invitation(QString text);
@@ -332,6 +336,7 @@ private:
     ScreenFactory screenFactory;
     CancelScreen cancelScreen;
     VirtualScreen pendingScreen;
+    QSize wishedSize;       // As the viewer asked, or none.
     int pendingPlace=-1;
     quint32 removeLater=0; // Screens to close once the one being added is settled.
     qint64 screenDeadline=0,lastScreenRequest=0;
@@ -394,6 +399,8 @@ private:
     bool receiveShape(const QByteArray &body);
     PointerHold hold;
     quint32 motions=0;
+    qint64 typedAt=0;       // When the viewer last used a key.
+    TypingPointer typingPointer;
     quint64 pointerKey=0;
     bool shapeSent=false;
     QSet<quint64> sentShapes;
@@ -406,6 +413,12 @@ private:
     Sound soundSender();
     QSslSocket *socket = nullptr;
     Net *net = nullptr;
+    std::atomic<bool> lanes{false};
+    // Files that the transport has no room for at the moment.
+    void haul(QByteArray data);
+    void unload();
+    QList<QByteArray> freight;
+    QTimer *unloading = nullptr;
     CaptureFactory source;
     InputSink inputSink;
     QTimer *userCheck=nullptr;

@@ -171,7 +171,7 @@ void Home::reconnect(const Saved::Device &device) {
 // access of both computers can open it again without anyone there.
 bool Home::expectReturn(const ViewingSession &client) {
     const auto parting=client.transport->parting();
-    if (busy() || client.ending() || client.computer.isEmpty() || team->signedIn() || team->managed() ||
+    if (client.ending() || client.computer.isEmpty() || team->signedIn() || team->managed() ||
         (parting!=Link::Parting::Returning && parting!=Link::Parting::Lost)) return false;
     // Something is wrong there if it keeps leaving right away.
     const int hasty=micros()-client.begun<20000000?client.hasty+1:0;
@@ -184,8 +184,15 @@ bool Home::expectReturn(const ViewingSession &client) {
         Comeback next;
         next.device=device;next.hasty=hasty;next.announced=parting==Link::Parting::Returning;
         next.until=micros()+15*60*1000000ll;next.privacy=client.privacyWanted;
-        for (auto *w:client.windows())
-            next.windows.append({w->normalGeometry(),!w->isHidden() && !w->isMinimized(),w->isFullScreen(),w->isMaximized()});
+        next.windows=client.places();
+        if (busy()) {
+            // Another one is on its way already. This one follows by itself.
+            next.quiet=true;
+            if (waiting.isEmpty()) asked.start();
+            waiting.append(std::move(next));
+            rejoining->start(4000);
+            return false;
+        }
         comeback=std::move(next);
         return true;
     }
@@ -255,22 +262,15 @@ void Home::restoreWindows(ViewingSession *client) {
     const auto places=comeback->windows;
     client->hasty=comeback->hasty;client->privacyWanted=comeback->privacy;
     comeback.reset();
+    // Virtual screens went away with the session. The others are there again.
+    QList<WindowPlace> own,extra;
+    for (const auto &p:places) (p.extra?extra:own).append(p);
     const auto windows=client->windows();
-    if (windows.size()!=places.size()) return;
-    for (int i=0;i<windows.size();++i) {
-        auto *w=windows[i];
-        const auto &place=places[i];
-        // The monitor it was on may be gone.
-        const auto screens=QApplication::screens();
-        if (std::none_of(screens.begin(),screens.end(),[&](QScreen *s){return s->geometry().intersects(place.area);})) continue;
-        w->setWindowState(Qt::WindowNoState);w->setGeometry(place.area);
-        if (place.full) w->showFullScreen();
-        else if (place.maximized) w->showMaximized();
-        else w->showNormal();
-        if (!place.shown) w->hide();
-    }
-    if (std::none_of(windows.begin(),windows.end(),[](Viewer *w){return w->isVisible();})) windows.first()->showNormal();
+    // It may show fewer displays now, or more.
+    for (int i=0;i<qMin(windows.size(),own.size());++i) windows[i]->restore(own[i]);
+    if (std::none_of(windows.begin(),windows.end(),[](Viewer *w){return w->isVisible();}) && !windows.isEmpty()) windows.first()->showNormal();
     client->focus();
+    if (!extra.isEmpty()) client->addScreens(extra);
 }
 void Home::stopWaiting() {
     if (!comeback) return;
@@ -375,7 +375,10 @@ void Home::listenForSaved() {
         });
         connect(l,&Link::returning,this,[this,l,index,input,local](QByteArray peer){
             if (listeners[index]!=l) return;
-            auto decline=[l]{QMetaObject::invokeMethod(l,[l]{l->stop();});};
+            // It may have ended, and a new one may even have its address, by the
+            // time that a display is there.
+            const auto mine=[this,index,alive=QPointer<Link>(l)]{return alive && listeners[index]==alive.data();};
+            const auto decline=[mine,l]{if (mine()) QMetaObject::invokeMethod(l,[l]{l->stop();});};
             if (busy() || !sessions.isEmpty() || team->signedIn() || team->managed() || Managed::denied("savedAccess") ||
                 QApplication::activeModalWidget() || QApplication::activePopupWidget()) {
                 qCInfo(lcAccess).noquote()<<"Turned away saved device"<<Log::fingerprint(peer)
@@ -394,26 +397,39 @@ void Home::listenForSaved() {
                 qCInfo(lcAccess).noquote()<<"Turned away device"<<Log::fingerprint(peer)<<"because it is no longer allowed.";
                 return decline();
             }
-            if (!device->restore(cfg,displays()) || !requestPermissions(cfg.control,error)) {
+            const auto allowed=*device;
+            const auto admit=[this,l,index,input,local,allowed,mine](Config cfg){
+                if (!mine()) return false;
+                Managed::enforce(cfg.options);
+                cfg.mode=Mode(modes->checkedId());cfg.fps=rates->currentData().toInt();
+                cfg.mbps=mbps->value();cfg.resolution=resolutions->currentData().toInt();
+                cfg.relays=local?RelayAccess::Disabled:relayAccess();
+                listeners[index]=nullptr;
+                sharedInput=input;online=true;
+                setup(Role::Host,l);
+                pendingDevice=allowed;pendingDisplays=cfg.screens;
+                status(tr("Connecting %1").arg(allowed.name),tr("This device has saved access."));
+                access->setText(QString(cfg.control?tr("Keyboard and mouse"):tr("View only"))+
+                                (allowed.files?tr("   ·   File sharing"):"")+(cfg.gamepads?"   ·   Gamepads":"")+
+                                (cfg.privacy?tr("   ·   Privacy mode"):""));
+                showNormal();raise();qApp->alert(this);
+                QMetaObject::invokeMethod(l,[l,cfg]{l->acceptSaved(cfg);});
+                return true;
+            };
+            const auto present=displays();
+            if (!device->restore(cfg,present) && !device->settle(cfg,present) && present.isEmpty() && device->control) {
+                // Nobody needs the screen any more once the visitor has left.
+                auto left=std::make_shared<std::atomic_bool>(false);
+                connect(l,&Link::finished,l,[left]{left->store(true);});
+                return admitWithoutDisplays(allowed,left,admit,decline);
+            }
+            if (cfg.screens.isEmpty() || !requestPermissions(cfg.control,error)) {
                 qCWarning(lcAccess).noquote()<<"Could not accept saved device"<<device->name<<"("+Log::fingerprint(peer)+"):"
                                              <<(error.isEmpty()?QString("the displays it may see changed."):error);
                 showNotice(error.isEmpty()?tr("Displays changed. Show a new code for this device."):error);
                 return decline();
             }
-            Managed::enforce(cfg.options);
-            cfg.mode=Mode(modes->checkedId());cfg.fps=rates->currentData().toInt();
-            cfg.mbps=mbps->value();cfg.resolution=resolutions->currentData().toInt();
-            cfg.relays=local?RelayAccess::Disabled:relayAccess();
-            listeners[index]=nullptr;
-            sharedInput=input;online=true;
-            setup(Role::Host,l);
-            pendingDevice=*device;
-            status(tr("Connecting %1").arg(device->name),tr("This device has saved access."));
-            access->setText(QString(cfg.control?tr("Keyboard and mouse"):tr("View only"))+
-                            (device->files?tr("   ·   File sharing"):"")+(cfg.gamepads?"   ·   Gamepads":"")+
-                            (cfg.privacy?tr("   ·   Privacy mode"):""));
-            showNormal();raise();qApp->alert(this);
-            QMetaObject::invokeMethod(l,[l,cfg]{l->acceptSaved(cfg);});
+            admit(cfg);
         });
         QMetaObject::invokeMethod(l,[l,port,secret,keys,relays=local?RelayAccess::Disabled:relayAccess()]() mutable {
             l->openSaved(port,std::move(secret),keys,relays);

@@ -43,6 +43,8 @@ fetch() {
 }
 fetch xorg/lib/libxrandr/-/raw/libXrandr-1.5.4/include/X11/extensions/Xrandr.h X11/extensions/Xrandr.h
 fetch xorg/lib/libxtst/-/raw/libXtst-1.2.5/include/X11/extensions/XTest.h X11/extensions/XTest.h
+fetch xorg/lib/libxext/-/raw/libXext-1.3.6/include/X11/extensions/XShm.h X11/extensions/XShm.h
+fetch xorg/proto/xorgproto/-/raw/xorgproto-2024.1/include/X11/extensions/shm.h X11/extensions/shm.h
 fetch xorg/lib/libxi/-/raw/libXi-1.8.2/include/X11/extensions/XInput.h X11/extensions/XInput.h
 fetch mesa/mesa/-/raw/mesa-24.3.0/include/GL/gl.h GL/gl.h
 fetch mesa/mesa/-/raw/mesa-24.3.0/include/GL/glext.h GL/glext.h

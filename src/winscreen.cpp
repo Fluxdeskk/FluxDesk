@@ -1,3 +1,4 @@
+#include "rescue.h"
 #include "virtualscreen.h"
 #include "arrange.h"
 #include "log.h"
@@ -231,6 +232,10 @@ void closeGap(int slot,const Layout &before) {
     if (calm<3) qCWarning(lcCapture).noquote()<<QString("Could not put virtual screen slots %1 back beside each other within 12 s "
                                                          "after slot %2 closed.").arg(slotList(opened)).arg(slot);
 }
+QRect areaOf(const QString &id) {
+    for (const auto &d:displays()) if (!id.isEmpty() && d.id==id) return d.bounds;
+    return {};
+}
 struct Lease {
     HelperLease helper;
     int slot=0;
@@ -243,13 +248,12 @@ struct Lease {
             closing|=bit(slot);
             if (opened&=~bit(slot)) before=Layout::active();
         }
+        // Windows would minimise what is on it, and remember it for the screen.
+        if (slot) if (const auto area=areaOf(extendedName(slot));!area.isEmpty()) Rescue::bringHome(QString::number(slot),area);
         helper.release();
         if (!before.paths.empty()) QThreadPool::globalInstance()->start([slot=slot,before]{closeGap(slot,before);});
     }
 };
-// The sizes a virtual screen gets, best first. The driver offers smaller ones
-// too, and Windows may pick one of those, such as 800 × 600.
-constexpr QSize screenSizes[]{QSize(1920,1080),QSize(1280,720)};
 // Apply the layout from before the monitor arrived plus one screen beside it.
 // This also undoes a resolution change made to duplicate the desktop. The
 // layout is temporary, so Windows forgets it when the monitor is removed.
@@ -260,7 +264,7 @@ QSize extend(const Layout &original,QPoint place,int slot,bool detach=true) {
     for (auto path:all.paths) {
         if (std::any_of(original.paths.begin(),original.paths.end(),
             [&](const auto &used){return sameSource(path,used);}) || slotOf(path)!=slot) continue;
-        for (const QSize size:screenSizes) {
+        for (const QSize size:virtualSizes()) {
             auto next=original;
             DISPLAYCONFIG_MODE_INFO mode{};
             mode.infoType=DISPLAYCONFIG_MODE_INFO_TYPE_SOURCE;
@@ -307,6 +311,7 @@ QString unsettled(int slot,const QVector<Display> &before,QSize wanted) {
 
 bool changingVirtualScreen() {return changes.load()>0 || micros()<calmAfter.load();}
 
+void wakeDisplays() {SetThreadExecutionState(ES_DISPLAY_REQUIRED|ES_SYSTEM_REQUIRED);}
 VirtualScreen createVirtualScreen(const CancelScreen &cancelled) {
     joinInputDesktop();
     std::unique_lock turn(desk,std::defer_lock);
@@ -368,7 +373,7 @@ VirtualScreen createVirtualScreen(const CancelScreen &cancelled) {
         else qCWarning(lcCapture).noquote()<<"Could not start the display helper FluxScreen.exe:"<<(error==ERROR_INVALID_DATA ?
             QString("it is not the one this build came with") : Log::systemError(error));
         return VirtualScreen::failed(error==ERROR_CANCELLED ? "Administrator approval was cancelled." :
-            "Cannot start the display helper. Extract the complete FluxDesk package and try again.");
+            "Cannot start the display helper. Extract the complete FluxDesk package and try again.",error==ERROR_CANCELLED);
     }
     bool identified=false;
     qint64 seen=0; // When Windows showed the monitor, for the log.
@@ -376,8 +381,8 @@ VirtualScreen createVirtualScreen(const CancelScreen &cancelled) {
     QRect steady;
     // The size the screen should have. Windows refusing all of them three
     // times leaves the one it chose.
-    QSize applied=screenSizes[0];
-    int refused=0;
+    QSize applied=virtualSizes()[0];
+    int refused=0,agreed=0;
     // The first use installs the driver, which can take a while on a slow disk.
     const auto deadline=micros()+60000000;
     while (!cancelled->load() && micros()<deadline) {
@@ -420,6 +425,8 @@ VirtualScreen createVirtualScreen(const CancelScreen &cancelled) {
             opened|=bit(slot);
             qCInfo(lcCapture).noquote()<<QString("Virtual screen slot %1 is ready as %2 after %3; Windows showed its monitor after %4.")
                 .arg(slot).arg(place(d),Log::duration((micros()-begun)/1000),Log::duration((seen-begun)/1000));
+            // What was on this screen when it went away returns to it.
+            Rescue::welcome(QString::number(slot),[id=d.id]{return areaOf(id);});
             return {d,lease,{}};
         }
         steadySince=0;
@@ -428,6 +435,13 @@ VirtualScreen createVirtualScreen(const CancelScreen &cancelled) {
         // in place but at another size keeps its place while it is resized.
         if (micros()>=retry) {
             const auto size=extend(original,beside,slot,!placed);
+            // Windows may agree to a size and then use another one after all. A
+            // common one is better than none.
+            if (!size.isEmpty() && size==wishedScreen() && ++agreed>=2) {
+                qCInfo(lcCapture).noquote()<<QString("Windows does not use %1x%2 for virtual screen slot %3. Trying the usual sizes.")
+                    .arg(size.width()).arg(size.height()).arg(slot);
+                wishedScreen()={};
+            }
             if (!size.isEmpty()) applied=size;
             else if (placed && ++refused>=3) {
                 if (refused==3) qCInfo(lcCapture).noquote()<<QString("Windows refused 1920x1080 and 1280x720 for virtual screen slot %1 "

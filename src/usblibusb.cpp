@@ -42,7 +42,11 @@ public:
             qCWarning(lcUsb)<<"Could not start libusb, so no USB device can be lent from here:"<<libusb_error_name(e);
             c->usb=nullptr;return {};
         }
-        c->events=std::thread([raw=c.get()]{raw->run();});
+        try {c->events=std::thread([raw=c.get()]{raw->run();});}
+        catch (const std::system_error &) {
+            qCWarning(lcUsb)<<"The system has no more threads, so no USB device can be lent from here.";
+            libusb_exit(c->usb);c->usb=nullptr;return {};
+        }
         shared=c;
         return c;
     }
@@ -72,7 +76,7 @@ public:
         stop();
         // A transfer that never ended still uses the handle. It stays open.
         std::lock_guard guard(lock);
-        if (flights.empty()) libusb_close(handle);
+        if (flights.empty() && !stuck) libusb_close(handle);
     }
     QByteArray descriptor(quint8 type,quint8 index) override {
         QByteArray b(type==1?18:9,'\0');
@@ -153,7 +157,24 @@ public:
         std::unique_lock guard(lock);
         for (auto &[id,f]:flights) if (f->transfer) libusb_cancel_transfer(f->transfer);
         if (!idle.wait_for(guard,std::chrono::seconds(3),[this]{return flights.empty();}))
+        {
             qCWarning(lcUsb)<<flights.size()<<"USB transfers did not end within 3 s after they were cancelled. The device stays open.";
+            // They may still end, when nothing of this is left. Libusb stays for them.
+            guard.unlock();
+            {
+                std::scoped_lock both(orphaned(),lock);
+                for (auto it=flights.begin();it!=flights.end();) {
+                    if (!it->second->transfer) {++it;continue;} // Is being told right now.
+                    it->second->port=nullptr;it->second->done={};
+                    it=flights.erase(it);
+                }
+            }
+            guard.lock();
+            stuck=true;
+            [[maybe_unused]] static auto *kept=new QList<std::shared_ptr<Context>>;
+            kept->append(context);
+            idle.wait_for(guard,std::chrono::seconds(3),[this]{return flights.empty();});
+        }
     }
 private:
     struct Flight {
@@ -164,6 +185,7 @@ private:
         std::function<void(Result)> done;
         libusb_transfer *transfer;
     };
+    static std::mutex &orphaned() {static std::mutex guard;return guard;}
     static void LIBUSB_CALL finished(libusb_transfer *transfer) {
         auto *f=static_cast<Flight *>(transfer->user_data);
         Result r;
@@ -179,8 +201,13 @@ private:
             r.actual=qMax(0,transfer->actual_length);
             r.data=f->buffer.mid(f->type==Control?LIBUSB_CONTROL_SETUP_SIZE:0,r.actual);
         }
-        auto *port=f->port;
-        {std::lock_guard guard(port->lock);f->transfer=nullptr;}
+        LibusbPort *port=nullptr;
+        {
+            std::lock_guard orphans(orphaned());
+            port=f->port;
+            if (port) {std::lock_guard guard(port->lock);f->transfer=nullptr;}
+        }
+        if (!port) {libusb_free_transfer(transfer);delete f;return;} // Whoever asked for it has gone.
         libusb_free_transfer(transfer);
         f->done(std::move(r));
         std::lock_guard guard(port->lock);
@@ -192,6 +219,7 @@ private:
     libusb_device_handle *handle;
     std::mutex lock;
     std::condition_variable idle;
+    bool stuck=false;
     std::unordered_map<quint64,Flight *> flights;
 };
 

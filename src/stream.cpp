@@ -1,4 +1,5 @@
 #include "stream.h"
+#include "workload.h"
 #include "language.h"
 #include "scale.h"
 #include "crew.h"
@@ -177,8 +178,11 @@ void Sender::stop() {
 void Sender::run() {
     // Threads that Qt starts have a window, and a thread with a window cannot
     // follow Windows to the desktop of the sign-in screen.
-    if (cfg.unattended) std::thread(&Sender::work,this).join();
-    else work();
+    if (cfg.unattended) {
+        try {std::thread(&Sender::work,this).join();return;}
+        catch (const std::system_error &) {} // No more threads. Better this than nothing.
+    }
+    work();
 }
 void Sender::work() {
     const Prompt prompt;
@@ -268,17 +272,28 @@ void Sender::work() {
             emit packet(std::move(packetData),encoder.name());
         }
     } catch (const std::exception &e) { emit failure(translated(QString::fromUtf8(e.what()))); }
+    catch (...) { emit failure(translated("The picture ended with an error of the system.")); } // Such as an exception of macOS.
 }
 // Weave 2. Wait until the connection wants more, then look at the display,
 // then encode what matters most at that moment. Nothing that leaves is older
 // than one turn of this loop, however slow the connection is.
 void Sender::live(Capture &src,weave::HostScreen &screen,QSize size,Pacer &pacer) {
-    auto due=Clock::now();
+    auto due=Clock::now(),myTurn=due;    // `myTurn` only counts beside someone's work.
     qint64 acquired=0,polishAfter=0,filmAfter=0;
     quint32 inputs=0;
     bool opened=false,resting=false,aside=false;
     const QString label=cfg.mode==Mode::Exact?"Lossless Weave 2":"Weave 2";
     qint64 sentAt=0;
+    // What this display takes from the processors, and what is left for it.
+    struct Place {
+        Workload::Turn turn;
+        Place() {Workload::shared().join(&turn);}
+        ~Place() {Workload::shared().leave(&turn);weave::Crew::patient()=false;}
+    } place;
+    double cost=0,strain=0,tileTime=0;
+    qint64 changedAt=0,askedAt=0;
+    bool imposed=false;
+    bool brisk=false,scarce=false,filmed=false,behindOthers=false;
     for (;;) {
         Flow flow;
         int hz=0;
@@ -292,6 +307,7 @@ void Sender::live(Capture &src,weave::HostScreen &screen,QSize size,Pacer &pacer
             // never idles while something is left to send, and no more.
             // While someone works on another display, that one goes first.
             aside=pipe && pipe->elsewhere(index);
+            weave::Crew::patient()=aside;
             // Below a megabit per second even one full packet is too much of it.
             const qint64 full=qMin<qint64>(1500,flow.rate*12/1000),cushion=full+(aside ? flow.rate/1000 : flow.rate*6/1000);
             // Only pictures wait for pictures. With none of them on the way,
@@ -308,20 +324,49 @@ void Sender::live(Capture &src,weave::HostScreen &screen,QSize size,Pacer &pacer
         }
         const bool behind=screen.behind() && opened;
         bool fresh=false;
-        const auto now=Clock::now();
-        if (now<due && (!behind || resting)) {
+        // Look again every few milliseconds: the display may be the one in use by
+        // then, which waits for nobody.
+        const auto now=Clock::now(),ready=aside?qMax(due,myTurn):due;
+        if (now<ready && (!behind || resting)) {
             std::unique_lock lock(mutex);
-            pacer.wait(due,lock,wake,stopping,frameRate);
-            if (!behind) continue;
+            pacer.wait(qMin(ready,now+std::chrono::milliseconds(20)),lock,wake,stopping,frameRate);
+            // Nor does it sharpen what the next picture of a film replaces.
+            if (!behind || (aside && Clock::now()<myTurn)) continue;
         }
-        if (Clock::now()>=due) {
+        if (Clock::now()>=ready) {
             // Video and sharpening take turns with the connection. Be back as
             // soon as it is theirs again, or when something settles.
             const auto turn=(qMax(polishAfter,filmAfter)-micros())/1000+1;
+            // The display that is worked on also comes first here.
+            if (std::exchange(behindOthers,aside)!=aside) setPriority(aside?QThread::NormalPriority:QThread::HighestPriority);
             src.showPointer(pointerDrawn);
+            // From the first look after the last picture. Later ones only follow
+            // because this one waits in short steps.
+            if (!askedAt) askedAt=micros();
             if (src.acquire(!behind ? 45 : resting ? int(turn>0 ? qMin<qint64>(turn,12) : 12) : 0)) {
                 due=Clock::now()+std::chrono::nanoseconds(1000000000/hz);
                 acquired=micros();
+                // Letters beside a film take nothing worth counting.
+                if (cost>0 && (aside || filmed)) {
+                    // How often does something change there? If it had to be waited
+                    // for, the time between two pictures tells. If not, there may
+                    // be as many as are asked for. After a pause of ours it is what
+                    // it was before, or a little more each time.
+                    const auto waited=acquired-askedAt;
+                    const double seen=1e6/double(qMax<qint64>(1,acquired-changedAt));
+                    const double wanted=waited>=(imposed?8000:2000)?qMin<double>(hz,seen):
+                                        imposed && place.turn.wanted>0?qMin<double>(hz,qMax(place.turn.wanted,seen*1.3)):hz;
+                    const auto pause=Workload::shared().done(&place.turn,cost,wanted,!aside,acquired);
+                    // Beside someone's work everything takes turns. Where they
+                    // work only films do, as letters must not wait for them.
+                    // The time counts from the picture that took so long.
+                    if (aside) myTurn=Clock::now()+std::chrono::microseconds(pause);
+                    else filmAfter=qMax(filmAfter,changedAt+pause);
+                    scarce=imposed=pause>0;
+                    screen.pace(aside?pause:0);
+                } else if (cost>0) scarce=imposed=false;
+                cost=0;changedAt=acquired;askedAt=0;filmed=false;
+                weave::Crew::helped()=0;
                 // The last of these keys may not show yet. The viewer allows
                 // for that. Counting too few would hide that one arrived.
                 inputs=pipe?pipe->inputs.load():0;
@@ -356,6 +401,12 @@ void Sender::live(Capture &src,weave::HostScreen &screen,QSize size,Pacer &pacer
         // Share large updates between a few of them, a few milliseconds each.
         allowance.pens=flow.rate>=1500000?weave::Crew::usual():1;
         allowance.text=allowance.pens*25000;allowance.tiles=allowance.pens*96;
+        // With a slow processor the quick way is the better one: it takes a third
+        // of the time and hardly more of the connection.
+        allowance.brisk=brisk || scarce;
+        allowance.finest=scarce?16:allowance.brisk?12:10;
+        // A letter beside a film waits no longer than this for a part of it.
+        if (tileTime>0) allowance.scene=int(qBound(64.0,8000/tileTime,1e6));
         const auto begun=micros();
         allowance.polish=begun>=polishAfter;
         allowance.film=begun>=filmAfter;
@@ -371,6 +422,14 @@ void Sender::live(Capture &src,weave::HostScreen &screen,QSize size,Pacer &pacer
         const auto done=micros();
         out.encodeUs=quint32(done-(fresh?acquired:begun));
         const auto count=out.data.size();
+        // Who takes longer, the processor or the connection? The careful way
+        // takes about three times as long, so leave room between the two.
+        if (const double took=double(done-begun);took>2000) {
+            strain+=(took*double(flow.rate)/(double(count)*1e6)-strain)/4;
+            brisk=strain>(brisk?.2:.6);
+        }
+        filmed|=progress.film;
+        if (progress.film && progress.photo) tileTime+=(double(done-begun)/progress.photo-tileTime)/(tileTime?8:1);
         // Video and sharpening leave some of the connection free. Without a
         // standing queue, the next key press or scroll goes straight through.
         const auto share=[&](int percent){return done+count*100000000/qMax<qint64>(1,flow.rate*percent);};
@@ -391,6 +450,7 @@ void Sender::live(Capture &src,weave::HostScreen &screen,QSize size,Pacer &pacer
         // Filing away what was sent can wait until the viewer has all of it,
         // unless the connection takes longer than this does anyway.
         if (last || allowance.pens==1) screen.tidy();
+        cost+=double(micros()-(fresh?acquired:begun))+std::exchange(weave::Crew::helped(),0);
     }
 }
 Receiver::Receiver(QSize s,int maxFrames,bool exact) : size(s),capacity(size_t(maxFrames)),weave(exact) {}
@@ -403,6 +463,10 @@ void Receiver::stop() {
 bool Receiver::push(Packet pkt) {
     std::lock_guard lock(mutex);
     if (queue.size()>=(pkt.codec==Codec::Weave2 ? 1024 : capacity)) return false;
+    // Nor more than fits in memory, if they come faster than they can be shown.
+    qint64 held=pkt.data.size();
+    for (const auto &p:queue) held+=p.data.size();
+    if (queue.size()>1 && held>256ll*1024*1024) return false;
     queue.push_back(std::move(pkt));
     wake.notify_one();
     return true;
@@ -459,5 +523,6 @@ void Receiver::run() {
             emit picture(std::move(image));
         }
     } catch (const std::exception &e) { emit failure(translated(QString::fromUtf8(e.what()))); }
+    catch (...) { emit failure(translated("The picture ended with an error of the system.")); } // Such as an exception of macOS.
 }
 }

@@ -197,7 +197,11 @@ class WindowsElevation final : public Elevation {
 public:
     WindowsElevation(HWND owner,std::function<void(Event)> tell) {
         w->tell=std::move(tell);
-        std::thread([w=w,owner]{watch(w,owner);}).detach();
+        try {std::thread([w=w,owner]{watch(w,owner);}).detach();}
+        catch (const std::system_error &) {
+            // Once whoever asked for this has it.
+            if (qApp) QMetaObject::invokeMethod(qApp,[w=w]{w->say(Elevation::Lost);},Qt::QueuedConnection);
+        }
     }
     ~WindowsElevation() override {
         {std::lock_guard lock(w->mutex);w->gone=true;w->tell={};}

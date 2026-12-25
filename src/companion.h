@@ -17,6 +17,7 @@ public:
     void sendTool(const QByteArray &message) override {courier->send(Courier::SendTool,message);}
     void toolConsumed() override {courier->send(Courier::ToolConsumed);}
     void revokeTools() override {courier->send(Courier::RevokeTools);}
+    bool spacious() const override {return true;} // Saved access always comes over QUIC.
 private:
     Courier *const courier;
 };

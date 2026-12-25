@@ -11,6 +11,9 @@
 #include <QListWidget>
 #include <QLocale>
 #include <QPushButton>
+#include <QTimer>
+#include <QDrag>
+#include <QApplication>
 #include <QRandomGenerator>
 #include <QRegularExpression>
 #include <QVBoxLayout>
@@ -36,6 +39,19 @@ protected:
         data->origin=items.first()->listWidget();
         data->setData(dragType,items.first()->data(Qt::UserRole).toByteArray()+char(row(items.first())));
         return data;
+    }
+    void startDrag(Qt::DropActions) override {
+        const auto items=selectedItems();
+        auto *data=items.size()==1?mimeData(items):nullptr;
+        if (!data) return;
+        // From the event loop: the session may end during the drag, and this
+        // list with it.
+        QTimer::singleShot(0,qApp,[data,picture=viewport()->grab(visualItemRect(items.first())),list=QPointer<QWidget>(this)]{
+            if (!list) {delete data;return;}
+            auto *drag=new QDrag(list);
+            drag->setMimeData(data);drag->setPixmap(picture);
+            drag->exec(Qt::CopyAction,Qt::CopyAction);
+        });
     }
     QStringList mimeTypes() const override {return {dragType};}
     Qt::DropActions supportedDropActions() const override {return Qt::CopyAction;}

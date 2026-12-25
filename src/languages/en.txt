@@ -261,6 +261,7 @@ Verifying %1 in the workspace archive
 Archived %1 in %2. The workspace verified the upload.
 %1 was not archived: %2
 Displays of the other computer
+Screens of all computers
 %1%2 is selected. The arrow keys move it to a side of the others.
 , the main display,
 Arrange displays
@@ -342,6 +343,12 @@ Declined %1.
 Cannot watermark this display.
 Cannot encode this display.
 Cannot prepare the browser frame.
+Choose at most 1 TiB in 1,000,000 files at once.
+Choose readable files or folders on this computer.
+The files did not arrive as they should.
+File write failed.
+Cannot save to the folder for received files.
+Could not save %1.
 Lost
 Your camera is off
 Waiting for peer video
@@ -409,6 +416,8 @@ Invalid image.
 Image received. Choose Copy image to put it on your clipboard.
 Preparing the selection...
 Could not send %1. %2
+1 link or unreadable file stays behind.
+%1 links or unreadable files stay behind.
 File waiting. Finish the open dialog, then choose Save file in this session.
 Save incoming file (%1)
 More options
@@ -418,6 +427,10 @@ Select a partial file
 FluxDesk partial (*.fluxpart)
 Resume from %1
 Print preview
+Already there
+%1 is already there.
+Replace
+Choose a folder for %1 items (%2)
 Drop files or folders here or onto a session window. Use Browse to drag shared files between sessions.
 Drop files onto the remote desktop or an open folder to save them there. Other files are saved in %1.
 Downloads > FluxDesk
@@ -444,8 +457,10 @@ Resume
 File request expired. Drag the shared file again to retry.
 Destination unavailable. The temporary copy was discarded.
 Offering %1 to the recipient.
+The other session has ended, so nothing was sent there.
 File changed. Share the list again.
 Requested %1 from %2.
+Could not prepare %1 for the other computer.
 Saving to %1 on the other computer.
 Forward shared file
 Receive %1 (%2) from %3 and send it to %4?
@@ -545,6 +560,12 @@ Administrator access could not start. Keep FluxScreen.exe beside FluxDesk.
 %1 ended administrator access.
 Administrator access ended because its helper stopped.
 Administrator access has ended.
+%1 does not accept files in this session.
+%1 items
+Release to copy to the desktop of this computer
+Copy to %1
+%1 does not accept files
+Copy to this computer
 FluxDesk · Browse shared files
 Choose up to 96 files. Only their names and sizes are shared. Drag a row onto a session to send or request that file. Withdraw the list to stop sharing it.
 Shared by you
@@ -838,6 +859,8 @@ Someone is watching this screen
  is using this computer
  is watching this screen
 Turn off microphones
+Arrange all screens…
+Say where the screens of all computers are beside each other. The pointer goes from one to the next that way.
 Tile all sessions here
 Spread all sessions across monitors
 Mirror keyboard and mouse to %1 sessions
@@ -967,6 +990,9 @@ Waiting for %1 to come back
 The connection was lost. The visit continues as approved if the same device returns in time. No one else can use it.
 1 display
 %1 displays
+Opens again as soon as it answers: %1
+Do not open
+%1 no longer allows this computer. Ask for a new code.
 Connection restored.
 Unsupported display selection. Select fewer or smaller displays.
 Could not create a TLS identity. Check OpenSSL support.
@@ -1323,18 +1349,17 @@ They can reach the SSH server of this computer through %1. It still asks for an 
 Quit FluxDesk
 The connection was lost. The visit continues by itself if the host answers in time. Choose Stop trying to end it.
 The host did not answer in time. Ask for a new code.
-%1 no longer allows this computer. Ask for a new code.
 This visit is allowed once. Its access could not be saved. See Settings, Access.
 This computer can still connect without asking, as you chose before.
 Could not change this. Close FluxDesk to stop accepting connections.
 It has to ask again next time. This visit goes on until you stop it.
 Saved access is unavailable. Pair your computers again.
 Saved access is unavailable. %1
-Displays changed. Show a new code for this device.
 Connecting %1
 This device has saved access.
    ·   File sharing
    ·   Privacy mode
+Displays changed. Show a new code for this device.
 Document
 FluxDesk session
 No local port was free for the printer.
@@ -1399,6 +1424,13 @@ Cannot extend the desktop with the current display layout.
 The host did not approve a virtual screen.
 Wait a few seconds before requesting another screen.
 The host could not create a virtual screen. Check the message on the host.
+Arrange all screens
+These are the screens of every computer that is open here. Drag a screen to where you want it, or a whole computer by its name.
+In full screen, the pointer goes on to the next screen at an edge
+Like my monitors
+Puts the screens next to each other the way their windows are on your monitors.
+Side by side
+%1 keeps its displays as they are there. The pointer follows this board all the same.
 Type into session…
 Only a single line of up to 1,024 characters without control characters can be typed.
 Types the secret where the cursor is in a session that allows control and text input. The clipboard is not used.
@@ -1431,6 +1463,8 @@ Open when I sign in
 %1 waits in the background, so your computers can connect after a restart.
 Your system's own startup settings turned %1 off. Turn it on there first.
 Could not change this. Check your system's startup settings.
+Open the last sessions again
+Sessions that were open come back when %1 starts, with their windows and virtual screens.
 Open windows on
 The screen where other computers appear.
 Could not change which app opens invitation links.
@@ -1581,7 +1615,6 @@ No file here matches "%1".
 This folder is empty.\nDrop files here to upload them.
 Only hidden files are here.
 1 item
-%1 items
  · %1 not shown
 Select what to download first.
 Download to
@@ -1752,11 +1785,8 @@ Remember it on this computer
 Kept in %1.
 Unlock
 Without this key
-Already there
-%1 is already there.
 Replace it, or keep both?
 Keep both
-Replace
 Skip
 Do the same for the rest
 Sign in with a key
@@ -1973,12 +2003,13 @@ Direct
 Touch moves the pointer. Switch to direct touch
 Touch acts where you touch. Switch to trackpad
 Transfer timed out.
-Choose a readable regular file up to 1 GiB with a portable name.
+This file is too large for the version of FluxDesk on the other computer. Update it there to send files over 1 GiB.
+Choose a readable regular file with a portable name.
 Cannot create a private temporary folder.
+Not enough free space for %1 (%2).
 Choose a regular file as the destination.
 Cannot open destination.
 Cannot create the folder for received files.
-Cannot save to the folder for received files.
 Choose a new destination for a resumable transfer.
 Cannot create a partial file here.
 Choose an incomplete FluxDesk partial file for this offer.
@@ -1986,18 +2017,25 @@ Could not prepare the partial file.
 Connection ended.
 Outside the preview size limit.
 Transfer cancelled.
+Paused
+Receiving
+Sending
+%1 and %2 more
 File read failed.
 Peer declined or cancelled the transfer.
 Invalid resume offset.
 Partial file does not match the offer.
 Invalid transfer acknowledgement.
 Invalid compressed file block.
-File write failed.
+Transfer integrity or protocol check failed.
 Received and verified.
 File saved and verified.
+Saved
+%1 items in %2
+1 file could not be read on the other computer.
+%1 files could not be read on the other computer.
 Could not save to the new destination.
 Could not save file.
-Transfer integrity or protocol check failed.
 An earlier update was interrupted, and its files could not go back: %1
 Could not prepare %1.
 The download does not match the checksum of the release.
@@ -2203,6 +2241,8 @@ Disconnect all displays in this session
 FluxDesk  /  Session %1  /  %2  ·  %3 × %4  ·  %5
   ·  Input to %1 sessions
   ·  Mic on
+New virtual screens fit your monitor
+Otherwise they have 1920 × 1080 pixels, which is less work for a slow computer.
 Remove this virtual screen
 Remove a virtual screen
 Arrange displays…
@@ -2391,7 +2431,6 @@ When
 Expires
 Last check-in
 Check-in
-Saved
 Appointment
 Search all columns
 Export activity

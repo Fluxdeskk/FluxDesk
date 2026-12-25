@@ -12,6 +12,9 @@ public:
     // The message received longest ago is dealt with.
     virtual void toolConsumed()=0;
     virtual void revokeTools()=0;
+    // Files have a way of their own through the connection, where they hold up
+    // neither pictures nor input.
+    virtual bool spacious() const {return false;}
     // Viewer: what the host offers now and this side understands.
     quint32 abilities() const {return shared;}
 signals:
@@ -48,6 +51,7 @@ public:
     }
     void toolConsumed() override {QMetaObject::invokeMethod(link,&Link::toolConsumed);}
     void revokeTools() override {QMetaObject::invokeMethod(link,&Link::revokeTools);}
+    bool spacious() const override {return link->hasLanes();}
 private:
     Link *const link;
 };

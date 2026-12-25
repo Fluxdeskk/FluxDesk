@@ -261,6 +261,7 @@ Không gian làm việc đang giữ một bản tải lên khác.
 Đã lưu trữ %1 vào %2. Không gian làm việc đã xác minh bản tải lên.
 %1 không được lưu trữ: %2
 Màn hình của máy tính kia
+Màn hình của mọi máy tính
 Đã chọn %1%2. Các phím mũi tên di chuyển nó sang một phía của những màn hình khác.
 , màn hình chính,
 Sắp xếp màn hình
@@ -342,6 +343,12 @@ Lưu tệp từ khách qua trình duyệt
 Không thêm được hình mờ cho màn hình này.
 Không mã hóa được màn hình này.
 Không chuẩn bị được khung hình cho trình duyệt.
+Mỗi lần chọn tối đa 1.000.000 tệp với tổng dung lượng không quá 1 TiB.
+Chọn các tệp hoặc thư mục đọc được trên máy tính này.
+Các tệp đến nơi không đúng như mong đợi.
+Ghi tệp thất bại.
+Không lưu được vào thư mục cho tệp nhận được.
+Không lưu được %1.
 Đã mất
 Camera của bạn đang tắt
 Đang chờ video từ phía bên kia
@@ -409,6 +416,8 @@ Hình ảnh không hợp lệ.
 Đã nhận hình ảnh. Chọn Sao chép hình ảnh để đưa vào bảng nhớ tạm của bạn.
 Đang chuẩn bị phần đã chọn...
 Không gửi được %1. %2
+1 liên kết hoặc tệp không đọc được sẽ không được sao chép.
+%1 liên kết hoặc tệp không đọc được sẽ không được sao chép.
 Có tệp đang chờ. Hãy đóng hộp thoại đang mở, rồi chọn Lưu tệp trong phiên này.
 Lưu tệp nhận được (%1)
 Tùy chọn khác
@@ -418,6 +427,10 @@ Chọn tệp dở dang
 Tệp dở dang FluxDesk (*.fluxpart)
 Tiếp tục từ %1
 Xem trước khi in
+Đã có sẵn
+%1 đã có ở đó.
+Thay thế
+Chọn thư mục cho %1 mục (%2)
 Thả tệp hoặc thư mục vào đây hoặc vào cửa sổ phiên. Dùng Duyệt để kéo tệp chia sẻ giữa các phiên.
 Thả tệp vào màn hình máy từ xa hoặc một thư mục đang mở để lưu vào đó. Các tệp khác được lưu vào %1.
 Tải xuống > FluxDesk
@@ -444,8 +457,10 @@ Tiếp tục
 Yêu cầu tệp đã hết hạn. Kéo lại tệp chia sẻ để thử lại.
 Không dùng được nơi nhận. Bản sao tạm đã bị hủy.
 Đang đề nghị gửi %1 cho người nhận.
+Phiên kia đã kết thúc nên không có gì được gửi đến đó.
 Tệp đã thay đổi. Hãy chia sẻ lại danh sách.
 Đã yêu cầu %1 từ %2.
+Không chuẩn bị được %1 cho máy tính kia.
 Đang lưu vào %1 trên máy tính kia.
 Chuyển tiếp tệp chia sẻ
 Nhận %1 (%2) từ %3 và gửi cho %4?
@@ -545,6 +560,12 @@ Không bật được quyền quản trị viên. Hãy giữ FluxScreen.exe cạ
 %1 đã kết thúc quyền quản trị viên.
 Quyền quản trị viên đã kết thúc vì trình trợ giúp của nó đã dừng.
 Quyền quản trị viên đã kết thúc.
+%1 không nhận tệp trong phiên này.
+%1 mục
+Thả chuột để sao chép vào màn hình nền của máy tính này
+Sao chép vào %1
+%1 không nhận tệp
+Sao chép vào máy tính này
 FluxDesk · Duyệt tệp chia sẻ
 Chọn tối đa 96 tệp. Chỉ tên và kích thước được chia sẻ. Kéo một hàng vào một phiên để gửi hoặc yêu cầu tệp đó. Rút danh sách để ngừng chia sẻ.
 Bạn chia sẻ
@@ -838,6 +859,8 @@ Có người đang xem màn hình này
  đang dùng máy tính này
  đang xem màn hình này
 Tắt micrô
+Sắp xếp tất cả màn hình…
+Cho biết màn hình của mọi máy tính nằm cạnh nhau thế nào. Con trỏ đi từ màn hình này sang màn hình khác theo cách đó.
 Xếp kề mọi phiên tại đây
 Trải các phiên ra mọi màn hình
 Lặp thao tác bàn phím và chuột đến %1 phiên
@@ -967,6 +990,9 @@ Chặn yêu cầu
 Đã mất kết nối. Lượt kết nối sẽ tiếp tục theo phê duyệt cũ nếu cùng thiết bị đó quay lại kịp. Không ai khác dùng được.
 1 màn hình
 %1 màn hình
+Sẽ mở lại ngay khi có phản hồi: %1
+Không mở
+%1 không còn cho phép máy tính này. Hãy xin mã mới.
 Đã khôi phục kết nối.
 Lựa chọn màn hình không được hỗ trợ. Hãy chọn ít màn hình hơn hoặc màn hình nhỏ hơn.
 Không tạo được danh tính TLS. Hãy kiểm tra hỗ trợ OpenSSL.
@@ -1323,18 +1349,17 @@ Họ có thể kết nối đến máy chủ SSH của máy tính này qua %1. M
 Thoát FluxDesk
 Đã mất kết nối. Lượt kết nối sẽ tự tiếp tục nếu máy chia sẻ phản hồi kịp. Chọn Ngừng thử để kết thúc.
 Máy chia sẻ không phản hồi kịp. Hãy xin mã mới.
-%1 không còn cho phép máy tính này. Hãy xin mã mới.
 Lượt này chỉ được cho phép một lần. Không lưu được quyền truy cập. Xem Cài đặt, Truy cập.
 Máy tính này vẫn có thể kết nối mà không cần hỏi, như bạn đã chọn trước đó.
 Không thay đổi được. Đóng FluxDesk để ngừng nhận kết nối.
 Lần sau máy đó phải hỏi lại. Lượt này tiếp tục cho đến khi bạn dừng.
 Quyền truy cập đã lưu không dùng được. Hãy ghép đôi lại các máy tính.
 Quyền truy cập đã lưu không dùng được. %1
-Màn hình đã thay đổi. Hãy hiện mã mới cho thiết bị này.
 Đang kết nối %1
 Thiết bị này có quyền truy cập đã lưu.
    ·   Chia sẻ tệp
    ·   Chế độ riêng tư
+Màn hình đã thay đổi. Hãy hiện mã mới cho thiết bị này.
 Tài liệu
 Phiên FluxDesk
 Không còn cổng cục bộ trống cho máy in.
@@ -1399,6 +1424,13 @@ Không mở rộng được màn hình nền với bố cục màn hình hiện 
 Máy chia sẻ không phê duyệt màn hình ảo.
 Đợi vài giây trước khi yêu cầu thêm màn hình khác.
 Máy chia sẻ không tạo được màn hình ảo. Hãy xem thông báo trên máy chia sẻ.
+Sắp xếp tất cả màn hình
+Đây là màn hình của mọi máy tính đang mở tại đây. Kéo một màn hình đến nơi bạn muốn, hoặc kéo cả máy tính bằng tên của nó.
+Ở chế độ toàn màn hình, con trỏ đi tiếp sang màn hình kế bên khi chạm mép
+Giống các màn hình của tôi
+Đặt các màn hình cạnh nhau giống như cửa sổ của chúng trên màn hình của bạn.
+Cạnh nhau
+%1 giữ nguyên cách sắp xếp màn hình của nó. Con trỏ vẫn đi theo bảng này.
 Gõ vào phiên…
 Chỉ gõ được một dòng tối đa 1.024 ký tự, không có ký tự điều khiển.
 Gõ bí mật tại vị trí con trỏ trong một phiên cho phép điều khiển và nhập văn bản. Không dùng bảng nhớ tạm.
@@ -1431,6 +1463,8 @@ Mở khi tôi đăng nhập
 %1 chờ ở chế độ nền, để máy tính của bạn kết nối được sau khi khởi động lại.
 Cài đặt khởi động của hệ thống đã tắt %1. Trước hết hãy bật ở đó.
 Không thay đổi được. Hãy kiểm tra cài đặt khởi động của hệ thống.
+Mở lại các phiên lần trước
+Các phiên đang mở trước đó sẽ được mở lại khi %1 khởi động, kèm theo cửa sổ và màn hình ảo của chúng.
 Mở cửa sổ trên
 Màn hình nơi các máy tính khác hiện ra.
 Không đổi được ứng dụng mở liên kết mời.
@@ -1581,7 +1615,6 @@ Không có tệp nào ở đây khớp "%1".
 Thư mục này trống.\nThả tệp vào đây để tải lên.
 Ở đây chỉ có tệp ẩn.
 1 mục
-%1 mục
  · %1 mục không hiện
 Trước hết hãy chọn mục cần tải xuống.
 Tải xuống vào
@@ -1752,11 +1785,8 @@ Ghi nhớ trên máy tính này
 Được lưu trong %1.
 Mở khóa
 Không dùng khóa này
-Đã có sẵn
-%1 đã có ở đó.
 Thay thế, hay giữ cả hai?
 Giữ cả hai
-Thay thế
 Bỏ qua
 Làm tương tự cho phần còn lại
 Đăng nhập bằng khóa
@@ -1973,12 +2003,13 @@ Trực tiếp
 Chạm để di chuyển con trỏ. Chuyển sang chạm trực tiếp
 Chạm tác động ngay tại chỗ chạm. Chuyển sang bàn di chuột
 Truyền quá thời gian chờ.
-Chọn một tệp thường đọc được, tối đa 1 GiB, có tên dùng được trên mọi hệ thống.
+Tệp này quá lớn đối với phiên bản FluxDesk trên máy tính kia. Hãy cập nhật FluxDesk ở đó để gửi tệp lớn hơn 1 GiB.
+Chọn một tệp thường đọc được, có tên dùng được trên mọi hệ thống.
 Không tạo được thư mục tạm riêng tư.
+Không đủ dung lượng trống cho %1 (%2).
 Chọn một tệp thường làm đích.
 Không mở được đích lưu.
 Không tạo được thư mục cho tệp nhận được.
-Không lưu được vào thư mục cho tệp nhận được.
 Chọn đích mới cho lượt truyền có thể tiếp tục.
 Không tạo được tệp dở dang ở đây.
 Chọn một tệp dở dang FluxDesk chưa hoàn tất khớp với tệp đang được gửi.
@@ -1986,18 +2017,25 @@ Không chuẩn bị được tệp dở dang.
 Kết nối đã kết thúc.
 Vượt giới hạn kích thước xem trước.
 Đã hủy truyền.
+Đã tạm dừng
+Đang nhận
+Đang gửi
+%1 và %2 mục khác
 Đọc tệp thất bại.
 Bên kia đã từ chối hoặc hủy lượt truyền.
 Vị trí tiếp tục không hợp lệ.
 Tệp dở dang không khớp với tệp đang được gửi.
 Xác nhận truyền không hợp lệ.
 Khối tệp nén không hợp lệ.
-Ghi tệp thất bại.
+Kiểm tra tính toàn vẹn hoặc giao thức truyền thất bại.
 Đã nhận và xác minh.
 Đã lưu và xác minh tệp.
+Đã lưu
+%1 mục trong %2
+Không đọc được 1 tệp trên máy tính kia.
+Không đọc được %1 tệp trên máy tính kia.
 Không lưu được vào đích mới.
 Không lưu được tệp.
-Kiểm tra tính toàn vẹn hoặc giao thức truyền thất bại.
 Một lần cập nhật trước đã bị gián đoạn, và các tệp của nó không trở về chỗ cũ được: %1
 Không chuẩn bị được %1.
 Bản tải về không khớp mã kiểm tra của bản phát hành.
@@ -2203,6 +2241,8 @@ Ngắt mọi màn hình trong phiên này
 FluxDesk  /  Phiên %1  /  %2  ·  %3 × %4  ·  %5
   ·  Nhập đến %1 phiên
   ·  Mic đang bật
+Màn hình ảo mới vừa với màn hình của bạn
+Nếu không, chúng có 1920 × 1080 điểm ảnh, nhẹ hơn cho máy tính chậm.
 Gỡ màn hình ảo này
 Gỡ một màn hình ảo
 Sắp xếp màn hình…
@@ -2391,7 +2431,6 @@ Thời điểm
 Hết hạn
 Lần báo cáo cuối
 Báo cáo
-Đã lưu
 Lịch hẹn
 Tìm trong mọi cột
 Xuất hoạt động

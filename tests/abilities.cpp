@@ -4,12 +4,14 @@
 // never touches the desktop.
 #include "collaboration.h"
 #include "pointerlock.h"
+#include "pointershape.h"
 #include "secrettyping.h"
 #include "sharedinput.h"
 #include "viewingsession.h"
 #include "participants.h"
 #include "team.h"
 #include "touch.h"
+#include "virtualscreen.h"
 #include <QAction>
 #include <QApplication>
 #include <QElapsedTimer>
@@ -271,8 +273,10 @@ void severalScreens(bool quic) {
     int prompts=0;
     QString offer;
     bool ready=false;
+    std::atomic<int> wide{0};
     pair.host.enableVirtualScreen([&](const CancelScreen &cancelled){
         const int n=++created;
+        wide=virtualSizes().first().width();
         if (slow) for (int i=0;i<3000 && hold && !cancelled->load();++i) QThread::msleep(2);
         auto lease=std::shared_ptr<void>(new int(n),[&](void *p){delete static_cast<int *>(p);++released;});
         const auto id=QString("v%1").arg(n);
@@ -321,6 +325,8 @@ void severalScreens(bool quic) {
     wait([&]{return !ready && offer=="No more virtual screens";},"the limit is not shown");
     pair.viewer.requestVirtualScreen();
     check(prompts==5 && created==5,"a screen beyond the limit was requested");
+    // Windows of tests have a made-up monitor, which is too small to fit.
+    check(wide==1920,"a wish that cannot be had was passed on");
     pair.host.removeVirtualScreen();
     wait([&]{return released==2 && !window(4) && pair.session.windows().size()==4 && ready;},"the host could not remove the newest screen");
     // Remove one while another is being created. It waits for its turn.
@@ -338,17 +344,98 @@ void severalScreens(bool quic) {
     check(until(patience,[&]{return released==created;}),"a monitor leaked after the session");
     qInfo()<<"Several virtual screens, their numbers, limit, order of changes and cleanup passed"<<(quic?"over QUIC":"");
 }
+// The size of a new virtual screen follows the monitor that will show it.
+void wishedSize(bool quic) {
+    check(fittingScreen({1920,1080},1)==QSize(1920,1080) && fittingScreen({2560,1440},1)==QSize(2560,1440) && fittingScreen({1366,768},1)==QSize(1366,768),
+          "an ordinary monitor is not fitted");
+    check(fittingScreen({3840,2160},2)==QSize(1920,1080) && fittingScreen({5120,2880},2)==QSize(2560,1440) && fittingScreen({3456,2234},2)==QSize(1728,1116),
+          "a fine monitor does not show it exactly twice as large");
+    check(qint64(fittingScreen({3840,2160},1).width())*fittingScreen({3840,2160},1).height()<=2560*1600 && fittingScreen({800,800},1).isEmpty() && fittingScreen({},1).isEmpty(),
+          "too large or too small");
+    check(virtualSizes()==QVector<QSize>({{1920,1080},{1280,720}}),"the usual sizes");
+    for (const bool old:{false,true}) {
+        // The session gives its screens back at its very end.
+        std::atomic<int> got{0};
+        std::atomic<bool> released{false};
+        Pair pair;
+        if (old) pair.host.limitAbilities(~quint32(ScreenWishes));
+        pair.host.enableVirtualScreen([&](const CancelScreen &){
+            const auto size=virtualSizes().first();
+            got=size.width()*10000+size.height();
+            return VirtualScreen{{"v1","Virtual screen",{QPoint(4000,0),size},size},std::shared_ptr<void>(new int(1),[&](void *p){delete static_cast<int *>(p);released=true;}),{}};
+        });
+        QObject::connect(&pair.host,&Link::virtualScreenRequested,&pair.session,[&]{pair.host.answerVirtualScreen(true);});
+        bool ready=false;
+        QObject::connect(&pair.viewer,&Link::virtualScreenAction,&pair.session,[&](QString,bool on){ready=on;});
+        pair.connectAll(quic,{});
+        check(until(quic?12000:5000,[&]{return ready && pair.abilities;}),"no offer of a virtual screen");
+        QMetaObject::invokeMethod(&pair.viewer,[&]{pair.viewer.requestVirtualScreen({2560,1440});});
+        check(until(8000,[&]{return pair.session.windows().size()==2;}),"the virtual screen did not come");
+        check(got==(old?19201080:25601440),old?"an earlier host got a wish":"the wish did not arrive");
+        check(!pair.ended,"the session ended over a wish");
+    }
+}
 void holdRule() {
+    using enum PointerState;
     qint64 now=1000000;
+    {
+        // A program hides the pointer while someone types. The viewer keeps it.
+        TypingPointer p;
+        qint64 now=5000000;
+        check(!p.keep(false,0,7,now) && !p.keep(true,0,7,now+=20000),"a pointer that was hidden without typing stays");
+        p.keep(false,now,7,now+=20000);
+        const auto key=now;
+        check(p.keep(true,key,7,now+=30000) && p.keep(true,key,7,now+=60000000),"the pointer vanishes while someone types");
+        // It comes back with the mouse, a little late.
+        check(p.keep(true,key,9,now+=20000) && p.keep(true,key,12,now+=400000) && !p.keep(false,key,14,now+=20000),"the pointer vanishes as the mouse moves");
+        // A game that was started with a key goes on hiding it.
+        check(p.keep(true,now,14,now+=100000) && p.keep(true,now,20,now+=100000) && !p.keep(true,now,60,now+=700000) && !p.keep(true,now,60,now+=1000),
+              "a game cannot hide the pointer after a key");
+        // A film hides it a while after the key that started it.
+        p.keep(false,now,60,now+=1000);
+        const auto play=now;
+        check(!p.keep(true,play,60,now+=2500000),"a film cannot hide the pointer");
+    }
     PointerHold typing;
-    check(!typing.update(true,10,now) && !typing.update(true,10,now+=2000000),"hiding alone counts as holding");
-    check(!typing.update(true,11,now+=12000) && !typing.update(false,12,now+=12000),"one motion counts as holding");
-    PointerHold game;
-    bool changed=game.update(true,0,now);
+    check(!typing.update(Hidden,10,now) && !typing.update(Hidden,10,now+=2000000),"hiding alone counts as holding");
+    check(!typing.update(Hidden,11,now+=12000) && !typing.update(Shown,12,now+=12000),"one motion counts as holding");
+    // A busy computer may take half a second to show the pointer again.
+    PointerHold slow;
     quint32 moves=0;
-    for (int i=0;i<12;++i) changed|=game.update(true,moves+=2,now+=12000);
-    check(changed && game.held() && !game.update(true,moves,now+=12000),"a held pointer was missed");
-    check(game.update(false,moves,now+=12000) && !game.held() && !game.update(false,moves,now),"release was missed");
+    for (int i=0;i<40;++i) check(!slow.update(Hidden,moves+=2,now+=12000),"a slow program counts as holding");
+    check(!slow.update(Shown,moves,now+=12000) && !slow.held(),"it held the pointer after all");
+    for (const auto state:{Held,Hidden}) {
+        PointerHold game;
+        const auto begun=now;
+        bool changed=game.update(state,moves,now);
+        while (!changed && now-begun<3000000) changed=game.update(state,moves+=2,now+=12000);
+        check(changed && game.held() && !game.update(state,moves,now+=12000),"a held pointer was missed");
+        check(state==Held ? now-begun<200000 : now-begun>800000 && now-begun<1200000,"it was held too early or too late");
+        check(game.update(Shown,moves,now+=12000) && !game.held() && !game.update(Shown,moves,now),"release was missed");
+    }
+}
+// Pointers as Windows describes them, which Qt turned into almost nothing.
+void pointerPictures() {
+    // The usual text cursor turns pixels around: a mask that keeps everything.
+    const QSize size(32,32);
+    std::vector<bool> keep(1024,true);
+    std::vector<QRgb> color(1024,0);
+    for (int y=6;y<26;++y) color[size_t(y*32+16)]=0xffffff;
+    const auto text=pointerPicture(size,keep,color);
+    check(text.size()==size && visibleShape(text) && text.pixel(16,10)==0xff000000u && text.pixel(15,10)==0xffffffffu && !qAlpha(text.pixel(3,3)),
+          "a text cursor cannot be seen");
+    // An arrow without transparency has a mask as well.
+    std::fill(keep.begin(),keep.end(),true);std::fill(color.begin(),color.end(),0);
+    for (int y=0;y<12;++y) for (int x=0;x<=y;++x) {keep[size_t(y*32+x)]=false;color[size_t(y*32+x)]=x==0||x==y?0x000000:0xf0f0f0;}
+    const auto arrow=pointerPicture(size,keep,color);
+    check(arrow.pixel(0,5)==0xff000000u && arrow.pixel(2,5)==0xfff0f0f0u && !qAlpha(arrow.pixel(20,20)),"a mask was misread");
+    // With an alpha channel that alone counts.
+    std::fill(color.begin(),color.end(),0x00123456);
+    for (int i=0;i<64;++i) color[size_t(i)]=0x80ff0000;
+    const auto smooth=pointerPicture(size,keep,color);
+    check(smooth.pixel(1,0)==0x80ff0000u && !qAlpha(smooth.pixel(1,20)) && visibleShape(smooth),"the alpha channel was lost");
+    QImage nothing(32,32,QImage::Format_ARGB32);nothing.fill(Qt::transparent);
+    check(!visibleShape(nothing) && !visibleShape({}) && pointerPicture({32,32},{},{}).isNull(),"nothing counts as a pointer");
 }
 void freePointer(bool quic) {
     for (const bool old:{false,true}) {
@@ -500,7 +587,13 @@ void viewerInput() {
     };
     sent.clear();click(Qt::BackButton);
     check(sent.size()==2 && sent[0].code==4 && !sent[0].free,"back button");
-    // A program on the host holds the pointer, so this window holds the mouse.
+    // A program on the host holds the pointer, so this window holds the mouse,
+    // unless that is somewhere else.
+    QCursor::setPos(canvas->mapToGlobal(QPoint(canvas->width()+90,canvas->height()+90)));
+    window.setPointerHeld(true);
+    check(!lock->active(),"the mouse was taken from another place");
+    window.setPointerHeld(false);
+    QCursor::setPos(canvas->mapToGlobal(canvas->rect().center()));
     window.setPointerHeld(true);
     check(lock->active() && canvas->cursor().shape()==Qt::BlankCursor,"the mouse was not held");
     sent.clear();click(Qt::LeftButton);
@@ -986,6 +1079,36 @@ void hostPointerView() {
         check(pointer.pixmap().devicePixelRatio()==canvas->devicePixelRatioF(),"the pointer is not sharp");
         check((pointer.hotSpot()-QPoint(int(10*scale),int(20*scale))).manhattanLength()<=1,"the pointer clicks beside its tip");
     }
+    // A Mac hides its pointer while someone types. Here it is back at once when
+    // the mouse moves, and it is never missing beside the picture.
+    const auto look=[&]{return canvas->cursor().shape();};
+    const auto moveTo=[&](QPointF p){
+        QMouseEvent move(QEvent::MouseMove,p,canvas->mapToGlobal(p),Qt::NoButton,Qt::NoButton,Qt::NoModifier);
+        QApplication::sendEvent(canvas,&move);
+    };
+    window.setPointer(Qt::IBeamCursor,{},{});
+    check(look()==Qt::IBeamCursor,"a shape was not taken over");
+    window.setPointer(Qt::BlankCursor,{},{});
+    check(look()==Qt::BlankCursor,"the pointer stays while someone types");
+    moveTo({60,60});
+    check(look()==Qt::IBeamCursor,"the pointer did not come back with the mouse");
+    window.setPointer(Qt::BlankCursor,{},{});moveTo({61,60});
+    check(look()==Qt::IBeamCursor,"the pointer vanished while the mouse moves");
+    check(until(4000,[&]{return look()==Qt::BlankCursor;}),"the pointer stays in the way of a film");
+    window.resize(640,560);QCoreApplication::processEvents();
+    moveTo({60,8});
+    check(look()==Qt::ArrowCursor,"no pointer beside the picture");
+    moveTo({60,280});
+    check(look()==Qt::IBeamCursor,"the shape did not come back over the picture");
+    QImage nothing(32,32,QImage::Format_ARGB32);nothing.fill(Qt::transparent);
+    window.setPointer(-1,nothing,{0,0});
+    check(look()==Qt::ArrowCursor,"an empty shape hides the pointer");
+    QImage speck(2,2,QImage::Format_ARGB32);speck.fill(Qt::red);
+    window.setPointer(-1,speck,{1,1});
+    check(look()==Qt::ArrowCursor,"a speck stands for the pointer");
+    window.setPointer(-1,arrow,{10,20});
+    window.resize(640,360);QCoreApplication::processEvents();
+    until(1100,[]{return false;});  // From now on this mouse rests.
     const auto at=[&](QPoint p){return drawn->isVisible() && (drawn->pos()-p).manhattanLength()<=2;};
     // An earlier check may have left this mouse over the window.
     QCursor::setPos(canvas->mapToGlobal(QPoint(canvas->width()+80,canvas->height()+80)));
@@ -1162,7 +1285,7 @@ int main(int argc,char **argv) {
         if (app.arguments().contains("--real-pads")) {realPads();return 0;}
         if (app.arguments().contains("--real-desktop")) {realDesktop();return 0;}
 #endif
-        holdRule();sharedPen();viewerInput();typeSecret();padReports();recordedPointer();hostPointerView();manyPointers(quic);
+        holdRule();pointerPictures();sharedPen();viewerInput();typeSecret();padReports();recordedPointer();hostPointerView();manyPointers(quic);wishedSize(quic);
         freePointer(quic);gamepads(quic);privacy(quic);
         severalScreens(quic);
         if (quic) {groupInvitation();groupInvitationHeld();}

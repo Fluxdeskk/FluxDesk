@@ -134,6 +134,69 @@ QString keyOf(const QVector<Display> &displays) {
     return "arrangements/"+QString::fromLatin1(QCryptographicHash::hash(names.join('\n').toUtf8(),QCryptographicHash::Sha256).toHex().left(32));
 }
 }
+Door beyond(const QVector<QRect> &areas,int from,QPoint push,double part,const QVector<int> &closed) {
+    if (from<0 || from>=areas.size() || (push.x()!=0)==(push.y()!=0)) return {};
+    // Everything as if it went to the right.
+    const auto turned=[&](const QRect &r){
+        const QRect side=push.y()?QRect(r.y(),r.x(),r.height(),r.width()):r;
+        return (push.x()+push.y())<0?QRect(-side.x()-side.width(),side.y(),side.width(),side.height()):side;
+    };
+    const auto home=turned(areas[from]);
+    const double at=home.y()+qBound(0.,part,1.)*home.height();
+    Door best;
+    double least=1e18;
+    for (int i=0;i<areas.size();++i) {
+        if (i==from || closed.contains(i)) continue;
+        const auto r=turned(areas[i]);
+        // Displays that were put down a little inside each other still count.
+        const int gap=r.x()-(home.x()+home.width());
+        if (gap<-home.width()/8 || r.y()>=home.y()+home.height() || home.y()>=r.y()+r.height()) continue;
+        const double off=at<r.y()?r.y()-at:qMax(0.,at-(r.y()+r.height()));
+        // One that is right there comes before one that is nearer but not level.
+        const double price=qMax(0,gap)+off*4+(off>0?home.height():0);
+        if (price<least) {least=price;best={i,qBound(0.,(at-r.y())/r.height(),1.)};}
+    }
+    return best;
+}
+QPoint dock(const QVector<QRect> &some,const QVector<QRect> &others) {
+    if (some.isEmpty() || others.isEmpty()) return {};
+    const auto free=[&](QPoint by){
+        bool meets=false;
+        for (const auto &a:some) for (const auto &b:others) {
+            const auto r=a.translated(by);
+            if (r.intersects(b)) return false;
+            meets|=touching(r,b);
+        }
+        return meets;
+    };
+    if (free({})) return {};
+    // Against every side of every other, level with it or as they were.
+    QPoint best;
+    qint64 least=-1;
+    const auto look=[&](QPoint by){
+        const qint64 far=qint64(by.x())*by.x()+qint64(by.y())*by.y();
+        if ((least<0 || far<least) && free(by)) {least=far;best=by;}
+    };
+    for (const auto &a:some) for (const auto &b:others) {
+        const int left=b.x()-a.width()-a.x(),right=b.x()+b.width()-a.x(),above=b.y()-a.height()-a.y(),below=b.y()+b.height()-a.y();
+        const int tops[]{0,b.y()-a.y(),b.y()+b.height()-a.height()-a.y(),above+1,below-1};
+        const int sides[]{0,b.x()-a.x(),b.x()+b.width()-a.width()-a.x(),left+1,right-1};
+        for (const int x:{left,right}) for (const int y:tops) look({x,y});
+        for (const int y:{above,below}) for (const int x:sides) look({x,y});
+    }
+    if (least>=0) return best;
+    // Right of all of them there always is room.
+    QRect all,mine;
+    for (const auto &b:others) all|=b;
+    for (const auto &a:some) mine|=a;
+    int reach=all.x()+all.width();
+    QPoint by(reach-mine.x(),all.y()-mine.y());
+    return by;
+}
+QVector<QRect> joined(const QVector<QRect> &areas,int main) {
+    if (areas.isEmpty()) return {};
+    return around(fits(areas)?areas:settle(areas),qBound(0,main,int(areas.size())-1));
+}
 void remember(const QVector<Display> &displays) {
     const auto key=keyOf(displays);
     if (key.isEmpty()) return;

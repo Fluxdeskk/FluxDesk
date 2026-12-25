@@ -78,6 +78,12 @@ Copy-Item "$build\$($target.Program).exe" $out
 Copy-Item "$build\FluxScreen.exe","$build\FluxService.exe" $out
 Copy-Item "$build\FluxPath.exe" $out
 Copy-Item "$build\fluxnet.dll" $out
+# The programs were signed while they were built, see packaging/details.cmake.
+if ($env:FLUX_SIGN_COMMAND) {
+    $sign=$env:FLUX_SIGN_COMMAND -split ';'
+    & $sign[0] @($sign | Select-Object -Skip 1) "$out\fluxnet.dll"
+    if ($LASTEXITCODE) { throw 'Could not sign fluxnet.dll' }
+}
 Copy-Item "$QtRoot\plugins\platforms\qwindows.dll" "$out\platforms"
 Copy-Item "$QtRoot\plugins\tls\qopensslbackend.dll" "$out\tls"
 Copy-Item "$QtRoot\plugins\multimedia\windowsmediaplugin.dll" "$out\multimedia"

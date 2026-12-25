@@ -47,6 +47,9 @@ void environment();
 // This process now owns its profile. Notes an earlier owner that did not
 // exit normally, for example because it crashed.
 void claim();
+// It ended that way within its first minute. What it does at its start may be
+// the reason.
+bool stumbled();
 // Notes how the process ends, and returns the code.
 int finish(int code);
 // Where this process writes. Empty for stderr or when the file can't be opened.
