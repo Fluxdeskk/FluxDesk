@@ -254,7 +254,7 @@ The release packages stay without the client for now. FreeRDP is a large C libra
 The **Desktop packages** workflow runs only when started manually. Branch pushes, tags and pull requests leave it idle.
 
 - For a test build, open **Actions → Desktop packages → Run workflow** and choose a branch. Select one platform to retest it independently.
-- For a release, run **Desktop packages** once with **all** platforms on the version tag, for example `gh workflow run packages.yml --ref v1.0.1`. The tag must match the version in `CMakeLists.txt`. A successful run collects the packages and checksums into a draft release.
+- For a release, run **Desktop packages** once with **all** platforms on the version tag, for example `gh workflow run packages.yml --ref v1.0.1`. The tag must match the version in `CMakeLists.txt`. A successful run collects the packages and checksums into a draft release. After you publish it, run **Update from an earlier version**, which lets the packages of the version before update themselves on Windows and on a Mac.
 
 ## Usage and download numbers
 
