@@ -860,7 +860,9 @@ void testManaged(Server &server) {
 QPushButton *button(QWidget &window,QString label) {
     for (auto *b:window.findChildren<QPushButton *>())
         if (b->isVisible() && (b->accessibleName()==label || b->text()==label)) return b;
-    throw std::runtime_error(("Missing visible button "+label).toStdString());
+    QStringList there;
+    for (auto *b:window.findChildren<QPushButton *>()) there.append((b->isVisible()?"":"hidden ")+b->text());
+    throw std::runtime_error(("Missing visible button "+label+" in a "+(window.isVisible()?"visible":"hidden")+" window with "+there.join(", ")).toStdString());
 }
 void testLauncher(Server &server) {
     Team studio(nullptr);

@@ -317,7 +317,7 @@ void wholeUpdate(const QString &pictures) {
     check(read(copy.root+"/lib/libflux.so")=="1.1.0" && read(copy.root+"/my notes.txt")=="mine","the new version is not in place");
     check(QSettings().value("somebody's setting").toInt()==42 && QSettings().value("updateFrom").toString()=="1.0.0","settings changed");
     check(states==QList<State>{State::Checking,State::Available,State::Downloading,State::Verifying,State::Preparing,State::Ready,State::Installing,State::Restarting},"unexpected steps");
-    for (const auto &agent:server.agents) check(agent==QString::fromUtf8(brand::name)+"/1.0.0","a request says more than the version: "+agent);
+    for (const auto &agent:server.agents) check(agent==QString::fromUtf8(brand::name)+"/" FLUX_VERSION,"a request says more than the version: "+agent);
     // The next start knows what happened, once.
     check(Update(nullptr,server.source(),copy.place).outcome().updatedFrom.isEmpty(),"this version was not updated from itself");
     check(!QSettings().contains("updateFrom"),"the note stayed");

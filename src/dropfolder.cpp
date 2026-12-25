@@ -2,6 +2,7 @@
 #include "log.h"
 #include <QDir>
 #include <QFileInfo>
+#include <QGuiApplication>
 #include <QMimeData>
 #include <QStandardPaths>
 #include <QStringList>
@@ -15,7 +16,6 @@
 #include <wrl/client.h>
 #elif defined(Q_OS_MACOS)
 #include <QFile>
-#include <QGuiApplication>
 #include <ApplicationServices/ApplicationServices.h>
 #include <climits>
 #include <libproc.h>
@@ -23,7 +23,6 @@
 #include <utility>
 #elif defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
 #include "x11.h"
-#include <QGuiApplication>
 #include <QScreen>
 #include <cstring>
 #include <memory>
@@ -435,8 +434,9 @@ QStringList localPaths(const QMimeData *data) {
 }
 QPoint desktopPoint(QPoint global) {
 #ifdef Q_OS_WIN
+    // Windows knows it in the pixels that folderAt() needs. A test has no real pointer.
     POINT at{};
-    if (GetCursorPos(&at)) return {int(at.x),int(at.y)};
+    if (QGuiApplication::platformName()=="windows" && GetCursorPos(&at)) return {int(at.x),int(at.y)};
 #elif defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     // Qt scales inside of each monitor, whose corner stays where it is.
     if (const auto *screen=QGuiApplication::screenAt(global)) {

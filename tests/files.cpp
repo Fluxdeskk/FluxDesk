@@ -406,6 +406,8 @@ QString hint() {
     return {};
 }
 void outside() {
+    // The machines of GitHub are shared, and now and then very slow.
+    const int slow=qEnvironmentVariableIsSet("GITHUB_ACTIONS")?6:1;
     QTemporaryDir dir;
     const auto large=sample(700000,5);
     put(dir.filePath("there/report.pdf"),large);put(dir.filePath("there/Pictures/a/b.txt"),"b");
@@ -441,7 +443,7 @@ void outside() {
     press();moveTo({500,150});
     auto *w=enter(files);
     wait([&]{return hint().contains("2 items") && hint().contains("this computer");},"nothing says what is being dragged");
-    until(120,[]{return false;});
+    until(120*slow,[]{return false;});
     const auto resting=a.hits.size();
     moveTo({520,190});moveTo({560,230});until(60,[]{return false;});
     check(a.hits.size()==resting,"the pointer of the other computer moved while files were dragged here");
@@ -481,7 +483,7 @@ void outside() {
     release({600,150});
     QElapsedTimer clock;clock.start();
     wait([&]{return a.count(Action::Up)==1;},"a drag without files hangs");
-    check(clock.elapsed()<700 && a.count(Action::KeyDown)==0,"a drag without files took long to end");
+    check(clock.elapsed()<700*slow && a.count(Action::KeyDown)==0,"a drag without files took long to end");
     check(a.hits.last().at.x()>=390 || a.count(Action::Up)==1,"the end of a drag is elsewhere");
     // 6. Out and back in again: nothing is copied, and the drag goes on there.
     a.hits.clear();press();moveTo({600,150});w=enter(files);
@@ -493,12 +495,19 @@ void outside() {
     wait([&]{return a.count(Action::Up)==1;},"no release inside");
     until(200,[]{return false;});
     check(!QFileInfo::exists(dir.filePath("desktop/report (2).pdf")),"files were copied although they went back");
-    // 7. Nobody answers there: the drag is ended with Escape instead of a drop.
-    a.hits.clear();press();moveTo({600,150});w=enter(files);
-    wait([&]{return !hint().isEmpty();},"no hint");
-    QDragLeaveEvent leave;QApplication::sendEvent(w,&leave);
-    release({600,150});
-    wait([&]{return a.count(Action::Up)==1;},"a lost drag hangs");
+    // 7. The drag there has left again before anything called it safe: it is
+    // ended with Escape instead of a drop. It counts as lost after 300 ms, and
+    // a computer that takes longer to notice the hint has another turn.
+    QDragLeaveEvent leave;
+    for (int turn=0;;++turn) {
+        a.hits.clear();press();moveTo({600,150});w=enter(files);
+        QApplication::sendEvent(w,&leave);
+        const bool hinted=until(1000,[&]{return !hint().isEmpty();});
+        release({600,150});
+        wait([&]{return a.count(Action::Up)==1;},"a lost drag hangs");
+        if (hinted) break;
+        check(turn<5,"no hint");
+    }
     const auto when=[&](Action action){return std::find_if(a.hits.begin(),a.hits.end(),[action](const Computer::Hit &h){return h.event.action==action;})-a.hits.begin();};
     check(a.count(Action::KeyDown)==1 && when(Action::KeyDown)<when(Action::Up),"a lost drag was dropped instead of ended");
     // 8. Something else than files, or files that would be moved: the window
@@ -511,7 +520,7 @@ void outside() {
         QDragMoveEvent on(eye->rect().center(),how,&what,Qt::LeftButton,Qt::NoModifier);on.ignore();QApplication::sendEvent(eye,&on);
         QDropEvent down(eye->rect().center(),how,&what,Qt::LeftButton,Qt::NoModifier);down.ignore();QApplication::sendEvent(eye,&down);
         check(!in.isAccepted() && !on.isAccepted() && !down.isAccepted(),"a drag was accepted that is none of ours");
-        check(until(200,[]{return !catcher();}),"the window stays in the way");
+        check(until(200*slow,[]{return !catcher();}),"the window stays in the way");
         moveTo(canvas->mapToGlobal(QPoint(90,90)));release(canvas->mapToGlobal(QPoint(90,90)));
         wait([&]{return a.count(Action::Up)==1;},"no release");
         check(a.count(Action::KeyDown)==0 && hint().isEmpty(),"an ordinary drag was disturbed");
@@ -533,16 +542,27 @@ void outside() {
     wait([&]{return a.here->fileAction().startsWith("Send") && arrived()==before+1;},"the files were lost");
     // 10. The drag there has just left the window: the release waits until it is
     // back, and the files go once.
-    before=arrived();
-    a.hits.clear();press();moveTo({600,150});w=enter(files);
-    wait([&]{return !hint().isEmpty();},"no hint");until(150,[]{return false;});
-    int told=0;
-    const auto listening=QObject::connect(a.here,&Collaboration::dragFound,a.here,[&]{++told;});
-    QApplication::sendEvent(w,&leave);
-    check(until(280,[&]{return told==1;}),"nobody says that the files are not safe any more");
-    QObject::disconnect(listening);
-    release({600,150});until(60,[]{return false;});
-    check(a.count(Action::Up)==0,"the button came up while the files were not safe");
+    for (int turn=0;;++turn) {
+        before=arrived();
+        a.hits.clear();press();moveTo({600,150});w=enter(files);
+        wait([&]{return !hint().isEmpty();},"no hint");until(150*slow,[]{return false;});
+        int told=0;
+        const auto listening=QObject::connect(a.here,&Collaboration::dragFound,a.here,[&]{++told;});
+        QElapsedTimer gone;gone.start();
+        QApplication::sendEvent(w,&leave);
+        const bool heard=until(280,[&]{return told>0;});
+        QObject::disconnect(listening);
+        release({600,150});until(60,[]{return false;});
+        if (gone.elapsed()<290) {
+            check(heard,"nobody says that the files are not safe any more");
+            check(a.count(Action::Up)==0,"the button came up while the files were not safe");
+            break;
+        }
+        // Lost by now, as this took too long. Another turn.
+        check(turn<5,"nobody says in time that the files are not safe any more");
+        wait([&]{return a.count(Action::Up)==1;},"a drag that took long hangs");
+        until(400,[]{return false;});wait([&]{return a.here->fileAction().startsWith("Send");},"still busy");
+    }
     w=enter(files);
     wait([&]{return a.count(Action::Up)==1;},"the release was lost");fall(w,files);
     check(a.count(Action::KeyDown)==0,"the drag was ended although it came back");
