@@ -196,9 +196,12 @@ struct Server {
         process.setProcessChannelMode(QProcess::MergedChannels);
         process.start("/usr/sbin/sshd",{"-D","-e","-f",at("sshd_config")});
         running=&process;
-        return process.waitForStarted() && wait([this]{
-            QTcpSocket s;s.connectToHost(QHostAddress::LocalHost,quint16(port));return s.waitForConnected(200);
-        },10000);
+        return process.waitForStarted() && wait([this]{return answers();},10000);
+    }
+    // More than an open port: right after its start, a server can drop whoever comes.
+    bool answers() const {
+        QTcpSocket s;s.connectToHost(QHostAddress::LocalHost,quint16(port));
+        return s.waitForConnected(500) && s.waitForReadyRead(3000) && s.readAll().startsWith("SSH-2.0");
     }
     SshHost host(const QString &key="user") const {
         SshHost h;h.host="127.0.0.1";h.port=port;h.user=SshHosts::userName();h.keys={at(key)};h.onlyKeys=true;h.agent=false;h.name="Test";
@@ -206,12 +209,17 @@ struct Server {
     }
     ~Server() {running=nullptr;process.terminate();process.waitForFinished(3000);}
 };
+QString words(QWidget *w);
 QDialog *dialog(const QString &what) {
     QDialog *found=nullptr;
-    check(wait([&]{
+    const bool asked=wait([&]{
         for (auto *w:QApplication::topLevelWidgets()) if (auto *d=qobject_cast<QDialog *>(w);d && d->isVisible()) found=d;
         return found!=nullptr;
-    }),"a question: "+what);
+    });
+    QStringList there;
+    if (!asked) for (auto *w:QApplication::topLevelWidgets()) if (w->isVisible()) there.append(words(w).simplified());
+    if (!asked && running) qInfo().noquote()<<"The server said:"<<running->readAll().right(1500);
+    check(asked,"a question: "+what+". Instead: "+there.join(" / "));
     return found;
 }
 void press(QDialog *d,const QString &text) {
@@ -482,7 +490,7 @@ void windows(Server &server,const QString &pictures) {
     server.process.terminate();server.process.waitForFinished();
     QProcess make;make.start("ssh-keygen",{"-q","-t","ed25519","-N","","-f",server.at("host")});make.waitForFinished();
     server.process.start("/usr/sbin/sshd",{"-D","-e","-f",server.at("sshd_config")});
-    check(wait([&]{QTcpSocket s;s.connectToHost(QHostAddress::LocalHost,quint16(server.port));return s.waitForConnected(200);}),"the server again");
+    check(server.process.waitForStarted() && wait([&]{return server.answers();}),"the server again");
     w=SshWindow::open(server.host());
     d=dialog("changed key");
     check(words(d).contains("not the one on record"),"the warning");
