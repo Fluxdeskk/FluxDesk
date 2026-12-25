@@ -77,7 +77,7 @@ if [[ "$identity" == "-" ]]; then
     id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist")
     [[ "$id" =~ ^[A-Za-z0-9.-]+$ ]]
     codesign --force --sign - --requirements "=designated => identifier \"$id\"" "$app"
-    codesign --verify --requirements "=identifier \"$id\"" "$app"
+    codesign --verify -R="identifier \"$id\"" "$app"
 else
     # Sign nested code inside out with the same Developer ID.
     while IFS= read -r -d '' item; do

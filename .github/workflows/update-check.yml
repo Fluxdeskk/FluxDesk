@@ -1,0 +1,72 @@
+name: Update from an earlier version
+
+# After a release is published: the packages of an earlier one update themselves
+# to it, by the same clicks as a person. Nothing is built, so it takes minutes.
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        description: The version that updates itself, such as 1.0.0.
+        required: true
+      to:
+        description: The newest release. The same version as above only starts the app.
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-2022, package: FluxDesk-Lite-win64}
+          - {os: windows-2022, package: FluxDesk-win64}
+          - {os: windows-11-arm, package: FluxDesk-Lite-win-arm64}
+          - {os: windows-11-arm, package: FluxDesk-win-arm64}
+    name: ${{ matrix.package }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: packaging
+      - name: Update itself
+        shell: powershell
+        env:
+          FROM: ${{ inputs.from }}
+          TO: ${{ inputs.to }}
+        run: packaging/update-check.ps1 -From $env:FROM -To $env:TO -Package '${{ matrix.package }}.zip'
+      - &pictures
+        name: Keep the pictures and logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: update-${{ matrix.package }}
+          path: pictures
+          retention-days: 5
+
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: macos-15, package: lite-mac-arm64}
+          - {os: macos-15-intel, package: lite-mac-x86_64}
+          - {os: macos-15-intel, package: mac-x86_64}
+    name: ${{ matrix.package }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: packaging
+      - name: Update itself
+        env:
+          FROM: ${{ inputs.from }}
+          TO: ${{ inputs.to }}
+        run: packaging/update-check.sh "$FROM" "$TO" "FluxDesk-$FROM-${{ matrix.package }}-local.zip"
+      - *pictures
