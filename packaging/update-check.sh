@@ -16,53 +16,18 @@ shot() { screencapture -x "$pictures/$1.png" || echo "No picture of the desktop"
 identity=$(codesign -d -r- "$app" 2>/dev/null | sed -n 's/^designated => //p')
 echo "Version $(version) of $id in $app"
 [[ "$(version)" == "$from" ]]
-buttons() {
-  osascript 2>/dev/null <<OSA || true
-tell application "System Events" to tell (first process whose bundle identifier is "$id")
-  set out to ""
-  repeat with w in windows
-    repeat with e in (entire contents of w)
-      try
-        if role of e is "AXButton" then set out to out & (name of e as text) & "/" & (description of e as text) & linefeed
-      end try
-    end repeat
-  end repeat
-  return out
-end tell
-OSA
-}
-press() {
-  local end=$((SECONDS+$2))
-  while ((SECONDS<end)); do
-    if osascript >/dev/null 2>"$work/why" <<OSA
-tell application "System Events" to tell (first process whose bundle identifier is "$id")
-  repeat with w in windows
-    repeat with e in (entire contents of w)
-      try
-        if role of e is "AXButton" and enabled of e and ({name of e, description of e} contains "$1") then
-          click e
-          return "pressed"
-        end if
-      end try
-    end repeat
-  end repeat
-  error "not there"
-end tell
-OSA
-    then echo "Pressed \"$1\""; return; fi
-    sleep 1
-  done
-  shot missing; echo "There are:"; buttons; cat "$work/why"; echo "No button $1 after $2 s"; exit 1
-}
+# By keyboard, as the questions of a Mac app show their buttons to no script.
+type_() { osascript -e "tell application id \"$id\" to activate" -e 'delay 0.5' -e "tell application \"System Events\" to $1"; sleep "${2:-1}"; }
 open "$app"; sleep 14; shot started
-first=$(pids); echo "Processes: $first"; echo "Buttons:"; buttons
+first=$(pids); echo "Processes: $first"
 [[ -n "$first" ]]
-# The first start asks this, and an update never restarts the app under a question.
-(press "No thanks" 20) || echo "It asked nothing."
-sleep 1; shot answered; echo "Buttons:"; buttons
+# The first start asks about statistics. Return says no thanks. An update never
+# restarts the app under a question.
+type_ 'key code 36' 2; shot answered
+type_ 'keystroke "k" using command down'; type_ 'keystroke "updates"' 2; shot searched
+type_ 'key code 36' 8; shot offered
 if [[ "$from" == "$to" ]]; then echo "It runs. There is nothing newer to look for."; kill $first; exit; fi
-press Updates 60; sleep 2; shot offered
-press "Update now" 30
+type_ 'key code 36' 3; shot updating
 for ((i=0;i<150;++i)); do
   sleep 2; now=$(pids)
   [[ "$(version 2>/dev/null)" == "$to" && -n "$now" && "$now" != *"${first% }"* && $(wc -w <<<"$now") == 1 ]] && break
