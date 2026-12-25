@@ -30,13 +30,13 @@ if [[ "$from" == "$to" ]]; then echo "It runs. There is nothing newer to look fo
 type_ 'key code 36' 3; shot updating
 for ((i=0;i<150;++i)); do
   sleep 2; now=$(pids)
-  [[ "$(version 2>/dev/null)" == "$to" && -n "$now" && "$now" != *"${first% }"* && $(wc -w <<<"$now") == 1 ]] && break
+  [[ "$(version 2>/dev/null)" == "$to" && -n "$now" && "$now" != *"${first% }"* && $(wc -w <<<"$now") -eq 1 ]] && break
 done
 sleep 12; shot updated; now=$(pids)
 echo "Version $(version), processes: $now"
 cp "$HOME"/Library/Logs/FluxDesk*/*.log "$pictures" 2>/dev/null || true
 grep -hE "pdate|ersion|started as" "$pictures"/*.log | tail -25 | cut -c1-200
-[[ "$(version)" == "$to" && $(wc -w <<<"$now") == 1 && "$now" != *"${first% }"* ]] || { echo "It did not become $to"; exit 1; }
+[[ "$(version)" == "$to" && $(wc -w <<<"$now") -eq 1 && "$now" != *"${first% }"* ]] || { echo "It did not become $to"; exit 1; }
 codesign --verify --deep --strict "$app"
 codesign --verify -R="$identity" "$app" || { echo "macOS takes it for another app"; exit 1; }
 echo "$from updated itself to $to and runs."
