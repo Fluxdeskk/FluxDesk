@@ -53,6 +53,10 @@ $first=Start-Process $exe -PassThru
 Start-Sleep 14
 Shot 'started'
 "Buttons: "+((Buttons | ForEach-Object Name) -join ' | ')
+# The first start asks this, and an update never restarts the app under a question.
+try {Press '^No thanks$' 20} catch {'It asked nothing.'}
+Start-Sleep 1;Shot 'answered'
+"Buttons: "+((Buttons | ForEach-Object Name) -join ' | ')
 if ($From -eq $To) {if ($first.HasExited) {throw 'It ended'};"It runs. There is nothing newer to look for.";Stop-Process $first;return}
 Press '^Updates?( available)?$' 60
 Start-Sleep 2;Shot 'offered'

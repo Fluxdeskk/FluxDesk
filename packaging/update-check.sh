@@ -57,6 +57,9 @@ OSA
 open "$app"; sleep 14; shot started
 first=$(pids); echo "Processes: $first"; echo "Buttons:"; buttons
 [[ -n "$first" ]]
+# The first start asks this, and an update never restarts the app under a question.
+(press "No thanks" 20) || echo "It asked nothing."
+sleep 1; shot answered; echo "Buttons:"; buttons
 if [[ "$from" == "$to" ]]; then echo "It runs. There is nothing newer to look for."; kill $first; exit; fi
 press Updates 60; sleep 2; shot offered
 press "Update now" 30
