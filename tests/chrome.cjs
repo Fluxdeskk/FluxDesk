@@ -355,9 +355,9 @@ async function guest(ws, received, downloads) {
             assert.ok(power > 0.01 && power < 0.03, "Opus tone power " + power);
             notes.add("sound: Opus through WebCodecs AudioDecoder and 16 kHz PCM");
         } else notes.add(`sound: 16 kHz PCM. Opus was not exercised (${codec === "opus" ? "no encoder in this edition" : "no AudioDecoder"})`);
-        const clock = await page.evaluate(() => speaker.currentTime);
-        await pause(300);
-        assert.ok(await page.evaluate(() => speaker.currentTime) > clock + 0.1, "the audio clock runs");
+        // A shared machine can take a while to give the browser a sound device.
+        await page.evaluate(() => { globalThis.began = speaker.currentTime; });
+        await page.until(() => speaker.currentTime > began + 0.1, "the audio clock to run");
         assert.ok(sound.states.has("running") && sound.sources === (opus && codec === "opus" ? 21 : 1),
                   "the page's Web Audio graph: " + [...sound.states] + " " + sound.sources);
         await act("web-allow", {control: true, sound: false, files: true});
