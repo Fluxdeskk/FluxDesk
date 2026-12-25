@@ -167,7 +167,7 @@
 - [حل مشكلة](https://fluxdeskk.github.io/docs/troubleshooting/)
 - [دليل سطح المكتب](../../guides/desktop.md) · [دليل Teams](../../guides/teams.md)
 
-## حالة الإصدار 1.0.0
+## حالة الإصدار 1.0.1
 
 نظام Windows هو الأكثر اختبارًا. مشاركة جهاز Mac أو كمبيوتر بنظام Linux، وكذلك عارض Android، في مرحلة المعاينة. اطّلع على [الحزم](../../guides/distribution.md)، أو [ابنِه بنفسك](../../guides/desktop.md#build-from-source).
 

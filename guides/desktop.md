@@ -6,9 +6,9 @@ FluxDesk is made by TLK Industries.
 
 FluxDesk lets you use one computer from another and share selected displays. Two computers connect with a short code. **Personal** means FluxDesk without a team. It works across networks or on a local network, without an account. Full and Lite can also join a [self-hosted Teams workspace](teams.md).
 
-**Preparing 1.0.0**  Use the same version on both computers. See [platforms and packages](distribution.md) for tested configurations, drivers, Flatpak and signing requirements.
+**Preparing 1.0.1**  Use the same version on both computers. See [platforms and packages](distribution.md) for tested configurations, drivers, Flatpak and signing requirements.
 
-## Connection choices in 1.0.0
+## Connection choices in 1.0.1
 
 | Goal | Choose on the host | What the app contacts |
 |---|---|---|
@@ -36,7 +36,7 @@ Choose **Settings → Connection → Check now**, or **Help → Check my connect
 
 ## Connect two computers
 
-Use the same 1.0.0 release on both computers.
+Use the same 1.0.1 release on both computers. It still connects to 1.0.0, without what is new.
 
 1. On the computer you want to use, open **Home**. Under **Share this computer**, choose what **The other person can** do, then choose **Show code**. A code with 12 digits appears.
 2. On the other computer, open **Home**, type the code under **Connect to a computer** and choose **Connect**.
@@ -368,7 +368,7 @@ Data waits for acknowledgements, about 256 KiB at a time, so a drive copies slow
 
 ### Other tools and limits
 
-Install 1.0.0 at both ends. Before inviting a viewer, open **Share → Session options**. The host can allow tools individually, add a visible watermark and set duration and inactivity limits. Viewing and listening alone count as idle. Activity includes remote input and tool messages. The watermark is applied before encoding and can increase CPU and network use. Options reset after a share.
+Install 1.0.1 at both ends. Before inviting a viewer, open **Share → Session options**. The host can allow tools individually, add a visible watermark and set duration and inactivity limits. Viewing and listening alone count as idle. Activity includes remote input and tool messages. The watermark is applied before encoding and can increase CPU and network use. Options reset after a share.
 
 The host opens **Session tools** with **Chat and tools** in the sharing window. The viewer opens **Sessions → Session tools** on the remote window. Each connection has separate tools. Use **Revoke session tools** on the host to disable them for the remaining session. This cannot erase anything already saved or prevent a viewer from using other capture software.
 
@@ -648,7 +648,7 @@ The setting applies to applications launched from that shell. A Teams workspace 
 | **Fine detail** (Studio) | Design work and fine text with movement | Full color for every pixel (4:4:4). H.264 on compatible NVIDIA hardware, otherwise H.265 with Intel Quick Sync (Ice Lake and newer) or NVIDIA for current Full viewers, which decode it on the processor. Earlier viewers get what they got before. AMD and Mac hosts, and hosts without such an encoder, switch to Balanced. H.265 4:4:4 is untested on Intel and NVIDIA hardware. Video compression is lossy. |
 | **Exact colors** (Lossless) | Exact pixels at every moment, on fast networks | Like Balanced, but photographs and video are exact as soon as they appear, however long that takes. Viewers with an earlier version get changed 64-pixel tiles with LZ4. |
 
-**On a slow connection** Balanced sends text first, exactly as it is. Photographs and film start rough, follow motion and sharpen when there is room. They wait while you type. This needs version 1.0.0 on both computers, because development versions get pictures and text in an older, larger form. It was tested with two copies on one Mac over an emulated connection. At 1 Mbit/s with 2% packet loss a web page scrolled within about 0.1 seconds, and at 256 kbit/s within about half a second.
+**On a slow connection** Balanced sends text first, exactly as it is. Photographs and film start rough, follow motion and sharpen when there is room. They wait while you type. This needs version 1.0.0 or later on both computers, because development versions get pictures and text in an older, larger form. It was tested with two copies on one Mac over an emulated connection. At 1 Mbit/s with 2% packet loss a web page scrolled within about 0.1 seconds, and at 256 kbit/s within about half a second.
 
 **Lite** removes FFmpeg and the OpenGL viewer. It keeps Balanced, Exact colors, input, multi-display, encryption and optional stereo audio. A Full host switches to Balanced when a viewer lacks an H.264 decoder, including Lite viewers. Start with Lite on modest machines. For full-screen motion on capable computers, use the full build on both ends and select Smooth.
 
@@ -772,19 +772,19 @@ powershell.exe -NoProfile -File packaging/windows.ps1 -VersionedArchive -Lite
 powershell.exe -NoProfile -File packaging/windows.ps1 -VersionedArchive
 ```
 
-The scripts put versioned folders and ZIPs in `dist/1.0.0` for x64 or `dist/1.0.0/arm64` for ARM64. Omitting `-VersionedArchive` writes the ZIP to `dist`.
+The scripts put versioned folders and ZIPs in `dist/1.0.1` for x64 or `dist/1.0.1/arm64` for ARM64. Omitting `-VersionedArchive` writes the ZIP to `dist`.
 
 For an optional Windows package, run `powershell.exe -NoProfile -File packaging/msix.ps1` in the same developer shell after packaging. Use `-Lite` for Lite. Set `-DisplayName`, `-PublisherName` and `-Publisher` to match your deployment and certificate. Microsoft documents [MSIX packaging](https://learn.microsoft.com/en-us/windows/msix/package/create-app-package-with-makeappx-tool) and [package signing](https://learn.microsoft.com/en-us/windows/msix/package/sign-app-package-using-signtool). By default, the script produces unsigned MSIX files. Use the ZIPs for local testing.
 
 Python 3.11+, the OpenSSL command line and Node.js enable the additional CTest fixtures. The Teams tests use generated displays, a temporary server and local certificates. The console tests use in-memory fixtures. Client machines need none of these development tools.
 
-Run `python -B packaging/source-archives.py` to create the source and server ZIPs. After building both versioned portable archives and MSIX packages, run `python -B packaging/verify-release.py` from the developer shell. This verifies the files against the workspace and writes `build-info.json`, `SHA256SUMS.txt` and an unsigned `release.json` under `dist/1.0.0`.
+Run `python -B packaging/source-archives.py` to create the source and server ZIPs. After building both versioned portable archives and MSIX packages, run `python -B packaging/verify-release.py` from the developer shell. This verifies the files against the workspace and writes `build-info.json`, `SHA256SUMS.txt` and an unsigned `release.json` under `dist/1.0.1`.
 
 For a rebuild comparison use the same x64 developer environment, SDKs, Qt kit, OpenSSL, FFmpeg, Rust dependencies and MSVC 19.44 or later. Run `python -B packaging/rebuild-windows.py --work build-compare` with a new directory. It extracts the source archive twice, builds both editions and compares the unsigned project binaries of each edition against each other and the workspace. See `comparison.json` in that directory. To verify the comparison against the exact source ZIP and staged binaries and include its checksum, run `python -B packaging/verify-release.py --comparison build-compare/comparison.json`. This check covers unsigned project binaries only. Third-party builds and MSIX container bytes need separate verification.
 
 **Signing and update checks** are manual. For a signed MSIX, pass `-CertificateThumbprint` and an HTTPS `-TimestampUrl` to the MSIX script with a matching publisher and an authorized signing certificate. Verify the resulting file with `signtool.exe verify /pa package.msix` before distribution. To issue an update manifest, verify the final packages, then use `openssl dgst -sha256 -sign private.pem -out release.json.sig release.json` in a controlled signing environment. Keep the private key outside the release. Distribute the trusted public key independently.
 
-`python -B packaging/check-update.py --manifest release.json --public-key trusted-public.pem --current 1.0.0 --package FluxDesk-win64.zip` verifies a detached signature and the selected package. Use the installed version for `--current`. The manifest can also be a direct HTTPS URL with its `.sig` alongside it. The script never installs anything. The app itself uses the checksums of the GitHub release, see [updates](#updates). Local builds have no trusted publisher signature by default.
+`python -B packaging/check-update.py --manifest release.json --public-key trusted-public.pem --current 1.0.1 --package FluxDesk-win64.zip` verifies a detached signature and the selected package. Use the installed version for `--current`. The manifest can also be a direct HTTPS URL with its `.sig` alongside it. The script never installs anything. The app itself uses the checksums of the GitHub release, see [updates](#updates). Local builds have no trusted publisher signature by default.
 
 The launcher, viewer and tests share the native Qt interface. Its theme and artwork are built from `src/design.qrc`. Run `cmake --build build --target FluxIcons` and then `build/FluxIcons.exe` from the project root to rebuild the platform icon files after changing `src/brand.h`. The launcher test uses temporary settings and never connects to another device. `build/FluxLauncherCheck.exe --preview` saves local screenshots with a sample device name.
 

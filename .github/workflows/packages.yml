@@ -349,6 +349,18 @@ jobs:
 
           **[Download for your computer](https://fluxdeskk.github.io/download/)** · [Documentation](https://fluxdeskk.github.io/docs/)
 
+          ### New in $version
+
+          - **Drag files out of a session** to your desktop or a folder, or into the window of another session.
+          - **Faster file transfers:** about twice as fast on a local network, and around 20 times for folders full of small files.
+          - **Remove a virtual screen** and its windows move to your main display.
+          - **Sessions open again** when FluxDesk starts, with their windows and screens, also with the lid closed or the monitor off.
+          - **All screens on one board:** arrange the screens of every computer you are connected to, and the pointer goes from one to the next.
+          - **Smoother with several displays and sessions** at once. The pointer stays visible while you type.
+          - **Many crashes fixed,** such as the one when a session ended while a file dialog was open. If FluxDesk ever crashes, it starts again by itself.
+
+          Install it on both computers for all of this. It still connects to 1.0.0.
+
           ### What it does
 
           - **Screen and control:** sharp text, low delay, several monitors and virtual screens.

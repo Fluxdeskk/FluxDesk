@@ -165,7 +165,7 @@ Claude Code、Codex、CursorがMCPを通じて[FluxDeskを操作](../../guides/d
 - [問題の解決](https://fluxdeskk.github.io/docs/troubleshooting/)
 - [デスクトップガイド](../../guides/desktop.md) · [Teamsガイド](../../guides/teams.md)
 
-## 1.0.0の状況
+## 1.0.1の状況
 
 最も多くテストされているのはWindowsです。MacやLinuxコンピューターの共有と、Android版ビューアはプレビュー段階です。[パッケージ](../../guides/distribution.md)をご覧ください。[自分でビルドする](../../guides/desktop.md#build-from-source)こともできます。
 

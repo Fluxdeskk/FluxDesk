@@ -165,7 +165,7 @@
 - [Розв’язання проблем](https://fluxdeskk.github.io/docs/troubleshooting/)
 - [Посібник із настільної програми](../../guides/desktop.md) · [Посібник Teams](../../guides/teams.md)
 
-## Стан версії 1.0.0
+## Стан версії 1.0.1
 
 Найбільше тестується Windows. Показ екрана Mac або комп’ютера з Linux, а також переглядач для Android перебувають на стадії попередньої версії. Перегляньте [пакети](../../guides/distribution.md) або [зберіть програму самостійно](../../guides/desktop.md#build-from-source).
 

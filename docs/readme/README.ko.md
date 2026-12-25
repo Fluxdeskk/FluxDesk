@@ -165,7 +165,7 @@ Claude Code, Codex, Cursor가 MCP를 통해 [FluxDesk를 조작하도록](../../
 - [문제 해결](https://fluxdeskk.github.io/docs/troubleshooting/)
 - [데스크톱 안내서](../../guides/desktop.md) · [Teams 안내서](../../guides/teams.md)
 
-## 1.0.0의 상태
+## 1.0.1의 상태
 
 Windows가 가장 많이 테스트되었습니다. Mac 또는 Linux 컴퓨터 공유와 Android 뷰어는 미리보기 단계입니다. [패키지](../../guides/distribution.md)를 확인하거나 [직접 빌드](../../guides/desktop.md#build-from-source)하세요.
 

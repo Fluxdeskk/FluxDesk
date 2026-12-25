@@ -165,7 +165,7 @@ Uygulama 22 dil konuşur ve sisteminizin dilini izler.
 - [Sorun giderme](https://fluxdeskk.github.io/docs/troubleshooting/)
 - [Masaüstü kılavuzu](../../guides/desktop.md) · [Teams kılavuzu](../../guides/teams.md)
 
-## 1.0.0 sürümünün durumu
+## 1.0.1 sürümünün durumu
 
 En çok Windows test edildi. Mac veya Linux bilgisayar paylaşımı ile Android görüntüleyici önizleme aşamasında. [Paketlere](../../guides/distribution.md) bakın ya da [kendiniz derleyin](../../guides/desktop.md#build-from-source).
 

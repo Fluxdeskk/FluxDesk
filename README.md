@@ -165,7 +165,7 @@ The app speaks 22 languages and follows your system.
 - [Solve a problem](https://fluxdeskk.github.io/docs/troubleshooting/)
 - [Desktop guide](guides/desktop.md) · [Teams guide](guides/teams.md)
 
-## State of 1.0.0
+## State of 1.0.1
 
 Windows is tested the most. Sharing a Mac or a Linux computer, and the Android viewer, are in preview. See the [packages](guides/distribution.md) or [build it yourself](guides/desktop.md#build-from-source).
 

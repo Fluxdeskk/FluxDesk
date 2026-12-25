@@ -165,7 +165,7 @@
 - [解決問題](https://fluxdeskk.github.io/docs/troubleshooting/)
 - [桌面版指南](../../guides/desktop.md) · [Teams 指南](../../guides/teams.md)
 
-## 1.0.0 現況
+## 1.0.1 現況
 
 Windows 經過最多測試。分享 Mac 或 Linux 電腦，以及 Android 檢視端，目前為預覽版。請參閱[套件](../../guides/distribution.md)，或[自行建置](../../guides/desktop.md#build-from-source)。
 

@@ -1,4 +1,4 @@
-# FluxDesk 1.0.0 packages
+# FluxDesk 1.0.1 packages
 
 Choose a package for the computer that will run it. The host and viewer can use different editions. Keep the version the same on both ends. The [desktop guide](desktop.md#start-a-session) covers pairing.
 
@@ -29,7 +29,7 @@ Weave and Lossless use the CPU. Full can try hardware H.264 when supported by th
 
 ## Build and check
 
-Start at the repository root with CMake 3.24+, a C++20 compiler, Qt 6.6+, OpenSSL 3 and stable Rust 1.91+ with Cargo. Install Python 3.11+, Node.js and the OpenSSL CLI for the full test suite. Each packaging script runs local checks and writes to `dist/1.0.0`. Run `FluxDesk --check-runtime` from the package on a clean machine to verify Qt startup, TLS 1.3 and image codecs. Exit code zero is success. This check opens no session and does not test capture or devices.
+Start at the repository root with CMake 3.24+, a C++20 compiler, Qt 6.6+, OpenSSL 3 and stable Rust 1.91+ with Cargo. Install Python 3.11+, Node.js and the OpenSSL CLI for the full test suite. Each packaging script runs local checks and writes to `dist/1.0.1`. Run `FluxDesk --check-runtime` from the package on a clean machine to verify Qt startup, TLS 1.3 and image codecs. Exit code zero is success. This check opens no session and does not test capture or devices.
 
 ### Windows
 
@@ -116,9 +116,9 @@ flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/fl
 flatpak install --user flathub org.kde.Platform//6.11 org.kde.Sdk//6.11 \
   org.freedesktop.Sdk.Extension.rust-stable//25.08 io.qt.qtwebengine.BaseApp//6.11
 bash packaging/flatpak.sh
-cd dist/1.0.0
-sha256sum -c "FluxDesk-1.0.0-linux-$(flatpak --default-arch).flatpak.sha256"
-flatpak install --user "./FluxDesk-1.0.0-linux-$(flatpak --default-arch).flatpak"
+cd dist/1.0.1
+sha256sum -c "FluxDesk-1.0.1-linux-$(flatpak --default-arch).flatpak.sha256"
+flatpak install --user "./FluxDesk-1.0.1-linux-$(flatpak --default-arch).flatpak"
 flatpak run io.github.fluxdeskk.FluxDesk --check-runtime
 flatpak run io.github.fluxdeskk.FluxDesk
 ```
@@ -201,7 +201,7 @@ Check the file with `python3 -I packaging/brand.py brand.json`. Then pass `-DFLU
 - `icon` is a square PNG of 64 to 1024 pixels and at most 1 MiB, without interlacing. Use 1024 pixels. A smaller icon is scaled up for the large sizes and looks soft. The build writes every size with the Python standard library, and `.icns` with `iconutil` where it exists.
 - Without an icon, the app shows its initial on the accent color and the system shows a generic icon. No FluxDesk logo is used.
 
-Use a new build directory for each brand. `packaging/mac.sh`, `linux.sh`, `windows.ps1` and `msix.ps1` read `brand/program` in the build directory and name the bundle, folders and archives after it, such as `ExampleRemote-1.0.0-mac-arm64-local.zip` and `ExampleRemote-Lite-win64.zip`. With `FLUX_BRAND_FILE` set, `packaging/flatpak.sh` builds the brand's ID and command into `ExampleRemote-<version>-linux-<arch>.flatpak`. It needs an icon next to the brand file, and `--dry-run` prints the names without building. The license, NOTICE and TRADEMARKS.md files and FluxDesk's copyright line stay in every package. The Windows service title, firewall rule group and virtual device names still say FluxDesk. Sign with your own certificates. A branded macOS app was built and run. The Windows and Linux packaging of a branded client was checked only as generated files and has not run on Windows or Linux yet. The resource script was checked with a compatible resource compiler only.
+Use a new build directory for each brand. `packaging/mac.sh`, `linux.sh`, `windows.ps1` and `msix.ps1` read `brand/program` in the build directory and name the bundle, folders and archives after it, such as `ExampleRemote-1.0.1-mac-arm64-local.zip` and `ExampleRemote-Lite-win64.zip`. With `FLUX_BRAND_FILE` set, `packaging/flatpak.sh` builds the brand's ID and command into `ExampleRemote-<version>-linux-<arch>.flatpak`. It needs an icon next to the brand file, and `--dry-run` prints the names without building. The license, NOTICE and TRADEMARKS.md files and FluxDesk's copyright line stay in every package. The Windows service title, firewall rule group and virtual device names still say FluxDesk. Sign with your own certificates. A branded macOS app was built and run. The Windows and Linux packaging of a branded client was checked only as generated files and has not run on Windows or Linux yet. The resource script was checked with a compatible resource compiler only.
 
 ### Optional built-in RDP client
 
@@ -254,7 +254,7 @@ The release packages stay without the client for now. FreeRDP is a large C libra
 The **Desktop packages** workflow runs only when started manually. Branch pushes, tags and pull requests leave it idle.
 
 - For a test build, open **Actions → Desktop packages → Run workflow** and choose a branch. Select one platform to retest it independently.
-- For a release, run **Desktop packages** once with **all** platforms on the version tag, for example `gh workflow run packages.yml --ref v1.0.0`. The tag must match the version in `CMakeLists.txt`. A successful run collects the packages and checksums into a draft release.
+- For a release, run **Desktop packages** once with **all** platforms on the version tag, for example `gh workflow run packages.yml --ref v1.0.1`. The tag must match the version in `CMakeLists.txt`. A successful run collects the packages and checksums into a draft release.
 
 ## Usage and download numbers
 

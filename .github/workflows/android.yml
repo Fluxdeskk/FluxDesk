@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       release:
-        description: Tag of an existing release, such as v1.0.0, to attach the APK to. Empty keeps it with this run.
+        description: Tag of an existing release, such as v1.0.1, to attach the APK to. Empty keeps it with this run.
         type: string
         default: ''
 
