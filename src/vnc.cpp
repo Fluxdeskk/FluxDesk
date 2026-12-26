@@ -74,8 +74,7 @@ VncSession::Protection strength(quint32 type) {
     }
 }
 bool usable(quint32 type) {
-    // Anonymous key exchange needs OpenSSL, which FluxDesk requires anyway.
-    if (type>=TlsNone && type<=TlsPlain) return QSslSocket::supportsSsl() && QSslSocket::activeBackend()=="openssl";
+    if (type>=TlsNone && type<=TlsPlain) return false;
     if (type>=X509None && type<=X509Plain) return QSslSocket::supportsSsl();
     return rank(type)>0;
 }
@@ -88,11 +87,6 @@ bool provable(quint32 type) {
 // An update draws each area about once, RRE and Hextile a background below
 // their pieces, so this many times the screen is plenty.
 constexpr int overdraw=4;
-// Without a certificate OpenSSL allows anonymous key exchange only at
-// security level 0, and TLS 1.3 has none. Forward secrecy and 128-bit
-// ciphers stay required, and secured() checks the key exchange.
-constexpr char anonymousCiphers[]="AECDH-AES256-SHA:AECDH-AES128-SHA:ADH-AES256-GCM-SHA384:ADH-AES128-GCM-SHA256:"
-                                  "ADH-AES256-SHA256:ADH-AES128-SHA256:ADH-AES256-SHA:ADH-AES128-SHA:@SECLEVEL=0";
 QString colons(const QByteArray &digest) {
     const auto text=QString::fromLatin1(digest.toHex(':').toUpper());
     return text.size()>48?text.left(47)+'\n'+text.mid(48):text;
@@ -642,7 +636,7 @@ bool VncSession::choose(const QList<quint32> &offered,int width) {
     if (!best) return fail(offered.contains(quint32(Plain))?
         tr("This VNC server would receive the password without encryption (VeNCrypt Plain), which this viewer refuses."):
         tr("This VNC server requires a sign-in method this viewer does not support. "
-        "Enable VeNCrypt with TLS, RSA-AES or the VNC password on the server, or connect through an SSH tunnel."));
+        "Enable VeNCrypt with X.509 TLS, RSA-AES or the VNC password on the server, or connect through an SSH tunnel."));
     // VeNCrypt is judged by the subtype chosen inside it.
     if (best!=VeNCrypt) {
         const auto level=strength(best);
@@ -692,17 +686,10 @@ bool VncSession::security(quint32 type) {
     }
 }
 bool VncSession::startTls() {
-    const bool anonymous=method<X509None;
+    if (method<X509None || method>X509Plain) return fail(tr("VNC requires X.509 TLS."));
     auto config=QSslConfiguration::defaultConfiguration();
-    if (anonymous) {
-        config.setProtocol(QSsl::TlsV1_2);
-        config.setPeerVerifyMode(QSslSocket::VerifyNone);
-        config.setBackendConfigurationOption("CipherString",QByteArray(anonymousCiphers));
-    } else {
-        // The system's certificate authorities, and the name that was dialled.
-        config.setProtocol(QSsl::TlsV1_2OrLater);
-        config.setPeerVerifyMode(QSslSocket::VerifyPeer);
-    }
+    config.setProtocol(QSsl::TlsV1_2OrLater);
+    config.setPeerVerifyMode(QSslSocket::VerifyPeer);
     socket->setSslConfiguration(config);
     // A certificate the system does not vouch for waits for judge() or the user.
     socket->setPauseMode(QAbstractSocket::PauseOnSslErrors);
@@ -717,7 +704,7 @@ void VncSession::judge(const QList<QSslError> &errors) {
     // signature, a revoked certificate or a wrong purpose never is.
     static const QList<QSslError::SslError> acceptable{QSslError::SelfSignedCertificate,QSslError::SelfSignedCertificateInChain,
         QSslError::UnableToGetIssuerCertificate,QSslError::UnableToGetLocalIssuerCertificate,QSslError::UnableToVerifyFirstCertificate,
-        QSslError::CertificateUntrusted,QSslError::HostNameMismatch,QSslError::CertificateExpired,QSslError::CertificateNotYetValid};
+        QSslError::CertificateUntrusted};
     const auto certificate=socket->peerCertificate();
     identity=certificate.isNull()?QByteArray():certificate.digest(QCryptographicHash::Sha256);
     QStringList problems;
@@ -768,20 +755,17 @@ void VncSession::trust(bool accept) {
 }
 void VncSession::secured() {
     if (stage!=Stage::Tls) return;
-    const bool anonymous=method<X509None;
-    // Without a certificate only the key exchange protects the session.
-    const auto key=socket->sslConfiguration().ephemeralServerKey();
-    if (anonymous && socket->sessionCipher().keyExchangeMethod()!="ECDH" && !(key.algorithm()==QSsl::Dh && key.length()>=2048)) {
-        fail(tr("The VNC server offered a weak key exchange (%1-bit Diffie-Hellman).").arg(key.length()));
+    if (socket->peerCertificate().isNull()) {
+        fail(tr("The VNC server sent no certificate."));
         return;
     }
-    reached=anonymous?Protection::Encrypted:Protection::Verified;
+    reached=Protection::Verified;
     const auto tls=socket->sessionProtocol();
     described=QString(tls==QSsl::TlsV1_3?"TLS 1.3":tls==QSsl::TlsV1_2?"TLS 1.2":"TLS")+
-        (anonymous?tr(" · identity not verified"):vouched?tr(" · certificate you trusted"):tr(" · verified certificate"));
+        (vouched?tr(" · certificate you trusted"):tr(" · verified certificate"));
     handshake.start(handshakeMs);
-    if (method==TlsNone || method==X509None) stage=Stage::Result;
-    else if (method==TlsVnc || method==X509Vnc) stage=Stage::Challenge;
+    if (method==X509None) stage=Stage::Result;
+    else if (method==X509Vnc) stage=Stage::Challenge;
     else {asking=Ask::Plain;ask(true);}
     process();
 }
@@ -1827,7 +1811,7 @@ void VncWindow::confirmUnencrypted() {
     QMessageBox box(QMessageBox::Warning,tr("Unencrypted VNC connection"),
         tr("%1 offers VNC only without encryption. Anyone on the network path between the two computers can watch the screen "
         "and what you type, and can try to work out a VNC password from what they capture.\n\n"
-        "Continue only inside a VPN or a private network you trust. To protect the session, turn on VeNCrypt with TLS on that "
+        "Continue only inside a VPN or a private network you trust. To protect the session, turn on VeNCrypt with X.509 TLS on that "
         "computer, or forward the VNC port through an SSH tunnel and connect to 127.0.0.1 instead.").arg(host),QMessageBox::Cancel,this);
     box.setTextFormat(Qt::PlainText);
     auto *go=box.addButton(tr("Connect inside my VPN"),QMessageBox::AcceptRole);

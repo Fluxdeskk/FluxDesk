@@ -1104,7 +1104,7 @@ void preferences() {
     picks("a verified identity first",QByteArray("\x01\x02\x1e\x05\x13",5),{Plain,TlsPlain,TlsVnc,TlsNone,X509Vnc,X509Plain,X509None,1,2,5,129},X509None);
     picks("X509 with an account",QByteArray(1,19),{X509Vnc,TlsNone,X509Plain},X509Plain);
     picks("RSA-AES over anonymous TLS",QByteArray(1,19),{TlsNone,2,129,5},129);
-    picks("anonymous TLS keeps account passwords out",QByteArray(1,19),{TlsPlain,TlsVnc,2},TlsVnc);
+    picks("skip anonymous TLS during negotiation",QByteArray(1,19),{TlsPlain,TlsVnc,2},2);
     picks("no sign-in where none is needed",QByteArray("\x02\x1e\x01",3),{},1);
     picks("an RSA-AES sign-in over the VNC password",QByteArray("\x02\x06",2),{},6);
 }
@@ -1133,14 +1133,16 @@ void encryptedSessions(const Identity &named,const Identity &elsewhere,const Ide
     check(o.protection==P::Verified && o.security.endsWith("certificate you trusted"),"a certificate the user trusted: "+o.security);
     o=attempt("X509Plain",tls(X509Plain,certified(self),Auth::Plain),[&](VncSession &v,Outcome &){v.setPinned(print(self));},"tilak","pa55 wörd");
     check(o.ready && !o.trustPrompts && o.askedUser && o.protection==P::Verified,"X509Plain with the pinned certificate asks nothing more");
-    o=attempt("certificate for another name",tls(X509None,certified(elsewhere),Auth::None));
-    check(o.ready && o.trustPrompts==1 && o.details.contains("host name",Qt::CaseInsensitive),"a certificate for another name: "+o.details);
-    o=attempt("TLSNone",tls(TlsNone,anonymous(),Auth::None));
-    check(o.ready && !o.trustPrompts && o.protection==P::Encrypted && o.security=="TLS 1.2 · identity not verified","TLSNone: "+o.security);
-    o=attempt("TLSVnc",tls(TlsVnc,anonymous(),Auth::Vnc));
-    check(o.ready && o.protection==P::Encrypted && o.prompts==1,"TLSVnc");
-    o=attempt("TLSPlain",tls(TlsPlain,anonymous("ADH-AES256-GCM-SHA384:@SECLEVEL=0"),Auth::Plain),{},"tilak","pa55 wörd");
-    check(o.ready && o.protection==P::Encrypted && o.askedUser,"TLSPlain over 2048-bit Diffie-Hellman");
+    o=attempt("certificate for another name",[&](Server &s){
+        s.expect(vencrypt(s,{X509None})==X509None,"X509 negotiated");
+        s.write(QByteArray(1,1));
+        s.secure(certified(elsewhere));
+    });
+    check(!o.ready && !o.trustPrompts && o.reason.contains("certificate is not valid"),"reject wrong host name");
+    for (quint32 subtype : {TlsNone,TlsVnc,TlsPlain}) {
+        o=attempt("anonymous TLS", [subtype](Server &s){s.expect(!vencrypt(s,{subtype}),"reject anonymous subtype");});
+        check(!o.ready && !o.trustPrompts && !o.reason.isEmpty(),"reject anonymous TLS");
+    }
     // Refused identities: the viewer stops before any sign-in.
     const auto refused=[](quint32 subtype,const QSslConfiguration &config){
         return [subtype,config](Server &s){
@@ -1155,7 +1157,7 @@ void encryptedSessions(const Identity &named,const Identity &elsewhere,const Ide
     o=attempt("declined certificate",refused(X509None,certified(self)),[](VncSession &,Outcome &o){o.trustAnswer=false;});
     check(o.trustPrompts==1 && !o.changed && o.reason.contains("did not trust"),"declining the certificate: "+o.reason);
     // More than the socket keeps at once arrives in several reads.
-    o=attempt("a large picture over TLS",tls(TlsNone,anonymous(),Auth::None,800,600));
+    o=attempt("a large picture over TLS",tls(X509None,certified(named),Auth::None,800,600));
     check(o.ready && o.frames.size()==1,"a picture larger than the read buffer, inside TLS");
 }
 
@@ -1186,7 +1188,7 @@ void hostileVeNCrypt() {
         s.hangUp();
     },"encrypted VNC connection failed");
     // Data sent with the answer would otherwise pass as part of the encrypted stream.
-    Server early([&](Server &s){offered(s,TlsVnc);s.write(QByteArray(1,1)+QByteArray(16,'c'));s.hangUp();});
+    Server early([&](Server &s){offered(s,X509Vnc);s.write(QByteArray(1,1)+QByteArray(16,'c'));s.hangUp();});
     early.start();
     waitFor([&]{return early.port.load()!=0 || early.done.load();});
     VncSession session;
@@ -1199,72 +1201,6 @@ void hostileVeNCrypt() {
     finished(early);
 }
 
-// Anonymous TLS with a 1024-bit group is refused. Qt cannot serve such a
-// group, so OpenSSL's test server does, behind a scripted VeNCrypt negotiation.
-void weakKeyExchange() {
-    const auto openssl=QStandardPaths::findExecutable("openssl");
-    QProcess probe;
-    if (!openssl.isEmpty()) {probe.start(openssl,{"version"});probe.waitForFinished(5000);}
-    if (openssl.isEmpty() || !probe.readAllStandardOutput().startsWith("OpenSSL 3")) {
-        printf("Skipped the weak key exchange check: no OpenSSL 3 command line tool.\n");
-        return;
-    }
-    QTemporaryDir dir;
-    QFile group(dir.filePath("weak.pem"));
-    group.open(QIODevice::WriteOnly);
-    group.write(groupOf(QByteArray::fromHex(oakley)));
-    group.close();
-    QTcpServer spare;
-    spare.listen(QHostAddress::LocalHost,0);
-    const quint16 port=spare.serverPort();
-    spare.close();
-    QProcess tls;
-    // A runner has no interactive console. Use the noninteractive server
-    // so the Windows CLI never polls the parent's stdin during the handshake.
-    tls.setStandardInputFile(QProcess::nullDevice());
-    tls.start(openssl,{"s_server","-accept","127.0.0.1:"+QString::number(port),"-nocert","-tls1_2","-cipher","ADH-AES256-GCM-SHA384:@SECLEVEL=0",
-                       "-dhparam",group.fileName(),"-naccept","1","-www","-state"});
-    QByteArray said;
-    check(waitFor([&]{said+=tls.readAllStandardOutput();return said.contains("ACCEPT");},10000),"OpenSSL's test server starts");
-    Server relay([port](Server &s){
-        version(s);s.write(QByteArray(1,1)+char(19));s.read(1);
-        s.write(QByteArray("\0\2",2));s.read(2);
-        s.write(QByteArray(1,0)+char(1)+be32(TlsNone));
-        s.expect(s.read(4)==be32(TlsNone),"TLSNone chosen");
-        s.write(QByteArray(1,1));
-        QTcpSocket up;
-        up.connectToHost(QHostAddress::LocalHost,port);
-        if (!up.waitForConnected(5000)) {s.expect(false,"a connection to OpenSSL's test server");return;}
-        // Service both directions together. Repeated short blocking reads
-        // can miss a notification on Windows or stall the opposite direction.
-        QEventLoop loop;
-        auto forward=[&](QTcpSocket *from,QTcpSocket *to) {
-            auto copy=[from,to]{
-                if (from->bytesAvailable()) to->write(from->readAll());
-            };
-            QObject::connect(from,&QTcpSocket::readyRead,&loop,copy);
-            QObject::connect(from,&QTcpSocket::disconnected,&loop,&QEventLoop::quit);
-            copy();
-        };
-        forward(s.s,&up);
-        forward(&up,s.s);
-        QTimer::singleShot(15000,&loop,&QEventLoop::quit);
-        loop.exec();
-    });
-    relay.start();
-    waitFor([&]{return relay.port.load()!=0 || relay.done.load();});
-    VncSession session;
-    Outcome o;
-    watch(session,o,{},"secret12");
-    session.open("127.0.0.1",relay.port);
-    check(waitFor([&]{return o.closed;},20000),"weak key exchange: the session ends");
-    if (!o.reason.contains("weak key exchange (1024-bit"))
-        fprintf(stderr,"OpenSSL test server (%s): %s\n",qPrintable(openssl),tls.readAllStandardError().constData());
-    check(o.reason.contains("weak key exchange (1024-bit"),"weak key exchange: "+o.reason);
-    finished(relay);
-    report(relay,"weak key exchange");
-    tls.kill();tls.waitForFinished(2000);
-}
 
 // Against TigerVNC's own server library when FLUX_VNC_TIGER names a small
 // server built from it, and skipped otherwise. Plain sign-ins are left out:
@@ -1534,9 +1470,9 @@ void pinnedDowngrades() {
     const auto trusted=sha256("the key of an RA2ne server");
     const auto pinned=[trusted](VncSession &v,Outcome &){v.setPinned(trusted);v.setConfirmUnencrypted(true);};
     auto o=attempt("anonymous TLS instead of a trusted key",[](Server &s){
-        s.expect(!vencrypt(s,{TlsPlain,TlsVnc,TlsNone}),"no subtype is chosen");
+        s.expect(!vencrypt(s,{TlsPlain,TlsVnc,TlsNone,2}),"no subtype is chosen");
     },pinned);
-    check(o.changed && !o.prompts && !o.consentPrompts && o.reason.contains("cannot prove"),"no anonymous TLS once a key was trusted: "+o.reason);
+    check(o.changed && !o.prompts && !o.consentPrompts && o.reason.contains("cannot prove"),"no downgrade to legacy authentication once a key was trusted: "+o.reason);
     o=attempt("the VNC password instead of a trusted key",[](Server &s){
         version(s);s.write(QByteArray(1,2)+char(1)+char(2));
         s.expect(s.read(1,3000).isEmpty(),"no type is chosen");
@@ -1735,7 +1671,6 @@ int main(int argc,char **argv) {
     preferences();
     encryptedSessions(named,elsewhere,self,other);
     hostileVeNCrypt();
-    weakKeyExchange();
     downgrades(self);
     rsaAes();
     questions();
