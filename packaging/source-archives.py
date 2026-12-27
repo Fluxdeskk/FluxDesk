@@ -32,7 +32,7 @@ def contents():
         *selected("lib/weave", "CMakeLists.txt *.cpp *.h"),
         *selected("mobile", "*.cpp *.mm *.h *.cmake *.plist *.qrc *.qss android/*.xml android/res/*/*.xml android/src/io/github/fluxdeskk/FluxDesk/*.java"),
         *selected("net", "Cargo.toml Cargo.lock src/*.rs src/ssh/*.rs"),
-        *selected("packaging", "*.cmake *.cpp *.h *.icns *.ico *.rc *.plist *.entitlements *.json *.py *.ps1 *.sh android/* stats-relay/*.mjs stats-relay/*.jsonc licenses/*.txt crosscheck/*.h microphone/*.c microphone/*.plist.in camera/*.cpp camera/*.mm camera/*.h camera/*.def camera/*.in "
+        *selected("packaging", "*.cmake *.cpp *.h *.icns *.ico *.rc *.plist *.entitlements *.json *.py *.ps1 *.iss *.asc *.sh android/* stats-relay/*.mjs stats-relay/*.jsonc licenses/*.txt crosscheck/*.h microphone/*.c microphone/*.plist.in camera/*.cpp camera/*.mm camera/*.h camera/*.def camera/*.in "
                   "linux/*.desktop linux/*.xml.in "
                   "PolicyDefinitions/*.admx PolicyDefinitions/*/*.adml"),
         *selected("tests", "*.cpp *.mm *.h *.py *.cjs *.mjs *.sh monitors.json interop/*.py"),

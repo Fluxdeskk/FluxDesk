@@ -92,6 +92,13 @@ jobs:
             if ($LASTEXITCODE) {throw "$edition packaging failed"}
             python packaging/ci-run.py "msix-$edition" $pwsh -NoProfile -File packaging/msix.ps1 @flags
             if ($LASTEXITCODE) {throw "$edition MSIX failed"}
+            python packaging/ci-run.py "setup-$edition" $pwsh -NoProfile -File packaging/setup.ps1 @flags
+            if ($LASTEXITCODE) {throw "$edition installer failed"}
+            # Install, repeat, end and remove it for real.
+            $package=Get-ChildItem dist -Recurse -Directory -Filter $(if ($edition -eq 'lite') {'FluxDesk-Lite'} else {'FluxDesk'}) | Select-Object -First 1
+            $setup=Get-ChildItem $package.Parent.FullName -Filter "$($package.Name)-Setup-*.exe" | Select-Object -First 1
+            python packaging/ci-run.py "setup-check-$edition" $pwsh -NoProfile -File packaging/setup-check.ps1 -Setup $setup.FullName -Package $package.FullName
+            if ($LASTEXITCODE) {throw "$edition installer does not work"}
           }
           python packaging/ci-run.py source python -B packaging/source-archives.py
           if ($LASTEXITCODE) {throw 'Source archive failed'}
@@ -102,6 +109,7 @@ jobs:
           if-no-files-found: error
           path: |
             dist/**/*.msix
+            dist/**/*-Setup-*.exe
             dist/**/*.zip
             dist/**/build-info.json
             dist/**/release.json
@@ -380,7 +388,8 @@ jobs:
                     FluxDesk-source.zip|FluxDesk-team-server.zip)
                       [[ "$arch" == x64 ]] || continue
                       name="${name%.zip}-$version.zip" ;;
-                    *-unsigned.msix) name="${name%-unsigned.msix}-$version-$suffix-unsigned.msix" ;;
+                    # Windows never installs a package without a trusted signature, so nobody gets to download one.
+                    *-unsigned.msix) continue ;;
                     *.json|SHA256SUMS.txt) name="$suffix-$name" ;;
                   esac ;;
               esac
@@ -427,7 +436,7 @@ jobs:
 
           ### Packages
 
-          - **Windows** x64 and ARM64: portable ZIP, Full and Lite. The unsigned MSIX is for testing.
+          - **Windows** x64 and ARM64: installer (EXE) and portable ZIP, Full and Lite.
           - **macOS** Apple silicon and Intel: app ZIP, Full and Lite.
           - **Linux** x86_64 and aarch64: tarball, Full and Lite, and a Flatpak bundle.
           - The source and the standalone Teams server.
@@ -435,7 +444,7 @@ jobs:
           ### Good to know
 
           - Windows is tested the most. Sharing a Mac or a Linux computer is in preview.
-          - The Mac apps are signed and notarized. The Windows packages are not signed by a publisher, so Windows asks before the first start. See how to install FluxDesk on [Windows](https://fluxdeskk.github.io/docs/install-windows/) and on a [Mac](https://fluxdeskk.github.io/docs/install-mac/).
+          - The Mac apps are signed and notarized. The Windows packages are not signed by a publisher, so Windows warns first: choose **More info**, then **Run anyway**. See how to install FluxDesk on [Windows](https://fluxdeskk.github.io/docs/install-windows/) and on a [Mac](https://fluxdeskk.github.io/docs/install-mac/).
           - Check a download against SHA256SUMS.txt. SHA256SUMS.txt.asc signs that list with the [FluxDesk release key](https://github.com/Fluxdeskk/FluxDesk/blob/main/packaging/release-key.asc). See [how to check it](https://github.com/Fluxdeskk/FluxDesk/blob/main/guides/distribution.md#check-a-download).
           EOF
           gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --draft --verify-tag \

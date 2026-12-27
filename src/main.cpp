@@ -127,7 +127,8 @@ int main(int argc,char **argv) {
         else {
             qCCritical(flux::lcApp).noquote()<<message<<"TLS backends found:"<<QSslSocket::availableBackends().join(", ")
                                              <<"OpenSSL:"<<QSslSocket::sslLibraryVersionString();
-            QMessageBox::critical(nullptr,product,message);
+            // An uninstaller waits for this one, with nobody to answer.
+            if (!app.arguments().contains("--quit")) QMessageBox::critical(nullptr,product,message);
         }
         return flux::Log::finish(2);
     }
@@ -171,20 +172,34 @@ int main(int argc,char **argv) {
     const auto request=flux::Launch::parse(app.arguments());
     // Started at sign-in, see startup.h.
     const bool background=app.arguments().contains(QString::fromLatin1(flux::Startup::background)) && request.empty() && !request.rejected;
-    QLocalServer activation;
+    // Asked for by an installer or uninstaller: the launch that runs ends, and this one starts nothing.
+    const bool quitting=app.arguments().contains("--quit");
+    QLocalServer activation,leaving;
     const auto profile=QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
     const auto name="FluxDesk-"+QCryptographicHash::hash(profile.toUtf8(),QCryptographicHash::Sha256).toHex().left(32);
     QLockFile owner(QDir(profile).filePath("instance.lock"));
     if (!app.arguments().contains("--ui-check") && !profile.isEmpty() && QDir().mkpath(profile)) {
         if (owner.tryLock(0)) {
+            if (quitting) return flux::Log::finish(0);
             activation.setSocketOptions(QLocalServer::UserAccessOption);
             QLocalServer::removeServer(name);
-            if (activation.listen(name)) flux::Log::claim();
-            else {
+            if (activation.listen(name)) {
+                flux::Log::claim();
+                leaving.setSocketOptions(QLocalServer::UserAccessOption);
+                QLocalServer::removeServer(name+"-quit");
+                if (!leaving.listen(name+"-quit")) qCWarning(flux::lcApp).noquote()<<"Setup can't close this launch:"<<leaving.errorString();
+            } else {
                 qCWarning(flux::lcApp).noquote()<<"Later launches can't reach this one:"<<activation.errorString();
                 owner.unlock();
             }
         } else if (owner.error()==QLockFile::LockFailedError) {
+            if (quitting) {
+                QLocalSocket client;
+                client.connectToServer(name+"-quit");
+                const bool ended=client.waitForConnected(2000) && owner.tryLock(20000);
+                if (!ended) qCWarning(flux::lcApp)<<"The launch that runs did not end when asked to.";
+                return flux::Log::finish(ended?0:1);
+            }
             // The one that runs already answers allowed devices. Its window stays as it is.
             if (background) {
                 qCInfo(flux::lcApp)<<"Opened at sign-in while another launch already runs, so this one ends.";
@@ -222,6 +237,10 @@ int main(int argc,char **argv) {
     flux::styleApp();
     auto home=std::make_unique<flux::Home>();
     auto &window=*home;
+    QObject::connect(&leaving,&QLocalServer::newConnection,&app,[]{
+        qCInfo(flux::lcApp)<<"Another launch asked this one to end.";
+        QCoreApplication::exit(0);
+    });
     QObject::connect(&activation,&QLocalServer::newConnection,&window,[&]{
         while (auto *client=activation.nextPendingConnection()) {
             // Read what the other launch sends until it hangs up. Never wait for it.

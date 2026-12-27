@@ -1,5 +1,5 @@
 {
-  "about": "The packages of every release and their file names. {version} is the version without a v. The first name that exists counts. The app (src/update.cpp) and the website offer these files by name, so change a name only together with them. release-check.py enforces the list before a release is made.",
+  "about": "The packages of every release and their file names. {version} is the version without a v. The first name that exists counts. The app (src/update.cpp) and the website offer these files by name, so change a name only together with them. The installers hold the same files as the package of their name. The app updates itself from the packages only. release-check.py enforces the list before a release is made.",
   "packages": {
     "windows-x64-full": ["FluxDesk-win64.zip"],
     "windows-x64-lite": ["FluxDesk-Lite-win64.zip"],
@@ -16,10 +16,14 @@
     "linux-arm64-full": ["FluxDesk-{version}-full-linux-aarch64.tar.gz"],
     "linux-arm64-lite": ["FluxDesk-{version}-lite-linux-aarch64.tar.gz"]
   },
+  "installers": {
+    "windows-x64-full": "FluxDesk-Setup-win64.exe",
+    "windows-x64-lite": "FluxDesk-Lite-Setup-win64.exe",
+    "windows-arm64-full": "FluxDesk-Setup-win-arm64.exe",
+    "windows-arm64-lite": "FluxDesk-Lite-Setup-win-arm64.exe"
+  },
   "others": [
     "SHA256SUMS.txt", "SHA256SUMS.txt.asc", "FluxDesk-source-{version}.zip", "FluxDesk-team-server-{version}.zip",
-    "FluxDesk-{version}-win64-unsigned.msix", "FluxDesk-{version}-win-arm64-unsigned.msix",
-    "FluxDesk-Lite-{version}-win64-unsigned.msix", "FluxDesk-Lite-{version}-win-arm64-unsigned.msix",
     "win64-build-info.json", "win64-release.json", "win64-SHA256SUMS.txt",
     "win-arm64-build-info.json", "win-arm64-release.json", "win-arm64-SHA256SUMS.txt"
   ]

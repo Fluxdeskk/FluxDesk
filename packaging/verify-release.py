@@ -197,6 +197,9 @@ if __name__=="__main__":
             verify(release/(name+suffix))
         if (release/(name+".msix")).exists():
             verify(release/(name+".msix"))
+        # setup-check.ps1 compares what it installs. Here its checksum only joins the others.
+        for setup in release.glob(name+"-Setup-*.exe"):
+            checksums[setup.name] = checksum(setup.read_bytes())
     for name in ("FluxDesk-source.zip","FluxDesk-team-server.zip"):
         if release!=source_release:
             (release/name).write_bytes((source_release/name).read_bytes())

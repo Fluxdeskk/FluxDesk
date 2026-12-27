@@ -19,7 +19,7 @@ def release(tag, draft=False, **files):
 
 class Downloads(unittest.TestCase):
     def test_packages(self):
-        for name, expected in {"FluxDesk-win64.zip":"Windows","FluxDesk-Lite-win-arm64.zip":"Windows","FluxDesk-1.0.0-win64-unsigned.msix":"Windows",
+        for name, expected in {"FluxDesk-win64.zip":"Windows","FluxDesk-Lite-win-arm64.zip":"Windows","FluxDesk-Setup-win64.exe":"Windows","FluxDesk-1.0.0-win64-unsigned.msix":"Windows",
                                "FluxDesk-1.0.0-mac-arm64-local.zip":"macOS","FluxDesk-1.0.0-lite-linux-x86_64.tar.gz":"Linux",
                                "FluxDesk-1.0.0-linux-aarch64.flatpak":"Linux","FluxDesk-team-server-1.0.0.zip":"Teams server",
                                "FluxDesk-source-1.0.0.zip":None,"SHA256SUMS.txt":None,"win64-release.json":None,

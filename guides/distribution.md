@@ -4,7 +4,7 @@ Choose a package for the computer that will run it. The host and viewer can use 
 
 | Platform | Native targets | Format | Validation so far |
 | --- | --- | --- | --- |
-| Windows | x64, ARM64 | Portable ZIP and MSIX, Full and Lite | x64 local builds and tests. ARM64 needs a native run. |
+| Windows | x64, ARM64 | Installer (EXE) and portable ZIP, Full and Lite | x64 local builds and tests. ARM64 needs a native run. |
 | macOS | Apple silicon and Intel | Separate app ZIPs, Full and Lite | Apple silicon Lite and Full local builds and tests on macOS 26. Intel Lite cross-built on Apple silicon and checked with `lipo` and `otool` only. Intel needs a native run. |
 | Linux | x86_64, aarch64 | Native tarballs, Full and Lite | Ubuntu 26.04 aarch64 in a virtual machine, native build, all CTest checks, installation, X11 capture under Xvfb and Wayland with sway. Development versions also ran on Ubuntu 26.04 x86_64 under WSL. Physical ARM boards need a run. |
 | Linux with Flatpak | x86_64, aarch64 | Direct-install Full bundle and local repository | x86_64 sandbox launch. ARM64 and real desktop portals need testing. |
@@ -37,16 +37,22 @@ Use Visual Studio 2022 C++ developer PowerShell targeting x64 or ARM64, a Window
 
 ```powershell
 powershell.exe -NoProfile -File packaging/windows.ps1 -VersionedArchive
+powershell.exe -NoProfile -File packaging/setup.ps1
 powershell.exe -NoProfile -File packaging/msix.ps1
 powershell.exe -NoProfile -File packaging/windows.ps1 -Lite -VersionedArchive
+powershell.exe -NoProfile -File packaging/setup.ps1 -Lite
 powershell.exe -NoProfile -File packaging/msix.ps1 -Lite
 python -B packaging/source-archives.py
 python -B packaging/verify-release.py
 ```
 
+**Installer.** `packaging/setup.ps1` packs the files of the portable package into `FluxDesk-Setup-win64.exe` and its ARM64 and Lite variants, with [Inno Setup](https://jrsoftware.org/isinfo.php) 6.6 or newer. It installs for one person without an administrator, so the app can still update itself. Unsigned, it makes Windows warn first: **More info → Run anyway**. PCs with Smart App Control or a company policy can block it. `/VERYSILENT` installs without a window. Its options are [Inno Setup's](https://jrsoftware.org/ishelp/index.php?topic=setupcmdline). `packaging/setup-check.ps1` installs, repeats and removes it for real, so use it only on a PC you can throw away. The workflow **Try the Windows installer** does that with the packages of a published release.
+
+**MSIX.** Windows never installs an MSIX without a signature that the PC trusts. It leaves **Install** greyed out and offers no way past it. So releases don't contain the unsigned MSIX. The workflow still builds it, ready for the Microsoft Store, which signs a package itself, or for a certificate.
+
 **Signing and antivirus software.** Antivirus software for companies often blocks files that nobody has signed and few people have, whatever they do. Every FluxDesk file names its maker, product and version and is built with control flow guard, but only a signature removes that reason. Set the environment variable `FLUX_SIGN_COMMAND` before the build to a command that signs the file given as its last argument, with `;` between the parts, for example `signtool;sign;/fd;SHA256;/tr;http://timestamp.digicert.com;/td;SHA256;/n;Your Name`. Azure Artifact Signing works the same way with its library for `signtool`. The files are signed as they are linked, because FluxDesk.exe holds the SHA-256 of its two helpers and refuses changed ones, so never sign them afterwards. If software still reports a file, its administrator can allow it by its SHA-256 from `SHA256SUMS.txt`, and the vendor can correct a false detection. Do not switch the protection off for it.
 
-The verifier covers the Windows packages, source and Teams server archives for the active architecture. ARM64 output goes in the `arm64` subfolder. The unsigned MSIX is for validation. Use the extracted ZIP for development.
+The verifier covers the Windows packages, source and Teams server archives for the active architecture. ARM64 output goes in the `arm64` subfolder. The unsigned MSIX is for validation and does not install by itself. Use the extracted ZIP for development.
 
 ### macOS
 

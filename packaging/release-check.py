@@ -27,7 +27,8 @@ def check(folder, version, form=None):
             if found:
                 sums[found[2]] = found[1]
     problems, known, chosen = [], set(), {}
-    for key, names in form["packages"].items():
+    files = [*form["packages"].items(), *((key+"-setup", [name]) for key, name in form.get("installers", {}).items())]
+    for key, names in files:
         names = [name.replace("{version}", version) for name in names]
         known.update(names)
         found = [name for name in names if name in present]
@@ -61,4 +62,4 @@ if __name__ == "__main__":
         print(problem)
     if problems:
         parser.exit(1, f"{len(problems)} problem(s). Do not publish this release.\n")
-    print(f"All {len(chosen)} packages of {args.version} are there under their names, with matching checksums.")
+    print(f"All {len(chosen)} packages and installers of {args.version} are there under their names, with matching checksums.")

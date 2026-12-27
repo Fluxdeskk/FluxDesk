@@ -79,6 +79,18 @@ bool canChange(const QString &folder) {
     return !::access(QFile::encodeName(folder).constData(),W_OK);
 #endif
 }
+#if defined(Q_OS_WIN)
+// Setup wrote its version where Windows lists the installed apps. After an update that is this one.
+void listVersion(const QString &root) {
+    QSettings list("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall",QSettings::NativeFormat);
+    for (const auto &key:list.childGroups()) {
+        const auto folder=list.value(key+"/InstallLocation").toString();
+        if (!key.endsWith("_is1") || folder.isEmpty() || QDir::cleanPath(QDir::fromNativeSeparators(folder)).compare(QDir::cleanPath(root),Qt::CaseInsensitive)) continue;
+        if (list.value(key+"/DisplayVersion").toString()!=QCoreApplication::applicationVersion())
+            list.setValue(key+"/DisplayVersion",QCoreApplication::applicationVersion());
+    }
+}
+#endif
 constexpr char putAside[]="/.fluxdesk-update/old"; // Where the earlier files of a folder go.
 struct Step {bool ok=false,declined=false;QString why;};
 // Runs a step of a program after the system's administrator prompt.
@@ -365,6 +377,9 @@ void Update::start(std::function<bool()> allowed,std::function<bool()> free) {
     permitted=std::move(allowed);idle=std::move(free);
     if (!last.updatedFrom.isEmpty()) qCInfo(lcApp).noquote()<<"Updated from"<<last.updatedFrom<<"to"<<QCoreApplication::applicationVersion()+".";
     if (!last.failed.isEmpty()) qCWarning(lcApp).noquote()<<"Version"<<last.failed<<"did not start, so this one is back.";
+#if defined(Q_OS_WIN)
+    if (place.way==Way::Files && !place.held) listVersion(place.root);
+#endif
     // What an update left behind goes once its hand-over is over. A program of
     // the old version that still runs keeps its files until a later start.
     QTimer::singleShot(60000,this,[this]{

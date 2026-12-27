@@ -143,7 +143,7 @@ The computers check their saved keys on each connection. No code, invitation or 
 
 **When a saved computer goes away**, the viewer keeps trying for 15 minutes and opens the session again by itself, with its windows where they were. This covers a restart, someone signing in or out, a new screen resolution and a lost connection. Choose **Stop trying** to give up earlier. A session that someone ends at the host stays closed.
 
-**Links and shortcuts**  Opening a `flux://` invitation link, or starting FluxDesk with `--connect` and the link or a code, fills in the field on **Home** without connecting. A FluxDesk that is already running receives it. The macOS app, the Windows MSIX package and the installed Linux desktop entry open these links. A portable copy on Windows does so after you turn on **Settings → General → Open invitation links here**. **Put on the desktop** under **More** on a card makes a shortcut to that computer. The shortcut opens FluxDesk and asks before connecting. While you are signed in to a workspace, links are refused, because invitations arrive in the team inbox. The Windows link and shortcut code has not run on Windows yet.
+**Links and shortcuts**  Opening a `flux://` invitation link, or starting FluxDesk with `--connect` and the link or a code, fills in the field on **Home** without connecting. A FluxDesk that is already running receives it. The macOS app, the Windows MSIX package and the installed Linux desktop entry open these links. An installed or portable copy on Windows does so after you turn on **Settings → General → Open invitation links here**. **Put on the desktop** under **More** on a card makes a shortcut to that computer. The shortcut opens FluxDesk and asks before connecting. While you are signed in to a workspace, links are refused, because invitations arrive in the team inbox. The Windows link and shortcut code has not run on Windows yet.
 
 ## Unattended support in Teams
 
@@ -767,7 +767,7 @@ FluxDesk looks for a new version on its GitHub releases page a few times a day. 
 
 | Your copy | What happens |
 |---|---|
-| Windows ZIP, Linux tarball | The files change in the same folder. If only an administrator can change that folder, your system asks for one once. During a session FluxDesk waits with that question until you choose **Restart now**. |
+| Windows installer or ZIP, Linux tarball | The files change in the same folder. If only an administrator can change that folder, your system asks for one once. During a session FluxDesk waits with that question until you choose **Restart now**. |
 | Mac app | The app changes in place. A copy in Downloads, on the Desktop, in Documents or on a disk image moves to **Applications** with its first update, because macOS protects those folders. Open it from there afterwards. |
 | Flatpak | FluxDesk downloads and checks the bundle and opens it in your software center, which installs it. |
 | MSIX, system packages, builds from source | FluxDesk tells you about the new version and opens its page. Update it the way you installed it. |
@@ -816,7 +816,7 @@ powershell.exe -NoProfile -File packaging/windows.ps1 -VersionedArchive
 
 The scripts put versioned folders and ZIPs in `dist/1.0.1` for x64 or `dist/1.0.1/arm64` for ARM64. Omitting `-VersionedArchive` writes the ZIP to `dist`.
 
-For an optional Windows package, run `powershell.exe -NoProfile -File packaging/msix.ps1` in the same developer shell after packaging. Use `-Lite` for Lite. Set `-DisplayName`, `-PublisherName` and `-Publisher` to match your deployment and certificate. Microsoft documents [MSIX packaging](https://learn.microsoft.com/en-us/windows/msix/package/create-app-package-with-makeappx-tool) and [package signing](https://learn.microsoft.com/en-us/windows/msix/package/sign-app-package-using-signtool). By default, the script produces unsigned MSIX files. Use the ZIPs for local testing.
+For the installer, run `powershell.exe -NoProfile -File packaging/setup.ps1` after packaging, with `-Lite` for Lite. It needs [Inno Setup](https://jrsoftware.org/isinfo.php). For an optional MSIX package, run `powershell.exe -NoProfile -File packaging/msix.ps1` in the same developer shell. Use `-Lite` for Lite. Set `-DisplayName`, `-PublisherName` and `-Publisher` to match your deployment and certificate. Microsoft documents [MSIX packaging](https://learn.microsoft.com/en-us/windows/msix/package/create-app-package-with-makeappx-tool) and [package signing](https://learn.microsoft.com/en-us/windows/msix/package/sign-app-package-using-signtool). By default, the script produces unsigned MSIX files. Use the ZIPs for local testing.
 
 Python 3.11+, the OpenSSL command line and Node.js enable the additional CTest fixtures. The Teams tests use generated displays, a temporary server and local certificates. The console tests use in-memory fixtures. Client machines need none of these development tools.
 
