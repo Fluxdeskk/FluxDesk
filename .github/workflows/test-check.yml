@@ -15,6 +15,11 @@ on:
       tests:
         description: The tests to run, as ctest -R takes them.
         required: true
+      edition:
+        type: choice
+        description: Windows only. The Mac always tests Lite here.
+        options: [full, lite]
+        default: full
       repeat:
         description: How many times each has to pass.
         default: '1'
@@ -29,6 +34,7 @@ env:
   TARGETS: ${{ inputs.targets }}
   TESTS: ${{ inputs.tests }}
   REPEAT: ${{ inputs.repeat }}
+  EDITION: ${{ inputs.edition }}
   PATCH: ${{ inputs.patch }}
 
 jobs:
@@ -69,10 +75,10 @@ jobs:
           rustup default "stable-$(if ($env:ARCH -eq 'arm64') {'aarch64'} else {'x86_64'})-pc-windows-msvc"
           $env:VCPKG_DEFAULT_BINARY_CACHE=Join-Path $env:RUNNER_TEMP 'vcpkg-cache'
           New-Item -ItemType Directory -Force $env:VCPKG_DEFAULT_BINARY_CACHE | Out-Null
-          vcpkg install "openssl:$env:ARCH-windows"
-          if ($LASTEXITCODE) {throw 'OpenSSL failed'}
+          vcpkg install "openssl:$env:ARCH-windows" "zlib:$env:ARCH-windows"
+          if ($LASTEXITCODE) {throw 'OpenSSL or zlib failed'}
           $env:QT_DIR=$env:QT_ROOT_DIR
-          packaging/windows.ps1 -OpenSslRoot "$env:VCPKG_INSTALLATION_ROOT\installed\$env:ARCH-windows" -Targets $env:TARGETS -Tests $env:TESTS -Repeat $env:REPEAT
+          packaging/windows.ps1 -Lite:($env:EDITION -eq 'lite') -OpenSslRoot "$env:VCPKG_INSTALLATION_ROOT\installed\$env:ARCH-windows" -Targets $env:TARGETS -Tests $env:TESTS -Repeat $env:REPEAT
 
   macos:
     if: startsWith(inputs.platform, 'macos-')

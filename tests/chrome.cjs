@@ -560,7 +560,14 @@ async function player(ws, archive) {
             await page.until(name => !document.getElementById("player").hidden && document.getElementById("playing").textContent === name,
                              "the " + kind + " player", 15000, "Film " + kind);
             const close = (shown, wanted) => shown.every((v, i) => Math.abs(v - wanted[i]) < 24);  // Video is not exact.
-            await until(async () => close((await video()).slice(3), PICTURE(0)), "the first picture of the " + kind);
+            let seen = null;
+            await until(async () => close((seen = await video()).slice(3), PICTURE(0)), "the first picture of the " + kind).catch(async error => {
+                const state = await page.evaluate(() => {
+                    const film = document.getElementById("film");
+                    return [film.readyState, film.error && film.error.message, film.videoWidth, film.videoHeight];
+                });
+                throw Error(`${error.message}. It shows ${JSON.stringify(seen)} instead of ${JSON.stringify(PICTURE(0))}, state ${JSON.stringify(state)}`);
+            });
             const [width, length, source] = await video();
             assert.deepEqual([width, Math.abs(length - 1) < 0.1, source], [320, true, "blob:"], kind);
             await page.click("#playback");
