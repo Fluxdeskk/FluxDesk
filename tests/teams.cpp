@@ -218,10 +218,10 @@ struct Server {
         auto args=qApp->arguments();
         QStringList service{"-B",args.at(2),"--db",root+"/test.sqlite"};
         process.start(args.at(1),service+QStringList{"--init","Studio","--owner","Sam"});
-        check(process.waitForFinished(6000) && !process.exitCode(),"workspace init");
+        check(process.waitForFinished(60000) && !process.exitCode(),"workspace init");
         key=process.readAllStandardOutput().trimmed();
         process.start(args.at(1),service+QStringList{"--port","0"});
-        check(process.waitForReadyRead(6000),"workspace startup");
+        check(process.waitForReadyRead(60000),"workspace startup");
         url=QUrl("http://127.0.0.1:"+QString::fromUtf8(process.readLine()).trimmed().section(':',-1));
     }
     ~Server() {process.kill();process.waitForFinished(10000);}

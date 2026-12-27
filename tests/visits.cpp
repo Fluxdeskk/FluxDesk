@@ -116,7 +116,8 @@ namespace flux { struct VisitsTest {
         // Access that is taken away ends a visit at once.
         check(Saved::remove(deviceOf('d',"Old PC"),true),"could not remove access");
         home.refreshDevices();
-        check(until(8000,[&]{return d.ended;}) && a.sees_picture() && home.visitors()==2,"a device without access is still here");
+        // The device hears of it first, and the window here once the encoder has stopped.
+        check(until(8000,[&]{return d.ended && home.visitors()==2;}) && a.sees_picture(),"a device without access is still here");
         Visit again('d',host());
         check(until(35000,[&]{return again.ended;}) && !again.live,"a device came back without access");
         // The first one leaves. The other stays, and the next one gets its place with all of its features.
