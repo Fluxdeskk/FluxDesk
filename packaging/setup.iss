@@ -86,7 +86,7 @@ const
 var
   WasRunning, DropSettings: Boolean;
 
-function Program(const Folder: String): String;
+function ProgramIn(const Folder: String): String;
 begin
   Result := AddBackslash(Folder) + '{#MyProgram}.exe';
 end;
@@ -130,7 +130,7 @@ var
   Found: TFindRec;
 begin
   Result := False;
-  if FileExists(Program(Folder)) then Exit;
+  if FileExists(ProgramIn(Folder)) then Exit;
   if CompareText(RemoveBackslash(Folder), ExpandConstant('{localappdata}\Programs\{#MyName}')) = 0 then Exit;
   if not FindFirst(AddBackslash(Folder) + '*', Found) then Exit;
   try
@@ -157,7 +157,7 @@ begin
     Result := CustomMessage('EmptyFolder');
     Exit;
   end;
-  Path := Program(WizardDirValue);
+  Path := ProgramIn(WizardDirValue);
   WasRunning := Busy(Path);
   // Only a copy from Setup is sure to know the switch. Windows ends any other below.
   if WasRunning and RegKeyExists(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{#MyId}_is1') then Ended(Path);
@@ -187,7 +187,7 @@ begin
   Result := False;
   if not RegQueryStringValue(HKCU, Key, Value, Text) then Exit;
   StringChangeEx(Text, '/', '\', True);
-  Result := Pos(Lowercase(Program(ExpandConstant('{app}'))), Lowercase(Text)) > 0;
+  Result := Pos(Lowercase(ProgramIn(ExpandConstant('{app}'))), Lowercase(Text)) > 0;
 end;
 
 // What the app wrote for itself.
@@ -202,18 +202,18 @@ end;
 function InitializeUninstall: Boolean;
 begin
   Result := False;
-  while not Ended(Program(ExpandConstant('{app}'))) do
+  while not Ended(ProgramIn(ExpandConstant('{app}'))) do
     if SuppressibleMsgBox(CustomMessage('StillRuns'), mbError, MB_RETRYCANCEL, IDCANCEL) <> IDRETRY then Exit;
   Result := True;
 end;
 
-procedure CurUninstallStepChanged(Step: TUninstallStep);
+procedure CurUninstallStepChanged(CurStep: TUninstallStep);
 begin
   if Step = usUninstall then begin
     DropSystemParts;
     DropEntries;
     DropSettings := SuppressibleMsgBox(CustomMessage('Settings'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES;
-  end else if (Step = usPostUninstall) and DropSettings then begin
+  end else if (CurStep = usPostUninstall) and DropSettings then begin
     RegDeleteKeyIncludingSubkeys(HKCU, SettingsKey);
     DelTree(ExpandConstant('{localappdata}\{#MyCompany}\{#MyName}'), True, True, True);
   end;
