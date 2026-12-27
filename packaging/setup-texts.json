@@ -1,0 +1,101 @@
+{
+  "about": "What packaging/setup.iss says beyond Inno Setup's own texts. File is Inno Setup's translation. setup.ps1 leaves a language out when the installed Inno Setup lacks it. %NAME% is the app.",
+  "en": {
+    "File": "compiler:Default.isl",
+    "EmptyFolder": "This folder already holds other files. Choose an empty folder for %NAME%.",
+    "StillRuns": "%NAME% is still running. Close it, then choose Retry.",
+    "SystemParts": "An administrator also set up parts of %NAME% on this PC, for access before sign-in, virtual screens or the camera. Remove them too? Another copy of %NAME% may still use them.",
+    "Settings": "Also delete your settings, saved computers and keys? A copy of %NAME% in another folder uses the same ones."
+  },
+  "ar": {
+    "File": "compiler:Languages\\Arabic.isl",
+    "EmptyFolder": "يحتوي هذا المجلد على ملفات أخرى. اختر مجلدًا فارغًا لـ %NAME%.",
+    "StillRuns": "لا يزال %NAME% قيد التشغيل. أغلقه ثم اختر إعادة المحاولة.",
+    "SystemParts": "أعدّ مسؤول أيضًا أجزاء من %NAME% على هذا الكمبيوتر للوصول قبل تسجيل الدخول أو الشاشات الافتراضية أو الكاميرا. هل تريد إزالتها أيضًا؟ قد تكون نسخة أخرى من %NAME% لا تزال تستخدمها.",
+    "Settings": "هل تريد أيضًا حذف إعداداتك وأجهزة الكمبيوتر المحفوظة والمفاتيح؟ تستخدمها أيضًا أي نسخة من %NAME% في مجلد آخر."
+  },
+  "de": {
+    "File": "compiler:Languages\\German.isl",
+    "EmptyFolder": "In diesem Ordner liegen schon andere Dateien. Wählen Sie einen leeren Ordner für %NAME%.",
+    "StillRuns": "%NAME% läuft noch. Beenden Sie es und wählen Sie dann Wiederholen.",
+    "SystemParts": "Ein Administrator hat auf diesem PC auch Teile von %NAME% eingerichtet, für den Zugriff vor der Anmeldung, virtuelle Bildschirme oder die Kamera. Auch diese entfernen? Eine andere Kopie von %NAME% verwendet sie vielleicht noch.",
+    "Settings": "Auch Ihre Einstellungen, gespeicherten Computer und Schlüssel löschen? Eine Kopie von %NAME% in einem anderen Ordner verwendet dieselben."
+  },
+  "es": {
+    "File": "compiler:Languages\\Spanish.isl",
+    "EmptyFolder": "Esta carpeta ya contiene otros archivos. Elija una carpeta vacía para %NAME%.",
+    "StillRuns": "%NAME% sigue abierto. Ciérrelo y elija Reintentar.",
+    "SystemParts": "Un administrador también configuró partes de %NAME% en este PC, para el acceso antes de iniciar sesión, las pantallas virtuales o la cámara. ¿Quitarlas también? Es posible que otra copia de %NAME% aún las use.",
+    "Settings": "¿Eliminar también su configuración, los equipos guardados y las claves? Una copia de %NAME% en otra carpeta usa los mismos."
+  },
+  "fr": {
+    "File": "compiler:Languages\\French.isl",
+    "EmptyFolder": "Ce dossier contient déjà d'autres fichiers. Choisissez un dossier vide pour %NAME%.",
+    "StillRuns": "%NAME% est encore ouvert. Fermez-le, puis choisissez Réessayer.",
+    "SystemParts": "Un administrateur a aussi installé des éléments de %NAME% sur ce PC, pour l'accès avant l'ouverture de session, les écrans virtuels ou la caméra. Les supprimer aussi ? Une autre copie de %NAME% les utilise peut-être encore.",
+    "Settings": "Supprimer aussi vos réglages, vos ordinateurs enregistrés et vos clés ? Une copie de %NAME% dans un autre dossier utilise les mêmes."
+  },
+  "it": {
+    "File": "compiler:Languages\\Italian.isl",
+    "EmptyFolder": "Questa cartella contiene già altri file. Scegli una cartella vuota per %NAME%.",
+    "StillRuns": "%NAME% è ancora in esecuzione. Chiudilo, poi scegli Riprova.",
+    "SystemParts": "Un amministratore ha configurato su questo PC anche parti di %NAME%, per l'accesso prima del login, gli schermi virtuali o la fotocamera. Rimuovere anche queste? Un'altra copia di %NAME% potrebbe usarle ancora.",
+    "Settings": "Eliminare anche le impostazioni, i computer salvati e le chiavi? Una copia di %NAME% in un'altra cartella usa gli stessi."
+  },
+  "ja": {
+    "File": "compiler:Languages\\Japanese.isl",
+    "EmptyFolder": "このフォルダーにはすでに他のファイルがあります。%NAME% 用に空のフォルダーを選んでください。",
+    "StillRuns": "%NAME% がまだ実行中です。終了してから「再試行」を選んでください。",
+    "SystemParts": "この PC には、サインイン前のアクセス、仮想画面、カメラのために管理者が設定した %NAME% の部品もあります。これらも削除しますか? 別の %NAME% がまだ使っている可能性があります。",
+    "Settings": "設定、保存したコンピューター、キーも削除しますか? 別のフォルダーにある %NAME% も同じものを使います。"
+  },
+  "ko": {
+    "File": "compiler:Languages\\Korean.isl",
+    "EmptyFolder": "이 폴더에는 이미 다른 파일이 있습니다. %NAME%에 사용할 빈 폴더를 선택하세요.",
+    "StillRuns": "%NAME%이(가) 아직 실행 중입니다. 종료한 다음 다시 시도를 선택하세요.",
+    "SystemParts": "관리자가 로그인 전 액세스, 가상 화면 또는 카메라를 위해 이 PC에 %NAME%의 구성 요소도 설치했습니다. 이것도 제거할까요? 다른 %NAME% 사본이 아직 사용 중일 수 있습니다.",
+    "Settings": "설정, 저장된 컴퓨터, 키도 삭제할까요? 다른 폴더에 있는 %NAME% 사본도 같은 것을 사용합니다."
+  },
+  "nl": {
+    "File": "compiler:Languages\\Dutch.isl",
+    "EmptyFolder": "Deze map bevat al andere bestanden. Kies een lege map voor %NAME%.",
+    "StillRuns": "%NAME% is nog actief. Sluit het af en kies Opnieuw proberen.",
+    "SystemParts": "Een beheerder heeft op deze pc ook onderdelen van %NAME% ingesteld, voor toegang vóór het aanmelden, virtuele schermen of de camera. Deze ook verwijderen? Een andere kopie van %NAME% gebruikt ze misschien nog.",
+    "Settings": "Ook uw instellingen, opgeslagen computers en sleutels verwijderen? Een kopie van %NAME% in een andere map gebruikt dezelfde."
+  },
+  "pl": {
+    "File": "compiler:Languages\\Polish.isl",
+    "EmptyFolder": "Ten folder zawiera już inne pliki. Wybierz pusty folder dla %NAME%.",
+    "StillRuns": "Program %NAME% nadal działa. Zamknij go, a potem wybierz Ponów próbę.",
+    "SystemParts": "Administrator skonfigurował na tym komputerze także składniki %NAME%: dostęp przed zalogowaniem, ekrany wirtualne lub kamerę. Czy je też usunąć? Inna kopia %NAME% może ich nadal używać.",
+    "Settings": "Czy usunąć też ustawienia, zapisane komputery i klucze? Kopia %NAME% w innym folderze używa tych samych."
+  },
+  "pt": {
+    "File": "compiler:Languages\\BrazilianPortuguese.isl",
+    "EmptyFolder": "Esta pasta já contém outros arquivos. Escolha uma pasta vazia para o %NAME%.",
+    "StillRuns": "O %NAME% ainda está aberto. Feche-o e escolha Repetir.",
+    "SystemParts": "Um administrador também configurou partes do %NAME% neste PC, para acesso antes do login, telas virtuais ou câmera. Removê-las também? Outra cópia do %NAME% ainda pode usá-las.",
+    "Settings": "Excluir também suas configurações, computadores salvos e chaves? Uma cópia do %NAME% em outra pasta usa os mesmos."
+  },
+  "ru": {
+    "File": "compiler:Languages\\Russian.isl",
+    "EmptyFolder": "В этой папке уже есть другие файлы. Выберите пустую папку для %NAME%.",
+    "StillRuns": "%NAME% ещё работает. Закройте его и нажмите «Повторить».",
+    "SystemParts": "Администратор также настроил на этом компьютере части %NAME% для доступа до входа в систему, виртуальных экранов или камеры. Удалить и их? Другая копия %NAME% может их использовать.",
+    "Settings": "Удалить также настройки, сохранённые компьютеры и ключи? Копия %NAME% в другой папке использует те же самые."
+  },
+  "tr": {
+    "File": "compiler:Languages\\Turkish.isl",
+    "EmptyFolder": "Bu klasörde zaten başka dosyalar var. %NAME% için boş bir klasör seçin.",
+    "StillRuns": "%NAME% hâlâ çalışıyor. Kapatın ve Yeniden Dene'yi seçin.",
+    "SystemParts": "Bir yönetici bu bilgisayarda oturum açmadan önce erişim, sanal ekranlar veya kamera için %NAME% parçaları da kurdu. Bunlar da kaldırılsın mı? Başka bir %NAME% kopyası bunları hâlâ kullanıyor olabilir.",
+    "Settings": "Ayarlarınız, kayıtlı bilgisayarlarınız ve anahtarlarınız da silinsin mi? Başka bir klasördeki %NAME% kopyası da aynılarını kullanır."
+  },
+  "uk": {
+    "File": "compiler:Languages\\Ukrainian.isl",
+    "EmptyFolder": "У цій папці вже є інші файли. Виберіть порожню папку для %NAME%.",
+    "StillRuns": "%NAME% ще працює. Закрийте його й натисніть «Повторити».",
+    "SystemParts": "Адміністратор також налаштував на цьому комп'ютері частини %NAME% для доступу до входу в систему, віртуальних екранів або камери. Видалити і їх? Інша копія %NAME% може їх використовувати.",
+    "Settings": "Видалити також налаштування, збережені комп'ютери та ключі? Копія %NAME% в іншій папці використовує ті самі."
+  }
+}

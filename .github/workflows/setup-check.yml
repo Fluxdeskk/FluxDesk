@@ -1,0 +1,61 @@
+name: Try the Windows installer
+
+# Makes the installer from the packages of a published release, which takes minutes instead of
+# the hour of a whole build, and installs, repeats and removes it on real Windows.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The published version whose packages it installs, such as 1.0.1.
+        required: true
+        default: '1.0.1'
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-2022, arch: x64, suffix: win64, build: build}
+          - {os: windows-11-arm, arch: arm64, suffix: win-arm64, build: build-arm64, folder: arm64}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Make and try both installers
+        shell: pwsh
+        env:
+          VERSION: ${{ inputs.version }}
+          VSCMD_ARG_TGT_ARCH: ${{ matrix.arch }}
+        run: |
+          if ($env:VERSION -notmatch '^\d+\.\d+\.\d+$') {throw 'Not a version'}
+          $release="dist\$env:VERSION"
+          if ('${{ matrix.folder }}') {$release+='\${{ matrix.folder }}'}
+          New-Item -ItemType Directory -Force $release | Out-Null
+          foreach ($name in 'FluxDesk','FluxDesk-Lite') {
+            $lite=$name -eq 'FluxDesk-Lite'
+            $build='${{ matrix.build }}'
+            if ($lite) {$build=$build -replace '^build','build-lite'}
+            Invoke-WebRequest "https://github.com/Fluxdeskk/FluxDesk/releases/download/v$env:VERSION/$name-${{ matrix.suffix }}.zip" -OutFile package.zip
+            Expand-Archive package.zip "unpacked-$name"
+            $exe=Get-ChildItem "unpacked-$name" -Recurse -Filter FluxDesk.exe | Select-Object -First 1
+            Move-Item $exe.DirectoryName "$release\$name"
+            New-Item -ItemType Directory -Force $build | Out-Null
+            Copy-Item "$release\$name\FluxDesk.exe" $build
+            packaging/setup.ps1 -Lite:$lite
+            packaging/setup-check.ps1 -Setup "$release\$name-Setup-${{ matrix.suffix }}.exe" -Package "$release\$name" -Earlier:([version]$env:VERSION -lt [version]'1.0.2')
+          }
+          Get-ChildItem $release -Filter *.exe | Format-Table Name,Length
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: setup-${{ matrix.arch }}
+          retention-days: 7
+          path: |
+            setup-pictures
+            dist/**/*-Setup-*.exe
