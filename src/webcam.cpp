@@ -15,7 +15,7 @@ namespace {
 constexpr int frameTime=1000000/VirtualCamera::rate;
 // Bytes a second. Up to 8 Mbit/s, which is more than a webcam's picture gains from.
 constexpr double slowest=25000,fastest=1000000;
-// A small picture looks better than a large one below this rate. The gap keeps
+// A reduced picture looks better than a large one below this rate. The gap keeps
 // it from changing back and forth.
 constexpr double smallBelow=85000,largeAbove=170000;
 constexpr qsizetype mostWaiting=512*1024;
@@ -103,7 +103,7 @@ void WebcamSender::acknowledge(quint16 of,quint32 number) {
         // that wait somewhere.
         if (late>=3 && now-slowedAt>300000) {
             // What arrived lately is what the connection takes, and a little less
-            // lets the queue drain. Pictures that were small say little about it,
+            // lets the queue drain. Pictures that were reduced say little about it,
             // so never more than half at once.
             double through=0;
             for (const auto &a:arrivals) through+=a.bytes;
@@ -140,9 +140,9 @@ void WebcamSender::run() {
             const auto now=micros();
             if (speed<smallBelow) {if (!smallSince) smallSince=now;} else smallSince=0;
             if (speed>largeAbove) {if (!largeSince) largeSince=now;} else largeSince=0;
-            if (!small && smallSince && now-smallSince>2000000) small=true;
-            if (small && largeSince && now-largeSince>5000000) small=false;
-            again=std::exchange(restart,false);little=small;bytesPerSecond=speed;
+            if (!reduced && smallSince && now-smallSince>2000000) reduced=true;
+            if (reduced && largeSince && now-largeSince>5000000) reduced=false;
+            again=std::exchange(restart,false);little=reduced;bytesPerSecond=speed;
         }
         auto image=frame();
         if (image.isNull()) {

@@ -77,7 +77,7 @@ private:
     int late=0;                     // Answers in a row that took too long.
     qint64 best=0,slowedAt=0,quickenedAt=0,smallSince=0,largeSince=0;
     int bytesOut=0;
-    bool stopping=false,restart=true,small=false;
+    bool stopping=false,restart=true,reduced=false; // Not "small", which Windows' headers replace.
     std::thread worker;
 };
 

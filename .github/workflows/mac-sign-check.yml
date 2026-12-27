@@ -27,26 +27,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: What answers on a closed port
-        run: |
-          cat > "$RUNNER_TEMP/port.c" <<'END'
-          #include <arpa/inet.h>
-          #include <errno.h>
-          #include <fcntl.h>
-          #include <poll.h>
-          #include <stdio.h>
-          #include <unistd.h>
-          int main(void){int refused=0,self=0,other=0;
-          for(int i=0;i<5000;i++){struct sockaddr_in a={0};socklen_t n=sizeof a;a.sin_family=AF_INET;a.sin_addr.s_addr=htonl(INADDR_LOOPBACK);
-          int s=socket(AF_INET,SOCK_STREAM,0);if(bind(s,(void*)&a,n)||listen(s,50))return 1;getsockname(s,(void*)&a,&n);close(s);
-          int c=socket(AF_INET,SOCK_STREAM,0);fcntl(c,F_SETFL,O_NONBLOCK);if(connect(c,(void*)&a,sizeof a)&&errno==EINPROGRESS){struct pollfd p={c,POLLOUT,0};poll(&p,1,1000);}
-          struct sockaddr_in m,q;socklen_t x=sizeof m,y=sizeof q;int no=getpeername(c,(void*)&q,&y);
-          if(no)refused++;else{getsockname(c,(void*)&m,&x);if(m.sin_port==q.sin_port)self++;else other++;}
-          struct linger g={1,0};setsockopt(c,SOL_SOCKET,SO_LINGER,&g,sizeof g);close(c);}
-          printf("refused %d, itself %d, others %d\n",refused,self,other);}
-          END
-          cc -o "$RUNNER_TEMP/port" "$RUNNER_TEMP/port.c" && "$RUNNER_TEMP/port"
-          sysctl net.inet.ip.portrange
       - name: Set up signing and notarization
         env:
           MAC_CERT_P12: ${{ secrets.MAC_CERT_P12 }}
