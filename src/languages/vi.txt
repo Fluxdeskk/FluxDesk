@@ -862,7 +862,6 @@ Hỏi nơi lưu cho từng tệp
 Mở cửa sổ Lưu trên máy tính này cho mỗi tệp đến. Gồm cả xem trước khi in và tiếp tục tệp dở dang.
 Không có lượt truyền nào đang chạy.
 Thư mục
-Chọn thư mục tối đa 128 MiB
 Hủy truyền
 Tạm dừng
 %1 - Tệp chia sẻ

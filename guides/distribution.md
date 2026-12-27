@@ -26,7 +26,7 @@ FluxDesk uses the OS display, keyboard, mouse, sound and camera interfaces. Inst
 - **Privacy mode on Linux** needs XInput 2 and RandR on X11. On Wayland, the service from [access before sign-in](desktop.md#access-before-sign-in-on-linux) holds back the keyboard and mouse, and Mutter (GNOME) or wlr-gamma-control (Sway and others) darkens the displays. KDE Plasma on Wayland offers the block only. See [Privacy mode](desktop.md#privacy-mode).
 - **Linux audio** supports playback, microphones and the sound of the host through PulseAudio or PipeWire (`libpulse.so.0`). The Flatpak uses network, IPC, Wayland or fallback X11, PulseAudio and graphics access. It has no blanket home directory or camera device access. Of your files it only reaches **Videos/FluxDesk**, where recordings go. File and camera availability depends on the sandbox and desktop portals.
 
-Weave and Lossless use the CPU. Full can try hardware H.264 when supported by the graphics driver and FFmpeg build. Without a suitable encoder the processor makes VP9 through libvpx if this FFmpeg has it and the viewer shows it, and otherwise the stream falls back to Weave. AMD and Intel cards on Linux need a VAAPI driver. On a Mac, Motion uses VideoToolbox. Studio 4:4:4 needs an NVIDIA or Intel Quick Sync encoder and HDR hosting needs Windows, so a Mac host sends Weave for Studio and ordinary color for Motion. A Mac viewer accepts HDR video from a Windows host and shows it in ordinary color. Lite avoids the direct FFmpeg dependency and uses raster rendering. Qt Multimedia can still use its own FFmpeg plugin.
+Weave and Lossless use the CPU. Full can try hardware H.264 when supported by the graphics driver and FFmpeg build. Without a suitable encoder the processor makes VP9 through libvpx if this FFmpeg has it and the viewer shows it, and otherwise the stream falls back to Weave. AMD and Intel cards on Linux need a VAAPI driver. On a Mac, Motion uses VideoToolbox. Studio 4:4:4 needs an NVIDIA or Intel Quick Sync encoder and HDR hosting needs Windows or a Mac with Apple silicon. A Mac host sends Weave for Studio. A Mac viewer accepts HDR video from a Windows host and shows it in ordinary color. Lite avoids the direct FFmpeg dependency and uses raster rendering. Qt Multimedia can still use its own FFmpeg plugin.
 
 ## Build and check
 
@@ -140,7 +140,7 @@ Recipients need Flatpak and access to the runtime. A single-file bundle does not
 
 ### Installers
 
-The installers contain what the portable packages contain. They have not been tried on real computers yet: the Windows installer only passed the compiler of WiX here, and its installation, upgrade and removal run as a step of the **Desktop packages** workflow.
+The installers contain what the portable packages contain. The **Desktop packages** workflow installs, upgrades and removes them on the test machines of GitHub. They have not been tried on the computers of people yet.
 
 **Windows (MSI)**, x64 and ARM64, Full and Lite, for everyone on the computer:
 
@@ -237,7 +237,7 @@ For more commands and the end codes, see [Set it up with commands](desktop.md#se
 
 ### iOS and Android viewer
 
-The APK is shared through GitHub, not the Play Store. An iOS release is deferred, and the steps below keep that app building.
+The releases have no APK yet, so it is built with the steps below. An iOS release is deferred, and these steps keep that app building.
 
 The phone app joins invitations, opens saved computers with one tap and signs in to Teams to visit the computers and invitations there. A lost session comes back by itself. In a session it has the [touch controls](desktop.md#touch-screens), the clipboard both ways, files, messages and the microphone. On Android it can also [share the phone itself](desktop.md#share-an-android-phone), which iOS does not allow. Not in it: SSH, VNC and RDP, marks and the whiteboard, recording, camera, printing, USB devices, shared folders and running a team. CMake builds only this app for iOS and Android, from `mobile/` and the shared sources. On a Mac, `-DFLUX_MOBILE=ON` builds the same app for testing. CTest then runs `mobile-session`, `mobile-home`, `mobile-return` and `mobile-video` against a host in the same process, `mobile-computers-list`, `-devices`, `-typed`, `-nearby`, `-waking` and `-visit` for the list of computers with other devices and computers in the same process, and `mobile-hosting-input`, `-page` and `-visits` for a phone that is shared, with a made-up phone. `FluxMobileCheck -platform offscreen --shots <folder>` saves a picture of every screen, and `FluxPhoneListCheck` does the same for the list and its pages.
 
@@ -415,7 +415,9 @@ These steps follow the documentation of iroh-relay 1.7.0. FluxDesk itself was tr
 The **Desktop packages** workflow runs only when started manually. Branch pushes, tags and pull requests leave it idle.
 
 - For a test build, open **Actions → Desktop packages → Run workflow** and choose a branch. Select one platform to retest it independently.
-- For a release, run **Desktop packages** once with **all** platforms on the version tag, for example `gh workflow run packages.yml --ref v1.0.2`. The tag must match the version in `CMakeLists.txt`. A successful run collects the packages and checksums into a draft release. After you publish it, run **Update from an earlier version**, which lets the packages of the version before update themselves on Windows and on a Mac.
+- For a release, run **Desktop packages** once with **all** platforms on the version tag, for example `gh workflow run packages.yml --ref v1.0.2`. The tag must match the version in `CMakeLists.txt`. A successful run collects the packages and checksums into a draft release.
+- To build only what failed again, make the packages before the tag exists: `gh workflow run packages.yml -f platform=all -f release=true`, and after a correction the same with `platform=rpm` or another kind alone. Once each kind has succeeded, push the tag and run **Collect a release** on it with the numbers of these runs: `gh workflow run release.yml --ref v1.0.2 -f runs="111 222"`. Its log lists the files that changed after each run. A change in the code of a package means building that package again.
+- After you publish a release, run **Update from an earlier version**, which lets the packages of the version before update themselves on Windows and on a Mac.
 
 ### Sign the Mac packages on GitHub
 

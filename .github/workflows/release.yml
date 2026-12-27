@@ -1,0 +1,49 @@
+name: Collect a release
+
+# On a version tag: the packages of one or more runs of "Desktop packages" become a
+# draft release. So a package that failed is built again alone, not with all others:
+#
+#   gh workflow run release.yml --ref v1.0.2 -f runs="111 222"
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: Numbers of the runs, the oldest first. A later one replaces what an earlier one made.
+        required: true
+  workflow_call:
+    inputs:
+      runs:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            CMakeLists.txt
+            packaging/collect-release.sh
+            packaging/release-check.py
+            packaging/release-key.asc
+            packaging/release-notes.md
+            packaging/release-packages.json
+            packaging/sign-release.sh
+          sparse-checkout-cone-mode: false
+      - name: Collect the packages into a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          RUNS: ${{ inputs.runs }}
+          RELEASE_GPG_KEY: ${{ secrets.RELEASE_GPG_KEY }}
+        run: bash packaging/collect-release.sh

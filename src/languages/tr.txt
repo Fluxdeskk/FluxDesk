@@ -862,7 +862,6 @@ Her dosyanın nereye kaydedileceğini sor
 Gelen her dosya için bu bilgisayarda bir Kaydet penceresi açar. Baskı önizlemeyi ve kısmi dosyaları sürdürmeyi içerir.
 Süren bir aktarım yok.
 Klasör
-En fazla 128 MiB boyutunda bir klasör seçin
 Aktarımı iptal et
 Duraklat
 %1 - Paylaşılan dosyalar

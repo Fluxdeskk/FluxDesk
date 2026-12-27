@@ -971,7 +971,7 @@ void Collaboration::buildFiles() {
     auto *row=new QHBoxLayout;v->addLayout(row);
     auto *offer=button(row,tr("Send file…"),[this]{sendFile();},"primary");
     auto *folder=button(row,tr("Folder"),[this]{
-        auto *d=new QFileDialog(this,tr("Select a folder up to 128 MiB"));
+        auto *d=new QFileDialog(this,tr("Folder"));
         d->setAttribute(Qt::WA_DeleteOnClose);d->setFileMode(QFileDialog::Directory);
         connect(d,&QFileDialog::fileSelected,this,[this](const QString &path){offerPath(path);});d->open();
     });

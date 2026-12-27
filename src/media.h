@@ -72,7 +72,7 @@ struct Picture {
     qsizetype bytes = 0;
     Codec codec = Codec::RGB;
     bool whole = true;
-    bool small = false; // Hardly more than some letters.
+    bool little = false; // Hardly more than some letters.
     bool missing = false; // It could not be decoded here. The host still gets its answer.
     quint32 inputs = 0;
     qint64 at = 0; // When it was ready, as micros().

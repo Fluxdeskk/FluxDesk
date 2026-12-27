@@ -862,7 +862,6 @@ Chiedi dove salvare ogni file
 Apre una finestra Salva su questo computer per ogni file in arrivo. Include l'anteprima di stampa e la ripresa dei file parziali.
 Nessun trasferimento in corso.
 Cartella
-Seleziona una cartella fino a 128 MiB
 Annulla trasferimento
 Pausa
 %1 - File condivisi

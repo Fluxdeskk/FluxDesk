@@ -862,7 +862,6 @@ Ask where to save each file
 Opens a Save window on this computer for every incoming file. Includes print preview and resuming partial files.
 No transfer in progress.
 Folder
-Select a folder up to 128 MiB
 Cancel transfer
 Pause
 %1 - Shared files

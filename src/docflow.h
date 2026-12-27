@@ -33,12 +33,12 @@ public:
         // of half as much, after everything that was on its way before.
         if (!opening && now-period>=5000000) {
             period=now;earlier=lately;lately=never;
-            drained=gone;small=true;
+            drained=gone;little=true;
             window=std::max(window/2,2.*smallest);
             return;
         }
         if (end<=drained) return;
-        if (std::exchange(small,false)) half=gone; // Pieces up to here were few because of that.
+        if (std::exchange(little,false)) half=gone; // Pieces up to here were few because of that.
         const auto took=std::max<std::int64_t>(1,now-last.at);
         lately=std::min(lately,took);
         shortest=std::min(earlier,lately);
@@ -60,6 +60,6 @@ private:
     std::uint64_t heard=0,gone=0,drained=0,half=0;
     std::int64_t heardAt=0,shortest=never,lately=never,earlier=never,period=0,rateAt=0;
     double rate=0,window=16384; // Bytes in a microsecond, and bytes.
-    bool opening=true,small=false;
+    bool opening=true,little=false;
 };
 }

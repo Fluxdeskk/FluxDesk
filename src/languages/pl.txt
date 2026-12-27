@@ -862,7 +862,6 @@ Pytaj, gdzie zapisać każdy plik
 Otwiera na tym komputerze okno Zapisz dla każdego przychodzącego pliku. Obejmuje podgląd wydruku i wznawianie częściowych plików.
 Nic nie jest przesyłane.
 Folder
-Wybierz folder do 128 MiB
 Anuluj przesyłanie
 Wstrzymaj
 %1 - Udostępnione pliki

@@ -862,7 +862,6 @@ Demander où enregistrer chaque fichier
 Ouvre une fenêtre d’enregistrement sur cet ordinateur pour chaque fichier entrant. Comprend l’aperçu avant impression et la reprise des fichiers partiels.
 Aucun transfert en cours.
 Dossier
-Sélectionnez un dossier jusqu’à 128 MiB
 Annuler le transfert
 Suspendre
 %1 - Fichiers partagés

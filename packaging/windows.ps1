@@ -55,7 +55,8 @@ if (!$PackageOnly) {
     $env:PATH="$QtRoot\bin;$OpenSslRoot\bin;$ZlibRoot\bin;$env:PATH"
     if (!$Lite) { $env:PATH="$ff\bin;$env:PATH" }
     $env:CARGO_BUILD_JOBS=$Jobs
-    cmake --fresh -S . -B $build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON "-DCMAKE_PREFIX_PATH=$QtRoot" "-DQt6_DIR=$QtRoot\lib\cmake\Qt6" "-DOPENSSL_ROOT_DIR=$OpenSslRoot" "-DZLIB_ROOT=$ZlibRoot" -DCMAKE_REQUIRE_FIND_PACKAGE_ZLIB=ON "-DFFMPEG_ROOT=$ff" "-DFLUX_LITE=$flag"
+    # Without the order of the targets for moc, more is compiled at once, and one run shows the errors of all parts.
+    cmake --fresh -S . -B $build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DCMAKE_AUTOGEN_ORIGIN_DEPENDS=OFF "-DCMAKE_PREFIX_PATH=$QtRoot" "-DQt6_DIR=$QtRoot\lib\cmake\Qt6" "-DOPENSSL_ROOT_DIR=$OpenSslRoot" "-DZLIB_ROOT=$ZlibRoot" -DCMAKE_REQUIRE_FIND_PACKAGE_ZLIB=ON "-DFFMPEG_ROOT=$ff" "-DFLUX_LITE=$flag"
     if ($LASTEXITCODE) { throw 'Configure failed' }
     if ($Targets) {
         cmake --build $build --parallel $Jobs --target ($Targets -split ' ' -ne '')

@@ -862,7 +862,6 @@ Preguntar dónde guardar cada archivo
 Abre una ventana Guardar en este equipo por cada archivo entrante. Incluye vista previa de impresión y reanudación de archivos parciales.
 No hay ninguna transferencia en curso.
 Carpeta
-Selecciona una carpeta de hasta 128 MiB
 Cancelar transferencia
 Pausar
 %1 - Archivos compartidos

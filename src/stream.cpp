@@ -658,7 +658,7 @@ void Receiver::run() {
                 emit picture(std::move(image));
                 continue;
             }
-            if (pkt.codec==Codec::Weave2 && !image.small) {
+            if (pkt.codec==Codec::Weave2 && !image.little) {
                 // One picture may take several packets. Show it when it is
                 // complete, or after a moment if the rest is slow to come. A
                 // letter beside a film is shown at once and leaves its rhythm alone.

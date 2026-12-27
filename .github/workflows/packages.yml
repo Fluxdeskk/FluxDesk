@@ -1,13 +1,18 @@
 name: Desktop packages
+run-name: "Desktop packages: ${{ inputs.platform }}${{ (inputs.release || startsWith(github.ref, 'refs/tags/v')) && ', for a release' || '' }}"
 
 on:
   workflow_dispatch:
     inputs:
       platform:
-        description: Build one platform or all packages. Only all can create a draft release.
+        description: Build one kind of package or all of them. On a version tag, all also creates a draft release.
         type: choice
-        options: [all, windows, windows-x64, windows-arm64, macos, linux, flatpak]
+        options: [all, windows, windows-x64, windows-arm64, macos, macos-arm64, macos-x64, linux, deb, rpm, appimage, flatpak]
         default: all
+      release:
+        description: Build for a release whose tag does not exist yet. "Collect a release" puts such packages together.
+        type: boolean
+        default: false
       rdp:
         description: Also build the optional RDP client on Linux. Its result never fails the packages.
         type: boolean
@@ -19,10 +24,10 @@ permissions:
 env:
   # Anonymous usage statistics exist only in release builds of a repository that sets this
   # variable. Forks and test builds have none. See guides/distribution.md.
-  FLUX_STATS_URL: ${{ startsWith(github.ref, 'refs/tags/v') && vars.FLUX_STATS_URL || '' }}
+  FLUX_STATS_URL: ${{ (inputs.release || startsWith(github.ref, 'refs/tags/v')) && vars.FLUX_STATS_URL || '' }}
 
 concurrency:
-  group: packages-${{ github.ref }}-${{ inputs.platform }}
+  group: packages-${{ github.ref }}-${{ inputs.platform }}-${{ inputs.release }}
   cancel-in-progress: true
 
 jobs:
@@ -147,11 +152,11 @@ jobs:
             build*/CMakeFiles/CMakeConfigureLog.yaml
 
   macos:
-    if: inputs.platform == 'all' || inputs.platform == 'macos'
+    if: inputs.platform == 'all' || startsWith(inputs.platform, 'macos')
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-15, macos-15-intel]
+        runner: ${{ fromJSON(inputs.platform == 'macos-arm64' && '["macos-15"]' || inputs.platform == 'macos-x64' && '["macos-15-intel"]' || '["macos-15","macos-15-intel"]') }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 150
     steps:
@@ -204,7 +209,7 @@ jobs:
       - *diagnostics
 
   linux:
-    if: inputs.platform == 'all' || inputs.platform == 'linux'
+    if: inputs.platform == 'all' || inputs.platform == 'linux' || inputs.platform == 'deb'
     strategy:
       fail-fast: false
       matrix:
@@ -257,7 +262,7 @@ jobs:
 
   # Built where it runs, as Fedora has its own names and versions of the libraries.
   rpm:
-    if: inputs.platform == 'all' || inputs.platform == 'linux'
+    if: inputs.platform == 'all' || inputs.platform == 'linux' || inputs.platform == 'rpm'
     strategy:
       fail-fast: false
       matrix:
@@ -296,7 +301,7 @@ jobs:
 
   # On the older long-term Ubuntu, so that it starts with glibc 2.39 or newer.
   appimage:
-    if: inputs.platform == 'all' || inputs.platform == 'linux'
+    if: inputs.platform == 'all' || inputs.platform == 'linux' || inputs.platform == 'appimage'
     strategy:
       fail-fast: false
       matrix:
@@ -424,123 +429,13 @@ jobs:
 
   # A manual run on a version tag collects the packages and SHA256SUMS.txt
   # into a draft GitHub release. A maintainer publishes it.
-  # The packages are unsigned.
   release:
     if: inputs.platform == 'all' && startsWith(github.ref, 'refs/tags/v')
     needs: [windows, macos, linux, rpm, appimage, flatpak]
-    runs-on: ubuntu-26.04
-    timeout-minutes: 30
     permissions:
       contents: write
       actions: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          sparse-checkout: |
-            CMakeLists.txt
-            packaging/release-check.py
-            packaging/release-key.asc
-            packaging/release-packages.json
-            packaging/sign-release.sh
-          sparse-checkout-cone-mode: false
-      - name: Collect the packages into a draft release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
-          RELEASE_GPG_KEY: ${{ secrets.RELEASE_GPG_KEY }}
-        run: |
-          set -euo pipefail
-          version=$(sed -n 's/^project(FluxDesk VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
-          if [[ "$TAG" != "v$version" ]]; then echo "Tag $TAG does not match version $version" >&2; exit 1; fi
-          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --dir artifacts
-          mkdir release
-          shopt -s nullglob
-          for dir in artifacts/*/; do
-            artifact=$(basename "$dir")
-            # Earlier attempts may have left failure logs on a successful rerun.
-            case "$artifact" in
-              windows-*-unsigned|macos-*-local|ubuntu-*-native|ubuntu-*-rpm|ubuntu-*-appimage|ubuntu-*-flatpak) ;;
-              *) continue ;;
-            esac
-            while IFS= read -r -d '' file; do
-              name=$(basename "$file")
-              case "$artifact" in
-                windows-*-unsigned)
-                  arch=${artifact#windows-}; arch=${arch%-unsigned}
-                  suffix=win64; [[ "$arch" == arm64 ]] && suffix=win-arm64
-                  case "$name" in
-                    FluxDesk-source.zip|FluxDesk-team-server.zip)
-                      [[ "$arch" == x64 ]] || continue
-                      name="${name%.zip}-$version.zip" ;;
-                    # Windows never installs a package without a trusted signature, so nobody gets to download one.
-                    *-unsigned.msix) continue ;;
-                    *.json|SHA256SUMS.txt) name="$suffix-$name" ;;
-                  esac ;;
-              esac
-              if [[ -e "release/$name" ]]; then echo "Two packages named $name" >&2; exit 1; fi
-              cp "$file" "release/$name"
-            done < <(find "$dir" -type f -print0)
-          done
-          # Every package from a builder must match the checksum it wrote.
-          # Keep nullglob local to package discovery. A missing checksum must fail.
-          shopt -u nullglob
-          (cd release && for sum in *.sha256; do sha256sum -c "$sum"; done)
-          (cd release && sha256sum -- * > ../SHA256SUMS.txt)
-          mv SHA256SUMS.txt release/
-          if [[ -n "$RELEASE_GPG_KEY" ]]; then bash packaging/sign-release.sh release; fi
-          # The app and the website offer packages by these names.
-          # The notes below promise signatures, so a release of FluxDesk itself needs them.
-          [[ "$GITHUB_REPOSITORY" != Fluxdeskk/FluxDesk ]] || signed=--signed
-          python3 packaging/release-check.py release --version "$version" ${signed:-}
-          ls -l release
-          cat > notes.md <<EOF
-          FluxDesk is a free, open-source remote desktop for Windows, macOS and Linux. See and control another computer with a 12-digit code, encrypted end to end and without an account.
-
-          **[Download for your computer](https://fluxdeskk.github.io/download/)** · [Documentation](https://fluxdeskk.github.io/docs/)
-
-          ### New in $version
-
-          - **Your computers at any time:** a permanent password, with a second factor if you like, by address or over [Tailscale](https://github.com/Fluxdeskk/FluxDesk/blob/main/guides/tailscale.md).
-          - **Several visitors at once,** also while that computer is viewing another one.
-          - **Files, a terminal and ports** of the other computer without an SSH server. Copy files there and paste them here.
-          - **Computers as tabs** of one window, sorted by groups, tags and favorites, with the same list on all your devices.
-          - **Recordings** as MP4 or WebM with sound, without a time limit.
-          - **Linux with Wayland:** mouse and keyboard, system sound and privacy mode.
-          - **Your camera and microphone** in programs on the other computer.
-          - **Shared code:** write code or text together in a window of its own.
-          - **AI agents** run commands, copy files and hand tasks to the agent on another of your computers.
-          - **Your network, your rules:** own relays, HTTP and SOCKS5 proxies, allowed and blocked addresses, computers found on the network, and Wake-on-LAN.
-          - **Choose the picture** while you are connected: quality, size, speed limit and frame rate.
-          - **Move the pointer with your hand** in front of a camera. This is in preview.
-          - **Faster:** sessions start sooner, text stays quick beside a film, and folders of small files copy many times faster over SSH.
-          - **Installers** for Windows (EXE and MSI) and Linux (deb, rpm and AppImage), with commands for a silent setup. The Mac apps are signed and notarized.
-
-          New access is off until you allow it. Install $version on both computers for all of this. It still connects to 1.0.1.
-
-          ### What it does
-
-          - **Screen and control:** sharp text, low delay, several monitors and virtual screens.
-          - **Slow connections:** text arrives first and exact, photographs and film sharpen as the connection allows.
-          - **Files, clipboard, sound and chat** in both directions, with permissions you choose.
-          - **Access anytime** to your own computers, also after a restart.
-          - **SSH** terminals, files and tunnels.
-          - **Teams:** your own workspace server with members, policies and an audit log.
-          - **22 languages**, and updates from inside the app.
-
-          ### Packages
-
-          - **Windows** x64 and ARM64: installer (EXE) and portable ZIP, Full and Lite. The MSI is for administrators who set up many computers without a question.
-          - **macOS** Apple silicon and Intel: app ZIP, Full and Lite.
-          - **Linux** x86_64 and aarch64: deb for Ubuntu 26.04, rpm for Fedora 44 and newer, and tarball, each Full and Lite. An AppImage and a Flatpak bundle for other distributions.
-          - The source and the standalone Teams server.
-
-          ### Good to know
-
-          - Windows is tested the most. Sharing a Mac or a Linux computer is in preview.
-          - The Mac apps are signed and notarized. The Windows packages are not signed by a publisher, so Windows warns first: choose **More info**, then **Run anyway**. See how to install FluxDesk on [Windows](https://fluxdeskk.github.io/docs/install-windows/) and on a [Mac](https://fluxdeskk.github.io/docs/install-mac/).
-          - Check a download against SHA256SUMS.txt. SHA256SUMS.txt.asc signs that list with the [FluxDesk release key](https://github.com/Fluxdeskk/FluxDesk/blob/main/packaging/release-key.asc). See [how to check it](https://github.com/Fluxdeskk/FluxDesk/blob/main/guides/distribution.md#check-a-download).
-          EOF
-          gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
-            --title "FluxDesk $version" --notes-file notes.md
-
+    uses: ./.github/workflows/release.yml
+    with:
+      runs: ${{ github.run_id }}
+    secrets: inherit

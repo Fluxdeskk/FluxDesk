@@ -860,7 +860,7 @@ struct Decoder::Impl : Engine {
                 std::lock_guard lock(surface->guard);
                 auto *base = surface->image.bits();
                 const auto line = surface->image.bytesPerLine();
-                pic.small=tiles.size()<=48;
+                pic.little=tiles.size()<=48;
                 crew->split(tiles.size(),256,[&](size_t from,size_t until){
                     for (auto i=from; i<until; ++i) for (int y=0; y<tiles[i].box.height; ++y)
                         memcpy(base+(tiles[i].box.y+y)*line+4*tiles[i].box.x,
@@ -870,7 +870,7 @@ struct Decoder::Impl : Engine {
                 QRect all;
                 for (const auto &t : tiles) {
                     const QRect one(t.box.x,t.box.y,t.box.width,t.box.height);
-                    if (pic.small) news.add(one);
+                    if (pic.little) news.add(one);
                     else all|=one;
                 }
                 news.add(all);

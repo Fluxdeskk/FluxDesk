@@ -862,7 +862,6 @@ Perguntar onde salvar cada arquivo
 Abre uma janela Salvar neste computador para cada arquivo recebido. Inclui visualização de impressão e retomada de arquivos parciais.
 Nenhuma transferência em andamento.
 Pasta
-Selecione uma pasta de até 128 MiB
 Cancelar transferência
 Pausar
 %1 - Arquivos compartilhados

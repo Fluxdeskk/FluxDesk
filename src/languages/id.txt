@@ -862,7 +862,6 @@ Tanyakan lokasi penyimpanan tiap file
 Membuka jendela Simpan di komputer ini untuk setiap file yang masuk. Termasuk pratinjau cetak dan melanjutkan file parsial.
 Tidak ada transfer yang berjalan.
 Folder
-Pilih folder hingga 128 MiB
 Batalkan transfer
 Jeda
 %1 - File bersama

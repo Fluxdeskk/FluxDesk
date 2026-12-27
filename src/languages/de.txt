@@ -862,7 +862,6 @@ Bei jeder Datei nach dem Speicherort fragen
 Öffnet für jede eingehende Datei ein Speichern-Fenster auf diesem Computer. Mit Druckvorschau und Fortsetzen unvollständiger Dateien.
 Keine Übertragung läuft.
 Ordner
-Ordner bis 128 MiB auswählen
 Übertragung abbrechen
 Anhalten
 %1 - Freigegebene Dateien

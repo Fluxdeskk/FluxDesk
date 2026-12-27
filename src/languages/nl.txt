@@ -862,7 +862,6 @@ Bij elk bestand vragen waar het moet worden opgeslagen
 Opent op deze computer een venster Opslaan voor elk binnenkomend bestand. Met afdrukvoorbeeld en het hervatten van gedeeltelijke bestanden.
 Geen overdracht bezig.
 Map
-Selecteer een map tot 128 MiB
 Overdracht annuleren
 Pauzeren
 %1 - Gedeelde bestanden
