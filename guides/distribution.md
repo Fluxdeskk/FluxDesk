@@ -129,7 +129,7 @@ flatpak run io.github.fluxdeskk.FluxDesk --check-runtime
 flatpak run io.github.fluxdeskk.FluxDesk
 ```
 
-Recipients need Flatpak and access to the runtime. A single-file bundle does not provide an update service. The build also creates `flatpak-repo`. Set `FLUX_FLATPAK_KEY` to an authorized GPG signing key ID for a signed repository. Verify signatures using independently distributed public keys before advertising a repository. Building locally does not upload anything.
+Recipients need Flatpak and access to the runtime. A single-file bundle does not provide an update service. The build also creates `flatpak-repo`. Set `FLUX_FLATPAK_KEY` to an authorized GPG signing key ID for a signed repository. The **Desktop packages** workflow signs the project's bundles with the [release key](#sign-the-linux-packages-and-the-checksums). Verify signatures using independently distributed public keys before advertising a repository. Building locally does not upload anything.
 
 ### iOS and Android viewer
 
@@ -273,6 +273,26 @@ The workflow signs and notarizes the Mac packages when the repository has these 
 | `APPLE_ID` | The Apple ID of the developer account |
 | `APPLE_APP_PASSWORD` | An app-specific password of that Apple ID, from account.apple.com |
 
+### Sign the Linux packages and the checksums
+
+With the secret `RELEASE_GPG_KEY`, a private GPG key in ASCII form without a passphrase, the workflow signs `SHA256SUMS.txt` of a release and both Flatpak bundles. The list names every package, so its signature in `SHA256SUMS.txt.asc` covers them all. The key must belong to `packaging/release-key.asc`, or the release stops. A fork replaces that file with its own public key. Without the secret nothing is signed.
+
+Keep a copy of the private key and its revocation certificate outside GitHub. GitHub never shows a secret again.
+
+### Check a download
+
+This works for every package from 1.0.2 on, on any system with GnuPG. Download the package, `SHA256SUMS.txt` and `SHA256SUMS.txt.asc` from the same release into one folder, and `packaging/release-key.asc` from this repository. For the x86_64 Flatpak of 1.0.2:
+
+```sh
+gpg --import release-key.asc
+gpg --verify SHA256SUMS.txt.asc SHA256SUMS.txt
+grep ' FluxDesk-1.0.2-linux-x86_64.flatpak$' SHA256SUMS.txt | sha256sum -c
+```
+
+The second command must report a good signature from **FluxDesk Releases** with the fingerprint `6978 BBDA 54B3 FCB2 43CA  2094 75A3 E1B0 F186 1A2A`, the last one `OK`. GnuPG also warns that the key is not certified, as nobody you trust has signed it. On a Mac use `shasum -a 256 -c` instead of `sha256sum -c`.
+
+`flatpak install --gpg-file=release-key.asc` checks a bundle by itself. Some versions of Flatpak, such as 1.12.7 and 1.16.6, crash at the end of it, after the check and the installation. An installation without that option is not affected.
+
 ## Usage and download numbers
 
 **Active users.** Release builds can count users who agree. The [desktop guide](desktop.md#anonymous-usage-statistics) lists what is sent. The app reports to a relay on Cloudflare Workers, `packaging/stats-relay`, which passes the reports to [Aptabase](https://aptabase.com). Only the relay has the Aptabase key, as an encrypted secret. The key is in no app, build, log or source file, so there is nothing in the app to extract. Never commit it or give it to CMake.
@@ -325,7 +345,7 @@ The updater also needs the `SHA256SUMS.txt` that the workflow adds. It refuses a
 
 1. Include `LICENSE`, `NOTICE` and `TRADEMARKS.md` in every package, as the packaging scripts do. Confirm redistribution rights. Audit the shipped binaries and dependency notices, including Qt PDF, FFmpeg, OpenSSL, the Rust dependencies and any bundled Homebrew libraries.
 2. Run the packaging workflow on all target runners, then verify installation, launch, updates and removal on clean machines at the stated OS minimums. Check both directions between different systems with a real display. Test consent, cancellation, revocation, input, audio, clipboard, file pickers, camera, printing, GPU fallback, multi-monitor setups and the Wayland portal.
-3. The project's own packages for Windows and Linux are unsigned for now, so publish the SHA-256 hashes of all packages with them. A distributor who signs updates the metadata with the publisher's keys and verifies the signatures and notarization. Archive the exact source revision and dependency inputs. Publish only after release approval.
+3. The project's own Windows packages have no publisher's signature for now. The signed `SHA256SUMS.txt` covers all packages, so publish it and `SHA256SUMS.txt.asc` with them. A distributor who signs updates the metadata with the publisher's keys and verifies the signatures and notarization. Archive the exact source revision and dependency inputs. Publish only after release approval.
 4. For a Flathub listing, review the [Flathub requirements](https://docs.flathub.org/docs/for-app-authors/requirements#generative-ai-policy). A human maintainer must independently write the manifest without AI assistance, disclose the affected parts and extent of generated material, and handle the submission and review. This repository's direct distribution script is for local Flatpak builds.
 
 ## Try access before sign-in on a PC

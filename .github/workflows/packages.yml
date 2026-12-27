@@ -259,14 +259,37 @@ jobs:
         run: |
           rustup default stable
           sudo apt-get update
-          sudo apt-get install -y flatpak appstream appstream-compose desktop-file-utils dbus-daemon
+          sudo apt-get install -y flatpak ostree appstream appstream-compose desktop-file-utils dbus-daemon
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
           flatpak install --user --noninteractive --no-related flathub org.kde.Platform//6.11 org.kde.Sdk//6.11 \
             org.freedesktop.Sdk.Extension.rust-stable//25.08 io.qt.qtwebengine.BaseApp//6.11
+      - name: Set up signing
+        env:
+          RELEASE_GPG_KEY: ${{ secrets.RELEASE_GPG_KEY }}
+        run: |
+          set -euo pipefail
+          # Forks have no key. Their bundles stay unsigned.
+          if [[ -z "$RELEASE_GPG_KEY" ]]; then echo "No key, so the bundle stays unsigned"; exit 0; fi
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          mkdir -m 700 "$GNUPGHOME"
+          gpg --batch --quiet --import <<< "$RELEASE_GPG_KEY"
+          key=$(gpg --batch --with-colons --show-keys packaging/release-key.asc | awk -F: '$1=="fpr" {print $10; exit}')
+          gpg --batch --list-secret-keys "$key"
+          echo "GNUPGHOME=$GNUPGHOME" >> "$GITHUB_ENV"
+          echo "FLUX_FLATPAK_KEY=$key" >> "$GITHUB_ENV"
       - name: Build, install and start the bundle
         run: |
           flatpak --version
           python3 packaging/ci-run.py flatpak-build bash packaging/flatpak.sh
+          if [[ -n "${FLUX_FLATPAK_KEY:-}" ]]; then
+            # flatpak install --gpg-file checks this too, but some versions, such as 1.16.6, crash at its end.
+            repo="$RUNNER_TEMP/bundle" ring="$RUNNER_TEMP/release-key"
+            mkdir "$ring"
+            gpg --dearmor < packaging/release-key.asc > "$ring/pubring.gpg"
+            ostree init --repo="$repo" --mode=archive
+            flatpak build-import-bundle "$repo" dist/*/*.flatpak
+            ostree show --repo="$repo" --gpg-homedir="$ring" "$(ostree refs --repo="$repo")" | grep 'Good signature'
+          fi
           flatpak install --user --noninteractive --no-related --bundle dist/*/*.flatpak
           python3 packaging/ci-run.py flatpak-runtime dbus-run-session -- flatpak run --env=QT_QPA_PLATFORM=offscreen io.github.fluxdeskk.FluxDesk --check-runtime
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -324,12 +347,15 @@ jobs:
           sparse-checkout: |
             CMakeLists.txt
             packaging/release-check.py
+            packaging/release-key.asc
             packaging/release-packages.json
+            packaging/sign-release.sh
           sparse-checkout-cone-mode: false
       - name: Collect the packages into a draft release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
+          RELEASE_GPG_KEY: ${{ secrets.RELEASE_GPG_KEY }}
         run: |
           set -euo pipefail
           version=$(sed -n 's/^project(FluxDesk VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
@@ -368,6 +394,7 @@ jobs:
           (cd release && for sum in *.sha256; do sha256sum -c "$sum"; done)
           (cd release && sha256sum -- * > ../SHA256SUMS.txt)
           mv SHA256SUMS.txt release/
+          if [[ -n "$RELEASE_GPG_KEY" ]]; then bash packaging/sign-release.sh release; fi
           # The app and the website offer packages by these names.
           python3 packaging/release-check.py release --version "$version"
           ls -l release
@@ -408,8 +435,8 @@ jobs:
           ### Good to know
 
           - Windows is tested the most. Sharing a Mac or a Linux computer is in preview.
-          - The packages are not signed by a publisher, so Windows and macOS ask before the first start. See how to open them on [Windows](https://fluxdeskk.github.io/docs/install-windows/) and on a [Mac](https://fluxdeskk.github.io/docs/install-mac/).
-          - Check a download against SHA256SUMS.txt.
+          - The Mac apps are signed and notarized. The Windows packages are not signed by a publisher, so Windows asks before the first start. See how to install FluxDesk on [Windows](https://fluxdeskk.github.io/docs/install-windows/) and on a [Mac](https://fluxdeskk.github.io/docs/install-mac/).
+          - Check a download against SHA256SUMS.txt. SHA256SUMS.txt.asc signs that list with the [FluxDesk release key](https://github.com/Fluxdeskk/FluxDesk/blob/main/packaging/release-key.asc). See [how to check it](https://github.com/Fluxdeskk/FluxDesk/blob/main/guides/distribution.md#check-a-download).
           EOF
           gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
             --title "FluxDesk $version" --notes-file notes.md
