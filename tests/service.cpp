@@ -122,9 +122,12 @@ struct Visit {
     }
     ~Visit() {link.stop();}
 };
+// Stopping only asks for it. Windows starts no service that is still ending, so a start waits for that.
 int service(const wchar_t *action) {
-    const auto line=QString("sc.exe %1 FluxDeskHost >nul").arg(QString::fromWCharArray(action));
-    return system(line.toLocal8Bit().constData());
+    const auto line=QString("sc.exe %1 FluxDeskHost >nul").arg(QString::fromWCharArray(action)).toLocal8Bit();
+    int result=system(line.constData());
+    for (int i=0;i<60 && result && !wcscmp(action,L"start");++i) {Sleep(250);result=system(line.constData());}
+    return result;
 }
 // What the cover does with input. Physical keys cannot be pressed by a test, so
 // hand them to the same functions that Windows calls.
