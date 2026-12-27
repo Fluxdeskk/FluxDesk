@@ -67,49 +67,7 @@ deploy=(-always-overwrite -no-strip)
 if [[ "$(macdeployqt 2>&1 || true)" == *-no-codesign* ]]; then deploy+=(-no-codesign); fi
 macdeployqt "$app" "${deploy[@]}"
 python3 -B packaging/mac-bundle.py "$app" "$arch"
-identity=${FLUX_MAC_IDENTITY:--}
-if [[ "$identity" == "-" ]]; then
-    codesign --force --deep --sign - "$app"
-    # An ad hoc signature names only its own code, so macOS would take every new
-    # version for another app and ask again for Screen Recording and Accessibility.
-    # This requirement names the bundle instead. Any app
-    # signed later with a certificate meets it too.
-    id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist")
-    [[ "$id" =~ ^[A-Za-z0-9.-]+$ ]]
-    codesign --force --sign - --requirements "=designated => identifier \"$id\"" "$app"
-    codesign --verify -R="identifier \"$id\"" "$app"
-else
-    id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist")
-    [[ "$id" =~ ^[A-Za-z0-9.-]+$ ]]
-    # The camera for other apps belongs to an app group of this team, which its
-    # service has to be named after. Certificates carry the team in parentheses.
-    team=${FLUX_MAC_TEAM:-$(sed -n 's/.*(\([A-Z0-9]\{10\}\))$/\1/p' <<< "$identity")}
-    [[ "$team" =~ ^[A-Z0-9]{10}$ ]] || { echo "Set FLUX_MAC_TEAM to the ten characters of the team" >&2; exit 1; }
-    camera="$app/Contents/Library/SystemExtensions/$id.camera.systemextension"
-    /usr/libexec/PlistBuddy -c "Set :CMIOExtension:CMIOExtensionMachServiceName $team.$id.camera" "$camera/Contents/Info.plist"
-    sed "s/TEAM\.BUNDLE/$team.$id/" packaging/camera/camera.entitlements.in > "$stage/camera.entitlements"
-    codesign --force --sign "$identity" --timestamp --options runtime --entitlements "$stage/camera.entitlements" "$camera"
-    cp packaging/FluxDesk.entitlements "$stage/app.entitlements"
-    # macOS lets only an app with such a profile start a camera extension, and
-    # refuses to start an app that claims the right without one. So without it
-    # everything but that camera works.
-    if [[ -n "${FLUX_MAC_PROFILE:-}" ]]; then
-        cp "$FLUX_MAC_PROFILE" "$app/Contents/embedded.provisionprofile"
-        for entry in "com.apple.developer.system-extension.install bool true" "com.apple.application-identifier string $team.$id" \
-                     "com.apple.developer.team-identifier string $team"; do
-            /usr/libexec/PlistBuddy -c "Add :$entry" "$stage/app.entitlements"
-        done
-    else
-        echo "Without FLUX_MAC_PROFILE this app cannot offer its camera to other programs." >&2
-    fi
-    # Sign nested code inside out with the same Developer ID.
-    while IFS= read -r -d '' item; do
-        codesign --force --sign "$identity" --timestamp --options runtime "$item"
-    done < <(find "$app/Contents" -depth \( -name '*.framework' -o -name '*.dylib' -o -name '*.app' -o -name '*.driver' \) -print0)
-    codesign --force --sign "$identity" --timestamp --options runtime \
-        --entitlements "$stage/app.entitlements" "$app"
-fi
-codesign --verify --deep --strict "$app"
+bash packaging/mac-sign.sh sign "$app" "$stage"
 env -u DYLD_FALLBACK_LIBRARY_PATH -u DYLD_LIBRARY_PATH -u QT_PLUGIN_PATH -u QT_QPA_PLATFORM_PLUGIN_PATH \
     "$app/Contents/MacOS/$program" --check-runtime
 if [[ "$rdp" == ON ]]; then
@@ -120,17 +78,7 @@ if [[ "$rdp" == ON ]]; then
 fi
 label=local
 if [[ -n "${FLUX_NOTARY_PROFILE:-}" ]]; then
-    [[ "$identity" != "-" ]] || { echo "Notarization needs FLUX_MAC_IDENTITY" >&2; exit 1; }
-    ditto -c -k --keepParent "$app" "$stage/notary.zip"
-    xcrun notarytool submit "$stage/notary.zip" --keychain-profile "$FLUX_NOTARY_PROFILE" --wait | tee "$stage/notary.txt"
-    if ! grep -q 'status: Accepted' "$stage/notary.txt"; then
-        # Apple's log names each file it refused and why.
-        xcrun notarytool log "$(awk '$1=="id:" {print $2; exit}' "$stage/notary.txt")" --keychain-profile "$FLUX_NOTARY_PROFILE" >&2
-        exit 1
-    fi
-    xcrun stapler staple "$app"
-    xcrun stapler validate "$app"
-    spctl --assess --type execute "$app"
+    bash packaging/mac-sign.sh notarize "$app" "$stage"
     label=notarized
 fi
 archive="$program-$version$suffix-mac-$arch-$label.zip"

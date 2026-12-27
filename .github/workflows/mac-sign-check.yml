@@ -1,0 +1,78 @@
+name: Try the Mac signature
+
+# Signs and notarizes the packages of a published release, which takes minutes instead of the
+# hour of a whole build, and asks macOS about them as if they had been downloaded.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The published version whose packages it signs, such as 1.0.1.
+        required: true
+        default: '1.0.1'
+
+permissions:
+  contents: read
+
+jobs:
+  sign:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: macos-15, arch: arm64}
+          - {os: macos-15-intel, arch: x86_64}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: What answers on a closed port
+        run: |
+          cat > "$RUNNER_TEMP/port.c" <<'END'
+          #include <arpa/inet.h>
+          #include <errno.h>
+          #include <fcntl.h>
+          #include <poll.h>
+          #include <stdio.h>
+          #include <unistd.h>
+          int main(void){int refused=0,self=0,other=0;
+          for(int i=0;i<5000;i++){struct sockaddr_in a={0};socklen_t n=sizeof a;a.sin_family=AF_INET;a.sin_addr.s_addr=htonl(INADDR_LOOPBACK);
+          int s=socket(AF_INET,SOCK_STREAM,0);if(bind(s,(void*)&a,n)||listen(s,50))return 1;getsockname(s,(void*)&a,&n);close(s);
+          int c=socket(AF_INET,SOCK_STREAM,0);fcntl(c,F_SETFL,O_NONBLOCK);if(connect(c,(void*)&a,sizeof a)&&errno==EINPROGRESS){struct pollfd p={c,POLLOUT,0};poll(&p,1,1000);}
+          struct sockaddr_in m,q;socklen_t x=sizeof m,y=sizeof q;int no=getpeername(c,(void*)&q,&y);
+          if(no)refused++;else{getsockname(c,(void*)&m,&x);if(m.sin_port==q.sin_port)self++;else other++;}
+          struct linger g={1,0};setsockopt(c,SOL_SOCKET,SO_LINGER,&g,sizeof g);close(c);}
+          printf("refused %d, itself %d, others %d\n",refused,self,other);}
+          END
+          cc -o "$RUNNER_TEMP/port" "$RUNNER_TEMP/port.c" && "$RUNNER_TEMP/port"
+          sysctl net.inet.ip.portrange
+      - name: Set up signing and notarization
+        env:
+          MAC_CERT_P12: ${{ secrets.MAC_CERT_P12 }}
+          MAC_CERT_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: bash packaging/mac-ci-signing.sh
+      - name: Sign, notarize and check both apps
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ -n "${FLUX_NOTARY_PROFILE:-}" ]] || { echo "The repository has no certificate" >&2; exit 1; }
+          for edition in '' -lite; do
+            dir="$RUNNER_TEMP/app$edition"
+            mkdir -p "$dir/stage"
+            curl --fail --location --silent --show-error -o "$dir/app.zip" \
+              "https://github.com/Fluxdeskk/FluxDesk/releases/download/v$VERSION/FluxDesk-$VERSION$edition-mac-${{ matrix.arch }}-local.zip"
+            ditto -x -k "$dir/app.zip" "$dir"
+            app="$dir/FluxDesk.app"
+            bash packaging/mac-sign.sh sign "$app" "$dir/stage"
+            "$app/Contents/MacOS/FluxDesk" --check-runtime
+            bash packaging/mac-sign.sh notarize "$app" "$dir/stage"
+            # As a browser marks a download.
+            xattr -w com.apple.quarantine "0083;00000000;Safari;" "$app"
+            spctl --assess --type execute --verbose=2 "$app"
+            codesign --display --verbose=2 "$app" 2>&1 | grep -E 'Authority|TeamIdentifier|Timestamp|flags'
+          done
