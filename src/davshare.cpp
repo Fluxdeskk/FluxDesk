@@ -1463,7 +1463,8 @@ struct DriveServer::State {
         c.touched=now();c.received+=data.size();
         if (c.collect) c.listing+=data;
         else c.socket->write(data);
-        if (c.collect || c.socket->bytesToWrite()<highWater) out.push(counted('K',id,c.received));
+        // The last one at once: nothing follows that would have to wait, and until then the other computer keeps the file open.
+        if (c.collect || c.received==c.length || c.socket->bytesToWrite()<highWater) out.push(counted('K',id,c.received));
         else c.pendingAck=true;
         if (c.received<c.length) return;
         if (c.collect) return c.op==List?propfound(c):index(c);
