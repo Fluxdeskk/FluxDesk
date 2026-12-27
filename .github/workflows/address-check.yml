@@ -7,6 +7,44 @@ permissions:
   contents: read
 
 jobs:
+  small:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        with:
+          version: '6.8.3'
+          host: mac
+          arch: clang_64
+      - name: A closed port with Qt
+        run: |
+          sw_vers
+          mkdir s && cd s
+          cat > main.cpp <<'END'
+          #include <QtNetwork>
+          int main(int argc,char **argv) {
+              QCoreApplication app(argc,argv);
+              for (int i=0;i<6;++i) {
+                  QTcpServer free;free.setProxy(QNetworkProxy::NoProxy);free.listen(QHostAddress::LocalHost);const auto port=free.serverPort();free.close();
+                  if (i>=3) {QEventLoop w;QTimer::singleShot(300,&w,&QEventLoop::quit);w.exec();}
+                  QTcpSocket s;s.setProxy(QNetworkProxy::NoProxy);QEventLoop loop;QElapsedTimer clock;clock.start();
+                  QObject::connect(&s,&QTcpSocket::connected,&s,[&]{qInfo()<<i<<port<<"connected after"<<clock.nsecsElapsed()/1000<<"us, from"<<s.localPort()<<"to"<<s.peerPort();s.write("hello");});
+                  QObject::connect(&s,&QTcpSocket::errorOccurred,&s,[&](auto e){qInfo()<<i<<port<<"error"<<e<<s.errorString()<<"state"<<s.state();loop.quit();});
+                  QObject::connect(&s,&QTcpSocket::readyRead,&s,[&]{qInfo()<<i<<port<<"read"<<s.readAll();});
+                  QTimer::singleShot(3000,&loop,&QEventLoop::quit);
+                  s.connectToHost(QHostAddress("127.0.0.1"),port);loop.exec();
+              }
+          }
+          END
+          printf 'cmake_minimum_required(VERSION 3.20)\nproject(s CXX)\nset(CMAKE_CXX_STANDARD 20)\nfind_package(Qt6 REQUIRED COMPONENTS Network)\nadd_executable(s main.cpp)\ntarget_link_libraries(s Qt6::Network)\n' > CMakeLists.txt
+          cmake -S . -B b -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR" > /dev/null && cmake --build b > /dev/null
+          sudo tcpdump -i lo0 -n -w lo.pcap tcp > /dev/null 2>&1 &
+          sleep 2; set +e
+          b/s; sleep 1; sudo pkill tcpdump; sleep 1; sudo tcpdump -n -r lo.pcap 2>/dev/null | head -40
   look:
     runs-on: macos-15
     timeout-minutes: 45
@@ -30,7 +68,8 @@ jobs:
           cmake --build b --target FluxEntranceCheck > build.log 2>&1 || { grep -E 'error' build.log | head; tail -20 build.log; exit 1; }
           sudo tcpdump -i lo0 -n -w lo.pcap 'tcp' > /dev/null 2>&1 &
           sleep 2
-          for i in 1 2 3; do b/FluxEntranceCheck -platform offscreen > out.txt 2>&1; echo "run $i: exit $?"; grep -nE 'No access|answered|passed|Turned' out.txt | head -8; done
+          set +e
+          b/FluxEntranceCheck -platform offscreen > out.txt 2>&1; echo "run 1: exit $?"; tail -20 out.txt
           sleep 1; sudo pkill tcpdump; sleep 1
           port=$(sed -nE 's/.*127\.0\.0\.1:([0-9]+): Other.*/\1/p' out.txt | head -1)
           [[ -z "$port" ]] || sudo tcpdump -n -r lo.pcap -X "port $port" 2>/dev/null | head -60
