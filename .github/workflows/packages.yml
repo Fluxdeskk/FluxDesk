@@ -117,17 +117,6 @@ jobs:
           python packaging/ci-run.py source python -B packaging/source-archives.py
           if ($LASTEXITCODE) {throw 'Source archive failed'}
           python packaging/ci-run.py verify python -B packaging/verify-release.py --arch ${{ matrix.target }}
-      - name: Install, start, upgrade and remove the installers
-        run: |
-          $pwsh=Join-Path $PSHOME 'pwsh.exe'
-          foreach ($edition in 'full','lite') {
-            $flags=@()
-            if ($edition -eq 'lite') {$flags=@('-Lite')}
-            & packaging/msi.ps1 @flags -As 99.0.0 -Out newer | Out-Null
-            $msi=Get-ChildItem dist -Recurse -Filter "FluxDesk$(if ($edition -eq 'lite') {'-Lite'})-win*.msi" | Select-Object -First 1
-            python packaging/ci-run.py "installer-$edition" $pwsh -NoProfile -File packaging/msi-check.ps1 -Msi $msi.FullName -Newer "newer/$($msi.Name)"
-            if ($LASTEXITCODE) {throw "$edition installer check failed"}
-          }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: windows-${{ matrix.target }}-unsigned
@@ -140,6 +129,16 @@ jobs:
             dist/**/build-info.json
             dist/**/release.json
             dist/**/SHA256SUMS.txt
+      # Last, so that a fault of this check does not cost a new build of the packages above.
+      - name: Install, start, upgrade and remove the installers
+        run: |
+          $pwsh=Join-Path $PSHOME 'pwsh.exe'
+          foreach ($edition in 'full','lite') {
+            & packaging/msi.ps1 -Lite:($edition -eq 'lite') -As 99.0.0 -Out newer | Out-Null
+            $msi=Get-ChildItem dist -Recurse -Filter "FluxDesk$(if ($edition -eq 'lite') {'-Lite'})-win*.msi" | Select-Object -First 1
+            python packaging/ci-run.py "installer-$edition" $pwsh -NoProfile -File packaging/msi-check.ps1 -Msi $msi.FullName -Newer "newer/$($msi.Name)"
+            if ($LASTEXITCODE) {throw "$edition installer check failed"}
+          }
       - &diagnostics
         name: Upload failure logs
         if: failure()
