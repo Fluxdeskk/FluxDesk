@@ -39,7 +39,7 @@ public:
     HRESULT prepare();
     void leave();   // The source is shut down.
     HRESULT start(IMFMediaType *type);
-    HRESULT stop();
+    HRESULT stop(bool tell=true);
     HRESULT useAllocator(IUnknown *given);
     HRESULT useManager(IUnknown *manager);
     Ptr<IMFAttributes> attributes;
@@ -226,7 +226,8 @@ public:
             // Known to the caller from before, or new to it.
             TRY(q->QueueEventParamUnk(std::exchange(introduced,true)?MEUpdatedStream:MENewStream,GUID_NULL,S_OK,
                                       static_cast<IMFMediaStream2 *>(stream)));
-            if (state!=MF_STREAM_STATE_STOPPED) TRY(stream->stop());
+            // Another format while it runs. Windows did not ask for a stop then, and gives up when it hears of one.
+            if (state!=MF_STREAM_STATE_STOPPED) TRY(stream->stop(false));
             TRY(stream->start(type));
         } else if (state!=MF_STREAM_STATE_STOPPED) {
             TRY(presentation->DeselectStream(0));
@@ -394,7 +395,7 @@ HRESULT Stream::start(IMFMediaType *type) {
     state=MF_STREAM_STATE_RUNNING;
     return S_OK;
 }
-HRESULT Stream::stop() {
+HRESULT Stream::stop(bool tell) {
     std::lock_guard turn(turns);
     rest();
     std::lock_guard lock(guard);
@@ -402,6 +403,7 @@ HRESULT Stream::stop() {
     if (state==MF_STREAM_STATE_STOPPED) return S_OK;
     if (allocating && allocator) allocator->UninitializeSampleAllocator();
     allocating=false;state=MF_STREAM_STATE_STOPPED;
+    if (!tell) return S_OK;
     return queue->QueueEventParamVar(MEStreamStopped,GUID_NULL,S_OK,nullptr);
 }
 HRESULT Stream::useAllocator(IUnknown *given) {
