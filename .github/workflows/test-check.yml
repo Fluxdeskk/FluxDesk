@@ -1,0 +1,103 @@
+name: Run chosen tests
+
+# Builds only some targets and runs their tests, which takes a fraction of a whole build.
+# A patch can try a change that is not pushed: -f patch="$(git diff -- some/file)".
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        type: choice
+        options: [windows-x64, windows-arm64, macos-arm64, macos-x86_64]
+        default: windows-x64
+      targets:
+        description: Targets of CMake with spaces between them, such as FluxEntranceCheck.
+        required: true
+      tests:
+        description: The tests to run, as ctest -R takes them.
+        required: true
+      repeat:
+        description: How many times each has to pass.
+        default: '1'
+      patch:
+        description: A change to try first.
+        default: ''
+
+permissions:
+  contents: read
+
+env:
+  TARGETS: ${{ inputs.targets }}
+  TESTS: ${{ inputs.tests }}
+  REPEAT: ${{ inputs.repeat }}
+  PATCH: ${{ inputs.patch }}
+
+jobs:
+  windows:
+    if: startsWith(inputs.platform, 'windows-')
+    runs-on: ${{ inputs.platform == 'windows-arm64' && 'windows-11-arm' || 'windows-2022' }}
+    timeout-minutes: 60
+    env:
+      ARCH: ${{ inputs.platform == 'windows-arm64' && 'arm64' || 'x64' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Apply the change
+        if: inputs.patch != ''
+        shell: bash
+        run: printf '%s\n' "$PATCH" | git apply --ignore-whitespace --verbose
+      - uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        with:
+          version: '6.8.3'
+          host: ${{ inputs.platform == 'windows-arm64' && 'windows_arm64' || 'windows' }}
+          arch: ${{ inputs.platform == 'windows-arm64' && 'win64_msvc2022_arm64' || 'win64_msvc2022_64' }}
+          modules: 'qtmultimedia qtshadertools'
+      - uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
+        with:
+          arch: ${{ inputs.platform == 'windows-arm64' && 'amd64_arm64' || 'amd64' }}
+      - name: Identify Windows build image
+        run: '"CACHE_IMAGE=$env:ImageVersion" >> $env:GITHUB_ENV'
+      - name: Restore vcpkg binary cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/vcpkg-cache
+          key: vcpkg-${{ inputs.platform == 'windows-arm64' && 'windows-11-arm' || 'windows-2022' }}-${{ env.CACHE_IMAGE }}-${{ env.VCToolsVersion }}
+      - name: Build and run
+        env:
+          QT_FORCE_STDERR_LOGGING: '1'
+        run: |
+          rustup default "stable-$(if ($env:ARCH -eq 'arm64') {'aarch64'} else {'x86_64'})-pc-windows-msvc"
+          $env:VCPKG_DEFAULT_BINARY_CACHE=Join-Path $env:RUNNER_TEMP 'vcpkg-cache'
+          New-Item -ItemType Directory -Force $env:VCPKG_DEFAULT_BINARY_CACHE | Out-Null
+          vcpkg install "openssl:$env:ARCH-windows"
+          if ($LASTEXITCODE) {throw 'OpenSSL failed'}
+          $env:QT_DIR=$env:QT_ROOT_DIR
+          packaging/windows.ps1 -OpenSslRoot "$env:VCPKG_INSTALLATION_ROOT\installed\$env:ARCH-windows" -Targets $env:TARGETS -Tests $env:TESTS -Repeat $env:REPEAT
+
+  macos:
+    if: startsWith(inputs.platform, 'macos-')
+    runs-on: ${{ inputs.platform == 'macos-x86_64' && 'macos-15-intel' || 'macos-15' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Apply the change
+        if: inputs.patch != ''
+        run: printf '%s\n' "$PATCH" | git apply --verbose
+      - uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        with:
+          version: '6.8.3'
+          host: mac
+          arch: clang_64
+          modules: 'qtmultimedia qtshadertools'
+      - name: Build and run
+        run: |
+          rustup default stable
+          ssl=$(brew --prefix openssl@3)
+          export PATH="$ssl/bin:$QT_ROOT_DIR/bin:$PATH" DYLD_FALLBACK_LIBRARY_PATH="$ssl/lib:/usr/local/lib:/usr/lib" MACOSX_DEPLOYMENT_TARGET=13.0
+          command -v ninja || brew install ninja
+          cmake -S . -B build-chosen -G Ninja -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR" -DOPENSSL_ROOT_DIR="$ssl" -DCMAKE_BUILD_TYPE=Release -DFLUX_LITE=ON -DBUILD_TESTING=ON
+          read -ra targets <<< "$TARGETS"
+          cmake --build build-chosen --target "${targets[@]}"
+          ctest --test-dir build-chosen -R "$TESTS" --verbose --no-tests=error --timeout 300 --repeat "until-fail:$REPEAT"

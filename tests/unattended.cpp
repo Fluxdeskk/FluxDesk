@@ -294,7 +294,12 @@ void run(const QString &root) {
     const auto back=UnattendedConsent::load(host.origin());
     check(back && back->own && back->owner==mine.owner && back->clipboard && !back->files && back->admits(mine.owner,"Desk") && !back->admits(mine.owner+1,"Desk"),"own computers in the list");
     const auto kept=TeamUnattended::enrollment();
-    check(kept && kept->key.size()==43 && kept->consent.own && !QSettings().allKeys().join(' ').contains("key") ,"what this computer keeps");
+    const auto readable=[&]{
+        const QSettings prefs;
+        for (const auto &name:prefs.allKeys()) if (prefs.value(name).toByteArray().contains(kept->key)) return true;
+        return false;
+    };
+    check(kept && kept->key.size()==43 && kept->consent.own && !readable(),"what this computer keeps");
     host.signOut();
     check(TeamUnattended::enrollment().has_value(),"signing out took the computer away");
     QObject home;Team elsewhere(&home);login(elsewhere,server.url,hana["key"].toString().toLatin1());

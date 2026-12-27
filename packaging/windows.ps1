@@ -6,7 +6,10 @@ param(
     [string]$QtRoot = $env:QT_DIR,
     [string]$OpenSslRoot,
     [string]$FFmpegRoot = $env:FFMPEG_ROOT,
-    [ValidateRange(1,64)][int]$Jobs = 4
+    [ValidateRange(1,64)][int]$Jobs = 4,
+    [string]$Targets,          # Only these targets, with spaces between them, and no package
+    [string]$Tests = '.',      # The tests to run after them, as ctest -R takes them
+    [ValidateRange(1,100)][int]$Repeat = 1
 )
 $ErrorActionPreference='Stop'
 Set-Location (Split-Path $PSScriptRoot -Parent)
@@ -50,6 +53,13 @@ if (!$PackageOnly) {
     $env:CARGO_BUILD_JOBS=$Jobs
     cmake --fresh -S . -B $build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON "-DCMAKE_PREFIX_PATH=$QtRoot" "-DQt6_DIR=$QtRoot\lib\cmake\Qt6" "-DOPENSSL_ROOT_DIR=$OpenSslRoot" "-DFFMPEG_ROOT=$ff" "-DFLUX_LITE=$flag"
     if ($LASTEXITCODE) { throw 'Configure failed' }
+    if ($Targets) {
+        cmake --build $build --parallel $Jobs --target ($Targets -split ' ' -ne '')
+        if ($LASTEXITCODE) { throw 'Compilation failed' }
+        ctest --test-dir $build -R $Tests --verbose --no-tests=error --timeout 300 --repeat "until-fail:$Repeat"
+        if ($LASTEXITCODE) { throw 'Tests failed' }
+        return
+    }
     cmake --build $build --parallel $Jobs '--' -k 0 # Report every compile error, not only the first.
     if ($LASTEXITCODE) { throw 'Compilation failed' }
     if ($env:GITHUB_ACTIONS -eq 'true') {
