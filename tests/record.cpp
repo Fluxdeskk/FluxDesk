@@ -703,7 +703,24 @@ void returns() {
 #ifndef FLUX_LITE
 // An encoder works, and fails once the display stands still. It gets one more
 // chance and then another one takes over, maybe in another format.
+// Whether another encoder can go on where one fails. The FFmpeg for Intel Macs has a single one.
+bool spare(const QString &folder) {
+    const QSize size(640,480);
+    QHash<QByteArray,int> failed;
+    for (const auto kind:MovieFile::kinds()) for (;;) {
+        const auto path=QDir(folder).filePath("spare."+MovieFile::suffix(kind));
+        auto file=MovieFile::make(kind);
+        const bool made=file && file->start({path,size,false,&failed}) && file->picture(page(size,0),0) && file->finish(100000);
+        const auto maker=file?file->maker.toLatin1():QByteArray();
+        file.reset();QFile::remove(path);
+        if (!made) break;
+        if (!failed.isEmpty()) return true;
+        failed.insert(maker,2);
+    }
+    return false;
+}
 void weakEncoder(const QString &folder) {
+    const bool more=spare(folder);
     QSettings().setValue("indexRecordings",true);
     const auto before=RecordingIndex::entries().size();
     auto surface=std::make_shared<Surface>();
@@ -716,6 +733,11 @@ void weakEncoder(const QString &folder) {
         one.frame(0,weave(surface,page({640,480},1)));
         check(one.start(0),"nothing starts");
         until([]{return false;},3000);
+        if (!more) { // Then it ends, and someone hears about it.
+            check(!one.active(0) && said.filter("could not be written any further").size()==1,"it does not end without an encoder: "+said.join(' '));
+            MovieFile::testWeakEncoder(false);
+            return;
+        }
         check(one.active(0),"the recording ended with its encoder: "+said.join(' '));
         one.stop(0);
         check(until([&]{return !one.any();}),"it does not end");
