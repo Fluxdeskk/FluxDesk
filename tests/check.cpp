@@ -408,7 +408,7 @@ void loopback(Mode mode,bool real) {
     QObject::connect(&host,&Link::encoder,&loop,[](int,QString name){ qInfo()<<"host encoder"<<name; });
     QObject::connect(&viewer,&Link::frame,&loop,[&](int i,Picture pic){
         pass = badPin && approved && negotiated && saved==pairing && pic.image().size()==cfg.screens[0].pixels
-               && (!fallback || pic.codec==Codec::Weave2);
+               && (!fallback || pic.codec==Codec::Weave2 || pic.codec==Codec::VP9); // As in the runtime of Flatpak, which has VP9 but no H.264.
         qInfo()<<"First local desktop frame"<<cfg.screens[0].pixels<<pic.decoder<<"bytes"<<pic.bytes;
         viewer.presented(i,pic.sequence); loop.quit();
     });
