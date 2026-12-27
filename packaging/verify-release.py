@@ -4,11 +4,14 @@ import hashlib
 import json
 import os
 import platform
+import shutil
 import subprocess
+import tempfile
 from pathlib import Path, PurePosixPath
 import re
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
+from notices import lacking
 
 version = re.search(r"project\(FluxDesk VERSION ([\d.]+)",Path("CMakeLists.txt").read_text())[1]
 release = Path("dist") / version
@@ -49,7 +52,7 @@ def build_info():
         builds[name]["binaries"] = {p.relative_to(release/name).as_posix():checksum(p.read_bytes())
             for p in (release/name).rglob("*") if p.suffix.lower() in (".dll",".exe")}
     files = ["net/Cargo.lock","net/Cargo.toml","CMakeLists.txt","third_party/lz4/lz4.c",
-             "third_party/lz4/lz4.h","third_party/miniaudio/miniaudio.h","third_party/russh/Cargo.toml",
+             "third_party/lz4/lz4.h","third_party/miniaudio/miniaudio.h","third_party/russh/Cargo.toml","third_party/alacritty_terminal/Cargo.toml",
              *(f"third_party/{driver}/"+("ARM64" if architecture=="arm64" else "x64")+".zip"
                for driver in ("virtualdisplay","virtualgamepad"))]
     if "FluxDesk" in editions:
@@ -102,10 +105,12 @@ def verify(path):
             # Both run as administrator, so the application only starts the ones it was built with.
             for name in ("FluxScreen.exe","FluxService.exe"):
                 assert hashlib.sha256(archive.read(prefix+name)).hexdigest().encode() in archive.read(prefix+"FluxDesk.exe")
-            for name in ("licenses/VirtualDisplayDriver.txt","licenses/ViGEmBus.txt","platforms/qwindows.dll","tls/qopensslbackend.dll","Qt6Widgets.dll","Qt6PrintSupport.dll",
+            for name in ("licenses/VirtualDisplayDriver.txt","licenses/ViGEmBus.txt","licenses/FFmpeg-libraries.txt","platforms/qwindows.dll","tls/qopensslbackend.dll","Qt6Widgets.dll","Qt6PrintSupport.dll",
                          "Qt6Concurrent.dll","Qt6Multimedia.dll","multimedia/windowsmediaplugin.dll","imageformats/qjpeg.dll",
                          "PolicyDefinitions/FluxDesk.admx","PolicyDefinitions/en-US/FluxDesk.adml"):
                 assert prefix+name in entries
+            # Pictures of VNC servers come compressed. The DLL is named after the version of zlib.
+            assert any(prefix+name in entries for name in ("zlib1.dll","z.dll","libz.dll"))
             for name in ("README.md","guides/desktop.md","guides/tailscale.md","guides/distribution.md","docs/mark.svg"):
                 assert archive.read(prefix+name)==Path(name).read_bytes()
         else:
@@ -121,6 +126,9 @@ def verify(path):
                              "src/screenlink.cpp","src/virtualscreen.h","src/winscreen.cpp","packaging/screen.cpp",
                              "packaging/screentask.h","packaging/screen.cmake","packaging/screenhash.cmake","packaging/licenses/VirtualDisplayDriver.txt",
                              "packaging/service.cpp","packaging/service.rc","packaging/servicelink.h","packaging/curtain.h",
+                             "packaging/serviceplace.h","packaging/signin.h","packaging/signintoken.h","packaging/screeninput.cpp","packaging/screeninput.h",
+                             "src/signedin.cpp","src/signedin.h","src/sessionslink.cpp","src/sessionsmenu.cpp","src/winsessions.cpp",
+                             "src/elevation.cpp","src/elevation.h","src/elevationlink.cpp","src/elevationmenu.cpp","src/winadmin.cpp","src/winhelper.cpp",
                              "packaging/licenses/ViGEmBus.txt","src/agent.cpp","src/companion.cpp","src/unattended.cpp",
                              "src/gamepad.cpp","src/winpad.cpp","src/linuxpad.cpp","src/colorpass.cpp","src/hdrwindow.cpp",
                              "third_party/virtualdisplay/x64.zip","third_party/virtualdisplay/ARM64.zip",
@@ -130,7 +138,7 @@ def verify(path):
                              "packaging/check-update.py","packaging/archive.py","packaging/rebuild-windows.py",
                              "src/folder.cpp","src/filelist.cpp","src/linux.cpp","src/movie.cpp","src/camera.cpp","src/browser.cpp",
                              "packaging/source-archives.py","tests/path.cpp","tests/watch.cjs","tests/teams.cpp","tests/identity_service.py",
-                             "src/brandinfo.h.in","src/ssh.cpp","src/sshwindow.cpp","net/src/ssh/mod.rs","third_party/russh/src/lib.rs","third_party/russh/LICENSE","src/stats.cpp","src/stats.h","packaging/stats-relay/worker.mjs","src/loginwindow.cpp","src/loginmac.cpp","src/loginlinux.cpp","src/linuxscreen.cpp","src/linuxseat.cpp","src/macstream.mm","src/places.cpp","src/pake.cpp","src/knock.cpp","src/reception.cpp","src/entrance.cpp","src/tailscale.cpp","src/teamhost.cpp","net/src/places.rs","packaging/microphone.cmake",
+                             "src/brandinfo.h.in","src/ssh.cpp","src/sshwindow.cpp","net/src/ssh/mod.rs","third_party/russh/src/lib.rs","third_party/russh/LICENSE","third_party/alacritty_terminal/src/lib.rs","third_party/alacritty_terminal/LICENSE","src/stats.cpp","src/stats.h","packaging/stats-relay/worker.mjs","src/loginwindow.cpp","src/loginmac.cpp","src/loginlinux.cpp","src/linuxscreen.cpp","src/linuxseat.cpp","src/macstream.mm","src/places.cpp","src/pake.cpp","src/knock.cpp","src/reception.cpp","src/entrance.cpp","src/tailscale.cpp","src/teamhost.cpp","net/src/places.rs","packaging/microphone.cmake",
                              "packaging/microphone/driver.c","packaging/microphone/Info.plist.in","packaging/camera.cmake","packaging/camera/extension.mm","packaging/camera/Info.plist.in","packaging/camera/windows.cpp","packaging/camera/directshow.cpp","packaging/screencamera.cpp","src/webcam.cpp","src/virtualcamwin.cpp","src/virtualcamlinux.cpp","src/virtualcammac.mm","tests/loginwindow.cpp","tests/micdriver.cpp"]:
                     assert name in entries
         for name in ("LICENSE","NOTICE","TRADEMARKS.md","guides/teams.md","team/service.py","team/identity.py","team/operations.py","team/reports.py","team/access.py","team/audit.py",
@@ -146,9 +154,45 @@ def verify(path):
     print(path.name,len(entries),"files verified",flush=True)
 
 
+def files_start(package):
+    """Where the files begin in an AppImage: right behind the program that it starts with."""
+    with package.open("rb") as stream:
+        head = stream.read(64)
+        number = lambda at, size: int.from_bytes(head[at:at+size],"little")
+        start = number(40,8)+number(58,2)*number(60,2)
+        stream.seek(start)
+        if head[:5]!=b"\x7fELF\x02" or stream.read(4)!=b"hsqs":
+            raise ValueError(f"{package.name} is no AppImage as packaging/appimage.sh makes it.")
+    return start
+
+
+def without_license(package):
+    """The libraries of other projects in a Mac app or an AppImage whose license did not come along."""
+    if "-mac-" in package.name:
+        with ZipFile(package) as archive:
+            entries = set(archive.namelist())
+            app = next(name for name in entries if re.fullmatch(r"[^/]+\.app/Contents/Info\.plist",name)).removesuffix("Info.plist")
+            files = [name.removeprefix(app+"Frameworks/") for name in entries if name.startswith(app+"Frameworks/")]
+            where = app+"Resources/licenses/"
+            return lacking(files,lambda name: archive.read(where+name).decode("utf-8","replace") if where+name in entries else None)
+    if package.suffix==".AppImage":
+        start, unpack = files_start(package), shutil.which("unsquashfs")
+        if not unpack:
+            print(package.name,"was not looked into for licenses, as that takes unsquashfs. packaging/linux-check.sh did it after the build.")
+            return []
+        # Without running it, as it may be for another processor.
+        with tempfile.TemporaryDirectory() as folder:
+            subprocess.run([unpack,"-q","-n","-o",str(start),"-d",folder+"/app",str(package),"usr/lib","usr/share/licenses"],check=True,stdout=subprocess.DEVNULL)
+            root = Path(folder)/"app/usr"
+            texts = next((root/"share/licenses").iterdir())
+            return lacking([path.name for path in (root/"lib").rglob("*")],
+                           lambda name: (texts/name).read_text(encoding="utf-8",errors="replace") if (texts/name).is_file() else None)
+    return []
+
+
 def include_platform_package(name):
     """Check the native builder's digest before including the artifact in the update manifest."""
-    if not re.fullmatch(r"FluxDesk-"+re.escape(version)+r"-[A-Za-z0-9_-]+\.(tar\.gz|flatpak|zip)",name):
+    if not re.fullmatch(r"FluxDesk-"+re.escape(version)+r"-[A-Za-z0-9_-]+\.(tar\.gz|flatpak|zip|deb|rpm|AppImage)",name):
         raise ValueError(f"Expected a versioned native package filename: {name}")
     package = release/name
     sidecar = release/(name+".sha256")
@@ -158,6 +202,9 @@ def include_platform_package(name):
         digest = hashlib.file_digest(stream,"sha256").hexdigest()
     if sidecar.read_text(encoding="ascii").strip()!=f"{digest}  {name}":
         raise ValueError(f"Native package checksum mismatch: {name}")
+    lost = without_license(package)
+    if lost:
+        raise ValueError(f"{name} has libraries of other projects without their license: {', '.join(lost)}")
     checksums[name] = digest.upper()
     print(name,"checksum verified",flush=True)
 
@@ -200,6 +247,12 @@ if __name__=="__main__":
         # setup-check.ps1 compares what it installs. Here its checksum only joins the others.
         for setup in release.glob(name+"-Setup-*.exe"):
             checksums[setup.name] = checksum(setup.read_bytes())
+        # msi.ps1 takes it apart again and compares each file. Here its checksum joins the others.
+        installer=release/(name+portable_suffix.removesuffix(".zip")+".msi")
+        if installer.exists():
+            with installer.open("rb") as stream:
+                assert stream.read(8)==bytes.fromhex("d0cf11e0a1b11ae1"), "This is no Windows Installer package."
+            checksums[installer.name]=checksum(installer.read_bytes())
     for name in ("FluxDesk-source.zip","FluxDesk-team-server.zip"):
         if release!=source_release:
             (release/name).write_bytes((source_release/name).read_bytes())

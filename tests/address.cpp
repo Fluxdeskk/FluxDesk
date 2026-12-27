@@ -65,6 +65,11 @@ static void typing() {
         check(text(no)=="no","Something else was taken for a computer");
     check(Places::find("192.0.2.77").isEmpty() && Places::find("127.0.0.1").size()==1 && Places::found("127.0.0.1").size()==1,"An address on the internet");
     check(Places::found("nobody-asked-for-this").isEmpty(),"A name that was never looked up");
+    // Looking up a name that nobody has takes five seconds on some networks.
+    QElapsedTimer since;since.start();
+    check(Places::find("nobody-has-this-name.local",200).isEmpty() && Places::find("nobody-has-this-name.local",200).isEmpty() && since.elapsed()<2000,
+          "A name that nobody has holds things up");
+    check(Places::find("127.0.0.1",0).size()==1 && Places::find("localhost",5000)==Places::found("localhost"),"A search with a limit finds less");
 }
 static void links() {
     const QByteArray pin(16,'p'),key(16,'k');

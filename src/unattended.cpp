@@ -2,9 +2,13 @@
 #if defined(Q_OS_LINUX) && defined(FLUX_LOGIN_AGENT)
 #include "loginwindow.h"
 #endif
+#include <QCoreApplication>
 #include <QCryptographicHash>
+#include <QSettings>
 #ifdef Q_OS_WIN
 #include "log.h"
+#include "relays.h"
+#include "shelldoor.h"
 #include "teamunattended.h"
 #include "winhelper.h"
 #include "screenhash.h"
@@ -22,16 +26,30 @@ namespace {
 QString hex(const QByteArray &key) {return QString::fromLatin1(key.toHex());}
 // Tells the saved access of one person and edition from another without
 // giving anything away.
+constexpr char computers[]="computer:";
 QString owner() {
     const auto key=Saved::seed(Saved::Identity::GrantIntegrity);
-    return key.isEmpty() ? QString() :
+    // The system's own account is nobody in particular.
+    static const bool system=[]{
+        BYTE data[256],sid[SECURITY_MAX_SID_SIZE];
+        DWORD size=0,length=sizeof(sid);
+        HANDLE token=nullptr;
+        if (!OpenProcessToken(GetCurrentProcess(),TOKEN_QUERY,&token)) return false;
+        const bool yes=GetTokenInformation(token,TokenUser,data,sizeof(data),&size) && CreateWellKnownSid(WinLocalSystemSid,nullptr,sid,&length) &&
+            EqualSid(reinterpret_cast<TOKEN_USER *>(data)->User.Sid,sid);
+        CloseHandle(token);
+        return yes;
+    }();
+    return key.isEmpty() ? QString() : QLatin1String(system?computers:"")+
         hex(QMessageAuthenticationCode::hash("FluxDesk unattended access",key,QCryptographicHash::Sha256));
 }
 quint16 flags(const Saved::Device &d) {
     return quint16((d.control?fluxservice::Control:0)|(d.files?fluxservice::Files:0)|(d.gamepads?fluxservice::Gamepads:0)|
                   (d.privacy && d.control?fluxservice::Privacy:0)|(d.local?fluxservice::Local:0)|
                   (d.displayChanges?fluxservice::DisplayChanges:0)|(d.powerControls?fluxservice::PowerControls:0)|
-                  (d.clipboard?fluxservice::Clipboard:0)|(d.everyDisplay?fluxservice::EveryDisplay:0)|(d.byItself?fluxservice::ByItself:0));
+                  (d.clipboard?fluxservice::Clipboard:0)|(d.everyDisplay?fluxservice::EveryDisplay:0)|(d.byItself?fluxservice::ByItself:0)|
+                  (d.terminal?fluxservice::Terminal:0)|(d.recording?fluxservice::Recording:0)|(d.lockAfter?fluxservice::LockAfter:0)|
+                  (d.everySession?fluxservice::EverySession:0));
 }
 QByteArray grant(const Saved::Device &d) {
     const auto name=d.name.left(64),mark=d.watermark.left(256);
@@ -58,6 +76,8 @@ std::optional<Saved::Device> fromGrant(const QByteArray &key,const QByteArray &d
     d.privacy=d.control && (head.flags&fluxservice::Privacy);
     d.displayChanges=head.flags&fluxservice::DisplayChanges;d.powerControls=head.flags&fluxservice::PowerControls;
     d.clipboard=head.flags&fluxservice::Clipboard;d.everyDisplay=head.flags&fluxservice::EveryDisplay;d.byItself=head.flags&fluxservice::ByItself;
+    d.terminal=head.flags&fluxservice::Terminal;d.recording=head.flags&fluxservice::Recording;d.lockAfter=head.flags&fluxservice::LockAfter;
+    d.everySession=head.flags&fluxservice::EverySession;
     d.until=head.until;
     d.duration=int(qMin<DWORD>(head.duration,0x7fffffff));d.idle=int(qMin<DWORD>(head.idle,0x7fffffff));
     return d;
@@ -161,14 +181,31 @@ QByteArray unseal(const QByteArray &data,const char *what) {
 }
 
 QByteArray request(const QString &text) {
-    return QString::fromStdWString(fluxservice::ask(text.toStdWString())).toUtf8();
+    // While it does not answer, the window that asks must not stand still for long each time.
+    static std::atomic_bool deaf{false};
+    const auto answer=fluxservice::ask(text.toStdWString(),deaf?1000:3000);
+    deaf=answer.empty() && GetLastError()!=ERROR_SERVICE_NOT_ACTIVE;
+    return QString::fromStdWString(answer).toUtf8();
 }
 Status status() {
     const auto lines=QString::fromUtf8(request("status")).split('\n');
     Status now;
-    if (lines.size()<2) return now;
+    static std::atomic<int> before{-1};
+    const auto noted=[](int how){return before.exchange(how)==how;};
+    if (lines.size()<2) {
+        const auto there=fluxservice::known();
+        now.silent=there.installed && there.process;now.asleep=there.installed && !there.process;
+        if (!there.installed) return now;
+        // Whose it is, it said before. If it never did, it counts as this person's.
+        const QSettings settings;
+        now.ours=settings.value("serviceOurs",true).toBool();now.entrance=settings.value("serviceEntrance").toByteArray();
+        if (!noted(now.silent?1:2)) qCWarning(lcAccess).noquote()<<"The service for access before sign-in is installed and"<<(now.silent?"does not answer.":"does not run.");
+        return now;
+    }
+    noted(0);
     now.running=true;
     now.ours=!lines[1].isEmpty() && lines[1]==owner();
+    now.computer=lines[1].startsWith(QLatin1String(computers));
     now.current=lines[0]==QLatin1String(FLUX_VERSION) && lines.contains("store:"+QString::number(fluxservice::grantVersion));
     // Asked often, so only a change in how the service differs is noted.
     static std::atomic<int> differs{0};
@@ -177,19 +214,37 @@ Status status() {
             QString("The service for access before sign-in runs version %1, not %2.").arg(lines[0].left(32),QString::fromLatin1(FLUX_VERSION)));
     for (const auto &line:lines.mid(2)) {
         if (line.startsWith("entrance:")) now.entrance=line.mid(9).toLatin1();
+        else if (line.startsWith("edition:")) now.edition=line.mid(8);
         else if (line.startsWith("team:")) now.team=line.mid(5).toLatin1();
         else if (line=="lessened") now.lessened=true;
+        else if (line.startsWith("visitors:")) now.visitors=QByteArray::fromHex(line.mid(9).toLatin1());
         else if (const auto key=QByteArray::fromHex(line.section('=',0,0).toLatin1());key.size()==32) {
             now.devices.append(key);
             if (line.contains('=')) now.grants.insert(key,line.section('=',1).toInt());
         }
     }
+    if (QSettings settings;!settings.contains("serviceOurs") || settings.value("serviceOurs").toBool()!=now.ours || settings.value("serviceEntrance").toByteArray()!=now.entrance) {
+        settings.setValue("serviceOurs",now.ours);settings.setValue("serviceEntrance",now.entrance);
+    }
     return now;
+}
+bool ofComputer() {
+    wchar_t text[512]{};
+    DWORD size=sizeof(text);
+    return RegGetValueW(HKEY_LOCAL_MACHINE,fluxservice::store,L"Owner",RRF_RT_REG_SZ|RRF_SUBKEY_WOW6464KEY,nullptr,text,&size)==ERROR_SUCCESS &&
+           QString::fromWCharArray(text).startsWith(QLatin1String(computers));
 }
 bool Status::knows(const Saved::Device &device) const {
     if (!devices.contains(device.key)) return false;
     const auto it=grants.constFind(device.key);
     return it==grants.constEnd() || !(flags(device)&~*it&~fluxservice::ByItself);
+}
+bool Status::exceeds(const Saved::Device &device) const {
+    // A lock at the end takes something away, and how someone came in is no permission.
+    // Whoever came in with the password there may do what goes with that, whatever this device may do by itself.
+    const auto it=grants.constFind(device.key);
+    if (it!=grants.constEnd() && (*it&fluxservice::ByItself) && !device.byItself) return false;
+    return ours && it!=grants.constEnd() && (*it&~int(flags(device))&~int(fluxservice::ByItself|fluxservice::Local|fluxservice::LockAfter|fluxservice::EveryDisplay));
 }
 Outcome setUp(const Settings &settings,const QList<Saved::Device> &allowed,bool others) {
     QByteArray records;
@@ -199,12 +254,16 @@ Outcome setUp(const Settings &settings,const QList<Saved::Device> &allowed,bool 
     if (!local.isEmpty()) add(records,"Local",local);
     if (!internet.isEmpty()) add(records,"Internet",internet);
     add(records,"Owner",QByteArray(reinterpret_cast<const char *>(owner().utf16()),owner().size()*2));
+    const auto edition=QCoreApplication::applicationName();
+    add(records,"Edition",QByteArray(reinterpret_cast<const char *>(edition.utf16()),edition.size()*2));
     add(records,"Mode",int(settings.mode));add(records,"Fps",settings.fps);add(records,"Mbps",settings.mbps);
     add(records,"Resolution",settings.resolution);add(records,"Relays",int(settings.relays));
     add(records,"Awake",int(settings.awake));
     add(records,"Lend",int(settings.lend));
-    const auto relay=qEnvironmentVariable("FLUXDESK_RELAY_URL").left(500);
-    if (!relay.isEmpty()) add(records,"RelayUrl",QByteArray(reinterpret_cast<const char *>(relay.utf16()),relay.size()*2));
+    add(records,"Picture",int(settings.picture));
+    if (const auto ways=Relays::carried().pack();!ways.isEmpty()) add(records,QString::fromWCharArray(fluxservice::ways),ways);
+    if (const auto doors=ShellDoor::keys();!doors.isEmpty()) add(records,QString::fromWCharArray(fluxservice::doors),doors);
+    if (const auto rules=Guard::kept().text();!rules.isEmpty()) add(records,QString::fromWCharArray(fluxservice::guard),rules);
     for (const auto &device:allowed) add(records,"Device."+hex(device.key),grant(device));
     if (entrance.open()) {
         const auto which=QString::fromLatin1(mark(entrance));
@@ -238,11 +297,13 @@ bool revoke(const QByteArray &key) {
     if (answer!="ok") qCWarning(lcAccess).noquote()<<"Could not take away access before sign-in from device"<<Log::fingerprint(key)+":"<<unexpected(answer);
     return answer=="ok";
 }
-bool restrict(const Saved::Device &device) {
-    const auto answer=request("restrict "+hex(device.key)+" "+QString::number(flags(device)));
-    if (answer!="ok") qCWarning(lcAccess).noquote()<<"Could not narrow access before sign-in for device"<<Log::fingerprint(device.key)+":"<<unexpected(answer);
+static bool leaveOnly(const QByteArray &key,int flags) {
+    const auto answer=request("restrict "+hex(key)+" "+QString::number(flags));
+    if (answer!="ok") qCWarning(lcAccess).noquote()<<"Could not narrow access before sign-in for device"<<Log::fingerprint(key)+":"<<unexpected(answer);
     return answer=="ok";
 }
+bool restrict(const Saved::Device &device) {return leaveOnly(device.key,flags(device));}
+bool endRecording(const QByteArray &key) {return leaveOnly(key,0xffff&~int(fluxservice::Recording));}
 bool leaveTeam() {return request("leave")=="ok";}
 bool shut() {
     const auto answer=request("shut");
@@ -258,6 +319,23 @@ QList<Saved::Device> guests() {
         if (device && device->byItself && (!device->until || device->until>QDateTime::currentSecsSinceEpoch())) result.append(*device);
     }
     return result;
+}
+// A copy of the registry on another computer must not hold usable keys.
+static bool seal(HKEY key,const wchar_t *name,QByteArray data) {
+    DATA_BLOB plain{DWORD(data.size()),reinterpret_cast<BYTE *>(data.data())},sealed{};
+    if (!CryptProtectData(&plain,L"FluxDesk unattended access",nullptr,nullptr,nullptr,CRYPTPROTECT_LOCAL_MACHINE|CRYPTPROTECT_UI_FORBIDDEN,&sealed)) return false;
+    const bool ok=RegSetValueExW(key,name,0,REG_BINARY,sealed.pbData,sealed.cbData)==ERROR_SUCCESS;
+    LocalFree(sealed.pbData);
+    return ok;
+}
+bool keepTeam(const QByteArray &info,const QByteArray &mark) {
+    HKEY key=nullptr;
+    if (RegOpenKeyExW(HKEY_LOCAL_MACHINE,fluxservice::store,0,KEY_SET_VALUE|KEY_WOW64_64KEY,&key)!=ERROR_SUCCESS) return false;
+    const auto text=QString::fromLatin1(mark).toStdWString();
+    const bool ok=seal(key,fluxservice::teamInfo,info) &&
+        RegSetValueExW(key,fluxservice::teamMark,0,REG_SZ,reinterpret_cast<const BYTE *>(text.c_str()),DWORD((text.size()+1)*sizeof(wchar_t)))==ERROR_SUCCESS;
+    RegCloseKey(key);
+    return ok;
 }
 bool welcome(const Saved::Device &device) {
     HKEY list=nullptr;
@@ -286,19 +364,30 @@ bool welcome(const Saved::Device &device) {
         RegCloseKey(list);
         return false;
     }
-    auto text=grant(device);
-    DATA_BLOB plain{DWORD(text.size()),reinterpret_cast<BYTE *>(text.data())},sealed{};
-    bool ok=CryptProtectData(&plain,L"FluxDesk unattended access",nullptr,nullptr,nullptr,CRYPTPROTECT_LOCAL_MACHINE|CRYPTPROTECT_UI_FORBIDDEN,&sealed);
-    if (ok) {
-        ok=RegSetValueExW(list,hex(device.key).toStdWString().c_str(),0,REG_BINARY,sealed.pbData,sealed.cbData)==ERROR_SUCCESS;
-        LocalFree(sealed.pbData);
-    }
+    const bool ok=seal(list,hex(device.key).toStdWString().c_str(),grant(device));
     RegCloseKey(list);
     return ok;
 }
+void showVisitors(const QByteArray &visitors) {
+    HKEY key=nullptr;
+    if (RegOpenKeyExW(HKEY_LOCAL_MACHINE,fluxservice::store,0,KEY_SET_VALUE|KEY_WOW64_64KEY,&key)!=ERROR_SUCCESS) return;
+    const auto text=hex(visitors).toStdWString();
+    if (visitors.isEmpty()) RegDeleteValueW(key,fluxservice::visitors);
+    else RegSetValueExW(key,fluxservice::visitors,0,REG_SZ,reinterpret_cast<const BYTE *>(text.c_str()),DWORD((text.size()+1)*sizeof(wchar_t)));
+    RegCloseKey(key);
+}
 void apply(const Settings &s) {
-    const auto answer=request(QString("settings %1 %2 %3 %4 %5 %6 %7").arg(int(s.mode)).arg(s.fps).arg(s.mbps).arg(s.resolution).arg(int(s.relays)).arg(int(s.awake)).arg(int(s.lend)));
+    const auto answer=request(QString("settings %1 %2 %3 %4 %5 %6 %7 %8").arg(int(s.mode)).arg(s.fps).arg(s.mbps).arg(s.resolution).arg(int(s.relays)).arg(int(s.awake)).arg(int(s.lend)).arg(int(s.picture)));
     if (answer!="ok") qCWarning(lcAccess).noquote()<<"Access before sign-in keeps its earlier stream settings:"<<unexpected(answer);
+}
+bool guard(const Guard::Rules &rules) {
+    const auto answer=request("guard "+QString::fromUtf8(rules.text()));
+    if (answer=="ok") QSettings().remove("serviceGuardOwed");
+    else {
+        qCWarning(lcAccess).noquote()<<"Access before sign-in keeps its earlier list of addresses:"<<unexpected(answer);
+        QSettings().setValue("serviceGuardOwed",true); // Again as soon as it answers.
+    }
+    return answer=="ok";
 }
 std::optional<Store> store() {
     HKEY key=nullptr,list=nullptr;
@@ -320,15 +409,16 @@ std::optional<Store> store() {
     result.local=unseal(value(key,L"Local",REG_BINARY),"the local network host key");
     result.internet=unseal(value(key,L"Internet",REG_BINARY),"the internet host key");
     result.settings={Mode(number(L"Mode",0,3,3)),number(L"Fps",1,60,120),number(L"Mbps",5,80,500),number(L"Resolution",0,0,2160),
-                     RelayAccess(number(L"Relays",0,2,2)),number(L"Awake",0,1,1)!=0,number(L"Lend",0,1,1)!=0};
+                     RelayAccess(number(L"Relays",0,2,2)),number(L"Awake",0,1,1)!=0,number(L"Lend",0,1,1)!=0,number(L"Picture",0,1,1)!=0};
     if (const auto entrance=value(key,fluxservice::entrance,REG_BINARY);!entrance.isEmpty())
         result.entrance=Entrance::Settings::unpack(unseal(entrance,"the way in by address"));
     if (const auto sealed=value(key,fluxservice::teamKey,REG_BINARY);!sealed.isEmpty()) {
         result.teamKey=unseal(sealed,"the workspace key");
         result.teamInfo=unseal(value(key,fluxservice::teamInfo,REG_BINARY),"the workspace");
     }
-    const auto url=value(key,L"RelayUrl",REG_SZ);
-    if (url.size()>2) result.relayUrl=QString::fromWCharArray(reinterpret_cast<const wchar_t *>(url.constData()),url.size()/2-1);
+    if (const auto ways=value(key,fluxservice::ways,REG_BINARY);!ways.isEmpty()) result.ways=unseal(ways,"the relays and the proxy");
+    if (const auto doors=value(key,fluxservice::doors,REG_BINARY);!doors.isEmpty()) result.doors=unseal(doors,"the way to the terminal");
+    for (const auto *name:{fluxservice::guard,fluxservice::guardNow}) if (const auto rules=value(key,name,REG_BINARY);!rules.isEmpty()) result.guards.append(rules);
     if (RegOpenKeyExW(key,L"Devices",0,KEY_READ,&list)!=ERROR_SUCCESS) return result;
     for (DWORD i=0;i<4096 && result.devices.size()<64+mostGuests;++i) {
         wchar_t name[80]{};
@@ -363,43 +453,78 @@ Status status() {
     const auto there=LoginWindow::status();
     if (!there.runs) return now; // Then this app answers, as without it.
     now.running=there.installed;now.ours=there.ours;now.current=there.current;
-    now.devices=there.devices;now.grants=there.grants;now.entrance=there.entrance;now.team=there.team;
+    now.devices=there.devices;now.grants=there.grants;now.entrance=there.entrance;now.team=there.team;now.visitors=there.visitors;
     return now;
 }
 bool Status::knows(const Saved::Device &device) const {
     const auto it=grants.constFind(device.key);
     return devices.contains(device.key) && (it==grants.constEnd() || !(LoginWindow::flags(device)&~*it));
 }
-Outcome setUp(const Settings &settings,const QList<Saved::Device> &allowed,bool) {return LoginWindow::setUp(settings,allowed);}
+bool Status::exceeds(const Saved::Device &) const {return false;} // The list of this person has the last word there.
+Outcome setUp(const Settings &settings,const QList<Saved::Device> &allowed,bool others) {return LoginWindow::setUp(settings,allowed,others);}
 Outcome turnOff() {return LoginWindow::turnOff();}
 bool revoke(const QByteArray &) {return told();}
 bool restrict(const Saved::Device &) {return told();}
+bool endRecording(const QByteArray &) {return told();}
 bool shut() {return told();}
 bool leaveTeam() {return told();}
 QList<Saved::Device> guests() {return LoginWindow::arrivals();}
 bool welcome(const Saved::Device &) {return false;}
+void showVisitors(const QByteArray &) {}
+bool keepTeam(const QByteArray &,const QByteArray &) {return false;}
 void apply(const Settings &) {} // They change with the next update of access before sign-in.
+bool guard(const Guard::Rules &) {return told();}
 std::optional<Store> store() {return {};}
 QByteArray request(const QString &) {return {};}
 }
 #else
 Status status() {return {};}
 bool Status::knows(const Saved::Device &device) const {return devices.contains(device.key);}
+bool Status::exceeds(const Saved::Device &) const {return false;}
 Outcome setUp(const Settings &,const QList<Saved::Device> &,bool) {return Outcome::Failed;}
 Outcome turnOff() {return Outcome::Failed;}
 bool revoke(const QByteArray &) {return false;}
 bool restrict(const Saved::Device &) {return false;}
+bool endRecording(const QByteArray &) {return false;}
 bool shut() {return false;}
 bool leaveTeam() {return false;}
 QList<Saved::Device> guests() {return {};}
 bool welcome(const Saved::Device &) {return false;}
+void showVisitors(const QByteArray &) {}
+bool keepTeam(const QByteArray &,const QByteArray &) {return false;}
 void apply(const Settings &) {}
+bool guard(const Guard::Rules &) {return false;}
 std::optional<Store> store() {return {};}
 QByteArray request(const QString &) {return {};}
 }
 #endif
 #endif
 namespace flux::Unattended {
+bool takeOut(const QList<QByteArray> &gone) {
+    QSettings settings;
+    auto left=settings.value("serviceOwed").toStringList();
+    const auto before=left;
+    bool all=true;
+    for (const auto &key:gone) {
+        const auto id=QString::fromLatin1(key.toHex());
+        left.removeAll(id);
+        if (!revoke(key)) {left.append(id);all=false;}
+    }
+    if (left.isEmpty()) settings.remove("serviceOwed");
+    else if (left!=before) settings.setValue("serviceOwed",left);
+    return all;
+}
+QList<QByteArray> owed(const QList<Saved::Device> &allowed) {
+    QSettings settings;
+    auto left=settings.value("serviceOwed").toStringList();
+    if (left.isEmpty()) return {};
+    for (const auto &device:allowed) left.removeAll(QString::fromLatin1(device.key.toHex()));
+    if (left.isEmpty()) settings.remove("serviceOwed");
+    else settings.setValue("serviceOwed",left);
+    QList<QByteArray> result;
+    for (const auto &id:left) result.append(QByteArray::fromHex(id.toLatin1()));
+    return result;
+}
 QByteArray mark(const Entrance::Settings &settings) {
     return settings.open()?QCryptographicHash::hash("FluxDesk entrance v1\n"+settings.pack(),QCryptographicHash::Sha256).toHex():QByteArray();
 }
@@ -408,11 +533,12 @@ QByteArray Store::digest() const {
     for (const auto &d:devices) {
         all.addData(d.key);all.addData(d.name.toUtf8());
         all.addData(QByteArray::number(d.until)+(d.local?"l":"")+(d.control?"c":"")+(d.files?"f":"")+(d.clipboard?"b":"")+(d.gamepads?"g":"")+
-                    (d.privacy?"p":"")+(d.displayChanges?"d":"")+(d.powerControls?"w":"")+QByteArray::number(d.duration)+","+QByteArray::number(d.idle)+"\n");
+                    (d.privacy?"p":"")+(d.displayChanges?"d":"")+(d.powerControls?"w":"")+(d.recording?"r":"")+(d.lockAfter?"o":"")+(d.everySession?"s":"")+QByteArray::number(d.duration)+","+QByteArray::number(d.idle)+"\n");
         all.addData(d.watermark.toUtf8());
     }
-    all.addData(entrance.pack());all.addData(teamKey);all.addData(teamInfo);all.addData(relayUrl.toUtf8());
-    for (const int n:{int(settings.mode),settings.fps,settings.mbps,settings.resolution,int(settings.relays),int(settings.awake),int(settings.lend)}) all.addData(QByteArray::number(n)+" ");
+    all.addData(entrance.pack());all.addData(teamKey);all.addData(teamInfo);all.addData(ways);all.addData(doors);
+    for (const auto &rules:guards) {all.addData(rules);all.addData("\n");}
+    for (const int n:{int(settings.mode),settings.fps,settings.mbps,settings.resolution,int(settings.relays),int(settings.awake),int(settings.lend),int(settings.picture)}) all.addData(QByteArray::number(n)+" ");
     return all.result();
 }
 }

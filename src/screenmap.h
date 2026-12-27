@@ -48,6 +48,8 @@ public:
     // rest, and cost neither computer anything.
     void settle();
     void raised(Viewer *window);
+    // In the window with the tabs `to` took the place of `from`, wherever that is.
+    void turned(Viewer *from,Viewer *to);
     static void open(QWidget *origin);
 signals:
     void changed();

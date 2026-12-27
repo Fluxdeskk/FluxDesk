@@ -5,6 +5,7 @@
 #include <QCoreApplication>
 #include <QSettings>
 #include <QTimer>
+#include <utility>
 #ifdef Q_OS_MACOS
 #include <IOKit/pwr_mgt/IOPMLib.h>
 #include <IOKit/ps/IOPowerSources.h>
@@ -19,6 +20,8 @@
 #include <QDBusInterface>
 #include <QDBusMessage>
 #include <QDBusObjectPath>
+#include <QDBusPendingCallWatcher>
+#include <QDBusPendingReply>
 #include <QDBusUnixFileDescriptor>
 #include "linuxscreen.h"
 #endif
@@ -26,12 +29,19 @@
 
 namespace flux::Awake {
 namespace {
-bool asked=false,held=false;
+bool asked=false,held=false,forRecording=false;
+int vigils=0;
+const char *why() {return vigils?"for a recording.":"for computers that may connect.";}
+void refused() {
+    static bool told=false;
+    if (!std::exchange(told,true)) qCInfo(lcApp)<<"This system did not agree to stay awake"<<why();
+}
 #ifdef Q_OS_MACOS
 IOPMAssertionID assertion=0;
 bool hold(bool on) {
     if (!on) {IOPMAssertionRelease(assertion);assertion=0;return true;}
-    const auto why=tr("%1 keeps this Mac awake for computers that may connect").arg(QString::fromUtf8(brand::name)).toCFString();
+    const auto why=(vigils?tr("%1 keeps this Mac awake while it records"):tr("%1 keeps this Mac awake for computers that may connect"))
+        .arg(QString::fromUtf8(brand::name)).toCFString();
     const bool done=IOPMAssertionCreateWithName(kIOPMAssertPreventUserIdleSystemSleep,kIOPMAssertionLevelOn,why,&assertion)==kIOReturnSuccess;
     CFRelease(why);
     return done;
@@ -40,7 +50,8 @@ bool hold(bool on) {
 HANDLE request=INVALID_HANDLE_VALUE;
 bool hold(bool on) {
     if (!on) {PowerClearRequest(request,PowerRequestSystemRequired);CloseHandle(request);request=INVALID_HANDLE_VALUE;return true;}
-    auto why=(tr("%1 keeps this PC awake for computers that may connect").arg(QString::fromUtf8(brand::name))).toStdWString();
+    auto why=(vigils?tr("%1 keeps this PC awake while it records"):tr("%1 keeps this PC awake for computers that may connect"))
+        .arg(QString::fromUtf8(brand::name)).toStdWString();
     REASON_CONTEXT reason{};
     reason.Version=POWER_REQUEST_CONTEXT_VERSION;reason.Flags=POWER_REQUEST_CONTEXT_SIMPLE_STRING;
     reason.Reason.SimpleReasonString=why.data();
@@ -72,32 +83,41 @@ bool holdForAll(bool on) {
 bool hold(bool on) {
     if (Kernel::serving()) return holdForAll(on);
     const QString service="org.freedesktop.portal.Desktop";
-    auto bus=QDBusConnection::sessionBus();
-    if (!on) {
-        bus.asyncCall(QDBusMessage::createMethodCall(service,ticket,"org.freedesktop.portal.Request","Close"));
-        ticket.clear();return true;
-    }
+    const auto close=[service](const QString &path) {
+        if (!path.isEmpty()) QDBusConnection::sessionBus().asyncCall(QDBusMessage::createMethodCall(service,path,"org.freedesktop.portal.Request","Close"));
+    };
+    // Its answer can take a while, above all right after sign-in, and the window
+    // does not wait for it. What an older request gets by then goes back.
+    static quint64 latest=0;
+    const auto mine=++latest;
+    if (!on) {close(std::exchange(ticket,{}));return true;}
     auto ask=QDBusMessage::createMethodCall(service,"/org/freedesktop/portal/desktop","org.freedesktop.portal.Inhibit","Inhibit");
     constexpr uint suspend=4;
-    ask<<QString()<<suspend<<QVariantMap{{"reason",tr("Other computers may connect to this one")}};
-    const auto answer=bus.call(ask,QDBus::Block,1500);
-    if (answer.type()!=QDBusMessage::ReplyMessage || answer.arguments().isEmpty()) return false;
-    ticket=answer.arguments().first().value<QDBusObjectPath>().path();
-    return !ticket.isEmpty();
+    ask<<QString()<<suspend<<QVariantMap{{"reason",vigils?tr("A session is being recorded"):tr("Other computers may connect to this one")}};
+    auto *answer=new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(ask,10000),qApp);
+    QObject::connect(answer,&QDBusPendingCallWatcher::finished,qApp,[mine,close](QDBusPendingCallWatcher *done) {
+        done->deleteLater();
+        const QDBusPendingReply<QDBusObjectPath> reply=*done;
+        const auto path=reply.isError()?QString():reply.value().path();
+        if (mine!=latest) return close(path);
+        ticket=path;
+        if (!path.isEmpty()) return;
+        // The next look in a minute asks again.
+        held=forRecording=false;
+        refused();
+    });
+    return true;
 }
 #else
 bool hold(bool) {return false;}
 #endif
 void settle() {
-    const bool on=asked && pluggedIn();
+    const bool on=vigils || (asked && pluggedIn());
     if (on==held) return;
-    if (!hold(on)) {
-        static bool told=false;
-        if (!std::exchange(told,true)) qCInfo(lcApp)<<"This system did not agree to stay awake for computers that may connect.";
-        return;
-    }
-    held=on;
-    qCInfo(lcApp)<<(on?"Keeps this computer awake for computers that may connect.":"Lets this computer sleep again.");
+    if (!hold(on)) return refused();
+    held=on;forRecording=on && vigils;
+    if (on) qCInfo(lcApp)<<"Keeps this computer awake"<<why();
+    else qCInfo(lcApp)<<"Lets this computer sleep again.";
 }
 }
 bool wanted() {return QSettings().value("keepAwake",true).toBool();}
@@ -138,5 +158,12 @@ void keep(bool on) {
     watch=new QTimer(qApp);
     QObject::connect(watch,&QTimer::timeout,qApp,&settle);
     watch->start(60000);
+}
+Vigil::Vigil() {++vigils;settle();}
+Vigil::~Vigil() {
+    --vigils;
+    // It may go on for another reason, which is the one that the system shows then.
+    if (!vigils && forRecording && asked && pluggedIn() && hold(false)) held=false;
+    settle();
 }
 }

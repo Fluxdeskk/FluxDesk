@@ -92,6 +92,7 @@ void SshSession::hear(const QJsonObject &e) {
     else if (kind=="tunnel") emit tunnelChanged(id,e);
     else if (kind=="files") emit filesDone(id,e);
     else if (kind=="progress") emit filesProgress(id,e);
+    else if (kind=="run") emit ran(id,e);
 }
 void SshSession::answer(const QJsonObject &question,QJsonObject reply) {
     reply["do"]="answer";reply["id"]=question["id"];
@@ -150,6 +151,12 @@ quint32 SshSession::files(QJsonObject request) {
     order(request);
     return id;
 }
+quint32 SshSession::run(const QString &command,const QString &input) {
+    const auto id=next++;
+    order({{"do","run"},{"id",qint64(id)},{"command",command},{"input",input}});
+    return id;
+}
+void SshSession::stopRun(quint32 id) {order({{"do","end-run"},{"id",qint64(id)}});}
 void SshSession::stopFiles(quint32 id) {order({{"do","files"},{"id",qint64(id)},{"act","cancel"}});}
 QJsonObject SshSession::createKey(const QString &path,const QString &passphrase,const QString &comment) {
     auto data=compact({{"path",path},{"passphrase",passphrase},{"comment",comment}});

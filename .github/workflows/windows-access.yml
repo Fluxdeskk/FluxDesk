@@ -2,9 +2,11 @@ name: Access before sign-in on Windows
 
 # Installs the service of FluxDesk for real, comes in as a saved device, with
 # the permanent password and through a Teams workspace, restarts the service
-# during a visit, and removes everything again. The machine is thrown away
-# afterwards. It has no sign-in screen to look at: that takes a PC, see
-# "Try access before sign-in on a PC" in guides/distribution.md.
+# during a visit, asks who else is signed in, uses the account of an
+# administrator that was made for this, and removes everything again. The
+# machine is thrown away afterwards. It has no sign-in screen to look at, one
+# person at most and no prompt of User Account Control: those take a PC, see
+# "Try access before sign-in on a PC" and what follows in guides/distribution.md.
 on:
   workflow_dispatch:
 
@@ -33,8 +35,8 @@ jobs:
         run: |
           rustup default stable-x86_64-pc-windows-msvc
           if ($LASTEXITCODE) {throw 'Rust installation failed'}
-          vcpkg install openssl:x64-windows
-          if ($LASTEXITCODE) {throw 'OpenSSL failed'}
+          vcpkg install openssl:x64-windows zlib:x64-windows
+          if ($LASTEXITCODE) {throw 'OpenSSL or zlib failed'}
       - name: Build and test the Lite package
         run: |
           $env:QT_DIR=$env:QT_ROOT_DIR
@@ -54,10 +56,29 @@ jobs:
           $check=Join-Path $program.DirectoryName FluxServiceCheck.exe
           $python=(Get-Command python).Source
           $failed=@()
-          foreach ($way in @('--real'),@('--address'),@('--workspace',$python,"$PWD\team\service.py")) {
-            Write-Output "::group::$($way[0])"
-            & $check @way 2>&1 | Out-Host
-            if ($LASTEXITCODE) {$failed+=$way[0]}
+          # Two accounts for administrator access, one of which is no administrator. They live as long as this machine.
+          foreach ($one in 'FLUX_ADMIN','FLUX_PLAIN') {
+            $bytes=[byte[]]::new(18)
+            [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+            $word='aA1-'+[Convert]::ToBase64String($bytes)
+            Write-Output "::add-mask::$word"
+            $name=$one.Replace('_','').ToLower()
+            net user $name $word /add /Y | Out-Null
+            if ($LASTEXITCODE) {throw "No account $name"}
+            [Environment]::SetEnvironmentVariable($one,"$name`n$word")
+          }
+          net localgroup Administrators fluxadmin /add | Out-Null
+          if ($LASTEXITCODE) {throw 'No administrator'}
+          # The service checks an account only for a FluxDesk that is installed for everyone, so this one plays it there.
+          $installed=Join-Path $env:ProgramFiles 'FluxDesk Check'
+          Copy-Item $program.DirectoryName $installed -Recurse
+          Copy-Item $check (Join-Path $installed 'FluxDesk.exe') -Force
+          $installed=Join-Path $installed 'FluxDesk.exe'
+          foreach ($way in @('--real'),@('--address'),@('--workspace',$python,"$PWD\team\service.py"),@('--sessions'),@('--update'),@('--silence','installed'),@('--administrator'),@('--administrator','installed'),@('--administrator','off')) {
+            Write-Output "::group::$way"
+            if ($way[1] -eq 'off') {Set-Service seclogon -StartupType Disabled;Stop-Service seclogon -Force}
+            if ($way[1] -eq 'installed') {& $installed @way 2>&1 | Out-Host} else {& $check @way 2>&1 | Out-Host}
+            if ($LASTEXITCODE) {$failed+="$way"}
             Write-Output '::endgroup::'
           }
           if ($failed) {throw "Failed: $($failed -join ', ')"}

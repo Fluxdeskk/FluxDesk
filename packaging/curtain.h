@@ -20,6 +20,8 @@ inline ULONGLONG escape=0;
 // Keys and buttons someone here held down when the cover went up. Let them go.
 inline bool heldKeys[256]{};
 inline bool ended=false;
+// Everybody sees the displays. Only the input here is ignored, and a notice says so.
+inline bool clear=false;
 
 inline std::wstring desktopName(HDESK desktop) {
     wchar_t name[64]{};
@@ -33,11 +35,34 @@ inline bool onScreen() {
     if (input) CloseDesktop(input);
     return same;
 }
+inline void paintNotice(HWND window,HDC dc,RECT area) {
+    auto back=CreateSolidBrush(RGB(17,19,23));
+    FillRect(dc,&area,back);DeleteObject(back);
+    SetBkMode(dc,TRANSPARENT);
+    const auto held=escape ? GetTickCount64()-escape : 0;
+    const std::wstring lines[]{(who.empty()?std::wstring(L"Someone"):who)+L" uses this computer from another device. The keyboard and mouse here are blocked.",
+        held ? L"Keep holding. They work again in "+std::to_wstring((holdToEnd-std::min(held,ULONGLONG(holdToEnd)))/1000+1)+L"."
+             : std::wstring(L"To use them again, hold Esc for three seconds.")};
+    const auto dp=[window](int n){return MulDiv(n,int(GetDpiForWindow(window)),96);};
+    for (int i=0;i<2;++i) {
+        auto font=CreateFontW(-dp(14),0,0,0,i?400:600,0,0,0,DEFAULT_CHARSET,0,0,CLEARTYPE_QUALITY,0,L"Segoe UI");
+        auto old=SelectObject(dc,font);
+        SetTextColor(dc,i?RGB(178,185,196):RGB(255,255,255));
+        RECT row{dp(16),dp(9+i*22),area.right-dp(16),dp(31+i*22)};
+        DrawTextW(dc,lines[i].c_str(),int(lines[i].size()),&row,DT_SINGLELINE|DT_VCENTER|DT_NOPREFIX|DT_END_ELLIPSIS);
+        SelectObject(dc,old);DeleteObject(font);
+    }
+}
 inline void paint(HWND window) {
     PAINTSTRUCT state;
     auto dc=BeginPaint(window,&state);
     RECT area;
     GetClientRect(window,&area);
+    if (clear) {
+        paintNotice(window,dc,area);
+        EndPaint(window,&state);
+        return;
+    }
     FillRect(dc,&area,HBRUSH(GetStockObject(BLACK_BRUSH)));
     SetBkMode(dc,TRANSPARENT);
     const int unit=MulDiv(16,int(GetDpiForWindow(window)),96);
@@ -115,7 +140,11 @@ inline bool cover() {
     const auto areas=monitors();
     std::vector<HWND> next;
     bool ok=!areas.empty();
-    for (const auto &r:areas) {
+    for (auto r:areas) {
+        if (clear) { // At the top, in the middle.
+            const int width=std::min<int>(MulDiv(660,int(GetDpiForSystem()),96),r.right-r.left-32),height=MulDiv(62,int(GetDpiForSystem()),96);
+            r.left+=(r.right-r.left-width)/2;r.right=r.left+width;r.top+=10;r.bottom=r.top+height;
+        }
         auto window=CreateWindowExW(WS_EX_TOPMOST|WS_EX_LAYERED|WS_EX_TRANSPARENT|WS_EX_TOOLWINDOW|WS_EX_NOACTIVATE,
             L"FluxDeskCurtain",L"FluxDesk privacy mode",WS_POPUP,r.left,r.top,r.right-r.left,r.bottom-r.top,
             nullptr,nullptr,GetModuleHandleW(nullptr),nullptr);
@@ -149,8 +178,8 @@ inline void lock() {
 // Windows first, our answers that the cover is up and that someone here ended
 // it, and whether the viewer has a pen near. Returns what to exit with.
 enum {Lift,Lock,Up,Ended,Pen};
-inline int run(HANDLE parent,const HANDLE (&events)[5],const std::wstring &name) {
-    who=name;
+inline int run(HANDLE parent,const HANDLE (&events)[5],const std::wstring &name,bool onlyInput=false) {
+    who=name;clear=onlyInput;
     OSVERSIONINFOW version{sizeof(version)};
     using Version=LONG(WINAPI *)(OSVERSIONINFOW *);
     if (auto get=reinterpret_cast<Version>(GetProcAddress(GetModuleHandleW(L"ntdll.dll"),"RtlGetVersion"))) get(&version);
@@ -193,7 +222,7 @@ inline int run(HANDLE parent,const HANDLE (&events)[5],const std::wstring &name)
         if (ended || which==WAIT_OBJECT_0 || which==WAIT_OBJECT_0+1) {
             // The other cover, on the ordinary desktop, locks if this one is
             // in front of the sign-in or security screen.
-            if (!signIn) lock();
+            if (!signIn && !clear) lock();
             break;
         }
         redirect();

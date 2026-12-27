@@ -59,23 +59,22 @@ QKeySequence keys(const char *,const char *other) {return QKeySequence(QString::
 #endif
 }
 QList<SshWindow *> SshWindow::windows() {return all();}
-SshWindow *SshWindow::open(const SshHost &host,QWidget *parent,bool files) {
+SshWindow *SshWindow::open(const SshHost &host,QWidget *parent,First first) {
     QString why;
     if (SshHosts::denied(&why) || host.settings(&why).isEmpty()) {
         QMessageBox::information(parent,"SSH",why.isEmpty()?tr("This connection cannot be opened."):why);
         return nullptr;
     }
-    auto *window=new SshWindow(host);
-    window->filesFirst=files;
+    auto *window=new SshWindow(host,nullptr,first);
     // It deletes itself, but not under a question that is open, see closeEvent().
     window->show();window->raise();window->activateWindow();
     Workspace::log("SSH",host.title());
     return window;
 }
-SshWindow::SshWindow(const SshHost &host,QWidget *parent):QWidget(parent,Qt::Window),what(host),link(new SshSession(this)) {
+SshWindow::SshWindow(const SshHost &host,QWidget *parent,First first):QWidget(parent,Qt::Window),what(host),link(new SshSession(this)),first(first) {
     all().append(this);
     setObjectName("ssh");setWindowTitle(tr("SSH · %1").arg(host.title()));
-    if (auto *screen=QGuiApplication::primaryScreen()) resize(QSize(1040,680).boundedTo(screen->availableSize()*9/10));
+    if (auto *screen=QGuiApplication::primaryScreen()) resize((first==First::Ports?QSize(620,420):QSize(1040,680)).boundedTo(screen->availableSize()*9/10));
     setMinimumSize(520,340);
     auto *v=new QVBoxLayout(this);v->setContentsMargins(14,12,14,10);v->setSpacing(10);
     auto *top=new QHBoxLayout;top->setSpacing(8);v->addLayout(top);
@@ -94,7 +93,7 @@ SshWindow::SshWindow(const SshHost &host,QWidget *parent):QWidget(parent,Qt::Win
     };
     add=tool(tr("Terminal"),ui::Icon::Plus,tr("Open another terminal on this connection"));
     filesButton=tool(tr("Files"),ui::Icon::Folder,tr("Look through the files there and copy them"));
-    tunnelsButton=tool(tr("Tunnels"),ui::Icon::Link,tr("Reach services through this connection"));
+    tunnelsButton=tool(tr("Ports"),ui::Icon::Link,tr("Reach services through this connection"));
     more=tool(tr("More"),ui::Icon::Settings,tr("Find, font, keys and details"));
     filesButton->setCheckable(true);tunnelsButton->setCheckable(true);
     stage=new QStackedWidget;v->addWidget(stage,1);
@@ -123,7 +122,7 @@ SshWindow::SshWindow(const SshHost &host,QWidget *parent):QWidget(parent,Qt::Win
     split=new QSplitter(Qt::Horizontal);split->setChildrenCollapsible(false);split->setHandleWidth(9);w->addWidget(split,1);
     tabs=new QTabWidget;tabs->setObjectName("sshTabs");tabs->setTabsClosable(true);tabs->setMovable(true);tabs->setDocumentMode(true);
     tabs->setTabBarAutoHide(true);tabs->setMinimumWidth(220);tabs->setElideMode(Qt::ElideRight);split->addWidget(tabs);
-    files=new SshFiles(link);tunnels=new SshTunnels(link);
+    files=new SshFiles(link,host.title());tunnels=new SshTunnels(link);
     split->addWidget(files);split->addWidget(tunnels);files->hide();tunnels->hide();
     split->setStretchFactor(0,3);split->setStretchFactor(1,2);split->setStretchFactor(2,2);
     search=new QWidget;auto *find=new QHBoxLayout(search);find->setContentsMargins(0,0,0,0);
@@ -141,7 +140,7 @@ SshWindow::SshWindow(const SshHost &host,QWidget *parent):QWidget(parent,Qt::Win
         return a;
     };
     act(tr("New terminal"),keys("Ctrl+T","Ctrl+Shift+T"),[this]{newTerminal();});
-    act(tr("Close terminal"),keys("Ctrl+W","Ctrl+Shift+W"),[this]{if (tabs->count()>1) closeTab(tabs->currentIndex());else close();});
+    act(tr("Close terminal"),keys("Ctrl+W","Ctrl+Shift+W"),[this]{if (tabs->count()>1 || (tabs->count() && (files->isVisible() || tunnels->isVisible()))) closeTab(tabs->currentIndex());else close();});
     act(tr("Next terminal"),QKeySequence("Ctrl+Shift+]"),[this]{if (tabs->count()) tabs->setCurrentIndex((tabs->currentIndex()+1)%tabs->count());});
     act(tr("Previous terminal"),QKeySequence("Ctrl+Shift+["),[this]{if (tabs->count()) tabs->setCurrentIndex((tabs->currentIndex()+tabs->count()-1)%tabs->count());});
     menu->addSeparator();
@@ -189,7 +188,7 @@ SshWindow::SshWindow(const SshHost &host,QWidget *parent):QWidget(parent,Qt::Win
     copies->setCheckable(true);copies->setToolTip(tr("For programs there that copy by themselves, such as tmux and vim. They can never read it."));
     if (Managed::denied("clipboardSync")) {copies->setEnabled(false);copies->setToolTip(tr("Set by your workspace."));}
     menu->addSeparator();
-    act(tr("Sign in with a key from now on…"),{},[this]{install();});
+    if (!what.own) act(tr("Sign in with a key from now on…"),{},[this]{install();});
     act(tr("Copy for other SSH programs"),{},[this]{
         QApplication::clipboard()->setText(SshHosts::configBlock(what));
         QMessageBox::information(this,tr("Copy for other SSH programs"),tr("Copied. Paste it into %1. After that ssh, scp, rsync, git and editors on this computer reach it by that name.").arg(QDir::toNativeSeparators(SshHosts::configPath())));
@@ -266,11 +265,10 @@ SshWindow::SshWindow(const SshHost &host,QWidget *parent):QWidget(parent,Qt::Win
             const bool clean=(code==0 || (code<0 && news["signal"].isUndefined())) && !brief && !occupied();
             if (clean && what.command.isEmpty() && !files->busy() && !tunnels->count()) {
                 if (tabs->count()>1) return closeTab(i);
-                if (!files->isVisible()) {
-                    QMetaObject::invokeMethod(this,[this]{if (!occupied()) {ended=true;close();}},Qt::QueuedConnection);
-                    tell(tr("The shell ended."));
-                    return;
-                }
+                if (files->isVisible() || tunnels->isVisible()) return closeTab(i);
+                QMetaObject::invokeMethod(this,[this]{if (!occupied()) {ended=true;close();}},Qt::QueuedConnection);
+                tell(tr("The shell ended."));
+                return;
             }
             tell(news["signal"].isString()?tr("The program ended with signal %1.").arg(news["signal"].toString()):code>0?tr("The program ended with code %1.").arg(code):tr("The program ended."));
             updateTabs();
@@ -298,7 +296,8 @@ void SshWindow::begin() {
     QString why;
     auto settings=what.settings(&why);
     storedFor=what.account();
-    if (const auto kept=Secrets::load(storedFor);kept.state==Secrets::State::Found) settings["password"]=QString::fromUtf8(kept.value);
+    if (what.own) storedFor.clear(); // Nobody is asked for one.
+    else if (const auto kept=Secrets::load(storedFor);kept.state==Secrets::State::Found) settings["password"]=QString::fromUtf8(kept.value);
     else storedFor.clear();
     if (settings.isEmpty() || !link->open(settings)) {
         ended=true;light(Light::Trouble,place);
@@ -326,7 +325,7 @@ void SshWindow::tell(const QString &text) {
 void SshWindow::card(const QString &title,const QString &text,bool failed) {
     stage->setCurrentIndex(0);
     cardTitle->setText(title);cardText->setText(text);
-    busy->setVisible(!failed);retry->setVisible(failed);edit->setVisible(failed);
+    busy->setVisible(!failed);retry->setVisible(failed);edit->setVisible(failed && !what.own);
     giveUp->setText(failed?tr("Close"):tr("Cancel"));
     tell({});
     if (failed) retry->setFocus();
@@ -361,6 +360,8 @@ void SshWindow::newTerminal(const QString &command) {
     connect(t,&TerminalView::typedAfterEnd,this,[this]{
         if (online) tell(tr("This terminal has ended. Open a new one."));
     });
+    tabs->show();
+    if (files->isVisible()) share(files);else if (tunnels->isVisible()) share(tunnels);
     // It needs its size first, or the first lines would be broken too early.
     QMetaObject::invokeMethod(t,[t,command]{t->start(command);t->setFocus();},Qt::QueuedConnection);
     updateTabs();
@@ -370,7 +371,13 @@ void SshWindow::closeTab(int index) {
     if (!t) return;
     link->endShell(t->id());
     tabs->removeTab(index);t->deleteLater();
+    if (!tabs->count()) leave();
     updateTabs();
+}
+// Without a terminal the files or the ports have all the room.
+void SshWindow::leave() {
+    tabs->hide();
+    if (!files->isVisible() && !tunnels->isVisible()) QMetaObject::invokeMethod(this,&QWidget::close,Qt::QueuedConnection);
 }
 void SshWindow::updateTabs() {
     add->setEnabled(online);
@@ -382,18 +389,25 @@ void SshWindow::showFiles(bool on) {
     if (on && online && files->folder().isEmpty()) files->open();
     if (on) {showTunnels(false);share(files);}
     else if (auto *t=terminal()) t->setFocus();
+    else if (ever && !tunnels->isVisible()) newTerminal();
 }
 void SshWindow::showTunnels(bool on) {
     if (tunnelsButton->isChecked()!=on) {const QSignalBlocker block(tunnelsButton);tunnelsButton->setChecked(on);}
     tunnels->setVisible(on);
-    if (on) {showFiles(false);share(tunnels);}
+    if (on) {
+        // Not through showFiles(), which would open a terminal in its place.
+        files->hide();const QSignalBlocker block(filesButton);filesButton->setChecked(false);
+        share(tunnels);
+    } else if (ever && !tabs->count() && !files->isVisible() && !filesButton->isChecked()) newTerminal();
 }
 // The panel gets less than half, and what the person dragged it to later.
 void SshWindow::share(QWidget *panel) {
     const int index=split->indexOf(panel);
     auto sizes=split->sizes();
-    if (sizes.value(index)>60) return;
-    const int all=split->width(),part=qBound(260,all*42/100,620);
+    const int all=split->width();
+    if (tabs->isHidden()) {for (int i=0;i<sizes.size();++i) sizes[i]=i==index?all:0;return split->setSizes(sizes);}
+    if (sizes.value(index)>60 && sizes.value(0)>60) return;
+    const int part=qBound(260,all*42/100,620);
     for (int i=0;i<sizes.size();++i) sizes[i]=i==index?part:i?0:all-part;
     split->setSizes(sizes);
 }
@@ -430,12 +444,14 @@ void SshWindow::state(const QString &state,const QString &text,const QJsonObject
         if (!bannerText.isEmpty()) hints<<tr("The server says: %1").arg(bannerText.section('\n',0,0).left(200));
         tell(hints.join(' '));
         stage->setCurrentIndex(1);
-        const bool first=!ever;
+        const bool begins=!ever;
         ever=true;
-        if (first) {
-            if (filesFirst) showFiles(true);
-            newTerminal(what.command);
-            if (filesFirst) files->open();
+        if (begins) {
+            if (first==First::Files) {tabs->hide();showFiles(true);files->open();}
+            else if (first==First::Ports) {
+                tabs->hide();showTunnels(true);
+                if (!tunnels->count()) QMetaObject::invokeMethod(tunnels,&SshTunnels::ask,Qt::QueuedConnection);
+            } else newTerminal(what.command);
         } else if (files->isVisible()) files->reload();
     } else {
         for (auto *t:findChildren<TerminalView *>()) t->setRunning(false);
@@ -458,7 +474,7 @@ void SshWindow::question(const QJsonObject &q) {
     if (asking) {waiting.append(q);return;}
     const auto type=q["type"].toString();
     if (type=="hostkey") hostKey(q);
-    else if (type=="exists") exists(q);
+    else if (type=="exists") {if (!files->answer(q)) exists(q);}
     else secret(q);
     if (!asking) {
         // It was answered from the store.
@@ -554,8 +570,12 @@ void SshWindow::secret(const QJsonObject &q) {
     });
 }
 void SshWindow::exists(const QJsonObject &q) {
+    const auto about=[](const QJsonObject &o) {
+        const QLocale l;
+        return l.formattedDataSize(o["size"].toInteger())+(o["time"].isDouble()?", "+l.toString(QDateTime::fromSecsSinceEpoch(o["time"].toInteger()),QLocale::ShortFormat):QString());
+    };
     auto *box=new QMessageBox(QMessageBox::Question,tr("Already there"),tr("%1 is already there.").arg(q["name"].toString()),QMessageBox::NoButton,this);
-    box->setTextFormat(Qt::PlainText);box->setInformativeText(tr("Replace it, or keep both?"));
+    box->setTextFormat(Qt::PlainText);box->setInformativeText(tr("Already there: %1\nTo be copied: %2").arg(about(q["old"].toObject()),about(q["new"].toObject())));
     auto *keep=box->addButton(tr("Keep both"),QMessageBox::AcceptRole);
     auto *replace=box->addButton(tr("Replace"),QMessageBox::DestructiveRole);
     auto *skip=box->addButton(tr("Skip"),QMessageBox::ActionRole);
@@ -566,6 +586,7 @@ void SshWindow::exists(const QJsonObject &q) {
     connect(box,&QDialog::finished,this,[this,q,box,keep,replace,skip,rest]{
         const auto *b=box->clickedButton();
         const auto choice=b==keep?"keep":b==replace?"replace":b==skip?"skip":nullptr;
+        if (choice) files->decided(q,choice,rest->isChecked());
         link->answer(q,choice?QJsonObject{{"choice",choice},{"all",rest->isChecked()}}:QJsonObject{{"cancel",true}});
     });
 }
@@ -615,7 +636,8 @@ void SshWindow::install() {
     });
 }
 void SshWindow::details() {
-    QStringList lines{tr("Computer: %1").arg(what.device.isEmpty()?what.address():tr("%1, through FluxDesk").arg(what.title())),tr("Account: %1").arg(what.user)};
+    const bool asks=!what.own;
+    QStringList lines{tr("Computer: %1").arg(what.device.isEmpty()?what.address():tr("%1, through FluxDesk").arg(what.title())),asks?tr("Account: %1").arg(what.user):tr("Account: %1, without a password, as someone there allowed").arg(what.user)};
     if (!what.jumps.isEmpty()) lines<<tr("Through: %1").arg(what.jumps);
     if (online) lines<<tr("Key of the computer: %1").arg(facts["hostKey"].toString())<<tr("Key exchange: %1").arg(facts["exchange"].toString())<<tr("Encryption: %1").arg(facts["cipher"].toString());
     else lines<<tr("Not connected");
@@ -643,8 +665,14 @@ void SshWindow::closeEvent(QCloseEvent *e) {
     int running=0;
     for (auto *t:findChildren<TerminalView *>()) running+=t->running() && t->parent();
     if (!ended && online && (running>1 || files->busy() || tunnels->count())) {
-        const auto what=files->busy()?tr("Files are still being copied."):tunnels->count()?tr("Its tunnels close too."):tr("%1 terminals are open.").arg(running);
-        if (QMessageBox::question(this,tr("Close this connection"),tr("%1 Close the connection?").arg(what),QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Yes)!=QMessageBox::Yes) return e->ignore();
+        const auto what=files->replacing()?tr("A file on the other computer is being replaced. If this ends now, only half of it is there."):files->busy()?tr("Files are still being copied."):tunnels->count()?tr("Its ports close too."):tr("%1 terminals are open.").arg(running);
+        e->ignore();
+        if (findChild<QMessageBox *>("sshClose")) return;
+        auto *box=new QMessageBox(QMessageBox::Question,tr("Close this connection"),tr("%1 Close the connection?").arg(what),QMessageBox::Yes|QMessageBox::Cancel,this);
+        box->setObjectName("sshClose");box->setAttribute(Qt::WA_DeleteOnClose);box->setDefaultButton(QMessageBox::Yes);
+        // After the dialog is gone, as this window goes with it.
+        connect(box->button(QMessageBox::Yes),&QPushButton::clicked,this,[this]{ended=true;QMetaObject::invokeMethod(this,&QWidget::close,Qt::QueuedConnection);});
+        return box->open();
     }
     link->close();
     QWidget::closeEvent(e);
@@ -654,15 +682,15 @@ void SshWindow::closeEvent(QCloseEvent *e) {
 SshTunnels::SshTunnels(SshSession *session,QWidget *parent):QWidget(parent),link(session) {
     setObjectName("sshTunnels");
     auto *v=new QVBoxLayout(this);v->setContentsMargins(0,0,0,0);v->setSpacing(6);
-    v->addWidget(words(tr("Reach services on the other network from here, or let the server reach one of yours.")));
-    table=new QTableWidget(0,2);table->setHorizontalHeaderLabels({tr("Tunnel"),tr("State")});table->setAccessibleName(tr("Tunnels"));
+    v->addWidget(words(tr("Reach services on the other computer and its network from here, or let it reach one of yours.")));
+    table=new QTableWidget(0,2);table->setHorizontalHeaderLabels({tr("Port"),tr("State")});table->setAccessibleName(tr("Ports"));
     table->verticalHeader()->hide();table->verticalHeader()->setDefaultSectionSize(30);
     table->horizontalHeader()->setSectionResizeMode(0,QHeaderView::Stretch);table->horizontalHeader()->setSectionResizeMode(1,QHeaderView::Interactive);table->setColumnWidth(1,120);
     table->horizontalHeader()->setDefaultAlignment(Qt::AlignLeft|Qt::AlignVCenter);
     table->setEditTriggers(QAbstractItemView::NoEditTriggers);table->setSelectionBehavior(QAbstractItemView::SelectRows);
     table->setSelectionMode(QAbstractItemView::SingleSelection);table->setShowGrid(false);table->setMinimumWidth(240);v->addWidget(table,1);
     auto *row=new QHBoxLayout;v->addLayout(row);
-    auto *add=button(tr("Add…"));remove=button(tr("Close tunnel"));browse=button(tr("Open in browser"));
+    auto *add=button(tr("Open a port…"));remove=button(tr("Close port"));browse=button(tr("Open in browser"));
     row->addWidget(add);row->addWidget(remove);row->addWidget(browse);row->addStretch();
     connect(add,&QPushButton::clicked,this,&SshTunnels::ask);
     connect(remove,&QPushButton::clicked,this,[this]{
@@ -730,43 +758,57 @@ void SshTunnels::refill() {
     emit table->itemSelectionChanged();
 }
 void SshTunnels::ask() {
-    QDialog d(this);d.setObjectName("sshTunnel");d.setWindowTitle(tr("Add a tunnel"));d.setMinimumWidth(460);
-    auto *v=new QVBoxLayout(&d);v->setContentsMargins(22,22,22,22);v->setSpacing(12);
-    v->addWidget(words(tr("Add a tunnel"),"heading"));
-    auto *kind=new QComboBox;kind->setAccessibleName(tr("Kind"));
+    if (findChild<QDialog *>("sshTunnel")) return;
+    auto *d=new QDialog(this);d->setAttribute(Qt::WA_DeleteOnClose);d->setObjectName("sshTunnel");d->setWindowTitle(tr("Open a port"));d->setMinimumWidth(ui::dp(520));
+    auto *v=new QVBoxLayout(d);v->setContentsMargins(22,22,22,22);v->setSpacing(12);
+    v->addWidget(words(tr("Open a port"),"heading"));
+    auto *kind=new ui::Combo;kind->setAccessibleName(tr("Kind"));
     kind->addItem(tr("Reach a service there from this computer"),"local");
-    kind->addItem(tr("Let the server reach a service here"),"remote");
+    kind->addItem(tr("Let the other computer reach a service here"),"remote");
     kind->addItem(tr("SOCKS proxy: browse from there"),"dynamic");v->addWidget(kind);
     auto *form=new QFormLayout;v->addLayout(form);
     const auto number=[](int value){auto *s=new QSpinBox;s->setRange(0,65535);s->setValue(value);s->setSpecialValueText(tr("Any free port"));s->setButtonSymbols(QAbstractSpinBox::NoButtons);return s;};
-    auto *port=number(8080),*to=number(80);auto *host=new QLineEdit("127.0.0.1");
+    auto *port=number(0),*to=number(8080);auto *host=new QLineEdit("127.0.0.1");
+    auto *usual=new ui::Combo;usual->setAccessibleName(tr("Service"));
+    usual->addItem(tr("Another one"),0);
+    for (const auto &[text,value]:std::initializer_list<std::pair<QString,int>>{{tr("Website"),80},{tr("Website, encrypted"),443},{tr("Website of a program, 8080"),8080},
+             {tr("Website of a program, 3000"),3000},{tr("Remote Desktop (RDP)"),3389},{tr("Screen Sharing (VNC)"),5900},{"SSH",22},{tr("Windows file sharing (SMB)"),445},
+             {tr("Printer"),631},{"PostgreSQL",5432},{"MySQL",3306}}) usual->addItem(text,value);
+    usual->setCurrentIndex(usual->findData(to->value()));
+    connect(usual,&QComboBox::activated,d,[usual,to]{if (const int p=usual->currentData().toInt()) to->setValue(p);});
+    connect(to,&QSpinBox::valueChanged,d,[usual](int p){const int at=usual->findData(p);usual->setCurrentIndex(qMax(0,at));});
     auto *open=new QCheckBox(tr("Also for other computers on this network"));open->setToolTip(tr("Without this, only programs on this computer can use it."));
     to->setMinimum(1);to->setSpecialValueText({});
-    form->addRow(tr("Listen on port"),port);form->addRow(tr("Lead to"),host);form->addRow(tr("Its port"),to);form->addRow(QString(),open);
+    form->addRow(tr("Service"),usual);form->addRow(tr("Port on that computer"),to);form->addRow(tr("Or on one it can reach"),host);form->addRow(tr("Port here"),port);form->addRow(QString(),open);
+    host->setAccessibleName(tr("Computer it can reach"));to->setAccessibleName(tr("Port on that computer"));port->setAccessibleName(tr("Port here"));
     auto *hint=words({});v->addWidget(hint);
-    const auto refresh=[&]{
+    const auto refresh=[=]{
         const auto k=kind->currentData().toString();
-        const bool dynamic=k=="dynamic";
-        form->setRowVisible(host,!dynamic);form->setRowVisible(to,!dynamic);
+        const bool dynamic=k=="dynamic",here=k=="remote";
+        form->setRowVisible(host,!dynamic);form->setRowVisible(to,!dynamic);form->setRowVisible(usual,!dynamic);
+        const auto name=[form](QWidget *field,const QString &text){if (auto *l=qobject_cast<QLabel *>(form->labelForField(field))) l->setText(text);};
+        name(to,here?tr("Port of this computer"):tr("Port on that computer"));name(host,here?tr("Or of one this can reach"):tr("Or on one it can reach"));
+        name(port,here?tr("Port there"):tr("Port here"));
         open->setText(k=="remote"?tr("Also for other computers on that network"):tr("Also for other computers on this network"));
         hint->setText(dynamic?tr("Set a program to use the SOCKS5 proxy 127.0.0.1 with this port. Its connections then start at the server."):
-                      k=="remote"?tr("The port opens on the server. Connections to it arrive at the address you enter here."):
-                      tr("127.0.0.1 means the server itself. Any other computer it can reach works too."));
-        if (dynamic && port->value()==8080) port->setValue(1080);
+                      k=="remote"?tr("The port opens on the other computer. Connections to it arrive at the address you enter here."):
+                      tr("127.0.0.1 means that computer itself. The name or address of any other one it can reach works too."));
+        if (dynamic && port->value()==0) port->setValue(1080);
     };
-    connect(kind,&QComboBox::currentIndexChanged,&d,refresh);refresh();
+    connect(kind,&QComboBox::currentIndexChanged,d,refresh);refresh();
     auto *error=words({},"error");v->addWidget(error);
-    auto *buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);buttons->button(QDialogButtonBox::Ok)->setText(tr("Open tunnel"));SshHosts::mainButton(buttons->button(QDialogButtonBox::Ok));v->addWidget(buttons);
-    connect(buttons,&QDialogButtonBox::rejected,&d,&QDialog::reject);
-    connect(buttons,&QDialogButtonBox::accepted,&d,[&]{
+    auto *buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);buttons->button(QDialogButtonBox::Ok)->setText(tr("Open port"));SshHosts::mainButton(buttons->button(QDialogButtonBox::Ok));v->addWidget(buttons);
+    connect(buttons,&QDialogButtonBox::rejected,d,&QDialog::reject);
+    connect(buttons,&QDialogButtonBox::accepted,d,[=,this]{
         const auto k=kind->currentData().toString();
         const auto near=host->text().trimmed();
         const auto text=(open->isChecked()?"*:":"")+QString::number(port->value())+(k=="dynamic"?QString():":"+(near.contains(':')?"["+near+"]":near)+":"+QString::number(to->value()));
         const auto t=SshHosts::tunnel(k,text);
         if (!t) return error->setText(tr("Enter a name or address, without a URL."));
         add(*t);
-        d.accept();
+        table->setCurrentCell(table->rowCount()-1,0);
+        d->accept();
     });
-    d.exec();
+    d->open();
 }
 }

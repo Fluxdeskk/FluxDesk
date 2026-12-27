@@ -103,13 +103,22 @@ int main(int argc,char **argv) {
         check(write(path,foreign) && !enabled(),"foreign file");
         check(!setEnabled(true) && !setEnabled(false) && read(path)==foreign,"foreign file kept");
         QFile::remove(path);
-#ifdef Q_OS_MACOS
         // An entry of an earlier copy in another place is ours to replace and remove.
         auto moved=entry;
+#ifdef Q_OS_MACOS
         moved.replace(program.toHtmlEscaped().toUtf8(),"/Applications/Old copy.app/Contents/MacOS/FluxDesk");
+#else
+        moved.replace(program.toUtf8(),"/home/someone/FluxDesk-1.0.1-lite-linux-aarch64/bin/FluxDesk");
+#endif
         check(moved!=entry && write(path,moved) && !enabled(),"moved copy");
         check(setEnabled(true) && read(path)==entry,"replace moved copy");
         check(write(path,moved) && setEnabled(false) && !QFile::exists(path),"remove moved copy");
+#ifdef Q_OS_LINUX
+        // One that a person changed stays as it is.
+        for (const auto &changed:{moved+"X-GNOME-Autostart-enabled=false\n",QByteArray(moved).replace(" "+QByteArray(background)," --quiet"),
+                                  QByteArray(moved).replace("Terminal=false","Terminal=true"),QByteArray(moved).replace("Exec=\"","Exec=nice \"")})
+            check(changed!=moved && write(path,changed) && !setEnabled(true) && !setEnabled(false) && read(path)==changed,"changed by a person");
+        QFile::remove(path);
 #endif
         // On by default: a launch adds the entry once, for this copy.
         QSettings settings;

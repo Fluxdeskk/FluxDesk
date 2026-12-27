@@ -87,9 +87,6 @@ protected:
     }
 };
 
-QString SessionMenu::shortcut(Qt::Key key) {
-    return QKeySequence(Qt::CTRL|Qt::ALT|key).toString(QKeySequence::NativeText);
-}
 SessionMenu::SessionMenu(QWidget *viewer,QWidget *)
     : QFrame(viewer),handle(new Handle(viewer)),shade(new Shade(viewer)),pages(new QStackedWidget(this)),rows(new Group),motion(new QPropertyAnimation(this,"pos",this)) {
     setObjectName("sessionMenu");setAccessibleName(tr("Session controls"));setProperty("night",true);
@@ -123,7 +120,7 @@ SessionMenu::SessionMenu(QWidget *viewer,QWidget *)
     connect(handle,&QAbstractButton::clicked,this,[this]{if (isVisible()) dismiss();else open(false);});
     handle->installEventFilter(this);shade->installEventFilter(this);
 }
-QPushButton *SessionMenu::addButton(QString name,QString text,ui::Icon icon,QString hint) {
+QPushButton *SessionMenu::addButton(QString name,QString text,ui::Icon icon,std::optional<Shortcuts::Action> keys) {
     QPushButton *b;
     if (name=="disconnect") {
         b=phoneButton(text,Weight::Danger);b->setProperty("compact",true);b->setMinimumHeight(0);b->setFixedHeight(40);top->addWidget(b);
@@ -133,7 +130,7 @@ QPushButton *SessionMenu::addButton(QString name,QString text,ui::Icon icon,QStr
             return ui::symbol(off?ui::Icon::Muted:icon,24,c.ink);
         });
     } else {b=new Line(text,icon);rows->add(b);}
-    b->setObjectName(name);b->setAccessibleDescription(hint);b->setFocusPolicy(Qt::NoFocus);
+    b->setObjectName(name);if (keys) b->setAccessibleDescription(Shortcuts::text(*keys));b->setFocusPolicy(Qt::NoFocus);
     if (name!="displays") connect(b,&QPushButton::clicked,this,[this,b]{if (!b->property("menu").toBool()) dismiss();});
     return b;
 }
@@ -170,20 +167,29 @@ void SessionMenu::fill(QMenu *menu) {
     }
     title->setText(halves(menu->title()).first);
     Group *group=nullptr;
-    for (auto *a:menu->actions()) {
+    const auto all=menu->actions();
+    for (qsizetype i=0;i<all.size();++i) {
+        auto *a=all[i];
         if (!a->isVisible()) continue;
+        // What the choices below it are about, and nothing to touch.
+        if (!group && !a->isEnabled() && !a->isCheckable() && !a->menu() && i+1<all.size() && all[i+1]->isCheckable()) {
+            if (choices->count()) choices->addSpacing(18);
+            choices->addWidget(phoneText("nightField",a->text()));choices->addSpacing(8);
+            continue;
+        }
         if (a->isSeparator()) {
             group=nullptr;
             if (!a->text().isEmpty()) {choices->addSpacing(16);choices->addWidget(phoneText("nightField",a->text()));choices->addSpacing(8);}
             continue;
         }
         if (!group) {
-            if (choices->count() && choices->itemAt(choices->count()-1)->widget()) choices->addSpacing(12);
+            if (choices->count() && qobject_cast<Group *>(choices->itemAt(choices->count()-1)->widget())) choices->addSpacing(12);
             group=new Group;choices->addWidget(group);
         }
         const auto [name,value]=halves(a->text());
         // Nothing hovers here, so what a hint says goes below the name.
-        const auto note=a->toolTip().size()>a->text().size()?a->toolTip():QString();
+        const auto hint=a->menu()?a->menu()->toolTip():a->toolTip();
+        const auto note=hint.size()>a->text().size()?hint:QString();
         const QPointer<QAction> action(a);
         if (a->isCheckable() && !(a->actionGroup() && a->actionGroup()->isExclusive())) {
             auto *t=new Toggle(name,note);t->setObjectName(a->objectName());t->setChecked(a->isChecked());t->setEnabled(a->isEnabled());group->add(t);
@@ -196,7 +202,7 @@ void SessionMenu::fill(QMenu *menu) {
             connect(a,&QAction::changed,t,[t,a]{t->setChecked(a->isChecked());t->setEnabled(a->isEnabled());});
             continue;
         }
-        auto *row=new Row(name,note);row->setObjectName(a->objectName());row->setValue(value);row->setEnabled(a->isEnabled());group->add(row);
+        auto *row=new Row(name,note);row->setObjectName(a->menu()?a->menu()->objectName():a->objectName());row->setValue(value);row->setEnabled(a->isEnabled());group->add(row);
         if (auto *more=a->menu()) {
             row->setOpens(true);
             connect(row,&QPushButton::clicked,this,[this,next=QPointer<QMenu>(more)]{if (next) enter(next);});
@@ -262,7 +268,7 @@ void SessionMenu::dismiss() {
 }
 bool SessionMenu::handleKey(QKeyEvent *event,bool down) {
     const int k=event->key();
-    if (k==Qt::Key_M && event->modifiers()==(Qt::ControlModifier|Qt::AltModifier)) {
+    if (Shortcuts::match(event)==Shortcuts::Menu) {
         if (down && !event->isAutoRepeat()) {if (isVisible()) dismiss();else open(true);}
         return true;
     }

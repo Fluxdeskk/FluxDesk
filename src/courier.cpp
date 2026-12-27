@@ -49,6 +49,7 @@ QByteArray VisitInfo::pack() const {
     QDataStream out(&data,QIODevice::WriteOnly);
     out<<key<<name<<route<<local<<cfg.control<<cfg.gamepads<<cfg.privacy<<quint8(cfg.options.tools&(Files|Clipboard))<<qint32(cfg.screens.size());
     for (const auto &screen:cfg.screens) out<<screen;
+    out<<qint32(place);
     return data;
 }
 VisitInfo VisitInfo::unpack(const QByteArray &data) {
@@ -58,6 +59,8 @@ VisitInfo VisitInfo::unpack(const QByteArray &data) {
     qint32 count=0;
     in>>v.key>>v.name>>v.route>>v.local>>v.cfg.control>>v.cfg.gamepads>>v.cfg.privacy>>tools>>count;
     for (int i=0;i<count && i<maxDisplays && in.status()==QDataStream::Ok;++i) {Display d;in>>d;v.cfg.screens.append(d);}
+    qint32 place=0;
+    in>>place;v.place=qBound(0,int(place),7);
     v.cfg.options.tools=tools&(Files|Clipboard);
     return v;
 }

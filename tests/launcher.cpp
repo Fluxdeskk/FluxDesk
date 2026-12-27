@@ -8,6 +8,7 @@
 #include <QDialog>
 #include <QFile>
 #include <QFileInfo>
+#include <QHelpEvent>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
@@ -100,6 +101,17 @@ void checkContrast() {
         {c.onAccent,c.primary},{c.onAccent,c.hover},{c.onAccent,c.pressed}});
     least("A line around a control",3,{{c.outline,c.surface},{c.outline,c.field},{c.outline,c.raised},{c.outline,c.canvas}});
 }
+// A name or message of another computer must not be read as HTML, which could open a file or call a server.
+void checkForeignText() {
+    const QString bad="x<img src=\"//server/share/a.png\">";
+    QWidget w;w.show();
+    const auto hint=[&](const QString &tip){w.setToolTip(tip);QHelpEvent e(QEvent::ToolTip,QPoint(1,1),w.mapToGlobal(QPoint(1,1)));QApplication::sendEvent(&w,&e);return w.toolTip();};
+    const auto tip=hint(bad);
+    check(!tip.contains("<img") && tip.contains("&lt;img") && hint(tip)==tip && hint("Plain & simple")=="Plain & simple","A hint reads the name of another computer as HTML");
+    QMessageBox box(QMessageBox::Question,"Title",bad,QMessageBox::Ok);box.setInformativeText(bad);box.open();settle();
+    for (auto *l:box.findChildren<QLabel *>()) if (l->text().contains("img")) check(l->textFormat()==Qt::PlainText,"A question reads the name of another computer as HTML");
+    box.close();
+}
 int main(int argc,char **argv) {
     QApplication app(argc,argv);app.setQuitOnLastWindowClosed(false);
     QTemporaryDir scratch; if (!scratch.isValid()) return 2;
@@ -113,6 +125,7 @@ int main(int argc,char **argv) {
     const auto started=micros();
     styleApp();
     try {
+        checkForeignText();
         Home window;
         auto *pages=window.findChild<QStackedWidget *>();
         auto *device=window.findChild<QLabel *>("device");device->setToolTip("Studio PC");
@@ -452,6 +465,9 @@ int main(int argc,char **argv) {
                                  QString("https://example.com/"),invitation+"#forged",invitation.left(40)}) {
             const auto refused=Launch::parse({"FluxDesk","--connect",bad});
             check(refused.empty() && refused.rejected && Launch::parse({"FluxDesk",bad}).empty(),"Invalid invitation accepted");
+            // The app that runs already is told, so that it can say so.
+            const auto told=Launch::parse(QStringList{"FluxDesk"}+refused.arguments());
+            check(told.rejected && told.empty() && !refused.arguments().join(' ').contains(bad),"Rejected invitation not passed on");
         }
         check(Launch::parse({"FluxDesk","--connect","4821-0937-5514"}).invitation=="4821 0937 5514" &&
               Launch::parse({"FluxDesk","--connect","482109375515"}).rejected,"Code argument");

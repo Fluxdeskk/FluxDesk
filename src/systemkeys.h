@@ -1,4 +1,5 @@
 #pragma once
+#include <QOperatingSystemVersion>
 #include <QWidget>
 #include <functional>
 
@@ -24,5 +25,8 @@ bool composes();
 // The Latin letter or digit at the place of a key, for shortcuts in a layout
 // of another script. The key itself otherwise.
 int latin(const QKeyEvent *event);
+// A character that AltGr wrote, such as € or ę. Windows reports AltGr as Ctrl
+// and Alt, and nobody means a shortcut with it.
+bool written(const QKeyEvent *event,bool windows=QOperatingSystemVersion::currentType()==QOperatingSystemVersion::Windows);
 }
 }

@@ -5,6 +5,7 @@ param(
     [switch]$VersionedArchive,
     [string]$QtRoot = $env:QT_DIR,
     [string]$OpenSslRoot,
+    [string]$ZlibRoot,
     [string]$FFmpegRoot = $env:FFMPEG_ROOT,
     [ValidateRange(1,64)][int]$Jobs = 4,
     [string]$Targets,          # Only these targets, with spaces between them, and no package
@@ -25,19 +26,22 @@ if (!$OpenSslRoot) { $OpenSslRoot="C:\src\vcpkg\installed\$arch-windows" }
 if (!$QtRoot -or !(Test-Path "$QtRoot\bin\Qt6Core.dll") -or !(Test-Path "$OpenSslRoot\include\openssl\ssl.h")) {
     throw "Provide matching $arch Qt and OpenSSL 3 installations with -QtRoot and -OpenSslRoot."
 }
+# vcpkg keeps both in one folder: vcpkg install openssl:$arch-windows zlib:$arch-windows
+if (!$ZlibRoot) { $ZlibRoot=$OpenSslRoot }
+if (!(Test-Path "$ZlibRoot\include\zlib.h")) { throw "Provide a matching $arch zlib with -ZlibRoot. VNC servers send compressed pictures." }
 $ff=$FFmpegRoot
 if (!$Lite -and !$ff) {
     $platform='win64'
-    $hash='330d6bb675635c53b0299469906856aa063ee1fc353b285898003f571ee6d2db'
+    $hash='ee25bbe9f737686b2184ff119cada3f3db3371e73d9a5839c63feaee84537d4e'
     if ($arch -eq 'arm64') {
         $platform='winarm64'
-        $hash='bcd1042f07abc3dc2f829f97f5e09cd9ac10ab0905799e15cfa4d0b0d4953b04'
+        $hash='dde12c5d3b03a9c1d6aa1084fd792f3071da7009b4b518e51c34e5cddaaee503'
     }
-    $sdk="ffmpeg-n8.1.4-42-g989534991c-$platform-lgpl-shared-8.1"
+    $sdk="ffmpeg-n8.1.3-1018-g945159fc5b-$platform-lgpl-shared-8.1"
     $ff="$root\third_party\$sdk"
     $archive="$ff.zip"
     if (!(Test-Path $archive)) {
-        curl.exe --fail --location --retry 2 --max-time 300 "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-17-12-44/$sdk.zip" -o "$archive.part"
+        curl.exe --fail --location --retry 2 --max-time 300 "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-11-30-12-45/$sdk.zip" -o "$archive.part"
         if ($LASTEXITCODE) { throw 'FFmpeg download failed. Supply a matching shared SDK via -FFmpegRoot.' }
         if ((Get-FileHash "$archive.part" -Algorithm SHA256).Hash -ne $hash) {throw 'FFmpeg archive failed integrity check.'}
         Move-Item -LiteralPath "$archive.part" -Destination $archive
@@ -48,10 +52,10 @@ if (!$Lite -and !$ff) {
 }
 if (!$Lite -and !(Test-Path "$ff\include\libavcodec\avcodec.h")) { throw "Invalid FFmpeg SDK: $ff" }
 if (!$PackageOnly) {
-    $env:PATH="$QtRoot\bin;$OpenSslRoot\bin;$env:PATH"
+    $env:PATH="$QtRoot\bin;$OpenSslRoot\bin;$ZlibRoot\bin;$env:PATH"
     if (!$Lite) { $env:PATH="$ff\bin;$env:PATH" }
     $env:CARGO_BUILD_JOBS=$Jobs
-    cmake --fresh -S . -B $build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON "-DCMAKE_PREFIX_PATH=$QtRoot" "-DQt6_DIR=$QtRoot\lib\cmake\Qt6" "-DOPENSSL_ROOT_DIR=$OpenSslRoot" "-DFFMPEG_ROOT=$ff" "-DFLUX_LITE=$flag"
+    cmake --fresh -S . -B $build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON "-DCMAKE_PREFIX_PATH=$QtRoot" "-DQt6_DIR=$QtRoot\lib\cmake\Qt6" "-DOPENSSL_ROOT_DIR=$OpenSslRoot" "-DZLIB_ROOT=$ZlibRoot" -DCMAKE_REQUIRE_FIND_PACKAGE_ZLIB=ON "-DFFMPEG_ROOT=$ff" "-DFLUX_LITE=$flag"
     if ($LASTEXITCODE) { throw 'Configure failed' }
     if ($Targets) {
         cmake --build $build --parallel $Jobs --target ($Targets -split ' ' -ne '')
@@ -101,7 +105,7 @@ Copy-Item "$QtRoot\plugins\imageformats\qjpeg.dll" "$out\imageformats"
 $libs=@('Multimedia','Core','Gui','Widgets','Network','PrintSupport','Concurrent')
 if (!$Lite) {
     if (Test-Path "$QtRoot\bin\Qt6OpenGLWidgets.dll") { $libs+=@('OpenGL','OpenGLWidgets') }
-    foreach ($f in 'avcodec-62','avutil-60','swresample-6','swscale-9') { Copy-Item "$ff\bin\$f.dll" $out }
+    foreach ($f in 'avcodec-62','avformat-62','avutil-60','swresample-6','swscale-9') { Copy-Item "$ff\bin\$f.dll" $out }
     Copy-Item "$ff\LICENSE.txt" "$out\licenses\FFmpeg.txt"
 }
 foreach ($f in $libs) { Copy-Item "$QtRoot\bin\Qt6$f.dll" $out }
@@ -110,6 +114,13 @@ foreach ($f in 'libcrypto-3','libssl-3') {
     if ($dll.Count -ne 1) { throw "Expected one release $f DLL in $OpenSslRoot\bin" }
     Copy-Item -LiteralPath $dll[0].FullName -Destination $out
 }
+# The name of zlib's DLL depends on its version: zlib1.dll, z.dll or libz.dll. The program says which one it needs.
+$library=Select-String -LiteralPath "$build\CMakeCache.txt" -Pattern '^ZLIB_LIBRARY(_RELEASE)?:\w+=(.+\.lib)\r?$' | Select-Object -First 1
+if (!$library) { throw 'This build found no zlib. Configure it again with this script.' }
+$zlib=Join-Path (Split-Path (Split-Path $library.Matches[0].Groups[2].Value)) 'bin'
+$needed=@(& $python -I packaging/windows-imports.py --of "$out\$($target.Program).exe")
+if ($LASTEXITCODE) { throw 'Could not read which DLLs the program needs.' }
+foreach ($dll in $needed -match '^(lib)?z(lib\d?)?\.dll$') { Copy-Item -LiteralPath (Join-Path $zlib $dll) -Destination $out }
 # The ARM64 runner and the x64 runner use different MSVC toolsets.
 $redist=Join-Path $env:VCToolsRedistDir $arch
 $runtimes=@(Get-ChildItem -LiteralPath $redist -Directory -Filter 'Microsoft.VC*.CRT')
@@ -137,7 +148,7 @@ $env:QT_QPA_PLATFORM_PLUGIN_PATH=''
 $env:QT_FORCE_STDERR_LOGGING='1'
 Copy-Item "$build\FluxCheck.exe" $out
 try {
-    Test-FluxWindowsBinaries $out $arch
+    Test-FluxWindowsBinaries $out $arch $python
     $smoke=Start-Process -FilePath "$out\$($target.Program).exe" -ArgumentList '--check-runtime' -WindowStyle Hidden -Wait -PassThru
     if ($smoke.ExitCode) { throw "Isolated $edition runtime check failed ($($smoke.ExitCode))" }
     & "$out\FluxCheck.exe"

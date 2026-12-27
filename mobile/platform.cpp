@@ -1,10 +1,12 @@
-// The mobile app only views. The shared session code still names the parts
-// of the platform layer that a host uses, so these say that there is nothing
-// to capture, control or report, and fail closed if something asks anyway.
+// The shared session code names the parts of the platform layer that a host on
+// a desktop uses. A phone has none of them, so these say that there is nothing
+// to capture, control or report, and fail closed if something asks anyway. An
+// Android phone that is shared has its own way for that, see hostingphone.h.
 #include "colorprofile.h"
 #include "language.h"
 #include "gamepad.h"
 #include "hostcontrol.h"
+#include "keymapper.h"
 #include "model.h"
 #include "virtualmic.h"
 #include "virtualscreen.h"
@@ -23,16 +25,24 @@ bool requestPermissions(bool,QString &why) {
 }
 VirtualScreen createVirtualScreen(const CancelScreen &) {return VirtualScreen::failed(tr("This app cannot add screens."));}
 void inject(const Display &,Input) {}
+#ifdef FLUX_PHONE_HOST // The keys are in hostinginput.cpp. Which character they make is up to the viewer.
+std::optional<char32_t> keyMakes(int,bool) {return 0;}
+bool terminalInFront() {return false;}
+std::optional<bool> textSelected() {return {};}
+std::optional<bool> editingText() {return {};}
+#else
 int nativeKey(int) {return -1;}
+#endif
 void releaseInput() {}
 bool penSupported() {return false;}
 void keepPen() {}
 QPoint cursorPosition() {return {-1,-1};}
+QRect activeWindow() {return {};}
 PointerState pointerState() {return PointerState::Shown;}
 bool pointerHidden() {return false;}
 PointerShape pointerShape(quint64) {return {};}
 #if !defined(_WIN32) && !defined(__APPLE__)
-bool textSupported() {return false;}
+bool textSupported() {return true;} // For a host. Whether it may be controlled is another question.
 #endif
 #if defined(__APPLE__) || defined(Q_OS_ANDROID)
 // The system asks once and remembers. Info.plist and the manifest say why.
@@ -67,10 +77,11 @@ std::optional<Audio::Output> VirtualMicrophone::find() {return std::nullopt;}
 void VirtualMicrophone::setRunner(Runner) {}
 VirtualMicrophone::~VirtualMicrophone()=default;
 QByteArray VirtualMicrophone::device() const {return {};}
+// Nobody restarts a phone from elsewhere.
+std::shared_ptr<Power> powerControl() {return {};}
 #ifdef Q_OS_ANDROID
 // Qt counts Android as Linux. These would otherwise come from the X11 host code.
 std::shared_ptr<Resolutions> resolutions() {return {};}
-std::shared_ptr<Power> powerControl() {return {};}
 std::unique_ptr<VirtualPads> createVirtualPads(VirtualPads::Rumble) {return {};}
 bool padsSupported() {return false;}
 bool padsReady() {return false;}

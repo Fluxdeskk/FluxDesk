@@ -5,13 +5,14 @@
 //! round trips, so a server on another continent can beat one next door. A
 //! session then starts at half a second per round trip. And when the first
 //! attempt at a direct path fails, iroh waits up to a minute for the next.
-use crate::places;
-use iroh::{Endpoint, EndpointAddr, RelayUrl, SecretKey, endpoint::Connection};
+use crate::{places, ways};
+use iroh::{Endpoint, EndpointAddr, EndpointId, RelayUrl, SecretKey, endpoint::Connection};
 use std::{
     cell::Cell,
     convert::Infallible,
     net::{IpAddr, SocketAddr, SocketAddrV4},
     num::NonZeroU16,
+    sync::OnceLock,
     time::Duration,
 };
 use tokio::{
@@ -24,63 +25,94 @@ use tokio::{
 
 /// iroh closes a relay nothing was sent through for a minute.
 const KEEP_OPEN: Duration = Duration::from_secs(40);
-/// How long a comparison of the relays is good for.
-const MEASURED: Duration = Duration::from_secs(600);
+/// How long a comparison of the relays is good for, and one that lacks some.
+const MEASURED: [Duration; 2] = [Duration::from_secs(600), Duration::from_secs(80)];
 /// The first and the longest pause between attempts while no relay answers.
 const OFFLINE: [Duration; 2] = [Duration::from_secs(5), Duration::from_secs(60)];
 
-/// The relay with the shortest round trip. A TCP handshake takes exactly one,
-/// whatever else a server offers.
-pub async fn nearest(relays: &[RelayUrl]) -> Option<(RelayUrl, Duration)> {
+/// The relays that answer with their round trips, the nearest one first. A TCP
+/// handshake takes exactly one, whatever else a server offers.
+async fn survey(relays: &[RelayUrl]) -> Vec<(RelayUrl, Duration)> {
+    let Ok(proxy) = ways::proxy() else {
+        return Vec::new();
+    };
     let mut checks = JoinSet::new();
     for url in relays.iter().cloned() {
+        let proxy = proxy.clone();
         checks.spawn(async move {
-            let host = url.host_str()?.trim_end_matches('.').to_owned();
-            let port = url.port_or_known_default()?;
-            let addrs: Vec<_> = lookup_host((host, port)).await.ok()?.collect();
-            let addr = addrs.iter().find(|a| a.is_ipv4()).or(addrs.first())?;
-            let mut trip = Duration::MAX;
-            for _ in 0..2 {
-                let start = Instant::now();
-                TcpStream::connect(addr).await.ok()?;
-                trip = trip.min(start.elapsed());
-            }
+            let trip = match proxy {
+                // It takes the same longer way to all of them.
+                Some(proxy) => ways::trip(&proxy, &url).await.ok()?,
+                None => shortest(&url).await?,
+            };
             Some((url, trip))
         });
     }
     let limit = Instant::now() + Duration::from_secs(3);
-    let mut best: Option<(RelayUrl, Duration)> = None;
+    let mut all = Vec::new();
     while let Ok(Some(done)) = timeout_at(limit, checks.join_next()).await {
-        if let Ok(Some(found)) = done
-            && best.as_ref().is_none_or(|b| found.1 < b.1)
-        {
-            best = Some(found);
+        all.extend(done.ok().flatten());
+    }
+    all.sort_by_key(|(_, trip)| *trip);
+    all
+}
+/// Over both kinds of addresses, and twice. Some ways lose every fourth first
+/// packet, and then the relay next door looks as if it was far away.
+async fn shortest(url: &RelayUrl) -> Option<Duration> {
+    const AGAIN: Duration = Duration::from_millis(250);
+    let host = url.host_str()?;
+    let host = host.trim_start_matches('[').trim_end_matches(']').trim_end_matches('.');
+    let all: Vec<_> = lookup_host((host, url.port_or_known_default()?)).await.ok()?.collect();
+    let both = [all.iter().find(|a| a.is_ipv4()), all.iter().find(|a| a.is_ipv6())];
+    let mut tries = JoinSet::new();
+    for at in both.into_iter().flatten().copied() {
+        for later in [Duration::ZERO, AGAIN] {
+            tries.spawn(async move {
+                sleep(later).await;
+                let start = Instant::now();
+                TcpStream::connect(at).await.ok()?;
+                Some(start.elapsed())
+            });
+        }
+    }
+    let mut best = None;
+    let mut limit = Instant::now() + Duration::from_millis(2500);
+    while let Ok(Some(done)) = timeout_at(limit, tries.join_next()).await {
+        if let Ok(Some(trip)) = done {
+            best = Some(best.map_or(trip, |best: Duration| best.min(trip)));
+            // The others get as long as this one took.
+            limit = limit.min(Instant::now() + AGAIN + trip);
         }
     }
     best
 }
+/// The relay with the shortest round trip.
+pub async fn nearest(relays: &[RelayUrl]) -> Option<(RelayUrl, Duration)> {
+    survey(relays).await.into_iter().next()
+}
 
 /// While a host waits for its devices, keep the nearest relay open beside the
 /// one iroh chose. Viewers try every relay at once, and the first to reach the
-/// host carries the session until there is a direct path. A relay stays open
-/// as long as something is sent through it, so knock for nobody now and then.
+/// host carries the session until there is a direct path.
 pub async fn stay_near(
     ep: &Endpoint,
     relays: &[RelayUrl],
     found: impl Fn(&RelayUrl, Duration),
 ) -> Infallible {
-    let nobody = SecretKey::generate().public();
-    let mut near: Option<(RelayUrl, Instant)> = None;
+    let mut near: Option<(RelayUrl, Instant)> = None; // And until when that counts.
     let mut pause = OFFLINE[0];
     loop {
-        if near.as_ref().is_none_or(|n| n.1.elapsed() > MEASURED) {
-            let measured = nearest(relays).await;
+        if near.as_ref().is_none_or(|n| n.1 <= Instant::now()) {
+            let answered = survey(relays).await;
+            // One that said nothing may be the nearest, and only missed it this time.
+            let counts = MEASURED[usize::from(answered.len() < relays.len())];
+            let measured = answered.into_iter().next();
             if let Some((url, trip)) = &measured
                 && near.as_ref().is_none_or(|n| n.0 != *url)
             {
                 found(url, *trip);
             }
-            near = measured.map(|(url, _)| (url, Instant::now()));
+            near = measured.map(|(url, _)| (url, Instant::now() + counts));
         }
         let Some((url, _)) = &near else {
             // Probably offline, perhaps for days.
@@ -89,13 +121,27 @@ pub async fn stay_near(
             continue;
         };
         pause = OFFLINE[0];
-        if ep.addr().relay_urls().all(|home| home != url) {
-            let addr = EndpointAddr::new(nobody).with_relay_url(url.clone());
-            let knock = ep.connect(addr, b"fluxdesk/nobody");
-            let _ = timeout(Duration::from_secs(2), knock).await;
-        }
+        knock(ep, url).await;
         sleep(KEEP_OPEN).await;
     }
+}
+/// An invitation names one relay. This computer stays there, also after iroh
+/// has found a better one for itself.
+pub async fn stay_at(ep: &Endpoint, url: &RelayUrl) -> Infallible {
+    loop {
+        knock(ep, url).await;
+        sleep(KEEP_OPEN).await;
+    }
+}
+/// A relay stays open as long as something is sent through it, so knock for
+/// nobody now and then. Also at the one that iroh chose: when it chooses
+/// another, it closes this one at once if nothing went through it lately.
+async fn knock(ep: &Endpoint, url: &RelayUrl) {
+    // Always the same one, as iroh remembers everybody.
+    static NOBODY: OnceLock<EndpointId> = OnceLock::new();
+    let nobody = *NOBODY.get_or_init(|| SecretKey::generate().public());
+    let nobody = EndpointAddr::new(nobody).with_relay_url(url.clone());
+    let _ = timeout(Duration::from_secs(2), ep.connect(nobody, b"fluxdesk/nobody")).await;
 }
 
 pub fn direct(conn: &Connection) -> bool {

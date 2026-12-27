@@ -28,6 +28,7 @@
 #include <QTimer>
 #include <atomic>
 #include <cstdio>
+#include <cstring>
 #include <stdexcept>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -184,7 +185,51 @@ void people(const QString &python,const QString &service,const QString &database
 }
 }
 
+#ifdef Q_OS_LINUX
+// By hand, for the real service: --real-request FOLDER allows a made-up device
+// that leaves this computer locked and writes what "sudo FluxDesk
+// --login-window-setup FOLDER/request.json" takes. --real-visit FOLDER is that device.
+static int real(const QString &what,const QString &folder) {
+    QDir().mkpath(folder);
+    QSettings::setDefaultFormat(QSettings::IniFormat);
+    QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,folder+"/settings");
+    QStandardPaths::setTestModeEnabled(true);
+    QCoreApplication::setOrganizationName("FluxDesk");QCoreApplication::setApplicationName("LoginWindowTest");
+    const auto hostId=Saved::publicKey(Saved::seed(Saved::Identity::LocalHost,true));
+    QFile kept(folder+"/viewer"),request(folder+"/request.json");
+    if (what=="--real-request") {
+        Config shown;
+        shown.screens.append({"any","Any",{0,0,640,360},{640,360}});
+        const auto secret=Saved::viewerSecret(random32(),hostId);
+        auto device=Saved::fromViewer(Saved::viewerInfo(secret,"a"),"a",true,shown);
+        device.name="Made up";device.control=device.lockAfter=device.everyDisplay=true;
+        writeAllowed(QDir::homePath(),{device});
+        const auto text=LoginWindow::request({},{device});
+        const bool well=kept.open(QIODevice::WriteOnly) && kept.write(secret)==secret.size() && request.open(QIODevice::WriteOnly) && request.write(text)==text.size();
+        request.setPermissions(QFile::ReadOwner|QFile::WriteOwner);
+        return well?0:1;
+    }
+    if (!kept.open(QIODevice::ReadOnly)) return 1;
+    Visit visit(kept.readAll(),hostId+Saved::fromHost(Saved::hostInfo(hostId,true,QNetworkInterface::allAddresses())).routes);
+    bool picture=false;
+    QObject::connect(&visit.link,&Link::frame,&visit.link,[&](int,const Picture &){picture=true;});
+    const bool came=until(20000,[&]{return picture || visit.ended;}) && picture;
+    std::printf("The visit %s, %s control. %s\n",came?"sees the screen":"sees nothing",visit.control?"with":"without",qPrintable(visit.why));
+    std::fflush(stdout);
+    visit.link.stop();
+    until(1000,[]{return false;});
+    return came?0:1;
+}
+#endif
 int main(int argc,char **argv) {
+#ifdef Q_OS_LINUX
+    if (argc==3 && !std::strncmp(argv[1],"--real-",7)) {
+        qputenv("QT_QPA_PLATFORM","offscreen");
+        QGuiApplication app(argc,argv);
+        return real(argv[1],argv[2]);
+    }
+#endif
+    Front::port=quint16(20000+QRandomGenerator::global()->bounded(20000));
     ::umask(022); // Folders that a group can change are none that root trusts.
 #ifdef Q_OS_LINUX
     // As the service, which draws the watermark of a workspace with the fonts of Qt.
@@ -351,6 +396,23 @@ int main(int argc,char **argv) {
         visit.link.stop();
         until(3000,[&]{return !agent.visiting();});
     }
+    // Two at the same time, each with permissions of its own.
+    writeAllowed(home,{a,b});
+    until(1500,[]{return false;});
+    {
+        Visit first(viewerA,hostId+contact.routes),second(viewerB,hostId+contact.routes);
+        check(until(15000,[&]{return first.frames>=2 && second.frames>=2;}) && agent.visiting()==2,"two devices see the login window at the same time");
+        check(first.control && !second.control,"each with its own permissions");
+        writeAllowed(home,{b});
+        check(until(5000,[&]{return first.ended && agent.visiting()==1;}),"the one that was taken away leaves");
+        check(!until(1500,[&]{return second.ended;}) && agent.visiting()==1,"the other one stays");
+        writeAllowed(home,{a,b});
+        until(1500,[]{return false;});
+        Visit again(viewerA,hostId+contact.routes);
+        check(until(15000,[&]{return again.frames>=2;}) && agent.visiting()==2 && !second.ended,"and it comes back beside the other one");
+        again.link.stop();second.link.stop();
+        check(until(5000,[&]{return !agent.visiting();}),"both have left");
+    }
     // Someone who only knows the address and the password of this Mac.
     {
         auto open=*loaded;
@@ -396,7 +458,7 @@ int main(int argc,char **argv) {
         {
             Visit visit(Saved::viewerSecret(Saved::seed(Saved::Identity::Viewer),hostId),hostId+contact.routes);
             check(until(15000,[&]{return visit.frames>=2;}) && visit.control,"and it sees the login window");
-            ask();check(answered && knock.busy(),"someone else hears that a visit is on");
+            ask();check(answered && !knock.busy() && knock.wantsPassword(),"someone else can come while a visit is on");
             visit.link.stop();
             until(3000,[&]{return !agent.visiting();});
         }

@@ -73,5 +73,6 @@ private:
     QLabel *status,*heading;
     QJsonObject data;
 };
-void configureShare(QWidget *parent,ShareOptions &options,int allowed);
+// `lock`: whether this computer locks when the session ends. Not for a team.
+void configureShare(QWidget *parent,ShareOptions &options,int allowed,bool *lock=nullptr);
 }

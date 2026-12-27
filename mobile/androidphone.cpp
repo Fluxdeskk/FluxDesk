@@ -12,6 +12,8 @@
 #include <QMimeData>
 #include <QSettings>
 #include <QStandardPaths>
+#include <private/qguiapplication_p.h>
+#include <qpa/qplatformintegration.h>
 
 extern "C" void fx_android(void *vm,void *context); // net/src/lib.rs
 
@@ -22,6 +24,8 @@ QJniObject context() {return QJniObject(QNativeInterface::QAndroidApplication::c
 QJniObject java(const QString &text) {return QJniObject::fromString(text);}
 }
 void start() {
+    // Qt hears of links only from the moment the app itself opens a page for the first time. This is what it makes then.
+    QGuiApplicationPrivate::platformIntegration()->services();
     // The transport keeps this one for as long as the app runs.
     static const auto app=context().callObjectMethod("getApplicationContext","()Landroid/content/Context;");
     if (app.isValid()) fx_android(QJniEnvironment::javaVM(),app.object());
@@ -34,11 +38,20 @@ void session(bool on) {
     const bool lit=on && QSettings().value("keepScreenOn",true).toBool();
     QJniObject::callStaticMethod<void>(helper,"session","(Landroid/content/Context;ZZ)V",context().object(),jboolean(on),jboolean(lit));
 }
+void waiting(bool on) {
+    QJniObject::callStaticMethod<void>(helper,"waiting","(Landroid/content/Context;Z)V",context().object(),jboolean(on));
+}
 QString name() {
     return QJniObject::callStaticObjectMethod(helper,"name","(Landroid/content/Context;)Ljava/lang/String;",context().object()).toString();
 }
 void toBackground() {
     QJniObject::callStaticMethod<void>(helper,"toBackground","(Landroid/content/Context;)V",context().object());
+}
+void conceal(bool on) {
+    QJniObject::callStaticMethod<void>(helper,"conceal","(Landroid/content/Context;Z)V",context().object(),jboolean(on));
+}
+void send(const QString &text) {
+    QJniObject::callStaticMethod<void>(helper,"send","(Landroid/content/Context;Ljava/lang/String;)V",context().object(),java(text).object<jstring>());
 }
 void bars(bool dark,const QColor &color) {
     QJniObject::callStaticMethod<void>(helper,"bars","(Landroid/content/Context;ZI)V",context().object(),jboolean(dark),jint(color.rgb()));

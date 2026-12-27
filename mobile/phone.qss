@@ -17,7 +17,14 @@ QLabel#presence[status="2"] { color:@muted; } /* Off is no fault. */
 QLabel#note { color:@muted; }
 QLabel#maker { font-size:13px; color:@muted; }
 QLabel#field { font-size:14px; color:@muted; font-weight:500; }
-QLabel#problem { font-size:16px; font-weight:600; color:@red; }
+QLabel#problem, QLabel#devicesTrouble { font-size:16px; font-weight:600; color:@red; }
+QLabel#problem[calm="true"] { color:@ink; }
+QLabel#shareNote, QLabel#devicesNews { font-size:15px; font-weight:600; color:@ink; }
+QLabel#bigCode { font-size:32px; font-weight:600; letter-spacing:1px; color:@ink; }
+QLabel#bigCode[only="link"] { font-size:18px; letter-spacing:0; }
+QFrame#news { background:@soft; border:none; border-bottom:1px solid @outline; }
+QLabel#newsText { font-size:15px; font-weight:500; color:@ink; background:transparent; }
+QPushButton#newsDevices { padding:0 8px 0 0; }
 QLabel#toast { background:#1d232b; color:#f4f4f5; padding:12px 18px; font-size:14px; font-weight:500; }
 
 QPushButton { font-size:16px; }
@@ -29,6 +36,7 @@ QPushButton[weight="soft"]:pressed { background:@press; }
 QPushButton[weight="soft"]:disabled { color:@disabled; }
 QPushButton[weight="quiet"] { background:transparent; color:@accent; border:none; font-weight:600; padding:0 8px; }
 QPushButton[weight="quiet"]:pressed { background:@soft; }
+QPushButton[weight="quiet"]:disabled { color:@disabled; }
 QPushButton[weight="danger"] { background:@dangerTint; color:@red; border:none; font-weight:600; padding:0 16px; }
 QPushButton[weight="danger"]:pressed { background:@red; color:@surface; }
 QPushButton[weight="round"], QPushButton[weight="bare"], QPushButton[weight="send"] { border:none; padding:0; background:transparent; }
@@ -50,6 +58,7 @@ QTextEdit#notices { background:@canvas; border:none; border-radius:0; padding:8p
 QFrame#speech { background:@canvas; border:0; border-top:1px solid @border; }
 QFrame#sheetPanel { background:@surface; border:none; }
 QFrame#grabber { background:@outline; border:none; }
+QWidget#sheetRows, QScrollArea#sheetScroll { background:transparent; }
 
 /* A session is dark in every theme. */
 QFrame#sessionMenu { background:transparent; border:none; }
@@ -76,5 +85,6 @@ QMenu { padding:6px; }
 QMenu::item { padding:13px 34px 13px 34px; font-size:16px; }
 QMessageBox QPushButton { min-height:44px; padding:0 18px; font-weight:600; }
 QScrollBar:vertical { width:3px; background:transparent; }
+QScrollBar::handle:vertical { margin:0; }
 QProgressBar { min-height:6px; max-height:6px; border:none; background:@soft; }
 QProgressBar::chunk { background:@primary; }

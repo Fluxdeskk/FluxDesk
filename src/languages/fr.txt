@@ -1,7 +1,11 @@
+Demande envoyée à %1
+Quelqu’un sur place doit l’autoriser.
 Recherche de %1
 Cela prend quelques secondes.
 Impossible de se connecter à %1
 Impossible d’enregistrer cet ordinateur. Vérifiez l’espace libre de cet appareil.
+Choisissez maintenant Autoriser sur l’autre ordinateur
+Il affiche aussi ce nombre. S’il est différent, choisissez Annuler.
 Connexion à %1
 Tailscale se porte garant de cet appareil.
 Saisissez le code qu’il affiche.
@@ -12,11 +16,17 @@ Saisissez son mot de passe permanent. Quelqu’un l’a défini là-bas sous Ré
 Code
 Mot de passe ou code
 Mot de passe
+Code de l’application d’authentification
+Six chiffres de l’application d’authentification
 La prochaine fois, se connecter sans le mot de passe
 Cet ordinateur retient cet appareil, pas le mot de passe. Il peut y mettre fin dans ses réglages.
 Se connecter
+Demander à quelqu’un sur place
 Vérification du mot de passe…
 Ce n’est pas le mot de passe. Les majuscules comptent.
+Le mot de passe est correct, mais pas le code. Chaque code fonctionne une seule fois, pendant environ 30 secondes.
+Quelqu’un a refusé sur %1.
+%1 ne veut pas recevoir une nouvelle demande si tôt.
 Trop de mots de passe erronés pour %1.
 Réessayez dans une minute.
 Réessayez dans %1 minutes.
@@ -26,7 +36,7 @@ Aucun ordinateur nommé %1 n’a été trouvé. Vérifiez le nom ou saisissez so
 %1 ne répond pas. L’ordinateur doit être allumé, avec FluxDesk ouvert ou l’accès avant ouverture de session activé. Là-bas, sous Réglages, Accès, Connexion par adresse doit être activé, et FluxDesk aussi récent qu’ici.
 Quelque chose d’autre que FluxDesk répond à %1.
 %1 ne laisse entrer personne par son adresse. Là-bas, choisissez Afficher le code, ou définissez un mot de passe sous Réglages, Accès.
-Quelqu’un est déjà connecté à %1.
+%1 ne peut accepter personne d’autre pour le moment.
 %1 a cessé de répondre. Réessayez.
 Réessayer
 Vous : 
@@ -46,6 +56,7 @@ Message à l’autre ordinateur
 Message
 Envoyer
 Le fichier est sur l’autre ordinateur.
+L’autre ordinateur n’autorise plus l’enregistrement.
 Transfert de fichiers
 Envoyer un fichier…
 Envoyer d’autres fichiers
@@ -70,36 +81,79 @@ Une image de l’autre ordinateur est dans votre presse-papiers.
 Les fichiers copiés restent sur l’autre ordinateur. Envoyez-les depuis ses outils de session.
 Ce qui a été copié là-bas est trop volumineux pour le presse-papiers partagé.
 Ce qui a été copié là-bas est marqué comme privé et y reste.
-Se connecter à 
-Nouvelle invitation requise
-Plus d’options pour %1
-Vos ordinateurs, sur cet appareil
-Connectez-vous une fois avec une invitation d’un ordinateur. S’il autorise cet appareil définitivement, il apparaît ici et s’ouvre d’une seule touche.
-Se connecter à un ordinateur
-Obtenez %1 pour votre ordinateur
-Ordinateurs
-Teams
-Réglages
-Se connecter à un autre ordinateur
-Recherche du meilleur chemin de connexion…
-Arrêter d’essayer
-Annuler
-Vous avez ouvert une session d’équipe
-Ses ordinateurs se trouvent sous Teams. Ceux enregistrés sur cet appareil reviennent quand vous vous déconnectez.
-%1 a besoin d’une nouvelle invitation
-La personne sur place pourra alors autoriser cet appareil définitivement.
-Un autre ordinateur
-Autres ordinateurs
+Reçu de %1
 Dernière utilisation : %1
+Réveiller
+Demande de réveil envoyée à %1. Il peut mettre une minute à répondre.
+Renommer
+Retirer des favoris
+Ajouter aux favoris
+Groupe
+Étiquettes
 Oublier cet ordinateur
-Langue
-Comme cet appareil
+Renommer %1
+Ce nom n’est visible que par vous.
+Ce nom n’est visible que par vous. L’ordinateur lui-même s’appelle %1.
+Enregistrer
+Nouveau groupe
+Chaque groupe a sa propre partie de la liste. Elle n’est visible que par vous.
+Par exemple Bureau ou Famille
+Aucun groupe
+Nouvelle étiquette
+Les étiquettes aident à trouver un ordinateur dans une longue liste. Séparez-les par des virgules.
+Par exemple linux ou build
+Un ordinateur peut avoir jusqu’à %1 étiquettes.
 Oublier %1 ?
 Il vous faudra une nouvelle invitation pour vous y reconnecter.
 Pour vous reconnecter, saisissez son adresse.
 Oublier
 Conserver
 Impossible de l’oublier. Vérifiez l’espace libre de cet appareil.
+Favori
+Étiquettes : %1
+Se connecter à 
+Nouvelle invitation requise
+Plus d’options pour %1
+Rechercher par nom, groupe ou étiquette
+Aucun de vos ordinateurs ne correspond.
+Favoris
+Afficher uniquement les favoris
+Afficher uniquement les ordinateurs avec l’étiquette %1
+%1 de plus
+Afficher toutes les étiquettes
+Sans groupe
+Un autre ordinateur
+Autres ordinateurs
+Vos ordinateurs, sur cet appareil
+Connectez-vous une fois avec une invitation d’un ordinateur. S’il autorise cet appareil définitivement, il apparaît ici et s’ouvre d’une seule touche.
+Se connecter à un ordinateur
+Obtenez %1 pour votre ordinateur
+Vos autres appareils
+Fermer
+Ordinateurs
+Teams
+Réglages
+Se connecter à un autre ordinateur
+Vous avez ouvert une session d’équipe
+Ses ordinateurs se trouvent sous Teams. Ceux enregistrés sur cet appareil reviennent quand vous vous déconnectez.
+Sur ce réseau
+Ordinateurs sur ce réseau
+Ils se laissent trouver par les autres. Quelqu’un sur place décide si vous pouvez entrer.
+%1 a maintenant votre liste d’ordinateurs. %2 l’a laissé entrer.
+%1 a quitté votre liste d’appareils.
+%1 n’est plus l’un de vos appareils. %2 l’a retiré.
+%1 ne partage plus sa liste avec cet appareil.
+Cet appareil peut maintenant se connecter à %1. %2 l’y a ajouté.
+Un autre appareil a retiré celui-ci de la liste commune. Cet appareil garde ses propres ordinateurs.
+Recherche du meilleur chemin de connexion…
+Arrêter d’essayer
+Annuler
+%1 a besoin d’une nouvelle invitation
+La personne sur place pourra alors autoriser cet appareil définitivement.
+Saisissez un code de %1
+Afficher la même liste d’ordinateurs sur tous
+Langue
+Comme cet appareil
 Automatique
 Réseau local
 Les chiffres correspondent-ils ?
@@ -132,30 +186,179 @@ Demandez une nouvelle invitation
 Cet appareil a perdu son accès à %1. Oubliez l’ordinateur et connectez-vous avec une invitation.
 Nouvelle connexion
 Vérification de l’accès enregistré…
-Reconnexion
-La connexion a été perdue. La session reprend automatiquement dès que l’hôte répond.
-Reconnexion à %1
-Il redémarre, ou quelqu’un y ouvre ou ferme sa session. La session se rouvre automatiquement.
-La connexion a été perdue. La session se rouvre dès que cet ordinateur répond.
 La connexion est terminée
 Connexion impossible
 Nouvelle invitation
 Déconnecté
+Reconnexion
+La connexion a été perdue. La session reprend automatiquement dès que l’hôte répond.
+Réveil de %1
+Il ne répond pas, cet appareil le réveille donc via le réseau. La session s’ouvre dès qu’il est prêt, ce qui peut prendre une minute ou deux.
+Reconnexion à %1
+Il redémarre, ou quelqu’un y ouvre ou ferme sa session. La session se rouvre automatiquement.
+La connexion a été perdue. La session se rouvre dès que cet ordinateur répond.
+%1 ne s’est pas réveillé. Il est peut-être éteint, ou sa carte réseau n’écoute pas quand il est en veille.
 Impossible de joindre à nouveau %1. Connectez-vous quand il sera de retour.
 Ouvrez à nouveau une session dans l’espace de travail pour vous connecter.
 L’hôte n’a pas répondu à temps. Demandez une nouvelle invitation.
 %1 n’autorise plus cet appareil. Demandez une nouvelle invitation.
+Partager ce téléphone
+Le code n’est plus valable, car quelqu’un est connecté à ce téléphone.
+Ce téléphone n’est plus partagé, car vous avez ouvert une session d’équipe.
+Ce téléphone est partagé
 Sur l’autre ordinateur, ouvrez %1 et choisissez Afficher le code.
 Saisissez ici les 12 chiffres. Un lien d’invitation convient aussi, tout comme l’adresse ou le nom d’un ordinateur de votre réseau ou sur Tailscale.
 Choisissez Autoriser sur l’autre ordinateur.
 Code, lien d’invitation ou adresse
 Effacer
 Coller
+La personne sur place approuve la connexion et peut autoriser cet appareil définitivement. Son écran s’affiche alors ici. Pour montrer le vôtre, revenez en arrière et choisissez Partager ce téléphone.
 La personne sur place approuve la connexion et peut autoriser cet appareil définitivement. Cette application ne partage jamais l’écran de cet appareil.
 Rien à coller
 Copiez d’abord l’invitation, par exemple depuis un message.
 Chiffres : %1
-Fermer
+Pas encore de contact
+À jour
+Dernier contact il y a %1 minutes
+Dernier contact à %1
+Dernier contact le %1
+Cet appareil a maintenant la liste de %1.
+L’autre appareil a refusé.
+L’autre appareil ne répond pas. Vérifiez qu’il est allumé et affiche toujours le code, puis réessayez.
+%1 n’attend plus. Affichez un nouveau code pour réessayer.
+Le code a expiré. Affichez-en un autre quand vous le souhaitez.
+Cet appareil partage déjà une liste. Pour partager celle d’un autre appareil, choisissez d’abord Arrêter le partage sur cet appareil.
+L’autre appareil a envoyé quelque chose que cette version ne peut pas utiliser. Mettez les deux à jour et réessayez.
+L’opération s’est arrêtée quand vous avez quitté l’application. Saisissez à nouveau le code quand vous le souhaitez.
+Saisissez ce code sur l’autre appareil
+Là-bas, ouvrez Ordinateurs, puis Vos autres appareils.
+Code : %1
+Il fonctionne une seule fois, pendant 10 minutes. Vous décidez ici avant que l’autre appareil reçoive la liste.
+Partager la liste avec %1 ?
+Il reçoit les noms et les adresses de vos ordinateurs, et vous voyez les siens ici. Cela ne lui donne accès à aucun d’eux : chaque ordinateur continue de décider lui-même.
+Partager
+Ne pas partager
+%1 a maintenant la liste.
+%1 n’a pas reçu la liste. Il a été retiré auparavant, ou il y a trop d’appareils.
+Partager votre liste avec l’appareil qui affiche ce code ?
+Ne le faites qu’avec un appareil à vous. Il reçoit les noms, les adresses, les groupes et les étiquettes de vos ordinateurs, et vous voyez les siens ici. Ce code n’affiche jamais l’écran de qui que ce soit.
+Partager ma liste
+Quelqu’un est connecté à ce téléphone en ce moment. Arrêtez d’abord de le partager.
+Recherche de l’autre appareil
+En attente de l’autre appareil
+Quelqu’un sur place doit choisir Partager.
+Gardez la même liste d’ordinateurs sur tous vos appareils, avec ses noms, groupes, étiquettes et favoris. Ils se transmettent les changements directement et de façon chiffrée, et aucun serveur ne conserve la liste.
+Un autre appareil a la liste
+Là-bas, ouvrez Ordinateurs, puis Vos autres appareils, et choisissez Afficher un code.
+Code de l’autre appareil
+Uniquement pour un appareil à vous, car il reçoit aussi votre liste.
+Continuer
+Cet appareil a la liste
+Ajouter un autre appareil
+Afficher un code
+Affichez un code ici et saisissez-le sur l’autre.
+Arrêter le partage sur cet appareil
+Arrêter le partage ?
+Cet appareil garde ses propres ordinateurs et oublie ceux des autres. Les autres oublient ceux que cet appareil est le seul à pouvoir atteindre.
+Arrêter de partager la liste
+Retirer cet appareil
+%1 ne recevra plus les changements de votre liste. Ce qu’il a déjà y reste, tout comme son accès aux ordinateurs qui le laissent entrer.
+Pas encore en contact avec cet appareil : %1. Ils continuent de partager avec %2. Ouvrez-y d’abord FluxDesk, ou retirez-le là aussi.
+Retirer %1 ?
+Retirer
+Retirer aussi les appareils arrivés par celui-ci : %1
+Impossible de créer un code. Vérifiez la connexion réseau et réessayez.
+Un code comporte %1 chiffres.
+Ce code sert à une session, pas à votre liste. Revenez à Ordinateurs et choisissez + pour l’y saisir.
+Vérifiez que le code est toujours à l’écran de l’autre appareil, ou choisissez à nouveau Afficher un code là-bas.
+Quelqu’un voulait se connecter. La demande a été refusée, car Android n’a pas arrêté ce que d’autres font sur ce téléphone. Réessayez.
+Android n’a pas pu partager l’écran. Réessayez.
+Android a mis fin au partage. Il le fait quand le téléphone se verrouille, ou depuis sa propre notification.
+Le partage a pris fin, car sa notification a été désactivée. Elle doit rester visible tant que ce téléphone est partagé.
+%1 autres personnes sont connectées. Personne d’autre ne peut entrer avant que l’une d’elles parte.
+Android ne fournit aucune image de cet écran.
+Quelqu’un
+%1 veut se connecter
+Ouvrez FluxDesk et comparez les chiffres.
+Cette session est autorisée une seule fois. Son accès n’a pas pu être enregistré.
+L’autre personne est partie avant votre réponse.
+L’autre personne est partie.
+%1 a quitté la session.
+Impossible de modifier cela. Arrêtez le partage pour l’empêcher d’entrer.
+%1 autres personnes sont connectées
+%1 utilise ce téléphone
+%1 regarde cet écran
+En attente d’une personne avec le code
+Prêt pour %1
+Prêt pour %1 appareils
+Arrêter le partage
+Partage d’écran
+Demandes de connexion
+L’autre personne peut
+Utiliser ce téléphone
+Entendre le son
+Celui des applications qui l’autorisent. Android demande l’accès au micro pour cela, mais le micro reste coupé.
+Partager le texte copié
+Ce qui est copié là-bas peut être collé ici. Ce que vous copiez ici y est envoyé dès que vous ouvrez %1, car Android le masque avant.
+Copier des fichiers dans les deux sens
+Les fichiers de là-bas vont dans Téléchargements > FluxDesk
+Afficher le code
+Copier le code
+Envoyer plutôt un lien
+Code copié
+Laisser cet appareil revenir à tout moment
+Il n’a alors besoin ni de code ni de réponse, mais seulement tant que ce téléphone est partagé.
+Autoriser
+Refuser
+Laisser entrer une autre personne
+Peuvent entrer à tout moment
+Sans code, tant que ce téléphone est partagé.
+Activez d’abord les notifications
+Une notification reste affichée tant que ce téléphone est partagé, et permet d’arrêter le partage d’un seul toucher. Sans elle, %1 ne partage pas l’écran.
+Ouvrir les réglages des notifications
+voir cet écran
+utiliser ce téléphone
+entendre le son
+partager le texte copié
+copier des fichiers
+Cette personne peut %1.
+Cette personne peut %1 et %2.
+Quelqu’un veut se connecter
+Quelqu’un est connecté
+%1 a rejoint la session
+Ce téléphone est maintenant joignable
+Montrez cet écran à quelqu’un et faites-vous aider
+Toucher, faire défiler et saisir depuis là-bas
+Nécessite d’activer une option dans les réglages d’Android. Touchez pour voir comment.
+Montrez votre écran à quelqu’un
+L’autre écran affiche aussi ces chiffres. S’ils sont différents, choisissez Refuser.
+Là-bas, ouvrez %1 et connectez-vous avec ce code. Vous décidez ici qui entre.
+Android demande s’il faut partager l’écran. Choisissez l’écran entier.
+Vous obtenez un code pour une personne, et c’est vous qui la laissez entrer. Une notification reste affichée tant que ce téléphone est partagé.
+Tout ce qui est à l’écran est visible, y compris les notifications et ce que vous saisissez. Les applications qui se protègent restent noires.
+Les codes ne fonctionnent pas pour le moment
+Seul un lien fonctionne pour le moment
+La connexion a été perdue. Elle peut revenir dans les deux minutes.
+Connexion…
+Utilise ce téléphone
+Regarde l’écran
+Le code fonctionne encore %1 minutes.
+Le code fonctionne encore %1 secondes.
+%1 secondes pour répondre.
+Il aura de nouveau besoin d’un code et de votre réponse.
+Retirer son accès
+Voit l’écran et utilise ce téléphone
+Voit l’écran
+Presse-papiers et fichiers
+Reprendre le contrôle
+Se déconnecter
+Laisser d’autres personnes utiliser ce téléphone
+Android a un interrupteur pour cela sous Accessibilité. %1 l’utilise uniquement pour toucher, faire défiler et saisir au nom d’une personne que vous laissez entrer. Pour la saisie, il regarde le champ de texte où vous êtes. Il reste désactivé jusqu’à ce que vous l’activiez.
+1. Ouvrez les réglages et choisissez %1 sous Applications téléchargées.
+2. Activez-le et confirmez.
+Android indique que le paramètre est restreint ? C’est le cas pour les applications qui ne viennent pas d’une boutique. Ouvrez Infos sur l’appli, choisissez les trois points en haut, puis Autoriser les paramètres restreints. Ensuite, l’interrupteur fonctionne.
+Ouvrir les réglages
+Ouvrir Infos sur l’appli
 À l’instant
 Il y a %1 min
 Aujourd’hui %1
@@ -195,6 +398,20 @@ Il est saisi là où se trouve le curseur sur l’autre ordinateur.
 Texte à saisir
 Saisir
 Jusqu’à %1 caractères à la fois. Ce texte en compte %2.
+Mes propres relais
+Sur un ordinateur qui les utilise, choisissez Réglages, Connexion, Relais, puis Exporter vers le presse-papiers. Collez le résultat ici, ou saisissez l’adresse d’un relais.
+Actuellement : %1
+Relais
+Utiliser ces relais
+Aucun relais ne s’y trouve.
+Impossible d’enregistrer les réglages.
+Comment les ordinateurs doivent-ils se trouver ?
+Sur Internet, les ordinateurs se retrouvent sur un relais. Il ne transporte que des données chiffrées et ne peut pas voir ce que vous faites. %1 n’en possède aucun.
+Pour un usage quotidien. Vous ou votre entreprise les gérez.
+Relais de test publics
+Gratuits, pour faire des essais. Le projet iroh les gère, limite leur vitesse et ne promet pas qu’ils resteront.
+Uniquement sur le même réseau
+Aussi avec Tailscale ou un autre VPN. Aucun relais n’est nécessaire.
 Tactile
 Un doigt
 Déplace le pointeur
@@ -209,6 +426,7 @@ Copiez sur un appareil et collez sur l’autre, si l’autre ordinateur l’auto
 Garder l’écran allumé
 Utiliser un relais si nécessaire
 Chiffré, pour les réseaux qui ne permettent aucune connexion directe. Sans lui, certains ordinateurs sont hors d’atteinte.
+Défini sur cet appareil
 Écran d’accueil
 Afficher les écrans
 Une petite image de l’écran de chaque ordinateur, tel que vous l’avez vu la dernière fois. Elle reste sur cet appareil.
@@ -273,7 +491,6 @@ Affichage préapprouvé
 Aucun pour le moment.
 Saisissez d’abord un nouveau code d’authentification.
 En attente de la réponse de %1…
-Connexion…
 Invitation d’équipe non valide.
 Enregistrement
 Votre espace de travail conserve des enregistrements : chacun de ceux que vous enregistrez est envoyé dans son archive (%1).
@@ -307,8 +524,11 @@ L’écran principal porte la barre des menus ou la barre des tâches, et les no
 Appliquer
 Déplacement des écrans là-bas…
 Les écrans ont changé là-bas. Voici leur disposition actuelle.
+%1 garde ce Mac éveillé pendant l’enregistrement
 %1 garde ce Mac éveillé pour les ordinateurs susceptibles de se connecter
+%1 garde ce PC éveillé pendant l’enregistrement
 %1 garde ce PC éveillé pour les ordinateurs susceptibles de se connecter
+Une session est en cours d’enregistrement
 D’autres ordinateurs peuvent se connecter à celui-ci
 L’invité a proposé un fichier non valide.
 Choisissez un dossier pour les fichiers de l’invité.
@@ -330,7 +550,6 @@ La politique de l’espace de travail ne le permet pas.
 Ce système ne peut pas partager son son.
 Envoyer un fichier…
 Accepter le fichier
-Refuser
 Créer un lien navigateur
 Copier le lien privé
 Autoriser l’affichage
@@ -385,6 +604,7 @@ Les fichiers ne sont pas arrivés correctement.
 Échec de l’écriture du fichier.
 Impossible d’enregistrer dans le dossier des fichiers reçus.
 Impossible d’enregistrer %1.
+Presque terminé
 Impossible d’enregistrer cet ordinateur. Consultez le journal pour connaître la raison.
 C’est l’adresse de cet ordinateur.
 Tailscale se porte garant de cet ordinateur.
@@ -413,10 +633,171 @@ L’autre personne a placé un repère sur l’image de votre caméra. Arrêter 
 Trop peu de détails à suivre à cet endroit. Placez le repère sur un bord ou un coin de l’objet.
 Un repère a perdu son objet et est masqué. Il revient si l’objet réapparaît. Sinon, placez-le à nouveau.
 Un repère n’est pas parvenu à l’autre caméra. Placez-le à nouveau.
+Saisissez ce code sur l’autre appareil, sous Ordinateurs, Vos autres appareils.
+Recherche de l’autre appareil…
+Supprimer %1
+Retirer l’appareil
+Ce code sert à une session, pas à votre liste. Saisissez-le sur la page Accueil.
+Cet ordinateur n’a pas de connexion Internet, et rien sur ce réseau n’affiche ce code.
+Aucun ordinateur n’affiche ce code pour le moment. Vérifiez que son code est toujours à l’écran, ou choisissez à nouveau Afficher le code là-bas.
 Un code comporte %1 chiffres. Celui-ci en a %2.
+Contraste élevé, clair
+Contraste élevé, sombre
+Sable
+Braise
+Forêt
+Océan
+Écran vert
+Noir sur blanc
+Code partagé
+Rétablir
+Commenter ou décommenter
+Une ligne de plus de %1 caractères, c’est trop pour cette fenêtre.
+Tabulations : %1
+Espaces : %1
+Nouveau
+Partagé
+%1 · de %2
+Nouveau · %1
+Dans ce document : %1
+%1 (vous)
+a créé ce document
+regarde seulement
+Vous pouvez seulement consulter ce document.
+%1 partage « %2 » avec vous.
+Ouvrir
+Nouveau document
+Ouvrir un fichier
+Rechercher par nom ou texte
+Rechercher
+Documents sur cet ordinateur
+Impossible de lire ce document.
+Afficher ou masquer la liste
+Nom du document
+Affichage seul
+Apparence et valeurs par défaut
+Plus
+Écrire du code ensemble
+Dans une session, tout le monde voit chaque lettre au moment où elle est tapée et peut écrire aussi. Les documents restent sur cet ordinateur jusqu’à ce que vous les supprimiez.
+Rechercher
+Respecter la casse
+Mots entiers
+Expression régulière
+Précédent
+Suivant
+Remplacer par
+Remplacer
+Tout remplacer
+Recherche trop complexe
+Remplacements : %1
+Langage du document
+Retrait des lignes
+Fin des lignes dans les fichiers : LF sur Mac et Linux, CRLF sur Windows
+Ouvrir un fichier…
+Enregistrer dans un fichier
+Enregistrer dans un autre fichier…
+Copier tout le texte
+Tout le texte est dans le presse-papiers.
+Créer une copie
+Supprimer…
+Rechercher…
+Remplacer…
+Rechercher le suivant
+Rechercher le précédent
+Atteindre la ligne…
+Lignes
+Augmenter le retrait
+Diminuer le retrait
+Déplacer vers le haut
+Déplacer vers le bas
+Copier vers le haut
+Copier vers le bas
+Supprimer les lignes
+Texte plus grand
+Texte plus petit
+Texte normal
+Apparence et valeurs par défaut…
+Fermer la fenêtre
+%1 a passé ce document en affichage seul. Ce que vous avez écrit entre-temps se trouve dans %2.
+%1 – Code partagé
+En cours de réception…
+En direct avec %1
+Reprendra avec %1 à votre prochaine connexion
+Actuellement non partagé. D’autres personnes en ont peut-être une copie.
+Uniquement sur cet ordinateur
+Tant que cette option est activée, personne d’autre que vous ne peut écrire. Les autres voient tout et peuvent le copier.
+%1 a créé ce document et décide qui peut écrire.
+Ligne %1, colonne %2
+%1 sélectionnés
+automatique
+Enregistré sur cet ordinateur
+Impossible d’enregistrer cela.
+Expression non valide
+Aucun résultat
+%1 sur %2
+Résultats : %1
+%1 veut continuer ce document avec vous. Ce que vous avez écrit depuis la dernière fois lui sera aussi envoyé.
+Continuer ensemble
+%1 a déjà ce document. Quelqu’un sur place doit accepter avant que vous puissiez continuer ensemble.
+%1 a passé ce document en affichage seul. Votre dernière modification est arrivée trop tard.
+Affichage seul. %1 décide qui peut écrire.
+%1 ne peut pas participer. Il faut une version à jour de FluxDesk sur un ordinateur, et un espace de travail peut désactiver cette fonction. Ce document reste sur votre ordinateur.
+Choisir qui travaille sur ce document avec vous
+%1 (ne peut pas participer)
+Personne n’est connecté. Connectez-vous à un ordinateur ou laissez quelqu’un se connecter à celui-ci.
+Ne plus attendre %1
+Modifier votre nom…
+Aller à son curseur
+Suivre cette personne
+Peut écrire
+Rechercher un langage
+Langages
+Automatique, selon le nom et le texte
+Texte brut
+Tabulations, larges de %1 espaces
+%1 espaces
+Supprimer
+Supprimer « %1 » de cet ordinateur ?
+Les personnes avec qui vous l’avez partagé gardent leur copie.
+Atteindre la ligne
+Numéro de ligne
+Impossible d’ouvrir « %1 » : %2
+« %1 » n’est pas du texte.
+« %1 » dépasse 100 Mo, ce qui est trop pour cette fenêtre.
+Enregistré sous %1
+Un autre programme a modifié « %1 » depuis son ouverture ici. Le remplacer par ce texte ?
+Vous
+Votre nom
+Les autres le voient près de votre curseur. Sans nom, c’est celui de cet ordinateur.
+Apparence ici
+Comme FluxDesk
+Couleurs
+Uniquement pour vous. Les autres ont les leurs.
+Police
+Taille du texte
+Retour à la ligne automatique
+Numéros de ligne
+Lignes verticales à chaque niveau de retrait
+Afficher les espaces et les tabulations
+Fermer les parenthèses et les guillemets
+Le second s’ajoute automatiquement quand vous tapez le premier.
+Réglages des nouveaux documents
+Retrait
+Fins de ligne dans les fichiers
+LF, pour Mac et Linux
+CRLF, pour Windows
+Affichage seul pour les autres
+Les autres peuvent consulter et copier jusqu’à ce que vous leur permettiez d’écrire.
+Terminé
+Cette session est en cours d’enregistrement.
+Enregistrement…
+Enregistrement du son système…
 FluxDesk · Outils de session
 Disponible uniquement pendant cette connexion.
 Révoquer les outils de session
+La personne connectée
+L’autre ordinateur
+%1 partage « %2 » avec vous. Ouvrez-le avec Code partagé.
 Enregistrer le fichier…
 Terminez d’abord le transfert en cours.
 Caméra
@@ -456,8 +837,10 @@ Image du presse-papiers · %1%
 Image proposée. Choisissez Recevoir pour la prévisualiser.
 Image non valide.
 Image reçue. Choisissez Copier l’image pour la placer dans votre presse-papiers.
+La personne connectée reçoit les fichiers copiés ici.
 Préparation de la sélection...
 Impossible d’envoyer %1. %2
+Ce n’est plus autorisé.
 1 lien ou fichier illisible ne sera pas copié.
 %1 liens ou fichiers illisibles ne seront pas copiés.
 Fichier en attente. Fermez la boîte de dialogue ouverte, puis choisissez Enregistrer le fichier dans cette session.
@@ -471,7 +854,6 @@ Reprendre à partir de %1
 Aperçu avant impression
 Existe déjà
 %1 existe déjà là-bas.
-Remplacer
 Choisissez un dossier pour %1 éléments (%2)
 Déposez des fichiers ou dossiers ici ou sur une fenêtre de session. Utilisez Parcourir pour faire glisser des fichiers partagés entre sessions.
 Déposez des fichiers sur le bureau distant ou un dossier ouvert pour les y enregistrer. Les autres fichiers sont enregistrés dans %1.
@@ -512,31 +894,28 @@ Dessinez ici en bleu. La personne connectée peut aussi annoter les écrans que 
 Dessinez ici en bleu. Pour annoter en direct, utilisez Sessions → Annoter cet écran.
 Effacer pour les deux
 Capture
-Vous avez autorisé la personne connectée à enregistrer des instantanés, des extraits avec ou sans le son système partagé, et l’audio. Révoquez les outils de session pour mettre fin à la capture dans l’application.
-Enregistrez la dernière image ou un PNG animé sans son. Les extraits échantillonnent jusqu’à 1280 × 720 à 5 fps pendant 10 minutes au maximum ou environ 512 MiB. Gardez l’écran visible. L’hôte reçoit un avis d’activité.
+Vous avez autorisé la personne connectée à enregistrer ce qu’elle voit et à en garder des images, avec le son système partagé.
+Ne plus autoriser l’enregistrement
+Enregistrez ce que vous voyez en image ou en vidéo. L’autre ordinateur l’indique.
+Écran
 Écran %1
+Enregistrer une vidéo
+Attendez que l’écran sélectionné démarre.
 Enregistrer un instantané
 Impossible d’enregistrer l’instantané. Vérifiez que cet écran est visible.
 Instantané enregistré.
-Enregistrer un extrait
-Impossible de démarrer. Vérifiez l’écran et la destination.
-Arrêter et enregistrer
-Enregistrement d’un extrait sans son…
-Enregistrez la vidéo avec le son stéréo reçu à 10 fps, ou le son seul. AVI insère du silence dans les interruptions. Aucun des deux n’inclut les microphones.
-Enregistrer la vidéo avec le son
-Attendez que l’écran sélectionné démarre.
-Arrêter et enregistrer la vidéo
-Enregistrement de la vidéo AVI et du son système partagé…
+Afficher les enregistrements
+Impossible d’ouvrir le dossier local.
+Enregistrer un clip sans son
+Une image animée de cinq images par seconde, pour les discussions et les documents.
 Enregistrer le son système
-Impossible de créer le fichier audio.
+Ce que diffuse l’autre ordinateur, sans images.
+Les vidéos contiennent le son que l’autre ordinateur partage avec vous, jamais celui d’un micro. Le dossier et le format se trouvent dans Réglages, Enregistrement.
+La personne connectée ne peut plus enregistrer dans cette session.
+Arrêter et enregistrer la vidéo
+Arrêter et enregistrer le clip
 Arrêter et enregistrer l’audio
-Enregistrement du son système…
-Vidéo et son enregistrés.
-Impossible d’enregistrer le film.
-Audio enregistré.
-Aucun son reçu ou fichier indisponible.
-Extrait enregistré.
-Impossible d’enregistrer l’extrait.
+L’autre ordinateur n’autorise plus l’enregistrement. Ce qui a été enregistré est conservé.
 La personne connectée a commencé un enregistrement.
 La personne connectée a arrêté l’enregistrement.
 La personne connectée a enregistré un instantané.
@@ -551,49 +930,111 @@ Dossier partagé prêt. %1
 Outils de session
 Passer en affichage seul
 Supprimer l’accès enregistré
-Arrêter le partage
 Révoquer l’accès au clavier et à la souris pour le reste de cette session.
 Cet appareil aura besoin d’un nouveau code après cette session.
 Cet appareil nécessitera une approbation la prochaine fois. Arrêtez le partage pour terminer cette session.
 Impossible de le désactiver. Désactivez l’accès avant ouverture de session dans FluxDesk.
 Impossible de supprimer l’accès enregistré. Désactivez l’accès avant ouverture de session dans FluxDesk.
 %1 a rejoint la session - FluxDesk
-%1 a rejoint la session
 Désactiver l’assistance sans surveillance
 Met fin à cette session et en refuse de nouvelles jusqu’à ce que vous les autorisiez de nouveau sous Teams, Sans surveillance.
 Clavier et souris
-Affichage seul
 Partage de fichiers
 %1 manettes
 1 manette
 Manettes
 Mode confidentialité
 Fin de la session…
-Plus
 Afficher
 Saisir un nouveau code
 Afficher %1
 Saisissez un nouveau code pour %1
 Vos ordinateurs
+Ordinateurs dans %1
+L’autre ordinateur n’accepte pas de fichiers dans cette session, rien n’a donc été collé.
+Les fichiers copiés ne sont pas arrivés, il n’y a donc rien à coller.
+Impossible de copier plus de %1 fichiers et dossiers à la fois. Placez-les dans un dossier et copiez celui-ci.
+Les fichiers de cet emplacement ne peuvent pas être collés dans une session. Copiez-les d’abord dans un dossier sur un disque de cet ordinateur.
+Arrêter de recevoir les fichiers copiés (%1%)
+Arrêter de recevoir les fichiers copiés
+Recevoir les fichiers copiés (%1)
+Recevoir les fichiers copiés
+Des fichiers ont été copiés sur l’autre ordinateur. Pour les coller sur celui-ci, choisissez Sessions → Recevoir les fichiers copiés.
+Les fichiers que vous avez copiés là-bas arrivent sur cet ordinateur quand vous quittez la fenêtre de la session.
+Les fichiers copiés sont en route vers cet ordinateur. Un message vous indiquera quand vous pourrez les coller.
+Arrêté. Les fichiers copiés restent sur l’autre ordinateur.
+Les fichiers copiés ne sont pas arrivés, car la session est terminée ou ne les partage plus.
+Les fichiers copiés arrivent de l’autre session.
+Les fichiers copiés ne sont pas arrivés.
+%1 ont été copiés là-bas et n’arrivent pas automatiquement. Choisissez Sessions → Recevoir les fichiers copiés.
+Impossible de créer un dossier privé pour les fichiers copiés.
+Plus de %1 fichiers et dossiers ont été copiés là-bas. Placez-les dans un dossier et copiez celui-ci.
+L’autre ordinateur ne peut pas lire les fichiers copiés.
+Les fichiers copiés ne sont plus disponibles. Copiez-les à nouveau.
+En pause
+Réception des fichiers copiés
+%1, de l’autre ordinateur, est dans votre presse-papiers. Collez-le où vous en avez besoin.
+%1 éléments de l’autre ordinateur sont dans votre presse-papiers. Collez-les où vous en avez besoin.
+1 fichier n’a pas pu être lu sur l’autre ordinateur.
+%1 fichiers n’ont pas pu être lus sur l’autre ordinateur.
+Cet ordinateur est utilisé depuis un autre appareil.
+%1 utilise cet ordinateur depuis un autre appareil.
+Maintenez la touche enfoncée. La session prend fin dans %1 s.
+Pour mettre fin à la session et verrouiller cet ordinateur, maintenez la touche Esc enfoncée pendant trois secondes.
+Maintenez la touche enfoncée. Le clavier et la souris fonctionneront à nouveau dans %1 s.
+Le clavier et la souris sont bloqués ici. Maintenez la touche Esc enfoncée pendant trois secondes pour les utiliser à nouveau.
 Téléphérique alpin
 Non partagé
 Déposé sur %1.
  %1 l’affiche.
+En attente que la personne sur place autorise l’accès administrateur…
+En attente de l’invite Windows là-bas. Quelqu’un sur place doit l’approuver en tant qu’administrateur.
+L’accès administrateur est activé. Votre clavier et votre souris atteignent aussi les programmes exécutés là-bas en tant qu’administrateur. Les invites Windows y restent hors d’atteinte.
+L’hôte n’a pas autorisé l’accès administrateur.
+L’hôte répond à une autre demande. Réessayez dans un instant.
+L’accès administrateur n’est pas disponible là-bas pour le moment.
+L’invite Windows a été annulée là-bas. L’accès administrateur est désactivé.
+L’accès administrateur n’a pas pu démarrer là-bas.
+L’hôte a mis fin à l’accès administrateur.
+L’accès administrateur a pris fin.
+L’accès administrateur a pris fin là-bas.
+Windows vérifie le compte là-bas. S’il pose encore une fois la question, quelqu’un sur place doit choisir Oui.
+Ce nom ou ce mot de passe est incorrect là-bas. Chaque erreur allonge l’attente avant l’essai suivant.
+Ce compte n’est pas administrateur de l’autre ordinateur.
+Là-bas, Windows n’autorise pas ce compte à ouvrir une session pour le moment. Il n’a peut-être pas de mot de passe, est verrouillé, ou une stratégie l’en empêche.
+Le service Windows nécessaire est désactivé là-bas. Un administrateur peut le démarrer : Ouverture de session secondaire (Secondary Logon).
+Trop de noms ou de mots de passe erronés. Attendez un peu avant l’essai suivant.
+Saisissez le nom ainsi : nom, DOMAINE\nom ou nom@domaine.
+Saisissez le mot de passe. Là-bas, Windows n’accepte aucun compte sans mot de passe.
+Ce mot de passe est plus long que ce que Windows permet, ou contient un saut de ligne.
+Accès administrateur
+Votre clavier et votre souris atteignent alors aussi les programmes exécutés là-bas en tant qu’administrateur. La personne sur place décide d’abord.
+Quelqu’un sur place a le mot de passe
+Ou saisissez un compte administrateur de l’autre ordinateur. La personne sur place voit son nom, mais pas le mot de passe. Windows le vérifie là-bas, et aucun des deux côtés ne le conserve.
+Nom du compte
+nom, DOMAINE\nom ou nom@domaine
+Demander avec ce compte
+Qui a le mot de passe d’un administrateur ?
+Quelqu’un sur place
+Moi
+Windows demande là-bas le mot de passe d’un administrateur, ou seulement un oui si cette personne en est un.
+Saisissez un compte administrateur de l’autre ordinateur. La personne sur place voit son nom, mais pas le mot de passe. Windows le vérifie là-bas, et aucun des deux côtés ne le conserve.
+Demander
 Mettre fin à l’accès administrateur
 En attente de l’accès administrateur…
 Demander l’accès administrateur…
 Votre saisie reprend la voie normale, et les programmes exécutés là-bas en tant qu’administrateur ne la reçoivent plus.
 Envoie la demande à la personne sur place. Quand elle l’autorise et approuve l’invite Windows, votre clavier et votre souris atteignent aussi les programmes exécutés là-bas en tant qu’administrateur. Les invites Windows restent hors d’atteinte.
-Accès administrateur
 L’accès administrateur est activé
 %1 peut aussi utiliser les programmes exécutés en tant qu’administrateur sur cet ordinateur. Les invites Windows restent hors d’atteinte. L’accès prend fin avec la session.
-La personne connectée
 la personne connectée
 Une personne connectée a demandé l’accès administrateur. Il n’est pas autorisé tant que d’autres personnes sont connectées.
 Autoriser %1 à utiliser les programmes exécutés en tant qu’administrateur ?
-Autoriser
 Ne pas autoriser
-Windows va ensuite demander un administrateur. Jusqu’à ce que vous y mettiez fin, %1 pourra aussi utiliser ici les programmes exécutés en tant qu’administrateur, comme les programmes d’installation et les paramètres système. Les invites Windows restent hors d’atteinte. L’accès prend fin avec la session.\n\nSans réponse dans les 30 secondes, il n’est pas autorisé.
+Windows demande ensuite un administrateur.
+%1 a saisi le mot de passe de ce compte administrateur : %2\nWindows vous posera peut-être encore une fois la question. Dans ce cas, choisissez Oui. Aucun mot de passe ne vous est demandé.
+Jusqu’à ce que vous y mettiez fin, %1 peut aussi utiliser les programmes exécutés ici en tant qu’administrateur, comme les programmes d’installation et les réglages du système. Les invites Windows restent hors d’atteinte. L’accès prend fin avec la session.\n\nSans réponse dans les 30 secondes, ce n’est pas autorisé.
+Windows vérifie le compte saisi par %1. S’il vous pose la question, choisissez Oui.
 Approuvez l’invite Windows en tant qu’administrateur pour donner à %1 l’accès administrateur.
 %1 dispose de l’accès administrateur. Mettez-y fin dans l’avis en haut de l’écran.
 L’accès administrateur n’a pas été autorisé.
@@ -601,11 +1042,22 @@ L’invite Windows a été annulée. L’accès administrateur est désactivé.
 L’accès administrateur n’a pas pu démarrer. Gardez FluxScreen.exe à côté de FluxDesk.
 %1 a mis fin à l’accès administrateur.
 L’accès administrateur a pris fin parce que son assistant s’est arrêté.
-L’accès administrateur a pris fin.
+Le compte saisi par %1 était incorrect. L’accès administrateur est désactivé.
+Le compte saisi par %1 n’est pas administrateur ici. L’accès administrateur est désactivé.
+Windows n’autorise pas le compte saisi par %1 à ouvrir une session ici. L’accès administrateur est désactivé.
+Le service Windows Ouverture de session secondaire (Secondary Logon) est désactivé, d’autres comptes ne peuvent donc pas être utilisés ici. L’accès administrateur est désactivé.
+Il y a eu trop de comptes incorrects. L’accès administrateur est désactivé.
 Utilisez au moins %1 caractères.
 Utilisez au maximum %1 caractères.
 Retirez les espaces au début et à la fin.
 C’est facile à deviner. Utilisez quelques mots sans rapport entre eux.
+Codes d’une application d’authentification
+Scannez ce code avec une application d’authentification sur votre téléphone, par exemple celle de votre compte de messagerie. Saisissez ensuite les six chiffres qu’elle affiche.
+Code QR pour l’application d’authentification
+Ou saisissez-y cette clé :
+Conservez la clé en lieu sûr. Elle vous permet de configurer un autre téléphone.
+Activer
+Ce n’est pas le code actuel. Attendez le suivant. S’il reste incorrect, vérifiez l’heure sur les deux appareils.
 Connexion par adresse
 Cet ordinateur n’a actuellement aucune adresse sur un réseau privé.
 Sur un autre ordinateur, saisissez l’une de celles-ci sous Se connecter à un ordinateur : %1
@@ -616,6 +1068,8 @@ Nouveau mot de passe
 Laisser vide pour garder l’actuel
 Au moins %1 caractères
 En proposer un
+Demander aussi un code
+D’une application d’authentification sur votre téléphone. Le mot de passe seul ne laisse alors entrer personne.
 Comptes Tailscale sans mot de passe
 FluxDesk demande à Tailscale, sur cet ordinateur, à qui appartient l’ordinateur qui se connecte.
 Comptes
@@ -623,17 +1077,20 @@ Avant toute ouverture de session Windows, Tailscale n’est connecté que si “
 À la fenêtre d’ouverture de session, seul le mot de passe fonctionne, car l’app Tailscale n’y tourne pas.
 Qui entre ainsi peut
 Utiliser la souris et le clavier
-Copier des fichiers dans les deux sens
 Changer la résolution
 Redémarrer et éteindre cet ordinateur
 Utiliser des manettes
 Noircir les écrans ici pendant la connexion
+Ouvrir un terminal, tous les fichiers et les ports réseau
+Tout ce que ce compte peut faire sur cet ordinateur, sans autre mot de passe, même quand l’écran est verrouillé.
+Enregistrer la session
+Verrouiller cet ordinateur à son départ
 L’accès avant ouverture de session l’utilise aussi, dès que vous le configurez ou le mettez à jour sous Démarrage et ouverture de session.
 Tant qu’une session est ouverte dans un espace de travail, seules ses personnes peuvent se connecter. Ceci s’applique à nouveau dès que vous utilisez Personnel.
-Enregistrer
 Bien. Notez-le, car il ne sera plus affiché.
 Un nouveau déconnecte tous les ordinateurs entrés avec l’actuel.
 Seul ce qui permet de le vérifier reste sur cet ordinateur, jamais le mot de passe.
+Ce bureau ne peut ni assombrir les écrans, ni bloquer le clavier et la souris.
 %1 n’est pas le compte d’une personne sur Tailscale. Ces comptes ressemblent à name@example.com.
 Choisissez au maximum %1 comptes.
 Saisissez le compte, ou désactivez cette option.
@@ -643,7 +1100,6 @@ Impossible d’enregistrer le mot de passe. Il faut 64 Mo de mémoire libre.
 Impossible d’enregistrer les réglages. Consultez le journal pour connaître la raison.
 Personne ne peut se connecter par adresse tant qu’un administrateur n’a pas approuvé la modification pour l’accès avant ouverture de session.
 Les personnes pouvant se connecter sans demander ont changé. Pour l’accès avant ouverture de session, un administrateur doit l’approuver.
-Ouvrir les réglages
 %1 n’accepte pas de fichiers dans cette session.
 %1 éléments
 Relâchez pour copier sur le bureau de cet ordinateur
@@ -679,6 +1135,26 @@ Choisissez des fichiers lisibles totalisant moins de 128 MiB.
 Un fichier a changé pendant la préparation du transfert.
 L’archive dépasse la limite de 128 MiB.
 Le dossier sélectionné ne contient aucune entrée visible.
+Adresses autorisées à se connecter
+Cela s’ajoute à tout le reste. Une adresse seule ne laisse entrer personne.
+Qui peut se connecter
+Tout le monde
+Seulement ceux-ci
+Tous sauf ceux-ci
+Adresses et réseaux
+Ajouter les réseaux de cet ordinateur
+Cet ordinateur n’est sur aucun réseau privé pour le moment.
+Ajoutez au moins une adresse ou un réseau.
+Il y en a trop. Le maximum est de %1. Un réseau compte pour un.
+« %1 » n’est ni une adresse ni un réseau. Écrivez-les sous la forme 192.168.1.7 ou 192.168.1.0/24.
+Une adresse ou un réseau par ligne. Un relais masque l’adresse, les personnes qui passent par un relais n’entrent donc qu’une fois la connexion directe établie.
+Vos autres appareils ne partagent eux aussi la liste des ordinateurs que depuis ces adresses.
+Une adresse ou un réseau par ligne. Un relais masque l’adresse, ceux-ci peuvent donc encore entrer par ce biais avec un code ou un accès enregistré. Seulement ceux-ci est le choix le plus sûr.
+Seulement %n
+Personne
+Tous sauf %n
+Choisissez Mettre à jour l’accès avant ouverture de session sous Démarrage et ouverture de session pour l’utiliser sur l’écran d’ouverture de session.
+Le service d’accès avant ouverture de session n’en a pas été informé. D’ici là, il s’en tient aux adresses précédentes.
 Autorisez %1 sur ce Mac
 Une étape avant de partager
 macOS vous demande de l’autoriser une fois. Activez %1 dans chaque fenêtre qui s’ouvre. Cette page le détecte toute seule.
@@ -688,14 +1164,12 @@ Dans les Réglages Système, cela s’appelle Enregistrement de l’écran.
 Dans les Réglages Système, cela s’appelle Accessibilité.
 Si macOS propose de quitter et de rouvrir %1, acceptez. Vous pourrez continuer juste après.
 Autoriser seulement à regarder
-Continuer
 Autorisé
 Tout est autorisé. Choisissez Continuer.
 Autorisé. Plus qu’une étape.
 Vérification de la connexion
 Vérification
 Vérifier à nouveau
-Terminé
 Vérification de votre connexion…
 Cet ordinateur est sur un réseau
 Internet fonctionne
@@ -822,20 +1296,25 @@ Votre bureau vous posera la question sur cet ordinateur. Choisissez l’écran v
 Ajout d’un écran virtuel.
 Écran %1
 Principal
+Votre bureau s’en souvient
 Choisir un écran après approbation
-Sélecteur système · Affichage seul · Jusqu’à 1080p
+Il ne demande plus
+Votre bureau demande lequel
+Votre bureau demande · Affichage seul
+Non pris en charge
+Votre bureau demande quel écran partager, et si d’autres peuvent l’utiliser.
+Votre bureau demande quel écran partager. Il permet seulement aux autres de regarder.
 LITE
 Accueil
-Partager
 Historique
 Enregistrements
 Terminaux, fichiers et tunnels sur d’autres ordinateurs
+Écrire du code et du texte avec toutes les personnes d’une session
 Partager un espace de travail avec d’autres personnes
 Aide
 Aide et raccourcis clavier    F1
 Cet ordinateur
 Recherche rapide
-Rechercher
 Trouver un ordinateur, un réglage ou une réponse    %1
 Mises à jour
 Agents IA activés
@@ -845,26 +1324,32 @@ Espaces de travail
 Ouvrir un espace de travail ou rejoindre une équipe
 Thème clair
 Thème sombre
+Vos autres appareils…
+Garder cette liste identique sur tous
 Fermer le message
+L’accès enregistré est indisponible. %1
 L’accès avant ouverture de session utilise une autre version de %1. Mettez-le à jour dans Réglages, Accès.
 Les agents IA ne peuvent pas se connecter : %1
 Ce Mac peut maintenant être partagé.
-Afficher le code
 Options de session · Personnalisé
 Options de session
 Cet ordinateur n’autorise que les connexions locales.
 Cet ordinateur utilise un service de connexion privé.
 Les connexions Internet sont activées par les réglages de cet ordinateur.
 Désactivez cette option pour vous connecter uniquement sur le même réseau.
+Défini par votre espace de travail
+Défini sur cet ordinateur
 Les deux micros
 Envoyer le micro
 Recevoir le micro
 Microphones coupés
 Manettes · non disponibles ici
-%1 de plus
+Le service Windows qui masque les écrans ne répond pas. Redémarrez ce PC ou configurez-le à nouveau sous Démarrage et ouverture de session.
 Configurer le mode confidentialité sur cet ordinateur ?
 Configurer
+Sur ce bureau, seul le système lui-même peut bloquer le clavier et la souris. Ceci ajoute un petit service qui s’en charge pendant qu’une personne connectée travaille ici. Un administrateur doit l’approuver une fois. Supprimez-le dans Réglages, Démarrage et ouverture de session.
 Ceci ajoute un petit service Windows capable de masquer toutes les fenêtres pendant qu’une personne connectée travaille ici. Windows demande un administrateur une fois. Supprimez-le dans Réglages, Démarrage et ouverture de session.
+Le mode confidentialité n’a pas été configuré. Approuvez-le en tant qu’administrateur.
 Le mode confidentialité n’a pas été configuré. Approuvez l’invite Windows en tant qu’administrateur.
 Fonctionne sur le même réseau ou via Internet. Aucune configuration nécessaire.
 Les deux ordinateurs doivent avoir accès à Internet. Le lien ne contient pas les adresses locales.
@@ -874,8 +1359,9 @@ Les connexions Internet sont désactivées. Les deux ordinateurs doivent être s
 Les deux ordinateurs doivent être sur le même réseau. Internet n’est pas nécessaire.
 %1:%2 restantes
 Sélectionnez moins d’écrans
-%1 sélectionnés
-Le partage d’écran Wayland est en affichage seul.
+Ce bureau permet aux autres de regarder son écran, mais pas de l’utiliser.
+Choisir un autre écran la prochaine fois
+Votre bureau demande à nouveau. Les appareils avec un accès enregistré attendent que quelqu’un réponde.
 Aucun écran actif trouvé. Branchez un écran, puis actualisez.
 N’importe quel réseau (recommandé)
 Même réseau uniquement
@@ -914,7 +1400,10 @@ Gardez le code à l’écran pendant que vous le saisissez. Si le problème n’
 En session : ouvrir le menu
 En session : plein écran et retour
 En session : envoyer ou consulter un fichier
-En session : aller à un écran, ou tous les disposer en mosaïque
+En session : aller à un écran
+En session : disposer tous les écrans en mosaïque
+En session : ordinateur suivant
+En session : onglet suivant
 En session : état de la connexion
 Logiciel libre que vous pouvez partager sous AGPL 3.0, sans garantie. Voir LICENSE et NOTICE.
 %1 est une version modifiée de FluxDesk.
@@ -934,15 +1423,12 @@ Ne plus attendre
 Saisissez ce code sur l’autre ordinateur
 Création de l’invitation
 Vérification de ce réseau…
-voir cet écran
 voir %1 écrans
 utiliser la souris et le clavier
 entendre le son
 entendre le microphone
 parler ici
 utiliser sa caméra et son micro ici
-copier des fichiers
-partager le texte copié
 discuter
 dessiner sur l’écran
 enregistrer
@@ -950,14 +1436,16 @@ partager une caméra
 utiliser des manettes
 activer le mode confidentialité
 prêter des périphériques USB
-Cette personne peut %1.
-Cette personne peut %1 et %2.
  La session se termine après %1 minutes.
  La session se termine après %1 minutes d’inactivité.
  L’image porte un filigrane.
 La signature de ce lien ne correspond pas. Demandez-en un nouveau.
-Terminal sur %1
-Fichiers sur %1
+%1, avec un compte
+Terminal
+Bureau à distance (RDP)
+Ports…
+SSH avec un compte
+Via le serveur SSH de l’autre ordinateur, qui demande un mot de passe ou une clé
 Saisissez d’abord le code de l’autre ordinateur.
 Connexion à l’autre ordinateur
 Recherche sur ce réseau…
@@ -980,24 +1468,19 @@ Impossible d’enregistrer cet ordinateur.
 Vérification de l’autorisation
 Vérification de la session préapprouvée…
 Vérification de la personne dans la liste de cet ordinateur…
-Quelqu’un
 Quelqu’un fait une demande
-%1 veut se connecter
 L’autre écran affiche aussi ce nombre. S’il est différent, choisissez Refuser.
 La demande vient de %1 et a votre code. N’autorisez que si vous savez qui c’est.
 %1 a reçu une invitation. %2
 Reprise de la session…
-Choisissez maintenant Autoriser sur l’autre ordinateur
-Il affiche aussi ce nombre. S’il est différent, choisissez Annuler.
 La question s’affiche là-bas pour savoir s’il faut vous laisser entrer. Vous avez une minute.
-Presque terminé
 %1 · %2 · %3 · %4 écran(s)
 Autoriser la personne connectée à ajouter un écran virtuel ?
 Ajouter un écran
 Ceci étend votre bureau et partage le nouvel écran jusqu’à la fin de la session. Vos autorisations de contrôle actuelles restent inchangées.
 Personne connectée principale
 Outils de session révoqués.
-Outils de session révoqués. Les fichiers et le presse-papiers sont aussi désactivés pour ses prochaines sessions.
+Outils de session révoqués. Les fichiers, le presse-papiers et l’enregistrement sont aussi désactivés pour ses prochaines sessions.
 Outils de session révoqués pour cette session. Impossible de les désactiver pour la suivante.
 Accès au microphone révoqué
 Envoi et réception
@@ -1009,18 +1492,20 @@ Un programme ici utilise sa caméra   ·   Arrêter
 Sa caméra est prête pour les programmes ici   ·   Arrêter
 Le visionneur propose une caméra pour les programmes ici. Approuvez-la une fois en administrateur.
 Les programmes ici ne peuvent pas encore utiliser la caméra du visionneur. Voir Réglages, Caméra.
+Votre bureau demande quel écran partager. Répondez dans sa fenêtre, et autorisez-y le contrôle à distance si l’autre personne doit travailler ici.
+Le contrôle à distance n’a pas été autorisé quand votre bureau l’a demandé, l’autre personne peut donc seulement regarder.
+Aucune carte graphique ici ne produit de vidéo pour la personne connectée, le processeur s’en charge donc. Si cet ordinateur ralentit, choisissez Équilibré dans les Réglages.
+L’image est envoyée comme en mode Équilibré, car cet ordinateur ne produit aucune vidéo que la personne connectée puisse voir.
 + %1 autres écrans
 Supprimer l’écran virtuel
 Suppression de l’écran virtuel...
 Écrans virtuels (%1)
-Supprimer %1
 Ce rôle d’équipe permet seulement d’afficher.
 Choisissez les écrans, le son, les fichiers et plus
 Déconnectez-vous de l’autre ordinateur avant de partager celui-ci.
 %1 a rejoint la session avec le même code. Gérez tout le monde sous Personnes connectées.
-Personnes connectées (1)
-Gérez chaque personne connectée. L’ouverture de ce panneau suspend la saisie à distance.
 Personnes connectées (%1)
+Gérez chaque personne connectée. L’ouverture de ce panneau suspend la saisie à distance.
 Arrêter tous les partages
 Personne principale · %1
 Quelqu’un utilise cet ordinateur
@@ -1032,22 +1517,24 @@ Disposer tous les écrans…
 Indiquez comment les écrans de tous les ordinateurs sont placés les uns par rapport aux autres. Le pointeur passe de l’un à l’autre de cette façon.
 Disposer toutes les sessions en mosaïque ici
 Répartir toutes les sessions sur les écrans
+Afficher toutes les sessions en onglets
 Reproduire clavier et souris sur %1 sessions
 Connexion en attente
 La demande de connexion ou l’approbation a expiré.
 %1 n’est pas revenu à temps. Affichez un nouveau code pour continuer.
-L’autre ordinateur
 Partage · Transmis
 Vous partagez votre écran
 Gérez les autorisations sous Personnes connectées. Déconnecter la personne principale met fin au partage pour tout le monde.
 La connexion a été perdue, et les écrans ont changé ici depuis. Affichez un nouveau code pour continuer.
+L’inversion des rôles n’a pas fonctionné. Réessayez dans un instant.
 Aucune connexion n’a eu lieu à temps, le code ne fonctionne donc plus.
 Afficher un nouveau code
-%1 - Disponible pour les appareils autorisés
 Ouvrir %1
 Rechercher des mises à jour…
 Contrôle par la main
 Quitter %1
+%1 - Disponible pour les appareils autorisés
+%1 - Un agent IA travaille sur un autre ordinateur
 Ordinateur enregistré
 Se connecter à %1 avec %2
 Ce lien ou ce raccourci ne fonctionne pas ici. Saisissez plutôt le code de l’autre ordinateur.
@@ -1076,7 +1563,6 @@ Un lien d’invitation. Choisissez Se connecter.
 Effacer le code
 Rien n’est encore copié. Saisissez plutôt le code.
 Ce que vous avez copié n’est ni un code, ni un lien d’invitation, ni une adresse.
-L’autre personne peut
 Options
 Plus d’options de partage
 Utiliser cet ordinateur
@@ -1089,8 +1575,9 @@ Ouvrez %1 sur les deux ordinateurs.
 Sur l’ordinateur que vous voulez utiliser, choisissez Afficher le code.
 Saisissez ce code ici, choisissez Se connecter, puis Autoriser là-bas.
 Copier l’adresse
-Ne pas afficher les ordinateurs sur Tailscale
+Ne pas afficher les ordinateurs sur ce réseau
 Vous pouvez les réafficher sous Réglages, Connexion.
+Ne pas afficher les ordinateurs sur Tailscale
 Étape %1%2
 , terminée
 Afficher la fenêtre
@@ -1107,21 +1594,20 @@ Un raccourci vers %1 se trouve sur votre bureau.
 Renommer…
 Renommer l’ordinateur
 Nom sur cet ordinateur
+Groupe et étiquettes…
 Retirer de cette liste…
 Retirer l’ordinateur
 Retirer %1 de cette liste ? Pour vous reconnecter, il vous faudra un nouveau code de sa part.
 Supprimer %1 de cette liste ? Pour vous reconnecter, saisissez son adresse.
 Impossible de retirer cet ordinateur.
 L’autre ordinateur a envoyé une invitation que cette version ne peut pas utiliser. Mettez à jour %1 sur les deux ordinateurs.
-Cet ordinateur n’a pas de connexion Internet, et rien sur ce réseau n’affiche ce code.
 Rien sur ce réseau n’affiche ce code.
 Rien sur ce réseau n’affiche ce code. Pour chercher plus loin, activez les connexions Internet dans les Réglages.
-Aucun ordinateur n’affiche ce code pour le moment. Vérifiez que son code est toujours à l’écran, ou choisissez à nouveau Afficher le code là-bas.
+La connexion a été perdue. La session reprend automatiquement si l’autre ordinateur répond à temps.
 %1 affiche maintenant %2.
 %1 a retrouvé sa propre résolution.
 L’hôte n’a pas autorisé une autre résolution.
 L’hôte n’a pas pu modifier l’écran %1.
-L’hôte répond à une autre demande. Réessayez dans un instant.
 L’hôte ne propose pas cette résolution actuellement.
 En attente que l’hôte autorise %1…
 Les écrans sont disposés.
@@ -1160,11 +1646,26 @@ Modifié pour la personne connectée : %1.
 %1 est de retour après la perte de connexion. La session continue telle qu’approuvée.
 Sans réponse dans les 30 secondes, ce n’est pas autorisé.
 Arrêter les demandes
+%1 peut maintenant se connecter aussi. %2 l’a ajouté.
 En attente du retour de la personne connectée
 En attente du retour de %1
 La connexion a été perdue. La session continue telle qu’approuvée si le même appareil revient à temps. Personne d’autre ne peut l’utiliser.
 1 écran
 %1 écrans
+Raccourcis en session
+Ces touches sont réservées à cette application pendant que vous utilisez un autre ordinateur. Tout le reste de votre saisie va là-bas. Cliquez sur un champ et appuyez sur les touches, ou videz-le pour les laisser à l’autre ordinateur.
+Aller à un écran (1 à 9)
+Aucun
+Utiliser les raccourcis habituels
+Vitesse de la molette
+L’ampleur du défilement avec la molette ou deux doigts sur les autres ordinateurs.
+Inverser le sens de la molette
+Sur les autres ordinateurs, vers le haut fait défiler vers le bas. Ici, rien ne change.
+Permuter les boutons gauche et droit de la souris
+Sur les autres ordinateurs, le bouton droit sélectionne et le gauche ouvre les menus.
+Modifier…
+Modifier les raccourcis en session
+Les touches pour ouvrir le menu, aller à un écran, etc. Toutes les autres vont à l’autre ordinateur.
 Se rouvre dès que l’ordinateur répond : %1
 Ne pas ouvrir
 %1 n’autorise plus cet ordinateur. Demandez un nouveau code.
@@ -1180,18 +1681,21 @@ Associez de nouveau ces ordinateurs avec une nouvelle invitation.
 Ordinateur enregistré non valide.
 Rejoignez le même réseau ou demandez une nouvelle invitation.
 Impossible d’ouvrir la connexion à l’appareil enregistré.
+L’autre appareil s’est déconnecté.
 Ce lien ne fonctionne que sur le même réseau. Rejoignez ce réseau ou demandez un nouveau lien Automatique.
 Votre administrateur n’autorise que les connexions sur le même réseau.
 Les connexions Internet sont désactivées. Activez-les dans les Réglages ou rejoignez le même réseau.
 Impossible de démarrer la connexion. Vérifiez votre réseau et réessayez.
 Impossible d’admettre une autre personne.
 L’autre personne est partie avant le début de la session.
+L’autre ordinateur ne peut accepter personne pour le moment. Réessayez dans un instant.
 Impossible de joindre cet ordinateur. Vérifiez que FluxDesk est ouvert et que vous avez toujours accès.
 Invitation Internet non valide.
 Flux Internet non valide.
 Échec de la connexion.
 Cette personne se trouve hors du réseau local sélectionné.
-L’autre appareil s’est déconnecté.
+Son adresse n’est pas autorisée à se connecter ici.
+L’autre ordinateur a refusé cette connexion. Il n’accepte peut-être que les connexions de certaines adresses.
 L’identité de l’hôte ne correspond pas. Demandez une nouvelle invitation.
 L’autre appareil ne répond plus.
 Les files d’attente réseau sont pleines. Réduisez le débit du flux et reconnectez-vous.
@@ -1207,16 +1711,21 @@ Le son système n’est pas disponible sur cet appareil.
 Image trop grande. Réduisez la résolution du partage.
 La connexion a expiré. Vérifiez votre réseau et réessayez.
 La connexion a expiré. Vérifiez l’invitation et le réseau.
+La personne se trouve à une adresse qui n’est pas autorisée à se connecter ici.
 La négociation de l’écran virtuel a expiré.
 L’autorisation d’équipe a expiré.
 Durée maximale de session atteinte.
 Session fermée après une période d’inactivité.
 Connexion interrompue. En attente du réseau...
+L’autre ordinateur contrôle celui-ci en ce moment. Si les deux se contrôlent l’un l’autre, le pointeur tourne en rond. Déconnectez-le d’abord.
 %1 nécessite le module Qt OpenSSL et OpenSSL 3 avec TLS 1.3. Installez l’environnement d’exécution correspondant à ce processeur ou réinstallez %2.
 %1 est déjà en cours d’exécution. Ouvrez-le depuis la zone de notification ou la barre des tâches.
+Groupe et étiquettes
+Ils organisent votre liste et aident à y trouver %1. Ils ne sont visibles que par vous.
+Séparez-les par des virgules
 Exécutez-le une fois dans un terminal.
 Claude Code
-%1 Les nouvelles sessions Claude Code se connectent automatiquement. Dans une session ouverte, utilisez /mcp.
+%1 Les nouvelles sessions de Claude Code se connectent automatiquement. Relancez celles qui sont ouvertes.
 %1 Codex démarre lui-même le connecteur de %2 et n’a pas besoin de clé.
 Gemini CLI
 Choisissez Installer dans VS Code, ou ajoutez ceci à mcp.json (MCP: Open User Configuration).
@@ -1244,6 +1753,7 @@ il y a %1 minutes
 %1 · Agents IA
 Autoriser les agents IA
 Des agents comme Claude Code, Codex, Cursor ou VS Code peuvent piloter %1 sur cet ordinateur via MCP : se connecter à des ordinateurs, voir et contrôler leurs écrans, partager celui-ci et modifier les réglages, comme vous. Cette fonction reste désactivée jusqu’à ce que vous l’activiez, et seuls les programmes de cet ordinateur disposant de la clé peuvent se connecter.
+Sur les ordinateurs qui laissent celui-ci utiliser un terminal, ils peuvent aussi exécuter des commandes, copier des fichiers dans les deux sens et y confier une tâche à Claude Code.
 Connecter un agent
 Agent
 Configuration pour cet agent
@@ -1251,7 +1761,7 @@ Port
 Utiliser ce port
 Nouvelle clé
 Les agents configurés auparavant ne peuvent pas se connecter tant qu’ils n’ont pas la nouvelle configuration.
-La clé d’une configuration permet à un programme de piloter %1. Gardez-la secrète. Nouvelle clé exclut tous les agents configurés auparavant.
+La clé d’une configuration permet à un programme de piloter %1. Gardez-la privée. Nouvelle clé exclut tous les agents configurés avec l’ancienne.
 %1 ne s’est pas ouvert. Copiez plutôt la configuration.
 %1 est connecté.
 %1 a utilisé un outil pour la dernière fois %2.
@@ -1259,6 +1769,7 @@ Un agent
 Désactivé. Aucun agent ne peut piloter %1.
 Activé. Les agents se connectent à %1.
 Activé, mais les agents ne peuvent pas se connecter : %1
+Claude Code est déjà configuré sur cet ordinateur. Les nouvelles sessions se connectent automatiquement. Relancez celles qui sont ouvertes.
 Agent IA
 Les agents IA ne peuvent pas se connecter
 %1 à l’œuvre
@@ -1279,7 +1790,6 @@ Impossible ici : %1.
 Prête pour les programmes qui trouvent les caméras via PipeWire. Configurez-la pour l’avoir partout.
 Configurez-la une fois. macOS vous demande ensuite de l’autoriser dans Réglages Système.
 Configurez-la une fois. Un administrateur est requis.
-Retirer
 Prêt. Choisissez “%1” comme micro dans un programme ici.
 Configurez-le une fois. Un administrateur est requis, et le son se coupe un instant.
 Windows a besoin pour cela d’un câble audio virtuel. VB-CABLE en est un, et son auteur demande un don. Une fois installé, il est détecté automatiquement.
@@ -1303,6 +1813,16 @@ Recherche des périphériques audio…
 Pour les autres applications, sous le nom « %1 »
 Pour les autres applications, installez %1 ou un câble audio virtuel
 Pour les autres applications, installez un câble audio virtuel tel que VB-CABLE
+Il est à l’adresse %1 sur ce réseau. L’autre écran affiche aussi ce nombre. S’il est différent, choisissez Refuser.
+Code de vérification
+Cette personne peut
+Toujours laisser entrer cet ordinateur
+Ensuite aussi sans demander, et quand il n’y a personne ici. Vous pouvez y mettre fin dans Réglages, Accès.
+Votre système n’autorise pas encore FluxDesk à afficher ou contrôler cet ordinateur. Choisissez une fois Afficher le code pour configurer cela.
+Cet ordinateur ne peut pas être partagé pour le moment. Consultez la page Partager.
+Accès accordé
+L’autre ordinateur se connecte maintenant.
+L’autre ordinateur n’attend plus. Il peut refaire une demande.
 Préparation d’une invitation…
 Copier l’invitation
 Autoriser le contrôle
@@ -1319,6 +1839,7 @@ Entrée avec le lien d’invitation. Rejoint la session quand la première perso
 Connexion avec le lien d’invitation…
 Comparez le code de la personne avant d’approuver   ·   %1
 Confirmez la personne à %1 avant d’approuver.
+Il devra redemander la prochaine fois. Cette session continue jusqu’à ce que vous l’arrêtiez.
 Contrôle retiré. Affichage seul.
 Personne principale
 Transmis à %1. Retirer la personne principale arrête tous les partages.
@@ -1326,8 +1847,9 @@ Connexion établie · clavier et souris
 Connexion établie · affichage seul
 manettes
 La personne s’est déconnectée.
+Connexion avec l’accès enregistré…
 Inviter d’autres personnes
-Chaque personne invitée ici nécessite une approbation distincte. Jusqu’à trois autres personnes qui ouvrent votre lien d’invitation entrent sans approbation et figurent aussi ici. La saisie à distance est suspendue tant que ce panneau est ouvert ou qu’une invitation est en attente. Fermez le panneau pour reprendre. Il se ferme après 30 secondes sans activité ici. Transmettre déconnecte la première personne et conserve les autorisations de la personne sélectionnée.
+Chaque personne invitée ici nécessite une approbation distincte. Toutes les personnes qui ouvrent votre lien d’invitation après la première entrent sans approbation et figurent aussi ici. La saisie à distance est suspendue tant que ce panneau est ouvert ou qu’une invitation est en attente. Fermez le panneau pour reprendre. Il se ferme après 30 secondes sans activité ici. Transmettre déconnecte la première personne et conserve les autorisations de la personne sélectionnée.
 Inviter une personne
 Autoriser cette personne à contrôler tout le bureau
 Autoriser le partage de fichiers avec cette personne
@@ -1366,6 +1888,13 @@ Encodage
 Décodage
 En attente de la vidéo
 Inactif
+Personne n’a répondu au bureau de cet ordinateur quand il a demandé quel écran partager.
+Le partage de l’écran a été refusé quand le bureau de cet ordinateur l’a demandé.
+Le bureau de cet ordinateur a arrêté de partager l’écran. Il le fait quand quelqu’un ici y met fin ou que l’écran se verrouille.
+Le partage d’écran s’est arrêté. Il nécessite que le portail du bureau et PipeWire fonctionnent.
+Personne n’a répondu là-bas quand le bureau de l’ordinateur a demandé quel écran partager. Quelqu’un sur place doit le choisir une fois et laisser le bureau le mémoriser.
+Quelqu’un a refusé là-bas de partager l’écran.
+Le bureau de l’autre ordinateur a arrêté de partager son écran. Quelqu’un sur place y a mis fin, ou l’écran s’est verrouillé.
 Vérification…
 Vérification de l’accessibilité de cet ordinateur.
 Prêt à se connecter.
@@ -1374,6 +1903,7 @@ Aucun accès
 Cet ordinateur n’autorise plus cet appareil. Demandez un nouveau code.
 Connecté
 Vous avez une session ouverte avec cet ordinateur.
+Cet ordinateur n’a pas encore laissé entrer cet appareil. Connectez-vous une fois avec un code de sa part, ou avec son adresse et son mot de passe.
 Nouveau code requis
 Cet ordinateur vous laisse entrer une seule fois par code.
 Prêt à se connecter. Il demande son mot de passe, sauf s’il vous connaît.
@@ -1406,16 +1936,24 @@ Résultats
   ·  1 résultat
   ·  %1 résultats
 enregistré récent ordinateur reconnecter %1
+ssh shell commande console sftp tunnel redirection de port %1
+SSH avec un compte sur %1
+Terminal sur %1
+Fichiers sur %1
+Bureau à distance sur %1
+rdp windows ouvrir session
+Ports de %1
+écrire ensemble programmation en binôme pair programming éditeur texte notes en direct documents affichage seul
 Se connecter avec un code
 invitation rejoindre lien coller distant accès appareil saisir chiffres
 envoyer fichiers transfert dossier recevoir
-Afficher un code
 partager cet ordinateur hôte inviter quelqu’un
 hôte écran créer invitation lien options écrans
 Tous les ordinateurs
 appareils groupe rejoindre vérifié fiable hôte id signature réveil lan rdp vnc
 Ajouter un ordinateur
 nouveau enregistrer appareil adresse
+synchroniser même liste ordinateurs carnet d’adresses portable téléphone
 terminal shell serveur console commande sftp fichiers tunnel redirection de port socks clé
 Historique local
 activité événements sessions exporter notes
@@ -1456,11 +1994,17 @@ Limite de débit par écran
 débit cadencement mbps réglages bande passante objectif
 Se connecter via Internet
 réglages public relais privé n0 réseau distant autoriser
+relais serveur personnel propre auto-hébergé public jeton importer exporter internet réglages
+Proxy
+http socks5 proxy serveur entreprise réseau pare-feu réglages
 tester réseau internet problème pare-feu lent hors ligne connexion impossible
 Statistiques d’utilisation anonymes
 télémétrie analyses confidentialité suivi réglages partager aptabase
+Commandes
+molette défilement vitesse direction inverser naturel permuter boutons gaucher raccourcis touches réglages
 Caméra et micro
 webcam caméra micro microphone appel vidéo visio virtuel zoom teams meet réglages
+enregistrer vidéo session film clip mp4 webm dossier automatique réglages
 Démarrage et ouverture de session
 démarrage session amorçage bureau à distance windows mot de passe code pin
 Ordinateurs autorisés
@@ -1509,7 +2053,6 @@ Taille réelle
 Avec Ajuster à la fenêtre, le bureau distant suit la taille de la fenêtre quand l’ordinateur le permet.
 Ctrl+Alt+Del
 Oublier le certificat
-Se déconnecter
 Connexion à %1…
 Connecté · %1 × %2 · %3
 Connecté · %1 × %2
@@ -1519,7 +2062,6 @@ Ajuster à la fenêtre
 S’identifier sur %1
 Saisissez un compte Windows de cet ordinateur. Rien n’est enregistré.
 Saisissez un compte Windows, ou laissez le mot de passe vide pour vous identifier sur l’écran distant. Rien n’est enregistré.
-nom, DOMAINE\nom ou nom@domaine
 Compte
 Facultatif
 Domaine
@@ -1531,6 +2073,18 @@ Délivré à : %1\nDélivré par : %2\nValide du %3 au %4%5
 \nCe certificat a expiré.
 \nCe certificat n’est pas encore valide.
 Approuver et se connecter
+Autoriser un terminal, des fichiers et des ports
+Autoriser l’enregistrement
+Il peut enregistrer en vidéo ce qu’il voit et entend.
+Verrouiller cet ordinateur à son départ
+La personne présente ici doit alors rouvrir sa session.
+Autoriser les autres appareils de cette personne
+Les appareils qui partagent sa liste d’ordinateurs peuvent alors aussi se connecter, avec les mêmes autorisations. Ils apparaissent ici et disparaissent avec celui-ci.
+Autoriser les sessions ouvertes par d’autres personnes
+Il peut choisir parmi toutes les personnes qui ont une session ouverte sur ce PC. Cela nécessite l’accès avant ouverture de session.
+%1 peut encore le faire avant l’ouverture de session, car le service n’a pas répondu. Désactivez l’accès avant ouverture de session sous Démarrage et ouverture de session.
+Impossible de retirer l’accès avant ouverture de session. Désactivez-le sous Démarrage et ouverture de session.
+Le service d’accès avant ouverture de session ne répond pas. Il accepte peut-être encore des appareils et des mots de passe que vous avez retirés ici. Redémarrez ce PC ou désactivez-le sous Démarrage et ouverture de session.
 L’accès avant ouverture de session accepte encore l’ancien mot de passe. Désactivez-le sous Démarrage et ouverture de session.
 Appareils autorisés (%1)
 L’accès enregistré est désactivé · Défini par votre espace de travail
@@ -1539,34 +2093,126 @@ Internet ou réseau local
 Désactiver pour les connexions futures. Un nouveau code sera nécessaire pour le réactiver.
 Impossible de désactiver le partage de fichiers enregistré.
 Partage de fichiers désactivé
-Les textes et les images copiés sur un ordinateur peuvent être collés sur l’autre.
+Les textes et les images copiés sur un ordinateur peuvent être collés sur l’autre. Une modification s’applique à partir de sa prochaine connexion.
 Impossible de modifier cette autorisation.
-Choisissez Mettre à jour l’accès avant ouverture de session sous Démarrage et ouverture de session pour l’utiliser sur l’écran d’ouverture de session.
 Autoriser les commandes d’alimentation
 Autoriser les changements d’écran
 Redémarrer ou éteindre cet ordinateur sans demander à personne ici.
 Changer la résolution des écrans partagés sans demander à personne ici.
+Ses autres appareils ne peuvent entrer que si l’accès avant ouverture de session est désactivé.
 Aussi avant l’ouverture de session
 Pas encore approuvé pour l’accès avant ouverture de session
+Ajouté par %1
 Retirer l’accès
 Impossible de retirer l’accès. Fermez FluxDesk et vérifiez vos réglages.
-Impossible de retirer l’accès avant ouverture de session. Désactivez-le sous Démarrage et ouverture de session.
 SSH pour les appareils avec clavier et souris
 Ils peuvent atteindre le serveur SSH de cet ordinateur via %1. Il demande quand même un compte d’ici.
 Quitter FluxDesk
 La connexion a été perdue. La session reprend automatiquement si l’hôte répond à temps. Choisissez Arrêter d’essayer pour y mettre fin.
+Il ne répond pas, cet ordinateur le réveille donc via le réseau. La session s’ouvre dès qu’il est prêt, ce qui peut prendre une minute ou deux.
+Changement d’écran
+%1 passe à l’écran que vous avez choisi. La session se rouvre automatiquement.
 L’hôte n’a pas répondu à temps. Demandez un nouveau code.
 Cette session est autorisée une seule fois. Son accès n’a pas pu être enregistré. Voir Réglages, Accès.
 Cet ordinateur peut toujours se connecter sans demander, comme vous l’avez choisi auparavant.
 Impossible de modifier cela. Fermez FluxDesk pour ne plus accepter de connexions.
-Il devra redemander la prochaine fois. Cette session continue jusqu’à ce que vous l’arrêtiez.
 L’accès enregistré est indisponible. Associez de nouveau vos ordinateurs.
-L’accès enregistré est indisponible. %1
 Connexion de %1
 Cet appareil dispose d’un accès enregistré.
    ·   Partage de fichiers
    ·   Mode confidentialité
 Les écrans ont changé. Affichez un nouveau code pour cet appareil.
+%1 utilise cet ordinateur
+Un autre ordinateur est connecté
+%1 autres ordinateurs sont connectés
+Gérez chacun d’eux sous Personnes connectées.
+Le disque est presque plein, l’enregistrement s’est donc arrêté. Ce qui a été enregistré est conservé.
+Le disque de vos enregistrements se remplit. Il reste %1 GB libres.
+Le disque est plein, l’enregistrement s’est donc arrêté.
+L’enregistrement s’est arrêté, car il n’était plus possible de l’écrire.
+L’enregistrement n’a pas pu démarrer. Vérifiez le dossier des enregistrements dans les Réglages.
+Cet ordinateur n’a pas d’encodeur pour la vidéo H.264, il enregistre donc en WebM au lieu de MP4.
+Cet ordinateur n’a pas d’encodeur pour la vidéo VP9 ou AV1, il enregistre donc en MP4 au lieu de WebM.
+L’enregistrement s’est arrêté, car son format ne peut rien contenir de plus.
+Enregistrer chaque session
+Une vidéo de chaque écran démarre automatiquement quand vous vous connectez à un ordinateur qui l’autorise. Les personnes sur place voient que vous enregistrez.
+Modifier
+Changer le dossier des enregistrements
+Dossier des enregistrements
+Rien de ce qu’il contient n’est jamais supprimé automatiquement.
+Ouvrir le dossier des enregistrements
+Format
+MP4 se lit partout. WebM est libre de brevets et demande plus de travail à produire.
+Cette édition enregistre en AVI, qui prend beaucoup de place pendant que quelque chose bouge. L’édition Full produit des fichiers bien plus petits.
+%1 GB libres
+Ce dossier n’est pas disponible pour le moment.
+Choisissez le dossier des enregistrements
+Comment mettre en place un relais
+Adresse du relais
+Jeton d’accès
+Jeton, si nécessaire
+Ajouter
+Tester
+Se connecte un instant à chacun
+Importer
+Depuis un fichier…
+Depuis le presse-papiers
+Exporter
+Vers un fichier…
+Vers le presse-papiers
+Avec les jetons d’accès
+Toute personne qui les possède peut utiliser ces relais. L’autre ordinateur en a besoin aussi.
+Utilisez au maximum %1 relais.
+Sans jeton d’accès
+Avec un jeton d’accès
+Importer des relais
+Relais (*.json);;Tous les fichiers (*)
+Impossible de lire ce fichier.
+Exporter les relais
+Relais (*.json)
+Impossible d’écrire le fichier.
+Sur Internet, deux ordinateurs se retrouvent sur un relais. Quand aucun chemin direct ne mène de l’un à l’autre, il transporte aussi l’image. Il ne peut pas voir ce que vous faites, car tout est chiffré de bout en bout. Il peut voir les adresses IP, les heures et la quantité de données échangées.
+Les deux ordinateurs ont besoin d’au moins un relais en commun. Exportez les vôtres ici et importez-les là-bas.
+Ajoutez l’adresse d’un relais, ou choisissez les relais publics.
+Certains réseaux n’accèdent à Internet que par un proxy. Les relais, les mises à jour et les espaces de travail passent alors par lui. Une connexion directe entre deux ordinateurs n’y passe jamais.
+Type de proxy
+Aucun proxy
+Celui de ce système
+Type
+Adresse du proxy
+Nom d’utilisateur
+Nom d’utilisateur, si demandé
+Cet ordinateur indique son proxy dans FLUXDESK_PROXY, qui est prioritaire sur ce réglage.
+La voie vers le relais est libre.
+Le proxy répond, mais n’atteint pas le relais.
+Ce système n’a pas de proxy pour le moment.
+%1 n’a pas ses propres serveurs. Sur le même réseau, et avec Tailscale ou un autre VPN, il n’en a pas besoin. Sur Internet, les ordinateurs se retrouvent sur un relais. Il ne transporte que des données chiffrées et ne peut pas voir ce que vous faites.
+Vous pouvez changer cela à tout moment dans Réglages, Connexion.
+Saisissez l’adresse du relais, par exemple relay.example.org.
+L’adresse d’un relais commence par https://.
+Ce n’est pas l’adresse d’un relais. Une telle adresse comporte un nom, éventuellement un port, et rien après.
+Le jeton d’accès contient des caractères qu’aucun relais n’accepte. Copiez-le à nouveau.
+Saisissez l’adresse du proxy.
+Saisissez le port du proxy.
+Le nom d’utilisateur ou le mot de passe du proxy est trop long.
+Le nom d’utilisateur d’un proxy HTTP ne peut pas contenir de deux-points.
+Saisissez aussi le nom d’utilisateur du proxy.
+Ce n’est pas l’adresse d’un proxy. Saisissez uniquement son nom ou son adresse IP.
+Comme ce système
+Illisible
+Ceux de cette application
+Pas encore choisi
+%1 relais personnels
+Ce n’est pas une liste de relais de %1.
+Cette liste provient d’une version plus récente. Mettez d’abord %1 à jour.
+La liste contient plus de %1 relais.
+Fonctionne · %1 ms
+Pas de réponse
+Demande un autre jeton d’accès
+Le proxy ne répond pas
+Le proxy demande un autre nom d’utilisateur ou un autre mot de passe
+Le proxy n’autorise pas cette adresse
+Autre chose répond là-bas, ou son certificat n’est pas valide
 Document
 Session FluxDesk
 Aucun port local n’était libre pour l’imprimante.
@@ -1650,6 +2296,20 @@ Saisi dans %1. N’oubliez pas de restituer l’identifiant quand vous aurez ter
 Commandes de session (%1)
 Masquer le bouton
 Rétablir les commandes avec %1
+La connexion a été perdue un instant. L’enregistrement se poursuit dans un autre fichier.
+Un enregistrement s’est arrêté avec la connexion. Ce qui a été enregistré jusque-là est conservé.
+Enregistré sous le nom %1.
+Rien n’a été enregistré.
+De qui voulez-vous voir l’écran ?
+Plusieurs personnes ont une session ouverte sur %1.
+Écran d’ouverture de session
+Plusieurs personnes ont une session ouverte sur %1. Vous retrouverez ceci sous Sessions Windows dans le menu de la session.
+Ouvre l’écran d’ouverture de session là-bas. La personne devant l’ordinateur n’y a plus accès tant qu’elle n’a pas rouvert sa session, et ses programmes continuent de fonctionner.
+Ouvrir l’écran d’ouverture de session là-bas ?
+L’ouvrir
+Il prend la place de %1, qui devra rouvrir sa session et retrouvera tous ses programmes tels quels. Vous choisissez ensuite %2 là-bas et saisissez le mot de passe de %2.
+Sessions Windows
+La session se ferme et se rouvre automatiquement avec cet écran.
 Moteur vidéo : %1
 Rétablir les valeurs par défaut
 Rétablir les réglages d’image et de connexion
@@ -1674,6 +2334,8 @@ Rouvrir les dernières sessions
 Les sessions qui étaient ouvertes reviennent au démarrage de %1, avec leurs fenêtres et leurs écrans virtuels.
 Ouvrir les fenêtres sur
 L’écran sur lequel les autres ordinateurs apparaissent.
+Ouvrir les ordinateurs en onglets d’une même fenêtre
+Chaque écran d’un autre ordinateur obtient un onglet au lieu d’une fenêtre. Chacun peut ensuite avoir sa propre fenêtre.
 Impossible de changer l’application qui ouvre les liens d’invitation.
 Ouvrir les liens d’invitation ici
 Les liens commençant par flux:// s’ouvrent dans %1, déjà remplis. C’est toujours vous qui choisissez Se connecter.
@@ -1693,9 +2355,13 @@ Aucune limite
 Diminuer la limite de débit
 Augmenter la limite de débit
 Le maximum qu’une image peut utiliser. Elle s’adapte automatiquement en dessous.
+Les personnes connectées peuvent choisir l’image
+Ce qui compte le plus, la taille et la vitesse, mais jamais plus que ce qui est défini ici.
 Fonctionne depuis n’importe quel réseau. Désactivez pour ne vous connecter que sur le même réseau.
-Tout est chiffré de bout en bout. Un service de connexion aide les ordinateurs à se trouver et peut voir les adresses IP, les horaires et le volume de données.
-Les deux ordinateurs doivent être sur le même réseau. %1 n’utilisera pas de service de connexion.
+Tout est chiffré de bout en bout. Un relais aide les ordinateurs à se trouver et peut voir les adresses IP, les horaires et le volume de données.
+Les deux ordinateurs doivent être sur le même réseau. %1 n’utilisera pas de relais.
+Là où les ordinateurs se retrouvent sur Internet : vos propres relais, ou des relais publics pour faire des essais.
+Pour les réseaux qui n’accèdent à Internet que par un proxy.
 Vérifier maintenant
 Ma connexion est-elle prête ?
 Détermine si les autres ordinateurs peuvent joindre celui-ci, et sinon ce qui bloque.
@@ -1706,17 +2372,20 @@ Après une connexion perdue
 Une personne que vous avez laissée entrer peut revenir sans nouveau code. Jamais après que vous avez mis fin à la session.
 Mes ordinateurs sur Tailscale
 Les affiche sur Accueil quand Tailscale est installé ici.
+Recherche ceux qui se laissent trouver par les autres, et les affiche sur Accueil.
 Ordinateurs pouvant se connecter à tout moment
 Appareils autorisés
 Configurer…
 Avec un mot de passe permanent, ou depuis vos ordinateurs sur Tailscale. Pour quand il n’y a personne ici.
+Les autres sur ce réseau peuvent trouver cet ordinateur
+Il apparaît avec son nom sur leur page Accueil. La personne qui le choisit vous demande d’abord, et vous comparez un nombre.
+Nécessaire en plus d’un code, d’un mot de passe ou d’un accès enregistré. Par exemple, uniquement votre propre réseau.
 SSH pour ces ordinateurs
 Ceux qui peuvent utiliser la souris et le clavier peuvent aussi accéder au serveur SSH d’ici. Celui-ci demande toujours un compte.
 Garder cet ordinateur éveillé pour eux
 Il est injoignable en veille. Uniquement lorsqu’il est branché. L’écran peut tout de même s’éteindre.
 Les laisser entrer après un redémarrage, même avant toute ouverture de session.
 Permettre à des assistants comme Claude Code ou Codex de piloter %1 via MCP.
-Taille du texte
 Normale
 Grande
 Plus grande
@@ -1731,7 +2400,7 @@ VoiceOver lit ici chaque bouton, champ et message.
 Le Narrateur, NVDA et les autres lecteurs d’écran lisent ici chaque bouton, champ et message.
 Orca lit ici chaque bouton, champ et message.
 Les réglages d’image et de connexion ont retrouvé leurs valeurs par défaut.
-Pour une vidéo et des jeux fluides. Passe à Équilibré si votre ordinateur en a besoin.
+Pour des vidéos et des jeux fluides. Sans carte graphique capable de produire de la vidéo, le processeur s’en charge, ou le mode passe à Équilibré.
 Garde les petits détails nets pendant les mouvements. Passe à Équilibré sur les ordinateurs non pris en charge.
 Garde les couleurs exactes. Les images en mouvement peuvent consommer beaucoup de données.
 Garde le texte net et économise les données en n’envoyant que les parties de l’écran qui changent.
@@ -1743,8 +2412,11 @@ pas de presse-papiers
 entré par adresse
 même réseau
 tout réseau
-Modifier
 Modifier l’accès de %1
+Sans titre
+Sans titre %1
+Copie de %1
+%1 personnes connectées à cet ordinateur
 Une autre personne connectée
 Rechercher à nouveau les écrans et les réseaux
 Choisissez ce que l’autre personne obtient. C’est toujours vous qui décidez qui entre.
@@ -1754,7 +2426,7 @@ Autorisations du microphone
 Autres autorisations
 Les jeux d’ici voient les manettes de la personne connectée. Fonctionne sans l’autorisation clavier et souris.
 La personne connectée peut assombrir les écrans d’ici et bloquer ce clavier et cette souris. Nécessite l’autorisation clavier et souris.
-Non disponible sous Linux. Le partage X11 montrerait aussi l’écran noir à la personne connectée.
+La personne connectée peut bloquer ce clavier et cette souris. Ce bureau n’a pas de moyen sûr d’assombrir les écrans.
 Périphériques USB · non disponibles ici
 La personne connectée peut prêter des clés de sécurité, des lecteurs de cartes à puce, des scanners et d’autres périphériques USB. Vous approuvez chacun d’eux.
 Nécessite un ordinateur Linux ou Windows avec un client USB/IP.
@@ -1770,9 +2442,6 @@ Comment se connecter
 Réglages Internet
 Préapprouver une session en affichage seul
 La personne doit utiliser un code d’authentification. Aucune saisie à distance ni aucun outil. 15 minutes au maximum.
-Copier le code
-Code copié
-Code de vérification
 Ouvrez %1 sur l’autre ordinateur.
 Saisissez ce code sous Se connecter à un ordinateur.
 Revenez ici et choisissez Autoriser.
@@ -1780,76 +2449,151 @@ Votre invitation privée
 Montrer l’invitation
 Masquer l’invitation
 Pas au même endroit ? Envoyez plutôt un lien.
-Cette personne peut
 Elle utilise la souris et le clavier, et tout ce que vous partagez d’autre.
-Toujours laisser entrer cet ordinateur
 Demander avant une nouvelle connexion
 Supprimer son accès enregistré. La prochaine fois, vous déciderez à nouveau.
 Passer en simple affichage
 Restaurer l’écran
 Rétablir la résolution que vos écrans avaient avant que la personne connectée la modifie.
+Inverser les rôles…
+Demander à voir plutôt l’écran de l’autre personne.
 Discussion et outils
 Elle continue de voir l’écran, sans souris ni clavier, jusqu’à son départ.
 Révoquer l’accès au microphone
+Personnes connectées (1)
 Votre code
+Ouvrir le menu
+Plein écran et retour
+Envoyer ou consulter un fichier
+État de la connexion
+Retenir ou libérer la souris
+Aller à un écran
+Disposer tous les écrans en mosaïque
+Ordinateur suivant
+Ordinateur précédent
+Onglet suivant
+Onglet précédent
+Le menu a besoin d’un raccourci, car son bouton peut être masqué.
+Appuyez sur une touche en même temps que les autres.
+La touche Windows va à l’autre ordinateur. Utilisez Ctrl, Alt ou Shift.
+Seule, cette touche sert à la saisie. Utilisez-la avec %1.
+Command, Option ou Control
+Ctrl ou Alt
+L’autre ordinateur a besoin de ces touches.
+Appuyez sur un chiffre de 1 à 9 en même temps que les autres.
+Ces touches servent déjà pour « %1 ».
+Montrer plutôt cet ordinateur à %1 ?
+La personne sur place demande à voir cet ordinateur. Si vous acceptez, cette session prend fin et cette personne voit votre écran à la place.
+La personne sur place doit accepter. Ensuite, cette session prend fin et cette personne voit votre écran à la place.
+Dans la fenêtre de %1, vous voyez qui est ici et pouvez y mettre fin à tout moment.
+Inverser les rôles
+Vous avez d’autres sessions ouvertes, que %1 verrait. Fermez-les d’abord.
+Quelqu’un est connecté à cet ordinateur ou sur le point de l’être. Mettez-y fin d’abord.
+Votre système n’autorise pas encore %1 à afficher ou contrôler cet ordinateur. Choisissez une fois Afficher le code pour configurer cela.
+%1 n’a pas accepté d’inverser les rôles.
+En attente de l’accord de %1…
+L’autre ordinateur ne peut pas poser la question pour le moment. Réessayez dans un instant.
+Inversion des rôles
+%1 se connecte dans un instant.
+%1 a proposé d’inverser les rôles. Cela nécessite une session avec une seule personne.
+Inverser les rôles avec %1 ?
+Vous verrez alors son écran ici et pourrez utiliser son ordinateur. Cette personne ne verra plus le vôtre.
+Vous verrez alors son écran ici. Cette personne ne verra plus le vôtre.
+Pour inverser les rôles, il faut une session avec une seule personne.
+Vous avez demandé à %1 de montrer plutôt son écran.
+L’écran d’ouverture de session s’ouvre là-bas dans un instant. Choisissez %1 et saisissez le mot de passe.
+Là-bas, l’ordinateur passe à l’autre écran. Cela prend un instant.
+Vous voyez déjà l’écran d’ouverture de session. Choisissez-y %1 et saisissez le mot de passe.
+Vous voyez déjà cet écran.
+Une autre personne est aussi connectée à cet ordinateur et changerait d’écran avec vous. Réessayez quand il n’y aura personne d’autre.
+Cette personne n’a plus de session ouverte là-bas.
+L’autre ordinateur ne permet plus à celui-ci de choisir parmi les personnes qui ont une session ouverte.
+L’autre ordinateur n’a pas pu changer d’écran.
+%1 · sur aucun écran, demande le mot de passe de %1
+%1 · devant l’ordinateur
+%1 · via le Bureau à distance
+Sur aucun écran pour le moment. L’écran d’ouverture de session s’ouvre et demande le mot de passe de cette personne.
+Devant l’ordinateur
+Via le Bureau à distance
+Ouverture du Bureau à distance sur %1…
+%1 ne répond pas au Bureau à distance. Activez-le là-bas sous Paramètres, Système, Bureau à distance. Windows Famille n’en dispose pas.
+Le Bureau à distance sur %1 est ouvert. Cet ordinateur l’atteint à l’adresse 127.0.0.1:%2.
+Impossible de démarrer Connexion Bureau à distance sur ce PC. Tout autre client RDP y accède à l’adresse %1 pendant les dix prochaines minutes.
+Installez Windows App de Microsoft depuis l’App Store. Tout autre client RDP y accède à l’adresse %1 pendant les dix prochaines minutes.
+Installez FreeRDP ou Remmina avec votre gestionnaire de paquets. Tout autre client RDP y accède à l’adresse %1 pendant les dix prochaines minutes.
+Impossible d’ouvrir le Bureau à distance.
 Ouvrir le dossier parent
 Ouvrir votre dossier personnel là-bas
+Ouvrir votre dossier personnel
+Dossier là-bas
+Dossier ici
+Filtrer
+Filtrer les fichiers
+Fichiers masqués
+Fichiers là-bas
+Fichiers ici
 Nom
 Taille
 Modifié
 Autorisations
 Propriétaire
-Copier la sélection dans votre dossier Téléchargements, ou le dernier choisi
-Envoyer…
-Copier des fichiers dans ce dossier. Vous pouvez aussi les déposer ici.
+Copier sur l’autre
+Copier la sélection dans le dossier de cet ordinateur (F5)
+Copier la sélection dans le dossier là-bas (F5)
 Nouveau dossier
-Créer un dossier ici
-Fichiers masqués
-Filtrer
-Filtrer les fichiers
-Arrêter la copie
-Afficher dans le dossier
-Ouvrir le dossier des fichiers téléchargés
-Envoyer des fichiers
-%1 %2 · %3 sur %4
-Envoi
-Téléchargement
-Ouverture…
-1 fichier envoyé, %2.
-%1 fichiers envoyés, %2.
-1 fichier téléchargé, %2.
-%1 fichiers téléchargés, %2.
- Éléments ignorés : %1.
-Certains éléments ont été ignorés
-Éléments qui n’ont pas pu être copiés : %1.
+Créer un dossier ici (F7)
+Envoyer…
+Choisir des fichiers de cet ordinateur à copier dans ce dossier
 Aucun fichier ici ne correspond à « %1 ».
-Ce dossier est vide.\nDéposez des fichiers ici pour les envoyer.
+Ce dossier est vide.\nDéposez des fichiers ici pour les copier.
 Seuls des fichiers masqués se trouvent ici.
 1 élément
  · %1 non affichés
-Sélectionnez d’abord ce que vous voulez télécharger.
-Télécharger dans
-Téléchargement…
-Envoi…
+Copier dans un autre dossier…
+Copier le chemin
+Autorisations…
+Nouveau dossier…
+Côté à afficher
+L’autre
+Copies
+Progression
+État
+Arrêter les copies sélectionnées. Elles pourront reprendre plus tard là où elles se sont arrêtées.
+Relancer
+Relancer les copies sélectionnées, ou les reprendre là où elles se sont arrêtées
+Vider la liste
+Retirer de cette liste ce qui est terminé ou arrêté
+Ouverture…
+Ce dossier n’existe pas sur cet ordinateur.
+Cet ordinateur n’autorise pas FluxDesk à consulter ce dossier.
+Arrêtée. Elle peut reprendre à partir d’ici.
+1 fichier, %1
+%1 fichiers, %2
+%1 ignorés : %2
+%1 vers l’autre ordinateur, dans %2
+%1 vers cet ordinateur, dans %2
+Reprend dès que la connexion est rétablie
+%1 par seconde
+Finalisation de ce fichier…
+Un nom ne peut pas contenir de barre oblique.
 Supprimer %1 ?
 Supprimer ces %1 éléments ?
  Tout le contenu des dossiers est aussi supprimé.
 L’autre ordinateur n’a pas de corbeille pour cela, c’est donc irréversible.
+Ils vont à la corbeille, si cet ordinateur en a une.
 Suppression…
-Renommer
+Impossible de mettre à la corbeille : %1
+Sélectionnez d’abord ce que vous voulez copier.
+Envoyer des fichiers
+Copier dans
+Sélectionnez un seul élément pour le renommer.
 Nouveau nom
-Un nom ne peut pas contenir de barre oblique.
 Renommage…
+Cet ordinateur ne l’autorise pas.
 Création du dossier…
 Autorisations en chiffres, par exemple 644 pour un fichier ou 755 pour un dossier ou un programme
 Saisissez trois ou quatre chiffres de 0 à 7.
 Modification des autorisations…
-Ouvrir
-Télécharger dans…
-Copier le chemin
-Autorisations…
-Supprimer…
-Nouveau dossier…
 Correspondance : %1
 Saisissez le nom ou l’adresse de l’ordinateur.
 Saisissez un port entre 1 et 65535.
@@ -1857,6 +2601,7 @@ Saisissez le nom de votre compte là-bas.
 Saisissez chaque ordinateur intermédiaire sous la forme user@host ou user@host:port.
 Votre configuration OpenSSH atteint cet ordinateur avec une ProxyCommand, que FluxDesk n’exécute pas. Choisissez Modifier pour l’enregistrer ici, et saisissez les ordinateurs intermédiaires sous Passer par.
 Saisissez chaque variable sous la forme NAME=value.
+%1 ne propose ni terminal, ni fichiers, ni ports à cet ordinateur. Quelqu’un sur place peut l’autoriser sous Réglages, Accès. Connectez-vous ensuite une fois à son bureau.
 Connectez-vous une fois au bureau de %1, avec clavier et souris. Ensuite, SSH fonctionne seul.
 Demandez une nouvelle invitation pour associer de nouveau ces ordinateurs.
 %1 n’est joignable que sur son propre réseau. Rejoignez ce réseau.
@@ -1896,7 +2641,6 @@ Choisir…
 Nouvelle clé…
 Choisir des clés privées
 Plus de réglages
-Groupe
 Passer par
 me@gateway.example.org, next:2222
 Commande
@@ -1920,32 +2664,25 @@ Il n’y a aucun fichier de clé à l’emplacement %1.
 Impossible d’enregistrer cette connexion.
 Cette connexion ne peut pas être ouverte.
 SSH · %1
-Terminal
 Ouvrir un autre terminal sur cette connexion
 Parcourir les fichiers là-bas et les copier
+Ports
 Atteindre des services via cette connexion
 Rechercher, police, clés et détails
 Modifier les réglages…
 Se reconnecter
 Rechercher dans ce terminal
-Rechercher
-Précédent
 Vers les sorties plus anciennes
-Suivant
 Vers les sorties plus récentes
 Nouveau terminal
 Fermer le terminal
 Terminal suivant
 Terminal précédent
-Rechercher…
 Enregistrer la sortie…
 Enregistrer la sortie
 Texte (*.txt)
 Réinitialiser le terminal
 Quand il semble bloqué ou affiche des caractères étranges. Le programme là-bas continue.
-Texte plus grand
-Texte plus petit
-Police
 Utiliser Option comme touche Méta
 Les programmes peuvent copier dans mon presse-papiers
 Pour les programmes là-bas qui copient d’eux-mêmes, comme tmux et vim. Ils ne peuvent jamais le lire.
@@ -1996,7 +2733,7 @@ La mémoriser sur cet ordinateur
 Conservée dans %1.
 Déverrouiller
 Sans cette clé
-Remplacer, ou conserver les deux ?
+Existe déjà : %1\nÀ copier : %2
 Conserver les deux
 Ignorer
 Faire de même pour le reste
@@ -2013,6 +2750,7 @@ La clé a été ajoutée.
 Ordinateur : %1
 %1, via FluxDesk
 Compte : %1
+Compte : %1, sans mot de passe, car quelqu’un sur place l’a autorisé
 En passant par : %1
 Clé de l’ordinateur : %1
 Échange de clés : %1
@@ -2025,35 +2763,45 @@ Le mot de passe a été oublié.
 Écrire à %1 ?
 Ouvrir %1 dans votre navigateur ?
 Ouvrir le lien
+Un fichier est en cours de remplacement sur l’autre ordinateur. Si cela prend fin maintenant, il n’en restera que la moitié là-bas.
 Des fichiers sont encore en cours de copie.
-Ses tunnels se ferment aussi.
+Ses ports se ferment aussi.
 Terminaux ouverts : %1.
 Fermer cette connexion
 %1 Fermer la connexion ?
-Atteignez des services de l’autre réseau depuis ici, ou laissez le serveur atteindre l’un des vôtres.
-Tunnel
-État
-Ajouter…
-Fermer le tunnel
+Accédez d’ici aux services de l’autre ordinateur et de son réseau, ou laissez-le accéder à l’un des vôtres.
+Ouvrir un port…
+Fermer le port
 Ouvrir dans le navigateur
 En attente de la connexion
 Ouvert · %1 en cours d’utilisation
-Ajouter un tunnel
-Type
+Ouvrir un port
 Atteindre un service là-bas depuis cet ordinateur
-Laisser le serveur atteindre un service ici
+Laisser l’autre ordinateur atteindre un service ici
 Proxy SOCKS : naviguer depuis là-bas
 N’importe quel port libre
+Service
+Un autre
+Site web, chiffré
+Site web d’un programme, 8080
+Site web d’un programme, 3000
+Partage d’écran (VNC)
+Partage de fichiers Windows (SMB)
+Imprimante
 Aussi pour les autres ordinateurs de ce réseau
 Sans cela, seuls les programmes de cet ordinateur peuvent l’utiliser.
-Port d’écoute
-Mène à
-Son port
+Port sur l’autre ordinateur
+Ou sur un ordinateur qu’il peut atteindre
+Port ici
+Ordinateur qu’il peut atteindre
+Port de cet ordinateur
+Ou d’un autre que celui-ci peut atteindre
+Port là-bas
 Aussi pour les autres ordinateurs de ce réseau-là
 Configurez un programme pour utiliser le proxy SOCKS5 127.0.0.1 avec ce port. Ses connexions partiront alors du serveur.
-Le port s’ouvre sur le serveur. Les connexions vers lui arrivent à l’adresse que vous saisissez ici.
-127.0.0.1 désigne le serveur lui-même. Tout autre ordinateur qu’il peut atteindre fonctionne aussi.
-Ouvrir le tunnel
+Le port s’ouvre sur l’autre ordinateur. Les connexions vers ce port arrivent à l’adresse que vous saisissez ici.
+127.0.0.1 désigne l’autre ordinateur lui-même. Le nom ou l’adresse de tout autre ordinateur qu’il peut atteindre convient aussi.
+Ouvrir le port
 Saisissez un nom ou une adresse, sans URL.
 Désactiver
 Impossible de le configurer. Utilisez le dossier FluxDesk complet et approuvez l’invite Windows en tant qu’administrateur.
@@ -2065,9 +2813,13 @@ vos %1 appareils autorisés
 toute personne autorisée à se connecter par adresse
 les personnes que vous avez choisies dans %1
 Configurer l’accès avant ouverture de session
+L’accès avant ouverture de session est configuré sur ce PC, mais son service ne répond pas. Il accepte peut-être encore des appareils et des mots de passe qui ont été retirés. Désactivez-le ou configurez-le à nouveau.
+L’accès avant ouverture de session est configuré sur ce PC, mais son service ne fonctionne pas. Dès qu’il fonctionnera, il suivra sa dernière liste. Désactivez-le ou configurez-le à nouveau.
+Configurer à nouveau
 L’accès avant ouverture de session est activé pour %1. Ce PC est joignable après un redémarrage, sur l’écran d’ouverture de session et lorsqu’il est verrouillé. Windows y demande toujours un mot de passe.
 L’accès avant ouverture de session est activé pour %1. Ce Mac est joignable tant que la fenêtre d’ouverture de session est affichée, par exemple après une déconnexion. macOS y demande toujours un mot de passe.
 L’accès avant ouverture de session est activé pour %1. Cet ordinateur est joignable après un redémarrage et sur l’écran d’ouverture de session, qui demande toujours un mot de passe.
+Un administrateur a configuré l’accès avant ouverture de session pour tout cet ordinateur. Toute personne qui a le mot de passe choisi peut se connecter à tout moment, et vous le voyez quand cela arrive.
 Un autre compte ou une autre édition de FluxDesk sur cet ordinateur est configuré pour l’accès avant ouverture de session. Un seul peut l’être.
 Utiliser plutôt ce compte
 Pour joindre cet ordinateur avant toute ouverture de session, autorisez d’abord quelqu’un à se connecter sans demander : autorisez un appareil, définissez un mot de passe permanent sous Réglages, Accès, ou activez l’assistance sans surveillance dans Teams.
@@ -2078,7 +2830,7 @@ Les personnes pouvant se connecter sans demander ont changé. Mettez à jour l�
 Toute personne autorisée à se connecter sans demander peut aussi joindre ce PC après un redémarrage, sur l’écran d’ouverture de session et lorsqu’il est verrouillé. Elle voit tous les écrans. Windows demande un administrateur une fois.
 Toute personne autorisée à se connecter sans demander peut aussi joindre ce Mac tant que la fenêtre d’ouverture de session est affichée, par exemple après une déconnexion ou un redémarrage sans FileVault. Elle voit tous les écrans. macOS demande un administrateur une fois.
 Toute personne autorisée à se connecter sans demander peut aussi joindre cet ordinateur après un redémarrage et sur l’écran d’ouverture de session. Elle voit tous les écrans. Un administrateur est demandé une fois.
-Sur ce bureau Wayland, il répond aussi pendant que votre session est ouverte, là où FluxDesk lui-même devrait demander à quelqu’un de choisir un écran. Il dispose des écrans, de la souris et du clavier, mais ni du presse-papiers ni des fichiers.
+Sur ce bureau Wayland, il répond aussi pendant que votre session est ouverte, sans demander à quelqu’un de choisir un écran. Il dispose des écrans, de la souris et du clavier, mais ni du presse-papiers ni des fichiers.
 Le mode confidentialité est configuré. 
 Traitement en cours. Le système peut demander un administrateur.
 Rien n’a changé. L’invite d’administrateur a été annulée.
@@ -2114,6 +2866,20 @@ Jamais envoyés : les noms, les identifiants d’appareil ou quoi que ce soit s
 Vous pouvez changer cela dans les Réglages.
 Partager les statistiques
 Non merci
+Fermer l’onglet
+Ordinateurs ouverts
+La session est terminée
+Ne répond pas
+Votre micro est activé là-bas
+Votre caméra est allumée là-bas
+Il s’est passé quelque chose ici
+Fermer %1
+Fermer tous les onglets ?
+Cela met fin aux sessions avec ces ordinateurs : %1
+Tout fermer
+Fermer les autres onglets
+Afficher dans une fenêtre séparée
+La connexion a été perdue.
 Vérifiez l’adresse de l’espace de travail HTTPS géré auprès de votre administrateur.
 Saisissez l’origine d’un serveur HTTPS et une clé d’espace de travail valide.
 Les certificats d’appareil nécessitent HTTPS.
@@ -2154,7 +2920,7 @@ L’assistance sans surveillance a été désactivée sur cet ordinateur.
 Cet ordinateur n’autorise plus cette session.
 Terminée sur cet ordinateur.
 %1 ne connaît plus cet ordinateur. Pour l’assistance sans surveillance, ouvrez à nouveau ici une session dans cet espace.
-Wayland demande à quelqu’un de choisir l’écran.
+Le bureau là-bas demande à quelqu’un de choisir l’écran.
 Aucun écran ne peut être partagé.
 L’équipe exige un réseau local.
 Autorisation manquante.
@@ -2178,13 +2944,14 @@ La politique d’équipe autorise seulement l’affichage.
 La politique d’équipe ne l’autorise pas.
 Mettez à jour le serveur Teams pour utiliser ceci.
 Partager le presse-papiers avec ces personnes
+Laisser ces personnes enregistrer ce qu’elles voient
 Me laisser me connecter depuis mes autres ordinateurs avec ce compte
 Sur ce bureau Wayland, c’est l’accès avant ouverture de session qui répond : il montre les écrans et prend la souris et le clavier, mais n’a ni presse-papiers ni fichiers.
 Tant que FluxDesk est ouvert ici, les personnes que vous choisissez peuvent se connecter sans demander, même quand personne n’a de session ouverte dans l’espace de travail. Les personnes nommées doivent aussi appartenir à un groupe choisi. Un avis indique qui est connecté et permet de mettre fin à la session. Désactiver ceci met aussitôt fin à une session en cours.
 Nommez cet ordinateur et choisissez des groupes ou vos propres ordinateurs.
-L’assistance sans surveillance nécessite X11. Le sélecteur d’écran Wayland demande à quelqu’un à chaque fois.
+Ce bureau demande à chaque fois à quelqu’un quel écran partager. Partagez cet ordinateur une fois et laissez le bureau mémoriser votre choix.
 Enregistré. L’accès avant ouverture de session suit encore l’ancienne liste. Mettez-le à jour sous Démarrage et ouverture de session.
-Enregistré. Sur ce bureau Wayland, configurez aussi l’accès avant ouverture de session. Il répond sans que personne ait à choisir un écran.
+Enregistré. Ce bureau demande encore à quelqu’un quel écran partager. Configurez l’accès avant ouverture de session, ou partagez cet ordinateur une fois et laissez le bureau mémoriser votre choix.
 Activé. L’espace de travail répertorie cet ordinateur tant que FluxDesk est ouvert.
 Les personnes pouvant se connecter ici ont changé depuis la configuration de l’accès avant ouverture de session. Mettez-le à jour, sinon cet ordinateur reste injoignable après un redémarrage tant que personne n’ouvre de session.
 Pour joindre cet ordinateur après un redémarrage, avant toute ouverture de session, enregistrez d’abord ceci, puis configurez l’accès avant ouverture de session.
@@ -2236,7 +3003,6 @@ Impossible de préparer le fichier partiel.
 La connexion est terminée.
 Dépasse la limite de taille de l’aperçu.
 Transfert annulé.
-En pause
 Réception
 Envoi
 %1 et %2 de plus
@@ -2251,8 +3017,6 @@ Reçu et vérifié.
 Fichier enregistré et vérifié.
 Enregistré
 %1 éléments dans %2
-1 fichier n’a pas pu être lu sur l’autre ordinateur.
-%1 fichiers n’ont pas pu être lus sur l’autre ordinateur.
 Impossible d’enregistrer dans la nouvelle destination.
 Impossible d’enregistrer le fichier.
 Une mise à jour précédente a été interrompue, et ses fichiers n’ont pas pu être remis en place : %1
@@ -2262,6 +3026,7 @@ Le paquet ne ressemble pas à un paquet de %1.
 Cette copie n’a pas été installée à partir d’un paquet de version, elle ne peut donc pas se remplacer.
 Windows gère cette copie comme un package d’application.
 Déplacez d’abord %1 dans le dossier Applications. Une autre application y porte son nom.
+Cette copie se trouve dans un dossier que seul un administrateur peut modifier.
 Les paquets de ce système ou un administrateur gèrent cette copie.
 GitHub n’a pas indiqué quelle est la version la plus récente. Réessayez plus tard.
 Impossible de joindre GitHub. Vérifiez la connexion Internet et réessayez.
@@ -2305,6 +3070,7 @@ Comparaison avec la somme de contrôle de la version.
 Préparation de la nouvelle version
 Décompression et essai de démarrage sur cet ordinateur.
 Le téléchargement reprend automatiquement là où il s’est arrêté.
+Téléchargement
 %1 sur %2 MB
 %1 MB
  · %1 MB/s
@@ -2437,6 +3203,7 @@ Cet ordinateur ne peut pas l’utiliser pendant qu’il est prêté.
 Le prêter
 En attente de la première image…
 Session %1
+Téléphone
 Écrans
 Presse-papiers, fichiers et messages
 Écran virtuel indisponible
@@ -2461,6 +3228,16 @@ FluxDesk  /  Session %1  /  %2  ·  %3 × %4  ·  %5
   ·  Saisie vers %1 sessions
   ·  Micro activé
   ·  Caméra activée
+Image  ·  %1
+Taille d’origine
+%1 Mbps
+Bouton droit de la souris
+Bouton central de la souris
+Applications récentes
+Notifications
+Augmenter le volume
+Baisser le volume
+Verrouiller le téléphone
 Les nouveaux écrans virtuels s’adaptent à votre moniteur
 Sinon, ils ont 1920 × 1080 pixels, ce qui demande moins de travail à un ordinateur lent.
 Supprimer cet écran virtuel
@@ -2470,8 +3247,14 @@ Indiquez comment les écrans de l’autre ordinateur sont placés les uns par ra
 Déplacer cette fenêtre vers
 Afficher ou masquer des écrans
 Activer %1
+Suivre là-bas
+Avec un seul écran affiché, passe à celui où il se passe quelque chose.
+Rien
+Le pointeur
+La fenêtre active
 Mosaïque sur cet écran	%1
 Répartir sur les écrans
+Afficher en onglets d’une même fenêtre
 Résolution
 Adapter à cette fenêtre
 Demande à l’hôte la résolution qui remplit cette fenêtre sans mise à l’échelle.
@@ -2479,11 +3262,14 @@ Restaurer l’original
 Ordinateur connecté
 Session %1  /  %2  ·  %3
 Moniteur %1%2   ·   %3   ·   %4 × %5
+Afficher en onglet
+Plusieurs écrans peuvent partager une fenêtre, chacun dans un onglet.
 Ouvrir le nouvel écran sur
 Un moniteur avec de la place
 Le moniteur ayant le moins de fenêtres FluxDesk. Les fenêtres ouvertes restent où elles sont.
 %1 fenêtres
 1 fenêtre
+Votre espace de travail a désactivé le code partagé.
 L’hôte peut activer Partage de fichiers dans Partager avant la connexion.
 Ouvrir les fichiers de cette session (%1)
 Saisie × %1  ·  Arrêter
@@ -2498,6 +3284,7 @@ Caméra activée
 L’autre ordinateur ne répond pas. Cette image n’est pas en direct.
  Appuyez sur Esc pour quitter le plein écran.
 L’hôte a passé cette session en affichage seul.
+VP9, produit là-bas par le processeur
 L’autre ordinateur retient votre souris. Appuyez sur %1 pour la récupérer.
 Faites glisser pour annoter l’écran distant. Appuyez sur Escape pour revenir.
 Utiliser mes manettes là-bas
@@ -2527,11 +3314,20 @@ Contrôle Windows / Mac
 Ouvrir la sécurité Windows sur l’autre ordinateur ? Le partage d’écran peut s’arrêter jusqu’au déverrouillage du bureau.
 Sécurité Windows
 Certaines couleurs restent telles quelles. L’autre ordinateur n’indique pas de profil de couleur pour tous les écrans.
+Le clavier et la souris là-bas sont bloqués. Les personnes sur place voient toujours l’écran.
+Impossible de bloquer le clavier et la souris là-bas. Ce Mac doit autoriser FluxDesk sous Accessibilité et Enregistrement de l’écran.
+Impossible de bloquer le clavier et la souris là-bas. Le journal de l’autre ordinateur en indique la raison.
+Impossible de bloquer le clavier et la souris là-bas. Sur l’autre ordinateur, configurez cela à nouveau sous Réglages, Démarrage et ouverture de session.
+Quelqu’un sur place a repris le clavier et la souris.
+Le clavier et la souris là-bas fonctionnent à nouveau.
+Le bureau là-bas demande à quelqu’un quel écran partager. L’image arrivera dès sa réponse.
 Le mode confidentialité est activé. Les écrans là-bas sont noirs, et le clavier et la souris là-bas sont bloqués.
 Le mode confidentialité n’a pas démarré. Les personnes sur place peuvent voir l’écran. Ce Mac doit autoriser FluxDesk sous Accessibilité et Enregistrement de l’écran.
+Le mode confidentialité n’a pas démarré. Les personnes sur place peuvent voir l’écran. Le journal de l’autre ordinateur en indique la raison.
 Le mode confidentialité n’a pas démarré. Les personnes sur place peuvent voir l’écran. Configurez-le à nouveau sous Réglages, Démarrage et ouverture de session sur cet ordinateur.
 Le mode confidentialité est terminé. Les personnes sur place peuvent voir l’écran.
 Le mode confidentialité est désactivé. Les personnes sur place peuvent voir l’écran.
+Vous pouvez seulement regarder ce téléphone. Pour que vous puissiez l’utiliser, son propriétaire doit activer le contrôle dans FluxDesk là-bas.
 Éteindre l’autre ordinateur ?
 Redémarrer l’autre ordinateur en mode sans échec avec réseau ?
 Redémarrer l’autre ordinateur ?
@@ -2547,6 +3343,8 @@ Annoter cet écran
 Pointeur laser
 Stylo à encre éphémère
 Noircit les écrans là-bas et bloque le clavier et la souris là-bas. L’ordinateur se verrouille à la fin de cette session.
+Bloquer le clavier et la souris là-bas
+Les personnes sur place voient toujours l’écran. Elles peuvent reprendre leur clavier et leur souris en maintenant la touche Esc enfoncée pendant trois secondes.
 Couleur HDR
 Les écrans qui affichent du HDR là-bas arrivent en couleur 10 bits. Cet ordinateur l’affiche en HDR quand c’est possible.
 Reproduire les couleurs de l’hôte
@@ -2555,6 +3353,7 @@ Alimentation
 Redémarrer…
 Éteindre…
 Redémarrer en mode sans échec avec réseau…
+Montrer plutôt cet ordinateur à la personne sur place.
 %1 ajoute un micro pour les autres programmes sur ce Mac.
 %1 retire de ce Mac son micro pour les autres programmes.
 L’ordinateur n’a pas terminé la négociation VNC en %1 secondes.
@@ -2685,6 +3484,8 @@ Copié. FluxDesk efface le presse-papiers dans 30 secondes.
 Collaboration
 Choisissez ce qu’il faut autoriser pour le prochain partage. Les fichiers sont enregistrés là où ils sont déposés, ou dans Téléchargements > FluxDesk. Les images doivent être acceptées. Le texte et les images copiés passent dans les deux sens tant que le presse-papiers est activé.
 Assistance par caméra · chaque personne démarre sa propre caméra
+Verrouiller cet ordinateur à la fin de la session
+La personne présente ici doit alors rouvrir sa session. Si la connexion est coupée, le verrouillage a lieu après 20 secondes.
  min
 Aucune limite locale
 Texte visible facultatif
@@ -2794,7 +3595,6 @@ Inscrit. Les signalements sont activés pour cette identification.
  L’inventaire de l’appareil est en cours de collecte.
 Arrêter les signalements
 Retirer la fiche
-Retirer l’appareil
 Arrêter les signalements et retirer la fiche sélectionnée ?
 Assistance · %1
 %1 · %2 · %3\nObjectif de première réponse %4   ·   Rendez-vous %5
@@ -2895,6 +3695,7 @@ Aucune approbation pendant cette période.
 Les secondes sont mesurées entre l’approbation et la dernière vérification d’autorisation réussie.
 Charger le journal d’audit
 Via FluxDesk
+Via FluxDesk, avec un compte
 Configuration OpenSSH
 Enregistré ici
 Protégé
@@ -2914,14 +3715,12 @@ Supprimer toute l’activité et les notes locales ?
 Impossible d’effacer l’historique.
 Indexer les 500 derniers nouveaux enregistrements sur cet appareil
 Oublier retire l’entrée locale et conserve le fichier. Examiner le nettoyage ignore les fichiers protégés, manquants ou modifiés.
-Format
 Fichier local
 Conservation
 Les nouveaux enregistrements apparaîtront ici quand l’indexation est activée.
 Filtrer par date, fichier, format ou protection
 Afficher le dossier
 Enregistrement déplacé, modifié ou indisponible.
-Impossible d’ouvrir le dossier local.
 Les enregistrements ont changé. Sélectionnez à nouveau le fichier.
 Impossible de mettre à jour l’index des enregistrements.
 Protéger
@@ -2952,7 +3751,7 @@ Mettre à la corbeille
 Les enregistrements ont changé. Examinez à nouveau le nettoyage.
 %1 placés dans la corbeille. %2 ignorés.
 Impossible de mettre à jour l’index.
-Terminaux, fichiers et tunnels sur tout ordinateur doté d’un serveur SSH. Les ordinateurs FluxDesk enregistrés ne nécessitent aucune adresse.
+Terminaux, fichiers et ports sur tout ordinateur doté d’un serveur SSH. Les ordinateurs FluxDesk enregistrés n’ont pas besoin d’adresse, ni de serveur ou de compte là où cela a été autorisé.
 Adresse
 ssh me@server.example.org
 Adresse ou commande SSH

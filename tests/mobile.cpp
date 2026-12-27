@@ -37,6 +37,7 @@
 #include <QApplication>
 #include <QCheckBox>
 #include <QClipboard>
+#include <QDesktopServices>
 #include <QDialog>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -61,8 +62,10 @@
 #include <QTest>
 #include <QThread>
 #include <QtEndian>
+#include <algorithm>
 #include <atomic>
 #include <stdexcept>
+#include <thread>
 
 using namespace flux;
 namespace {
@@ -211,6 +214,39 @@ void session() {
         emit run->transport->displayRemoved(1);
         check(until(3000,[&]{return viewer->isVisible();}),"no display is left on the screen");
         QTest::qWait(100);
+    }
+    // What a Windows PC asks: who has the password of an administrator, and whose screen to see. Each on a panel.
+    {
+        auto *run=phone.window.findChild<ViewingSession *>();
+        QStringList accounts;
+        QObject::connect(&host,&Link::elevationRequested,&host,[&](const QString &account){accounts.append(account);});
+        host.enableElevation([](std::function<void(Elevation::Event)>,AdminAccountPtr){return std::unique_ptr<Elevation>();},true);
+        QPushButton *row=nullptr;
+        // It is among the options, which are filled each time they open.
+        check(until(5000,[&]{
+            menu->dismiss();menu->open(false);menu->findChild<QPushButton *>("sessions")->click();row=nullptr;
+            for (auto *b:menu->findChildren<QPushButton *>("administratorAccess")) if (b->isVisible()) row=b;
+            return row!=nullptr;
+        }),"the menu does not offer administrator access");
+        row->click();
+        auto *panel=Sheet::shown(viewer);
+        check(panel && panel->findChild<QPushButton *>("administratorThere"),"nothing asks who has the password");
+        auto *name=panel->findChild<QLineEdit *>("administratorName"),*password=panel->findChild<QLineEdit *>("administratorPassword");
+        auto *ask=panel->findChild<QPushButton *>("administratorAsk");
+        check(name && password && ask && password->echoMode()==QLineEdit::Password,"there is no place for the account");
+        name->setText("a\\b\\c");password->setText("x");ask->click();
+        check(Sheet::shown(viewer)==panel,"a name that is none was sent");
+        name->setText("OFFICE\\admin");ask->click();
+        check(until(5000,[&]{return accounts==QStringList{"OFFICE\\admin"};}) && password->text().isEmpty(),"the host does not read which account it is");
+        host.answerElevation(false);host.enableElevation({});
+        check(until(3000,[&]{return !Sheet::shown(viewer);}),"the panel stayed");
+        emit run->transport->signedInTold({{1,"anna",true,true,true},{2,"ben",false,true,false}});
+        check(until(3000,[&]{return Sheet::shown(viewer);}),"nothing asks whose screen to see");
+        QPushButton *ben=nullptr;
+        for (auto *b:Sheet::shown(viewer)->findChildren<QPushButton *>()) if (b->text().startsWith("ben") || b->accessibleName().startsWith("ben")) ben=b;
+        check(ben,"the panel does not name everyone");
+        ben->click();
+        check(until(3000,[&]{return !Sheet::shown(viewer);}),"a choice does not close the panel");
     }
     // The keys behind the app icon. Each one closes the menu.
     auto *quick=viewer->findChild<QuickKeys *>();
@@ -394,7 +430,7 @@ void home() {
         check(!pressed && Sheet::shown(&phone.window),"a long touch also clicked");
         back(&phone.window);check(until(3000,[&]{return !phone.window.findChild<Sheet *>();}),"a sheet stayed");
         // And a tap is a tap.
-        QObject::disconnect(first,&QPushButton::clicked,&phone.window,nullptr);
+        QObject::disconnect(first,&QPushButton::clicked,phone.window.findChild<ComputerList *>(),nullptr);
         top();f.press(0,spot).commit();QTest::qWait(30);f.release(0,spot).commit();
         check(until(3000,[&]{return pressed==1;}),"a tap does not press a computer");
         QObject::disconnect(counts);QObject::disconnect(asks);
@@ -791,6 +827,7 @@ void shots(const QString &folder) {
         viewer->resize(size);QTest::qWait(200);keep(viewer,"session-"+name);
         menu->open(false);keep(viewer,"menu-"+name);
         menu->findChild<QPushButton *>("sessions")->click();keep(viewer,"options-"+name);menu->back();
+        menu->findChild<QPushButton *>("picture")->click();keep(viewer,"picture-"+name);menu->back();
         menu->findChild<QPushButton *>("displays")->click();keep(viewer,"displays-"+name);menu->dismiss();
         if (auto *more=bar->findChild<QAbstractButton *>("touchMore")) {more->click();keep(viewer,"keys-"+name);more->click();}
     }
@@ -892,6 +929,59 @@ void address() {
     phone.join("127.0.0.1:"+QString::number(port));
     check(until(12000,[&]{return phone.state->text().startsWith("Could not connect to");}),"a computer that does not answer was not explained");
 }
+// What a phone does differently from a computer.
+void touch() {
+    styleApp();
+    qputenv("FLUXDESK_PUBLIC_RELAYS","0");
+    Screen phone;
+    auto &window=phone.window;
+    window.resize(400,800);window.activateWindow();
+    check(until(3000,[&]{return window.isActiveWindow();}),"the window is not in front");
+    // A frame around a button is for people with a keyboard. Otherwise none stays behind, wherever the focus goes.
+    const auto framed=[&]{
+        const auto all=window.findChildren<QAbstractButton *>();
+        return std::any_of(all.begin(),all.end(),[](auto *b){return b->property("framed").toBool();});
+    };
+    QString said;
+    askText(&window,{"Rename Attic","Only you see this name.","Attic",{},"Save",64,true},[&](const QString &name){said=name;});
+    auto *field=window.findChild<QLineEdit *>("askedText");
+    check(field && until(2000,[&]{return field->hasFocus();}) && field->selectedText()=="Attic","typing does not replace the name");
+    QTest::qWait(300);check(!framed(),"a sheet leaves a frame");
+    field->setText("Cellar");
+    QTest::mouseClick(window.findChild<QPushButton *>("askedYes"),Qt::LeftButton);
+    check(until(3000,[&]{return !Sheet::shown(&window) && !window.findChild<QLineEdit *>("askedText");}) && said=="Cellar","the sheet does not close");
+    check(!framed(),"a touch leaves a frame");
+    for (int i=0;i<3 && !framed();++i) QTest::keyClick(QApplication::focusWidget()?QApplication::focusWidget():&window,Qt::Key_Tab);
+    check(framed(),"nobody sees where the keys are");
+    // A notice stays above the bar at the bottom while the window changes, such as after a session.
+    toast(&window,"Disconnected");
+    auto *notice=window.findChild<QLabel *>("toast");
+    const auto above=[&]{return window.height()-notice->geometry().bottom()-1;};
+    check(notice && notice->isVisible() && above()==84 && notice->textFormat()==Qt::PlainText,"no notice");
+    window.resize(400,700);QTest::qWait(50);
+    check(window.height()==700 && above()==84,"the notice does not follow the window");
+    // Above the keyboard of a small phone there is the whole field, with the button or what is wrong.
+    window.resize(360,568);
+    window.findChild<QPushButton *>("startFirst")->click();
+    auto *paste=window.findChild<QPushButton *>("pasteInvitation");
+    const auto seen=[&](QWidget *w){return w->isVisible() && window.rect().contains(QRect(w->mapTo(&window,QPoint()),w->size()));};
+    check(until(2000,[&]{return phone.field->isVisible();}),"no page for a code");
+    phone.field->setFocus();window.resize(360,304);
+    check(until(1000,[&]{return seen(phone.field) && seen(paste);}),"the keyboard covers the field or its button");
+    QTest::keyClick(phone.field,Qt::Key_Return);check(!phone.problem->isVisible(),"Enter joins without a code");
+    QTest::keyClicks(phone.field,"123456789012");QTest::qWait(50);check(seen(phone.go),"the keyboard covers the button");
+    QTest::keyClick(phone.field,Qt::Key_Return);QTest::qWait(50);
+    check(seen(phone.problem) && phone.field->toPlainText()=="1234 5678 9012","Enter does nothing, or nobody sees why");
+    phone.field->clear();window.resize(400,700);
+    // Android tells of a link that another app opened on a thread of its own.
+    QTcpServer silent;check(silent.listen(QHostAddress::LocalHost),"no computer to call");
+    const auto link=Invite{QHostAddress("127.0.0.1"),silent.serverPort(),QByteArray(16,char(1)),QByteArray(16,char(2))}.text();
+    std::thread([&]{QDesktopServices::openUrl(QUrl(link));}).join();
+    check(phone.go->isEnabled(),"another thread works on the window");
+    check(until(3000,[&]{return !phone.go->isEnabled();}),"a link does nothing");
+    back(&window);
+    check(until(8000,[&]{return phone.go->isEnabled();}),"the page stayed busy");
+}
 // The person with the phone decides, and a report has exactly what the question says.
 void statistics() {
     styleApp();
@@ -966,6 +1056,7 @@ int main(int argc,char **argv) {
         else if (words.contains("--team-return")) teamReturn();
         else if (words.contains("--team")) team();
         else if (words.contains("--statistics")) statistics();
+        else if (words.contains("--touch")) touch();
         else if (words.contains("--codes")) codes();
         else if (words.contains("--address")) address();
         else session();

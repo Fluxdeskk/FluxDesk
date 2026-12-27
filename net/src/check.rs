@@ -1,9 +1,6 @@
 //! Whether other computers can reach this one, for people who wonder why not.
-use crate::{Directory, Result, TICKET, cause, directory, places::direct, routes};
-use iroh::{
-    Endpoint, RelayUrl,
-    endpoint::{PortmapperConfig, presets},
-};
+use crate::{Directory, Result, TICKET, cause, directory, places::direct, routes, ways};
+use iroh::RelayUrl;
 use std::{
     net::SocketAddr,
     sync::atomic::{AtomicU8, AtomicU32, Ordering::Relaxed},
@@ -29,6 +26,9 @@ fn stranger(head: &[u8; 12]) -> bool {
 /// The page a relay keeps for this question. A network that wants a sign-in
 /// first answers with its own page instead of an empty one.
 async fn captive(url: &RelayUrl) -> Option<bool> {
+    if !matches!(ways::proxy(), Ok(None)) {
+        return None; // Whoever has a proxy is past such a page.
+    }
     let host = url.host_str()?.trim_end_matches('.');
     let ask = async {
         let mut stream = TcpStream::connect((host, 80)).await.ok()?;
@@ -54,9 +54,8 @@ fn public(at: &SocketAddr) -> bool {
 
 async fn look(dir: &Directory, trip: &AtomicU32) -> Result<i32> {
     let relays: Vec<_> = dir.entries.iter().map(|(_, url)| url.clone()).collect();
-    let ep = Endpoint::builder(presets::Minimal)
-        .relay_mode(dir.mode.clone())
-        .portmapper_config(PortmapperConfig::Disabled)
+    let ep = dir
+        .builder()
         .bind()
         .await
         .map_err(|e| cause("Could not check the connection.", e))?;

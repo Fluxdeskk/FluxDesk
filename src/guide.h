@@ -28,6 +28,7 @@ public:
     // What the person got to: everything, or watching only if they chose that.
     bool watchOnly() const {return less;}
     static bool needed(bool control);
+    static inline bool skip=false; // Tests show made-up displays, which need nothing of the system.
 private:
     struct Row {SystemAccess::Part part;QLabel *step,*state;QPushButton *open;};
     void refresh();

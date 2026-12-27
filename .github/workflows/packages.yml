@@ -55,15 +55,19 @@ jobs:
         id: vcpkg
         with:
           path: ${{ runner.temp }}/vcpkg-cache
-          key: vcpkg-${{ matrix.target == 'arm64' && 'windows-11-arm' || 'windows-2022' }}-${{ env.CACHE_IMAGE }}-${{ env.VCToolsVersion }}
+          key: vcpkg-zlib-${{ matrix.target == 'arm64' && 'windows-11-arm' || 'windows-2022' }}-${{ env.CACHE_IMAGE }}-${{ env.VCToolsVersion }}
       - name: Prepare native tools
         run: |
           rustup default stable-${{ matrix.target == 'arm64' && 'aarch64' || 'x86_64' }}-pc-windows-msvc
           if ($LASTEXITCODE) {throw 'Rust installation failed'}
           $env:VCPKG_DEFAULT_BINARY_CACHE=Join-Path $env:RUNNER_TEMP 'vcpkg-cache'
           New-Item -ItemType Directory -Force $env:VCPKG_DEFAULT_BINARY_CACHE | Out-Null
-          vcpkg install openssl:${{ matrix.target }}-windows
-      - name: Save OpenSSL for subsequent builds
+          vcpkg install openssl:${{ matrix.target }}-windows zlib:${{ matrix.target }}-windows
+          if ($LASTEXITCODE) {throw 'OpenSSL or zlib failed'}
+          dotnet tool install --global wix --version 5.0.2
+          if ($LASTEXITCODE) {throw 'WiX failed'}
+          "$env:USERPROFILE\.dotnet\tools" >> $env:GITHUB_PATH
+      - name: Save OpenSSL and zlib for subsequent builds
         if: steps.vcpkg.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -99,10 +103,23 @@ jobs:
             $setup=Get-ChildItem $package.Parent.FullName -Filter "$($package.Name)-Setup-*.exe" | Select-Object -First 1
             python packaging/ci-run.py "setup-check-$edition" $pwsh -NoProfile -File packaging/setup-check.ps1 -Setup $setup.FullName -Package $package.FullName
             if ($LASTEXITCODE) {throw "$edition installer does not work"}
+            python packaging/ci-run.py "msi-$edition" $pwsh -NoProfile -File packaging/msi.ps1 @flags
+            if ($LASTEXITCODE) {throw "$edition installer failed"}
           }
           python packaging/ci-run.py source python -B packaging/source-archives.py
           if ($LASTEXITCODE) {throw 'Source archive failed'}
           python packaging/ci-run.py verify python -B packaging/verify-release.py --arch ${{ matrix.target }}
+      - name: Install, start, upgrade and remove the installers
+        run: |
+          $pwsh=Join-Path $PSHOME 'pwsh.exe'
+          foreach ($edition in 'full','lite') {
+            $flags=@()
+            if ($edition -eq 'lite') {$flags=@('-Lite')}
+            & packaging/msi.ps1 @flags -As 99.0.0 -Out newer | Out-Null
+            $msi=Get-ChildItem dist -Recurse -Filter "FluxDesk$(if ($edition -eq 'lite') {'-Lite'})-win*.msi" | Select-Object -First 1
+            python packaging/ci-run.py "installer-$edition" $pwsh -NoProfile -File packaging/msi-check.ps1 -Msi $msi.FullName -Newer "newer/$($msi.Name)"
+            if ($LASTEXITCODE) {throw "$edition installer check failed"}
+          }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: windows-${{ matrix.target }}-unsigned
@@ -110,6 +127,7 @@ jobs:
           path: |
             dist/**/*.msix
             dist/**/*-Setup-*.exe
+            dist/**/*.msi
             dist/**/*.zip
             dist/**/build-info.json
             dist/**/release.json
@@ -207,8 +225,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ninja-build pkg-config libssl-dev qt6-base-dev libqt6opengl6-dev \
             qt6-multimedia-dev qt6-pdf-dev qt6-qpa-plugins qt6-wayland libxrandr-dev libxtst-dev \
-            libpipewire-0.3-dev libavcodec-dev libavutil-dev libswscale-dev xvfb xauth \
-            dbus-daemon dbus-bin sway pipewire wireplumber xdg-desktop-portal xdg-desktop-portal-wlr
+            libpipewire-0.3-dev libavcodec-dev libavformat-dev libavutil-dev libswscale-dev xvfb xauth \
+            dbus-daemon dbus-bin sway pipewire pipewire-pulse pulseaudio-utils wireplumber xdg-desktop-portal xdg-desktop-portal-wlr
       - name: Test each edition on a virtual desktop
         run: |
           set -euo pipefail
@@ -224,12 +242,98 @@ jobs:
             python3 packaging/ci-run.py "linux-$edition" "${display[@]}" bash packaging/linux.sh "${flags[@]}"
             python3 packaging/ci-run.py "x11-$edition" "${display[@]}" "build-linux-$edition/FluxCheck" --desktop
             python3 packaging/ci-run.py "wayland-$edition" bash tests/wayland.sh "build-linux-$edition/FluxCheck"
+            python3 packaging/ci-run.py "deb-$edition" bash packaging/linux-packages.sh deb "${flags[@]}"
           done
+      - name: Install, start and remove the deb packages
+        run: python3 packaging/ci-run.py deb-check bash packaging/linux-check.sh deb dist/*/*.deb
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.runner }}-native
           if-no-files-found: error
-          path: dist/*/*.tar.gz*
+          path: |
+            dist/*/*.tar.gz*
+            dist/*/*.deb*
+      - *diagnostics
+
+  # Built where it runs, as Fedora has its own names and versions of the libraries.
+  rpm:
+    if: inputs.platform == 'all' || inputs.platform == 'linux'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-26.04, ubuntu-26.04-arm]
+    runs-on: ${{ matrix.runner }}
+    container: fedora:44
+    timeout-minutes: 75
+    env:
+      CMAKE_GENERATOR: Ninja
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - name: Install native dependencies
+        run: |
+          dnf install -y git gcc-c++ cmake ninja-build rust cargo python3 openssl openssl-devel rpm-build rpm-sign \
+            qt6-qtbase-devel qt6-qtbase-private-devel qt6-qtmultimedia-devel qt6-qtpdf-devel qt6-qtwayland libXrandr-devel libXtst-devel libXi-devel libXfixes-devel \
+            pipewire-devel zlib-devel libglvnd-devel ffmpeg-free-devel dbus-daemon procps-ng
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build, test and package both editions
+        run: |
+          set -euo pipefail
+          for edition in full lite; do
+            flags=()
+            if [[ "$edition" == lite ]]; then flags+=(--lite); fi
+            python3 packaging/ci-run.py "fedora-$edition" bash packaging/linux.sh "${flags[@]}"
+            python3 packaging/ci-run.py "rpm-$edition" bash packaging/linux-packages.sh rpm "${flags[@]}"
+          done
+          python3 packaging/ci-run.py rpm-check bash packaging/linux-check.sh rpm dist/*/*.rpm
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.runner }}-rpm
+          if-no-files-found: error
+          path: dist/*/*.rpm*
+      - *diagnostics
+
+  # On the older long-term Ubuntu, so that it starts with glibc 2.39 or newer.
+  appimage:
+    if: inputs.platform == 'all' || inputs.platform == 'linux'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 75
+    env:
+      CMAKE_GENERATOR: Ninja
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        with:
+          version: '6.8.3'
+          host: ${{ matrix.runner == 'ubuntu-24.04-arm' && 'linux_arm64' || 'linux' }}
+          arch: ${{ matrix.runner == 'ubuntu-24.04-arm' && 'linux_gcc_arm64' || 'linux_gcc_64' }}
+          modules: 'qtmultimedia qtshadertools qtpdf'
+      - name: Install native dependencies
+        run: |
+          rustup default stable
+          sudo apt-get update
+          sudo apt-get install -y ninja-build pkg-config patchelf libssl-dev zlib1g-dev libgl-dev libegl-dev libxkbcommon-dev libxkbcommon-x11-0 \
+            libxrandr-dev libxtst-dev libxfixes-dev libpipewire-0.3-dev libavcodec-dev libavformat-dev libavutil-dev libswscale-dev \
+            libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 libpulse0 dbus-daemon
+      - name: Build, test and start the AppImage
+        run: |
+          export QT_DIR="$QT_ROOT_DIR" CMAKE_PREFIX_PATH="$QT_ROOT_DIR"
+          python3 packaging/ci-run.py appimage-build bash packaging/linux.sh
+          python3 packaging/ci-run.py appimage bash packaging/appimage.sh
+          python3 packaging/ci-run.py appimage-check bash packaging/linux-check.sh appimage dist/*/*.AppImage
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.runner }}-appimage
+          if-no-files-found: error
+          path: dist/*/*.AppImage*
       - *diagnostics
 
   flatpak:
@@ -310,7 +414,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ninja-build pkg-config libssl-dev qt6-base-dev libqt6opengl6-dev \
             qt6-multimedia-dev qt6-pdf-dev libxrandr-dev libxtst-dev libpipewire-0.3-dev \
-            libavcodec-dev libavutil-dev libswscale-dev freerdp3-dev libwinpr3-dev
+            libavcodec-dev libavformat-dev libavutil-dev libswscale-dev freerdp3-dev libwinpr3-dev
       - name: Build the lite edition with the RDP client and run its checks
         run: |
           python3 packaging/ci-run.py rdp-configure cmake -S . -B build-linux-rdp -DCMAKE_BUILD_TYPE=Release -DFLUX_LITE=ON -DFLUX_FREERDP=ON -DBUILD_TESTING=ON
@@ -323,7 +427,7 @@ jobs:
   # The packages are unsigned.
   release:
     if: inputs.platform == 'all' && startsWith(github.ref, 'refs/tags/v')
-    needs: [windows, macos, linux, flatpak]
+    needs: [windows, macos, linux, rpm, appimage, flatpak]
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     permissions:
@@ -356,7 +460,7 @@ jobs:
             artifact=$(basename "$dir")
             # Earlier attempts may have left failure logs on a successful rerun.
             case "$artifact" in
-              windows-*-unsigned|macos-*-local|ubuntu-*-native|ubuntu-*-flatpak) ;;
+              windows-*-unsigned|macos-*-local|ubuntu-*-native|ubuntu-*-rpm|ubuntu-*-appimage|ubuntu-*-flatpak) ;;
               *) continue ;;
             esac
             while IFS= read -r -d '' file; do
@@ -386,7 +490,9 @@ jobs:
           mv SHA256SUMS.txt release/
           if [[ -n "$RELEASE_GPG_KEY" ]]; then bash packaging/sign-release.sh release; fi
           # The app and the website offer packages by these names.
-          python3 packaging/release-check.py release --version "$version"
+          # The notes below promise signatures, so a release of FluxDesk itself needs them.
+          [[ "$GITHUB_REPOSITORY" != Fluxdeskk/FluxDesk ]] || signed=--signed
+          python3 packaging/release-check.py release --version "$version" ${signed:-}
           ls -l release
           cat > notes.md <<EOF
           FluxDesk is a free, open-source remote desktop for Windows, macOS and Linux. See and control another computer with a 12-digit code, encrypted end to end and without an account.
@@ -395,15 +501,22 @@ jobs:
 
           ### New in $version
 
-          - **Drag files out of a session** to your desktop or a folder, or into the window of another session.
-          - **Faster file transfers:** about twice as fast on a local network, and around 20 times for folders full of small files.
-          - **Remove a virtual screen** and its windows move to your main display.
-          - **Sessions open again** when FluxDesk starts, with their windows and screens, also with the lid closed or the monitor off.
-          - **All screens on one board:** arrange the screens of every computer you are connected to, and the pointer goes from one to the next.
-          - **Smoother with several displays and sessions** at once. The pointer stays visible while you type.
-          - **Many crashes fixed,** such as the one when a session ended while a file dialog was open. If FluxDesk ever crashes, it starts again by itself.
+          - **Your computers at any time:** a permanent password, with a second factor if you like, by address or over [Tailscale](https://github.com/Fluxdeskk/FluxDesk/blob/main/guides/tailscale.md).
+          - **Several visitors at once,** also while that computer is viewing another one.
+          - **Files, a terminal and ports** of the other computer without an SSH server. Copy files there and paste them here.
+          - **Computers as tabs** of one window, sorted by groups, tags and favorites, with the same list on all your devices.
+          - **Recordings** as MP4 or WebM with sound, without a time limit.
+          - **Linux with Wayland:** mouse and keyboard, system sound and privacy mode.
+          - **Your camera and microphone** in programs on the other computer.
+          - **Shared code:** write code or text together in a window of its own.
+          - **AI agents** run commands, copy files and hand tasks to the agent on another of your computers.
+          - **Your network, your rules:** own relays, HTTP and SOCKS5 proxies, allowed and blocked addresses, computers found on the network, and Wake-on-LAN.
+          - **Choose the picture** while you are connected: quality, size, speed limit and frame rate.
+          - **Move the pointer with your hand** in front of a camera. This is in preview.
+          - **Faster:** sessions start sooner, text stays quick beside a film, and folders of small files copy many times faster over SSH.
+          - **Installers** for Windows (EXE and MSI) and Linux (deb, rpm and AppImage), with commands for a silent setup. The Mac apps are signed and notarized.
 
-          Install it on both computers for all of this. It still connects to 1.0.0.
+          New access is off until you allow it. Install $version on both computers for all of this. It still connects to 1.0.1.
 
           ### What it does
 
@@ -417,9 +530,9 @@ jobs:
 
           ### Packages
 
-          - **Windows** x64 and ARM64: installer (EXE) and portable ZIP, Full and Lite.
+          - **Windows** x64 and ARM64: installer (EXE) and portable ZIP, Full and Lite. The MSI is for administrators who set up many computers without a question.
           - **macOS** Apple silicon and Intel: app ZIP, Full and Lite.
-          - **Linux** x86_64 and aarch64: tarball, Full and Lite, and a Flatpak bundle.
+          - **Linux** x86_64 and aarch64: deb for Ubuntu 26.04, rpm for Fedora 44 and newer, and tarball, each Full and Lite. An AppImage and a Flatpak bundle for other distributions.
           - The source and the standalone Teams server.
 
           ### Good to know

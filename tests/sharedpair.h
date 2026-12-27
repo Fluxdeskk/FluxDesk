@@ -27,6 +27,10 @@ void put(const QByteArray &order) {
     if (word[0]=="text") qApp->clipboard()->setText(QString::fromUtf8(QByteArray::fromHex(word[1])));
     else if (word[0]=="long") qApp->clipboard()->setText(QString::fromUtf8(QByteArray::fromHex(word[1])).repeated(word[2].toInt()));
     else if (word[0]=="image") qApp->clipboard()->setImage(photo(word[1].toInt(),word[2].toInt(),false));
+    else if (word[0]=="copy") {
+        QStringList paths;for (const auto &path:word.mid(1)) paths.append(QString::fromUtf8(QByteArray::fromHex(path)));
+        copyFiles(paths);
+    }
 }
 int pairHost() {
     auto sink=[](const flux::Display &,Input e){
@@ -160,6 +164,36 @@ void pairs(bool quic) {
     check(take("INPUT "+QByteArray::number(int(Action::KeyDown))+' '+QByteArray::number(int(Qt::Key_V)),50).isEmpty(),"the paste key went along with the files");
     qApp->clipboard()->setText("text again");
     check(paste()==summary(),"a paste after the files");
+    // And the other way: files that are copied there come when this window is left for another one.
+    window->activateWindow();
+    check(until(3000,[&]{return window->isActiveWindow();}),"the window does not come to the front");
+    const auto report=files.filePath("there/report.bin"),box=files.filePath("there/Box");
+    const auto data=noise(6000000,9);
+    write(report,data);write(box+"/a/deep.txt","deep");
+    QWidget elsewhere;
+    for (int round=0;round<2;++round) {
+        order("copy "+report.toUtf8().toHex()+' '+box.toUtf8().toHex());
+        check(until(4000,nothing),"nothing makes room for copied files");
+        rest(200);check(nothing(),"files came although the window is still in front");
+        elsewhere.show();elsewhere.activateWindow();
+        clock.start();
+        check(until(20000,[]{return arrived(2);}),"files copied at the host did not arrive");
+        const auto here=places();
+        check(inside(here[0]+"/a/deep.txt")=="deep" && inside(here[1])==data,"files copied at the host changed on the way");
+        qInfo().noquote()<<"Files of 6 MB copied at the host can be pasted after"<<clock.elapsed()<<"ms";
+        // Text goes on as before, in both directions.
+        order("text "+QByteArray("after the files %1").replace("%1",QByteArray::number(round)).toHex());
+        check(until(4000,[&]{return qApp->clipboard()->text()==QString("after the files %1").arg(round);}),"text of the host after its files");
+        window->activateWindow();
+        check(until(3000,[&]{return window->isActiveWindow();}),"the window does not come back");
+        qApp->clipboard()->setText(QString("mine after the files %1").arg(round));
+        check(there(summary(),3000)>=0,"text from here after the files");
+    }
+    // A paste over there takes the files from its own clipboard.
+    order("copy "+report.toUtf8().toHex());
+    check(until(4000,nothing),"room for the last files");
+    lines.clear();paste();rest(300);
+    check(nothing(),"a paste over there fetched something");
     qInfo().noquote()<<QString("Text arrived after %1 ms from the host and %2 ms from the viewer").arg(out).arg(in);
     link.stop();
 }

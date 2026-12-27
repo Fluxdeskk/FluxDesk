@@ -93,21 +93,20 @@ QImage screen(int number) {
 }
 // One second of a recording as the desktop writes it: ten pictures, each of
 // its own color, over a 440 Hz tone.
-bool movie(const QString &path) {
-    MovieWriter writer;
-    if (!writer.start(path,QSize(320,180))) return false;
-    QByteArray pcm(19200,Qt::Uninitialized);
-    for (int i=0;i<4800;++i) {
+bool movie(const QString &path,MovieFile::Kind kind) {
+    auto file=MovieFile::make(kind);
+    if (!file || !file->start({path,QSize(320,180),true})) return false;
+    QByteArray pcm(192000,Qt::Uninitialized);
+    for (int i=0;i<48000;++i) {
         const auto value=qint16(std::lround(8000*std::sin(i*2*std::numbers::pi*440/48000)));
         qToLittleEndian(value,pcm.data()+i*4);qToLittleEndian(value,pcm.data()+i*4+2);
     }
     for (int k=0;k<10;++k) {
         QImage picture(320,180,QImage::Format_RGB32);
         picture.fill(qRgb(20+k*24,230-k*22,90));
-        writer.audio(pcm,(k+1)*100);
-        if (!writer.append(picture,(k+1)*100)) return false;
+        if (!file->picture(picture,k*100000) || !file->sound(pcm.mid(k*19200,19200))) return false;
     }
-    return writer.finish();
+    return file->finish(1000000);
 }
 
 void crypto() {
@@ -485,7 +484,13 @@ void dialog() {
 }
 int tool(const QStringList &args) {
     const auto mode=args.value(1),session=args.value(2);
-    if (mode=="--movie") return movie(args.value(2))?0:1;
+    // An AVI, or what this edition records if the name says so.
+    if (mode=="--movie") {
+        auto kind=MovieFile::Kind::AVI;
+        for (const auto k:MovieFile::kinds()) if (args.value(2).endsWith("."+MovieFile::suffix(k))) kind=k;
+        if (!args.value(2).endsWith("."+MovieFile::suffix(kind))) return 77;
+        return movie(args.value(2),kind)?0:1;
+    }
     if (!QRegularExpression("^[a-f0-9]{24}$").match(session).hasMatch()) return 2;
     if (mode=="--screen") {
         const int number=args.value(3).toInt();

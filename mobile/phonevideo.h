@@ -35,4 +35,21 @@ private:
     struct Impl;
     std::unique_ptr<Impl> p;
 };
+// The other way, for those who see this phone. Used by Encoder in
+// src/media.cpp, from the thread that sends the picture.
+class PhoneEncoder {
+public:
+    static bool available();
+    PhoneEncoder(QSize size,int fps);
+    ~PhoneEncoder();
+    // Nothing if the encoder keeps this one for now. Throws once it no longer works.
+    QByteArray encode(const QImage &picture,int kbps);
+    QString name() const;
+    // This thread should give the same picture once more: the encoder still
+    // holds a part of it, or can make it sharper now that it rests.
+    static bool unfinished();
+    struct Impl;
+private:
+    std::unique_ptr<Impl> p;
+};
 }

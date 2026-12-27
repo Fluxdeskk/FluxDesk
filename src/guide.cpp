@@ -35,7 +35,7 @@ bool SystemAccess::resumes() {
     return qAbs(QDateTime::currentSecsSinceEpoch()-at)<900 && allowed(Screen);
 }
 bool AccessGuide::needed(bool control) {
-    return !SystemAccess::allowed(SystemAccess::Screen) || (control && !SystemAccess::allowed(SystemAccess::Control));
+    return !skip && (!SystemAccess::allowed(SystemAccess::Screen) || (control && !SystemAccess::allowed(SystemAccess::Control)));
 }
 AccessGuide::AccessGuide(bool control,QWidget *parent):QDialog(parent) {
     setWindowTitle(tr("Allow %1 on this Mac").arg(product));setObjectName("accessGuide");

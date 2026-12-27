@@ -25,9 +25,21 @@ export PKG_CONFIG_PATH="$prefix/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
 pkg-config --modversion opus
 cd ffmpeg-8.1.4
 ./configure --prefix="$prefix" --enable-shared --disable-static --disable-programs --disable-doc \
-    --disable-avdevice --disable-avformat --disable-avfilter --disable-swresample \
+    --disable-avdevice --disable-avfilter --disable-swresample \
     --disable-everything --disable-autodetect --disable-x86asm --enable-videotoolbox --enable-libopus \
-    --enable-encoder=h264_videotoolbox,hevc_videotoolbox,libopus --enable-decoder=h264,hevc,libopus \
-    --enable-hwaccel=h264_videotoolbox,hevc_videotoolbox
+    --enable-encoder=h264_videotoolbox,hevc_videotoolbox,libopus,aac --enable-decoder=h264,hevc,vp9,libopus \
+    --enable-hwaccel=h264_videotoolbox,hevc_videotoolbox,vp9_videotoolbox \
+    --enable-protocol=file --enable-muxer=mp4 --enable-bsf=extract_extradata
 make -j4 install
+# What packaging/mac-bundle.py puts into the app about these, in the form in which Homebrew keeps it.
+cp LICENSE.md COPYING.LGPLv2.1 "$prefix/"
+cp ../opus-1.5.2/COPYING "$prefix/COPYING-opus"
+mkdir -p "$prefix/.brew"
+cat > "$prefix/.brew/ffmpeg.rb" <<'EOF'
+  url "https://ffmpeg.org/releases/ffmpeg-8.1.4.tar.xz",
+      opus: "https://downloads.xiph.org/releases/opus/opus-1.5.2.tar.gz"
+  version "8.1.4 with Opus 1.5.2 inside"
+  license all_of: ["LGPL-2.1-or-later", "BSD-3-Clause"]
+
+EOF
 echo "FFMPEG_ROOT=$prefix" >> "$GITHUB_ENV"

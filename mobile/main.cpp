@@ -3,6 +3,9 @@
 #include "design.h"
 #include "language.h"
 #include "phone.h"
+#include "relays.h"
+#include "saveddevices.h"
+#include <QSettings>
 #include <QApplication>
 #include <QBuffer>
 #include <QImage>
@@ -46,6 +49,14 @@ int main(int argc,char **argv) {
     // The home screen hides during a session, and comes back after it.
     app.setQuitOnLastWindowClosed(false);
     flux::Phone::start();
+    {
+        // Something of an earlier start is left.
+        const QSettings prefs;
+        bool before=!flux::Saved::devices(false).isEmpty();
+        for (const char *key:{"touchMode","touchKeys","vibrate","shareClipboard","keepScreenOn","statistics/share"}) before=before || prefs.contains(key);
+        flux::Relays::settle(before);
+        flux::Relays::apply();
+    }
     flux::Language::start();
     flux::styleApp();
     int result;

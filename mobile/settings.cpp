@@ -4,6 +4,8 @@
 #include "design.h"
 #include "lastseen.h"
 #include "phonewidgets.h"
+#include "relays.h"
+#include "relaysheet.h"
 #include "stats.h"
 #include <QCoreApplication>
 #include <QDesktopServices>
@@ -66,8 +68,16 @@ Settings::Settings(Stats *stats,QWidget *parent) : QWidget(parent) {
     choice(g,tr("Keep the screen on"),{},"keepScreenOn","keepScreenOn");
     connect(choice(g,tr("Use a relay if needed"),tr("Encrypted, for networks that allow no direct connection. Without it some computers are out of reach."),"publicRelays","publicRelays"),
             &QCheckBox::toggled,this,&Settings::relaysChanged);
+    auto *which=new Row(tr("Relays"));which->setObjectName("relays");which->setOpens(true);g->add(which);
+    looks.append([which]{which->setValue(Relays::fixed()?tr("Set on this device"):Relays::summary(Relays::settings()));});
+    connect(which,&QPushButton::clicked,this,[this,which]{
+        if (Relays::fixed()) return;
+        openRelaySheet(window(),false,[this,which](bool){which->setValue(Relays::summary(Relays::settings()));emit relaysChanged();});
+    });
 
     g=group(page,tr("Home screen"));
+    devices=new Row(tr("Your other devices"));devices->setObjectName("settingsDevices");devices->setOpens(true);g->add(devices);
+    connect(devices,&QPushButton::clicked,this,&Settings::devicesRequested);
     auto *pictures=new Toggle(tr("Show screens"),tr("A small picture of each computer's screen as you last saw it. It stays on this device."));
     pictures->setObjectName("screenPictures");pictures->setChecked(LastSeen::wanted());g->add(pictures);
     connect(pictures,&QCheckBox::toggled,this,[this](bool on){LastSeen::setWanted(on);emit picturesChanged();});
@@ -97,6 +107,10 @@ Settings::Settings(Stats *stats,QWidget *parent) : QWidget(parent) {
     connect(about,&QPushButton::clicked,this,&Settings::aboutRequested);
     page->addSpacing(18);page->addWidget(phoneMaker());
     page->addStretch(1);
+}
+void Settings::tellDevices(const QStringList &names,bool personal) {
+    devices->setVisible(personal);
+    devices->setNote(names.isEmpty()?tr("Show the same list of computers on all of them"):names.join(", "));
 }
 About::About(QWidget *parent) : QWidget(parent),pages(new QStackedWidget),text(new QTextEdit) {
     setObjectName("pageArea");setAttribute(Qt::WA_StyledBackground);

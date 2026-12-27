@@ -1,7 +1,9 @@
 // Settings, one topic at a time. Everything saves as it changes.
 #include "home.h"
 #include "handpage.h"
+#include "inputpage.h"
 #include "mediapage.h"
+#include "recordpage.h"
 #include "language.h"
 #include "sshwindow.h"
 #include "awake.h"
@@ -12,9 +14,11 @@
 #include "shelldoor.h"
 #include "startup.h"
 #include "stats.h"
+#include "tabwindow.h"
 #include "team.h"
 #include "update.h"
 #include "viewingsession.h"
+#include <QFileInfo>
 #include <QAction>
 #include <QApplication>
 #include <QCheckBox>
@@ -108,13 +112,15 @@ QWidget *Home::settingsPage() {
     };
     QSettings prefs;
     auto *general=topic(tr("General"),Icon::Settings),*picture=topic(tr("Picture"),Icon::Monitor),*network=topic(tr("Connection"),Icon::Globe),
-         *access=topic(tr("Access"),Icon::Key),*media=topic(tr("Camera"),Icon::Camera),*comfort=topic(tr("Accessibility"),Icon::Accessibility),*gestures=topic(tr("Hand control"),Icon::Hand);
+         *access=topic(tr("Access"),Icon::Key),*mouse=topic(tr("Controls"),Icon::Mouse),*media=topic(tr("Camera"),Icon::Camera),*films=topic(tr("Recording"),Icon::Recordings),*comfort=topic(tr("Accessibility"),Icon::Accessibility),*gestures=topic(tr("Hand control"),Icon::Hand);
     new HandPage(hands,gestures);gestures->addStretch();
+    inputSettings=(new InputPage(mouse,this))->first;mouse->addStretch();
+    recordSettings=(new RecordPage(films))->first;films->addStretch();
     auto *lent=new MediaPage(media);media->addStretch();mediaSettings=lent->first;
     connect(lent,&MediaPage::lendingChanged,this,[this]{resetPermissions();if (served || servedTeam) settingsTimer->start();});
     names->addStretch();topics->button(0)->setChecked(true);
     int widest=0;
-    for (auto *b:topics->buttons()) widest=qMax(widest,b->minimumWidth());
+    for (auto *b:topics->buttons()) widest=qMax(widest,qMax(b->minimumWidth(),b->sizeHint().width()));
     for (auto *b:topics->buttons()) b->setFixedWidth(widest);
     connect(topicMenu,&QComboBox::activated,this,[this](int id){topics->button(id)->setChecked(true);topicPages->setCurrentIndex(id);});
 
@@ -167,6 +173,10 @@ QWidget *Home::settingsPage() {
         if (chosenScreen) QSettings().setValue("openSessionsOn",chosenScreen->name());
         else QSettings().remove("openSessionsOn");
     });
+    general->addWidget(line());
+    auto *together=toggle(TabWindow::wanted());together->setObjectName("openAsTabs");
+    general->addWidget(option(tr("Open computers as tabs of one window"),tr("Each screen of another computer gets a tab instead of a window. Any of them can have a window of its own later."),together));
+    connect(together,&QCheckBox::clicked,this,[](bool on){TabWindow::setWanted(on);});
 #ifdef Q_OS_WIN
     // The MSIX package declares flux:// itself. A portable copy registers it
     // for this user only when asked, and removes only its own entry.
@@ -193,6 +203,9 @@ QWidget *Home::settingsPage() {
             const QSignalBlocker block(links);links->setChecked(!on);
             showNotice(tr("Could not change which app opens invitation links."));
         });
+        // The installers of Full and Lite both set up these links. When the one that opened them is gone, the other takes over.
+        const auto opens=QSettings("HKEY_CLASSES_ROOT",QSettings::NativeFormat).value("flux/shell/open/command/Default").toString();
+        if (Update::Place::find().kind()=="installer" && !links->isChecked() && !QFileInfo::exists(opens.section('"',1,1))) links->setChecked(true);
         general->addWidget(line());
         general->addWidget(option(tr("Open invitation links here"),tr("Links that start with flux:// open in %1, filled in. You still choose Connect.").arg(product),links));
     }
@@ -259,6 +272,15 @@ QWidget *Home::settingsPage() {
     connect(stepDown,&QPushButton::clicked,mbps,&QSpinBox::stepDown);
     connect(stepUp,&QPushButton::clicked,mbps,&QSpinBox::stepUp);
     picture->addWidget(option(tr("Speed limit for each screen"),tr("The most a picture may use. It adapts below that by itself."),streamLimit));
+    picture->addWidget(line());
+    auto *choose=toggle(viewersChoose());choose->setObjectName("viewersChoose");
+    picture->addWidget(option(tr("Viewers may choose the picture"),tr("What matters most, the size and the speed, but never more than what is set here."),choose));
+    connect(choose,&QCheckBox::clicked,this,[this](bool on){
+        QSettings().setValue("viewersChoosePicture",on);
+        // Whoever is connected notices at once.
+        if (link && hosting) QMetaObject::invokeMethod(link,[l=link,on]{l->allowPictureChoice(on);});
+        if (served || servedTeam) settingsTimer->start();
+    });
     picture->addStretch();
 
     // Connection. Relays from a settings profile are not the computer's own, so the choice stays open.
@@ -272,16 +294,26 @@ QWidget *Home::settingsPage() {
         if (served) Unattended::apply(streamSettings());
         stopListeners();listenForSaved();checkPresence();
         refreshDevices();
+        describeWays();
     });
     network->addWidget(option(tr("Connect over the internet"),tr("Works from any network. Turn it off to connect only on the same network."),internetAccess));
     auto *networkNote=label("","note");network->addWidget(networkNote);
     auto explainAccess=[this,networkNote,locked,custom] {
         networkNote->setText(locked || custom ? internetAccess->toolTip() : internetAccess->isChecked() ?
-            tr("Everything is end-to-end encrypted. A connection service helps computers find each other and can see IP addresses, timing and data use.") :
-            tr("Both computers must be on the same network. %1 won’t use a connection service.").arg(product));
+            tr("Everything is end-to-end encrypted. A relay helps computers find each other and can see IP addresses, timing and data use.") :
+            tr("Both computers must be on the same network. %1 won’t use a relay.").arg(product));
     };
     connect(internetAccess,&QCheckBox::toggled,this,explainAccess);
     explainAccess();
+    network->addWidget(line());
+    relaysButton=button({});relaysButton->setObjectName("relays");relaysButton->setAccessibleName(tr("Relays"));
+    network->addWidget(option(tr("Relays"),tr("Where computers find each other over the internet: your own, or public ones for trying things out."),relaysButton));
+    connect(relaysButton,&QPushButton::clicked,this,&Home::openRelays);
+    network->addWidget(line());
+    proxyButton=button({});proxyButton->setObjectName("proxy");proxyButton->setAccessibleName(tr("Proxy"));
+    network->addWidget(option(tr("Proxy"),tr("For networks that reach the internet only through one."),proxyButton));
+    connect(proxyButton,&QPushButton::clicked,this,&Home::openProxy);
+    describeWays();
     network->addWidget(line());
     auto *test=action(tr("Check now"),Icon::Wifi,"");test->setObjectName("checkConnection");
     network->addWidget(option(tr("Is my connection ready?"),tr("Finds out whether other computers can reach this one, and what is in the way if not."),test));
@@ -296,6 +328,9 @@ QWidget *Home::settingsPage() {
     auto *tailscale=toggle(showsTailscale());tailscale->setObjectName("tailscaleComputers");
     network->addWidget(option(tr("My computers on Tailscale"),tr("Shows them on Home when Tailscale is installed here."),tailscale));
     connect(tailscale,&QCheckBox::clicked,this,[this](bool on){QSettings().setValue("tailscaleComputers",on);lookOnTailscale();});
+    auto *nearby=toggle(showsNetwork());nearby->setObjectName("networkComputers");
+    network->addWidget(option(tr("Computers on this network"),tr("Looks for those that let others find them, and shows them on Home."),nearby));
+    connect(nearby,&QCheckBox::clicked,this,&Home::showNetwork);
     network->addStretch();
 
     // Access
@@ -310,6 +345,15 @@ QWidget *Home::settingsPage() {
     access->addWidget(option(tr("Connect by address"),tr("With a permanent password, or from your computers on Tailscale. For when nobody is here."),entrance));
     connect(entrance,&QPushButton::clicked,this,&Home::openEntrance);
     if (!Managed::personalAccess()) {entrance->setEnabled(false);entrance->setToolTip(tr("Set by your workspace."));}
+    access->addWidget(line());
+    auto *found=toggle(findable());found->setObjectName("findable");
+    access->addWidget(option(tr("Others on this network can find this computer"),tr("It appears on their Home page with its name. Whoever chooses it asks you first, and you compare a number."),found));
+    connect(found,&QCheckBox::clicked,this,[this](bool on){QSettings().setValue("findable",on);receive();});
+    if (!Managed::personalAccess()) {found->setEnabled(false);found->setToolTip(tr("Set by your workspace."));}
+    access->addWidget(line());
+    addressRules=button("");addressRules->setObjectName("addresses");addressRules->setAccessibleName(tr("Addresses that may connect"));
+    access->addWidget(option(tr("Addresses that may connect"),tr("Also needed on top of a code, a password or saved access. For example only your own network."),addressRules));
+    connect(addressRules,&QPushButton::clicked,this,&Home::openAddresses);describeAddresses();
     access->addWidget(line());
     if (ShellDoor::permitted()) {
         auto *ssh=toggle(ShellDoor::wanted());ssh->setObjectName("sshThrough");
@@ -384,7 +428,7 @@ QWidget *Home::settingsPage() {
 void Home::describe() {
     const int id=modes->checkedId();
     sub->setText(QStringList{
-        tr("For smooth video and games. Switches to Balanced if your computer needs it."),
+        tr("For smooth video and games. Without a graphics card that makes video, the processor does, or it switches to Balanced."),
         tr("Keeps small details clear during movement. Switches to Balanced on unsupported computers."),
         tr("Keeps colors exact. Moving pictures can use a lot of data."),
         tr("Keeps text sharp and saves data by sending only the parts of the screen that change.")

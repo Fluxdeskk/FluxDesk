@@ -1,5 +1,7 @@
 // Touch gestures on a remote display and the touch keys. No host is needed:
-// the viewer's input signal shows what the other computer would get.
+// the viewer's input signal shows what the other computer would get. On Linux
+// FLUXDESK_TOUCH_REAL=1 does the same with fingers on a touch screen of the
+// kernel, on an X server of its own. CTest never sets it.
 #include "viewer.h"
 #include "touch.h"
 #include <QAbstractButton>
@@ -17,6 +19,12 @@
 #include <QTimer>
 #include <memory>
 #include <stdexcept>
+#ifdef Q_OS_LINUX
+#include <fcntl.h>
+#include <linux/uinput.h>
+#include <sys/ioctl.h>
+#include <unistd.h>
+#endif
 
 using namespace flux;
 namespace {
@@ -128,7 +136,8 @@ void direct() {
         for (int y=110;y<=200;y+=10) f.move(0,{300,y}).move(1,{340,y}).commit();
         f.release(0,{300,200}).release(1,{340,200}).commit();
     }
-    check(s.wheel()==240 && !s.actions().contains(Action::Down),"two fingers did not scroll two notches");
+    // In small turns, so that it moves as smoothly as the fingers. 40 points are a notch.
+    check(s.wheel()==300 && !s.actions().contains(Action::Down) && s.actions().count(Action::Scroll)>=8,"two fingers did not scroll with the content");
     s.sent.clear();
     {
         auto f=s.fingers();
@@ -340,6 +349,51 @@ void otherHosts() {
           s.actions()==QList<Action>{Action::KeyDown,Action::KeyUp,Action::KeyDown,Action::KeyDown,Action::KeyUp,Action::KeyUp},
           "text became the wrong keys");
 }
+// An older Linux host only counts whole notches of the wheel, a newer one takes any turn.
+void notches() {
+    Config cfg;cfg.control=cfg.liveControls=cfg.unicodeInput=true;cfg.keyboardHost=KeyboardHost::X11;
+    Session s(cfg);
+    for (const bool newer:{false,true}) {
+        s.window->setAbilities(newer?Abilities(Introduces):Abilities(0));s.sent.clear();
+        auto f=s.fingers();
+        f.press(0,{300,100}).press(1,{340,100}).commit();
+        for (int y=110;y<=200;y+=10) f.move(0,{300,y}).move(1,{340,y}).commit();
+        f.release(0,{300,200}).release(1,{340,200}).commit();
+        const bool whole=std::all_of(s.sent.begin(),s.sent.end(),[](const Input &e){return e.action!=Action::Scroll || e.code%120==0;});
+        check(newer?s.wheel()==300 && !whole:s.wheel()==240 && whole,"the wheel turned by what this host does not count");
+    }
+}
+// Another touch screen: a finger here is a finger there, whatever is chosen for computers.
+void phoneHost() {
+    QSettings().setValue("touchKeys",true);
+    Config cfg;cfg.control=cfg.liveControls=cfg.unicodeInput=true;cfg.keyboardHost=KeyboardHost::X11;
+    Session s(cfg);
+    s.touch()->setMode(TouchControl::Trackpad);
+    s.window->setAbilities(PhoneHost|SmartKeys);s.window->setPhone({127,false});
+    check(!s.bar()->findChild<QAbstractButton *>("touchMode")->isVisible(),"there is a choice that changes nothing");
+    s.tap({320,120});
+    check(s.actions()==click && s.sent[1].code==1 && at(s.sent[1],320,120),"a tap did not land where it was");
+    // A long touch is one over there too, and never the right button.
+    QTest::qWait(500);s.sent.clear();
+    {
+        auto f=s.fingers();f.press(0,{200,120}).commit();
+        QTest::qWait(400);
+        check(s.sent.size()==2 && s.sent[1].action==Action::Down && s.sent[1].code==1 && at(s.sent[1],200,120),"a finger that rests is not down over there");
+        QTest::qWait(TouchControl::holdMs);
+        f.release(0,{200,120}).commit();
+    }
+    check(s.sent.size()==3 && s.sent[2].action==Action::Up && s.sent[2].code==1,"a long touch did not end with the finger");
+    // One finger drags from where it is.
+    s.sent.clear();
+    {
+        auto f=s.fingers();f.press(0,{100,60}).commit();f.move(0,{140,90}).commit();
+        QTest::qWait(200);
+        f.move(0,{260,130}).commit();f.release(0,{260,130}).commit();
+    }
+    check(s.sent.size()>=4 && s.sent[1].action==Action::Down && at(s.sent[1],100,60) && s.sent.last().action==Action::Up && at(s.sent.last(),260,130),"a finger did not drag");
+    check(QSettings().value("touchMode").toString()=="trackpad","the choice for computers changed");
+    QSettings().remove("touchKeys");
+}
 void menu() {
     Config cfg;cfg.control=cfg.liveControls=true;
     Session s(cfg);
@@ -352,10 +406,156 @@ void menu() {
     s.tap({500,150});
     check(s.actions()==click,"the next tap did not click");
 }
+#ifdef Q_OS_LINUX
+// A touch screen that the kernel knows, with several fingers as protocol B
+// tells them. What they do goes through the X server, its driver and Qt.
+class Glass {
+public:
+    explicit Glass(QSize screen):size(screen) {
+        fd=::open("/dev/uinput",O_WRONLY|O_NONBLOCK);
+        check(fd>=0,"/dev/uinput cannot be opened");
+        bool ok=true;
+        for (int type:{EV_KEY,EV_ABS}) ok&=!ioctl(fd,UI_SET_EVBIT,type);
+        ok&=!ioctl(fd,UI_SET_KEYBIT,BTN_TOUCH) && !ioctl(fd,UI_SET_PROPBIT,INPUT_PROP_DIRECT);
+        for (const auto &[code,most]:{std::pair{ABS_X,grid},{ABS_Y,grid},{ABS_MT_SLOT,9},{ABS_MT_TRACKING_ID,65535},{ABS_MT_POSITION_X,grid},{ABS_MT_POSITION_Y,grid}}) {
+            uinput_abs_setup axis{};axis.code=quint16(code);axis.absinfo.maximum=most;
+            if (most==grid) axis.absinfo.resolution=14; // About 30 cm.
+            ok&=!ioctl(fd,UI_ABS_SETUP,&axis);
+        }
+        uinput_setup about{};about.id={BUS_VIRTUAL,0x1209,0x0001,1};
+        qstrncpy(about.name,name,sizeof about.name);
+        check(ok && !ioctl(fd,UI_DEV_SETUP,&about) && !ioctl(fd,UI_DEV_CREATE),"the kernel takes no touch screen");
+    }
+    ~Glass() {ioctl(fd,UI_DEV_DESTROY);::close(fd);}
+    static constexpr const char *name="FluxDesk test touch screen";
+    // Fingers go down or move in one report, then the window hears of it.
+    void put(const QMap<int,QPointF> &fingers,int ms=9) {
+        for (auto it=fingers.cbegin();it!=fingers.cend();++it) {
+            const int x=qRound(it->x()*grid/(size.width()-1)),y=qRound(it->y()*grid/(size.height()-1));
+            tell(EV_ABS,ABS_MT_SLOT,it.key());
+            if (!down.contains(it.key())) {
+                tell(EV_ABS,ABS_MT_TRACKING_ID,++touches);
+                if (down.isEmpty()) tell(EV_KEY,BTN_TOUCH,1);
+                down.insert(it.key());
+            }
+            tell(EV_ABS,ABS_MT_POSITION_X,x);tell(EV_ABS,ABS_MT_POSITION_Y,y);
+            if (it.key()==*std::min_element(down.cbegin(),down.cend())) {tell(EV_ABS,ABS_X,x);tell(EV_ABS,ABS_Y,y);}
+        }
+        report(ms);
+    }
+    // After the last one there is time for all of it to arrive.
+    void lift(const QList<int> &fingers) {
+        for (int f:fingers) {tell(EV_ABS,ABS_MT_SLOT,f);tell(EV_ABS,ABS_MT_TRACKING_ID,-1);down.remove(f);}
+        if (down.isEmpty()) tell(EV_KEY,BTN_TOUCH,0);
+        report(down.isEmpty()?80:12);
+    }
+    void tap(QPointF at) {put({{0,at}},50);lift({0});}
+    // Two fingers go from one pair of places to another, as a hand does it: not quite at the same time.
+    void both(QPointF a,QPointF b,QPointF toA,QPointF toB,int steps=25) {
+        put({{0,a}},12);put({{0,a},{1,b}},20);
+        for (int i=1;i<=steps;++i) put({{0,a+(toA-a)*i/steps},{1,b+(toB-b)*i/steps}});
+        lift({1});lift({0});
+    }
+private:
+    static constexpr int grid=4095;
+    void tell(int type,int code,int value) {
+        input_event e{};e.type=quint16(type);e.code=quint16(code);e.value=value;
+        check(::write(fd,&e,sizeof e)==sizeof e,"the touch screen is gone");
+    }
+    void report(int ms) {tell(EV_SYN,SYN_REPORT,0);QTest::qWait(ms);}
+    QSize size;
+    int fd=-1,touches=0;
+    QSet<int> down;
+};
+void real() {
+    const QSize size=QGuiApplication::primaryScreen()->size();
+    Glass glass(size);
+    check(QTest::qWaitFor([]{return TouchControl::available();},10000),"the X server found no touch screen");
+    Config cfg;cfg.control=cfg.liveControls=cfg.unicodeInput=true;
+    Session s(cfg);
+    s.window->showFullScreen();
+    check(QTest::qWaitFor([&]{return s.window->isFullScreen() && s.canvas->size()==size;},5000),"the picture does not fill the screen");
+    QTest::qWait(500);
+    auto *touch=s.touch();
+    check(touch && !s.bar()->isVisible(),"the viewer takes no touches");
+    const auto place=[&](const Input &e){return QPointF(e.x*double(size.width()-1)/65535,e.y*double(size.height()-1)/65535);};
+    const auto near=[&](const Input &e,double x,double y){const auto d=place(e)-QPointF(x,y);return qAbs(d.x())<=3 && qAbs(d.y())<=3;};
+    // What arrived, in words, when it is not what was expected.
+    const auto expect=[&](bool ok,const char *what) {
+        if (!ok) for (const auto &e:s.sent) qWarning()<<int(e.action)<<e.code<<place(e);
+        check(ok,what);
+        qInfo("%s: as it should be",what);
+        s.sent.clear();QTest::qWait(600);
+    };
+    touch->setMode(TouchControl::Direct);
+    glass.tap({640,360});
+    expect(s.actions()==click && s.sent[1].code==1 && near(s.sent[1],640,360),"a tap clicks once, where it landed");
+    glass.tap({800,240});glass.tap({808,246});
+    expect(s.sent.size()==6 && s.sent[4].x==s.sent[1].x && s.sent[4].y==s.sent[1].y,"two quick taps click twice in one place");
+    glass.put({{0,{400,240}}});QTest::qWait(TouchControl::holdMs+200);
+    const bool ring=s.canvas->findChild<QWidget *>("touchRing")->isVisible() && s.sent.isEmpty();
+    glass.lift({0});
+    expect(ring && s.actions()==click && s.sent[1].code==2 && near(s.sent[1],400,240),"a finger held still clicks the right button");
+    glass.put({{0,{120,160}}});QTest::qWait(TouchControl::holdMs+200);
+    for (int i=1;i<=20;++i) glass.put({{0,QPointF(120+20*i,160+2*i)}});
+    glass.lift({0});
+    expect(s.sent.size()>5 && s.sent[1].action==Action::Down && s.sent[1].code==1 && near(s.sent[1],120,160) && s.actions().count(Action::Down)==1 &&
+           s.sent.last().action==Action::Up && near(s.sent.last(),520,200),"held and moved, it drags");
+    glass.put({{0,{800,400}}});
+    for (int i=1;i<=30;++i) glass.put({{0,QPointF(800+10*i,400+4*i)}});
+    glass.lift({0});
+    expect(s.sent.size()>5 && s.sent[1].action==Action::Down && s.sent[1].code==1 && near(s.sent[1],800,400) && s.actions().count(Action::Down)==1 &&
+           s.sent.last().action==Action::Up && near(s.sent.last(),1100,520),"one finger drags at once");
+    glass.put({{0,{600,300}}},12);glass.put({{0,{600,300}},{1,{680,300}}},50);glass.lift({1});glass.lift({0});
+    expect(s.actions()==click && s.sent[1].code==2 && near(s.sent[1],640,300),"two fingers tap for the right button");
+    glass.both({600,200},{680,200},{600,400},{680,400});
+    expect(qAbs(s.wheel()-600)<=15 && !s.actions().contains(Action::Down) && s.actions().count(Action::Scroll)>=20,"two fingers scroll up with the content");
+    glass.both({600,500},{680,500},{600,260},{680,260});
+    expect(qAbs(s.wheel()+720)<=15 && !s.actions().contains(Action::Down),"two fingers scroll down");
+    glass.both({560,360},{720,360},{480,360},{800,360});
+    const auto corner=s.corner();
+    expect(s.sent.isEmpty() && qAbs(corner.x()-16384)<700 && qAbs(corner.y()-16384)<700,"a pinch zooms this window only");
+    glass.both({480,360},{800,360},{580,360},{700,360});
+    expect(s.sent.isEmpty() && s.corner()==QPoint(0,0),"pinched in, the picture fits again");
+    // Three fingers mean nothing here. They must neither click nor get stuck.
+    glass.put({{0,{500,300}}},12);glass.put({{0,{500,300}},{1,{600,300}}},12);glass.put({{0,{500,300}},{1,{600,300}},{2,{700,300}}},40);
+    for (int i=1;i<=20;++i) glass.put({{0,QPointF(500,300+8*i)},{1,QPointF(600,300+8*i)},{2,QPointF(700,300+8*i)}});
+    glass.lift({2});glass.lift({1,0});
+    expect(s.sent.isEmpty(),"three fingers do nothing");
+    glass.put({{0,{500,300}},{1,{600,300}},{2,{700,300}}},60);glass.lift({0,1,2});
+    expect(s.sent.isEmpty(),"three fingers in one report do nothing either");
+    glass.tap({300,500});
+    expect(s.actions()==click && s.sent[1].code==1 && near(s.sent[1],300,500),"a tap after them clicks");
+    // An open menu takes the first touch.
+    QKeyEvent open(QEvent::KeyPress,Qt::Key_M,Qt::ControlModifier|Qt::AltModifier);
+    QApplication::sendEvent(s.window.get(),&open);
+    check(QTest::qWaitFor([&]{return s.window->menuOpen();}),"no session menu");
+    QTest::qWait(300);glass.tap({1200,650});
+    expect(!s.window->menuOpen() && s.sent.isEmpty(),"a tap beside the open menu only closes it");
+    glass.tap({1200,650});
+    expect(s.actions()==click && near(s.sent[1],1200,650),"the next tap clicks");
+    // The touch keys are ordinary buttons. A finger presses them too.
+    s.bar()->show();QTest::qWait(300);
+    QAbstractButton *escape=nullptr;
+    for (auto *b:s.bar()->findChildren<QAbstractButton *>()) if (b->isVisible() && b->text()=="Esc") escape=b;
+    check(escape,"no Esc among the touch keys");
+    glass.tap(escape->mapTo(s.window.get(),escape->rect().center()));
+    expect(s.sent.size()==2 && s.sent[0].action==Action::KeyDown && s.sent[1].action==Action::KeyUp && s.sent[0].code==s.sent[1].code,"a touch key sends its key once");
+    s.bar()->hide();
+    touch->setMode(TouchControl::Trackpad);
+    s.window->cursorAt(QPoint(640,360));
+    glass.put({{0,{200,200}}});for (int i=1;i<=20;++i) glass.put({{0,QPointF(200+5*i,200+3*i)}});
+    glass.lift({0});
+    expect(!s.sent.isEmpty() && s.actions().count(Action::Move)==s.sent.size() && near(s.sent.last(),740,420),"as a trackpad, a finger moves the pointer");
+    glass.tap({100,600});
+    expect(s.actions()==click && s.sent[1].code==1 && near(s.sent[1],740,420),"and a tap clicks where the pointer is");
+}
+#endif
 }
 int main(int argc,char **argv) {
     QApplication app(argc,argv);
-    if (app.platformName()!="offscreen") return 2;
+    const bool onGlass=qEnvironmentVariable("FLUXDESK_TOUCH_REAL")=="1";
+    if (app.platformName()!=(onGlass?"xcb":"offscreen")) return 2;
     QTemporaryDir temp;if (!temp.isValid()) return 2;
     QStandardPaths::setTestModeEnabled(true);
     QSettings::setDefaultFormat(QSettings::IniFormat);
@@ -363,10 +563,13 @@ int main(int argc,char **argv) {
     app.setOrganizationName("FluxDesk");app.setApplicationName("TouchTest");
     app.setQuitOnLastWindowClosed(false);
     try {
+#ifdef Q_OS_LINUX
+        if (onGlass) {real();return 0;}
+#endif
         check(!TouchControl::available(),"a touch screen without one");
         finger=QTest::createTouchDevice();
         check(TouchControl::available(),"the touch screen was not found");
-        direct();trackpad();viewOnly();keys();otherHosts();menu();
+        direct();trackpad();viewOnly();keys();otherHosts();notches();phoneHost();menu();
     } catch (const std::exception &e) {qCritical()<<e.what();return 1;}
     return 0;
 }

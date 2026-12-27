@@ -2,6 +2,9 @@
 #include "model.h"
 #include "keymapper.h"
 #include "portal.h"
+#ifndef FLUX_X11_ONLY
+#include "portaldesk.h"
+#endif
 #include "virtualscreen.h"
 #include "linuxinput.h"
 #include "linuxscreen.h"
@@ -247,7 +250,10 @@ bool wayland() {
 #ifdef FLUX_X11_ONLY
     return false;
 #else
-    return QGuiApplication::platformName().startsWith("wayland");
+    // Qt can also run through Xwayland there, which shows other programs nothing.
+    const auto platform=QGuiApplication::platformName();
+    return platform.startsWith("wayland") ||
+           (platform=="xcb" && (qgetenv("XDG_SESSION_TYPE")=="wayland" || !qEnvironmentVariableIsEmpty("WAYLAND_DISPLAY")));
 #endif
 }
 class Desktop final : public Capture {
@@ -346,6 +352,7 @@ thread_local Connection input;
 // SharedInput serializes injection across the participants' X connections.
 QSet<int> buttons,keys;
 }
+bool waylandDesktop() {return wayland();} // See coverparts.h.
 QVector<Display> displays() {
     if (Kernel::serving()) return Kernel::displays();
     if (wayland()) return {{"portal","Wayland screen picker",{0,0,1920,1080},{1920,1080},true}};
@@ -369,8 +376,11 @@ VirtualScreen createVirtualScreen(const CancelScreen &cancelled) {
     if (wayland()) {
         if (!portalVirtualAvailable())
             return VirtualScreen::failed("This Wayland desktop does not offer virtual monitors through its screen picker.");
-        // The sender's PortalCapture owns the actual compositor session.
-        return {{"virtual-portal-"+QUuid::createUuid().toString(QUuid::Id128),"Virtual screen",{0,0,1920,1080},{1920,1080},true},cancelled,{}};
+        // The capture asks the desktop for it. Each has a place of its own, so
+        // that the pointer shows on the right one.
+        static std::atomic<int> made{0};
+        const int x=100000*(1+made++%1000);
+        return {{"virtual-portal-"+QUuid::createUuid().toString(QUuid::Id128),"Virtual screen",{x,0,1920,1080},{1920,1080},true},cancelled,{}};
     }
 #endif
     if (!x11()) return VirtualScreen::failed("Sign in to a desktop that supports virtual screens.");
@@ -387,15 +397,21 @@ VirtualScreen createVirtualScreen(const CancelScreen &cancelled) {
 }
 bool requestPermissions(bool control,QString &why) {
     if (Kernel::serving()) return true;
+#ifndef FLUX_X11_ONLY
     if (wayland()) {
-        if (control) why="Wayland screen sharing is view only.";
-        return !control;
+        if (!control) return true;
+        usePortal();
+        // Nobody waits for a portal that takes its time after signing in. The visit asks it again.
+        if (PortalDesk::canUseIfTold().value_or(true)) return true;
+        why="This Wayland desktop lets others watch its screen, but not use it. Choose view only, or sign in to GNOME, KDE Plasma or an X11 session.";
+        return false;
     }
+#endif
     if (!x11()) {
 #ifdef FLUX_X11_ONLY
         why="This build requires X11 to share a screen. You can still join as a viewer.";
 #else
-        why="Use the native Qt Wayland plugin or sign in to X11. You can still join as a viewer.";
+        why="Sign in to a desktop to share its screen. You can still join as a viewer.";
 #endif
         return false;
     }
@@ -409,14 +425,22 @@ bool requestPermissions(bool control,QString &why) {
 std::unique_ptr<Capture> capture(const Display &d,int,Sound) {
     if (Kernel::serving()) return Kernel::capture(d);
 #ifndef FLUX_X11_ONLY
-    if (d.portal && wayland()) return portalCapture(d.pixels,d.virtualScreen);
+    if (d.portal && wayland()) return portalCapture(d);
 #endif
     if (d.portal || !x11()) throw std::runtime_error("Display session changed. Start a new share.");
     return std::make_unique<Desktop>(d);
 }
-PointerShape pointerShape(quint64 known) {return x11()?x11Pointer(input.display,known):PointerShape{};}
+PointerShape pointerShape(quint64 known) {
+#ifndef FLUX_X11_ONLY
+    if (wayland()) return PortalDesk::pointer().shape;
+#endif
+    return x11()?x11Pointer(input.display,known):PointerShape{};
+}
 PointerState pointerState() {return PointerState::Shown;}
 QPoint cursorPosition() {
+#ifndef FLUX_X11_ONLY
+    if (wayland()) return PortalDesk::pointer().at;
+#endif
     if (!x11()) return {-1,-1};
     Window root,child;int x,y,wx,wy;unsigned mask;
     if (!input.display || !XQueryPointer(input.display,input.root,&root,&child,&x,&y,&wx,&wy,&mask)) return {-1,-1};
@@ -424,6 +448,9 @@ QPoint cursorPosition() {
 }
 int nativeKey(int value) {
     if (Kernel::serving()) return Kernel::nativeKey(value);
+#ifndef FLUX_X11_ONLY
+    if (wayland()) {usePortal();return PortalDesk::keyId(value);}
+#endif
     const auto sym=symbol(value);
     const int key=input.display && sym?XKeysymToKeycode(input.display,sym):0;
     return key?key:-1;
@@ -431,6 +458,9 @@ int nativeKey(int value) {
 // The character a key makes now, with the group and locks of this moment.
 std::optional<char32_t> keyMakes(int code,bool shift) {
     if (Kernel::serving()) return Kernel::keyMakes(code,shift);
+#ifndef FLUX_X11_ONLY
+    if (wayland()) {usePortal();return portalMakes(PortalDesk::board(),code,shift);}
+#endif
     const int key=nativeKey(code);
     XkbStateRec state{};
     if (key<0 || XkbGetState(input.display,XkbUseCoreKbd,&state)!=Success) return std::nullopt;
@@ -444,6 +474,27 @@ std::optional<char32_t> keyMakes(int code,bool shift) {
     if ((sym>=0x20 && sym<=0x7e) || (sym>=0xa0 && sym<=0xff)) return char32_t(sym);
     if (sym>=0x01000100 && sym<=0x0110ffff) return char32_t(sym-0x01000000);
     return char32_t(0); // Another script, or an accent that waits.
+}
+QRect activeWindow() {
+    if (!x11() || !input.display) return {};
+    // The window may close meanwhile, and Xlib ends the program over that.
+    std::lock_guard errors(x11Errors());
+    const auto before=XSetErrorHandler([](::Display *,XErrorEvent *){return 0;});
+    QRect found;
+    Atom type=0;int format=0;unsigned long count=0,rest=0;unsigned char *data=nullptr;
+    if (XGetWindowProperty(input.display,input.root,XInternAtom(input.display,"_NET_ACTIVE_WINDOW",False),0,1,False,XA_WINDOW,
+                           &type,&format,&count,&rest,&data)==Success && data) {
+        const auto window=count && format==32?*reinterpret_cast<Window *>(data):0;
+        XFree(data);
+        XWindowAttributes a{};
+        Window child=0;
+        int x=0,y=0;
+        if (window && XGetWindowAttributes(input.display,window,&a) && XTranslateCoordinates(input.display,window,input.root,0,0,&x,&y,&child))
+            found=QRect(x,y,a.width,a.height);
+    }
+    XSync(input.display,False);
+    XSetErrorHandler(before);
+    return found;
 }
 bool terminalInFront() {
     if (!input.display) return false;
@@ -471,7 +522,12 @@ bool terminalInFront() {
 }
 std::optional<bool> textSelected() {return std::nullopt;}
 std::optional<bool> editingText() {return std::nullopt;}
-bool textSupported() {return Kernel::serving() || (x11() && textReady(input.display));}
+bool textSupported() {
+#ifndef FLUX_X11_ONLY
+    if (wayland()) {usePortal();return PortalDesk::canUse();}
+#endif
+    return Kernel::serving() || (x11() && textReady(input.display));
+}
 bool penSupported() {return x11() && tabletReady();}
 void keepPen() {
     if (Kernel::serving()) return;
@@ -479,6 +535,9 @@ void keepPen() {
 }
 void releaseInput() {
     if (Kernel::serving()) return Kernel::releaseInput();
+#ifndef FLUX_X11_ONLY
+    if (wayland()) return PortalDesk::release();
+#endif
     settleTablet(true);
     if (!input.display) return;
     settleText(input.display,true);
@@ -488,6 +547,9 @@ void releaseInput() {
 }
 void inject(const Display &d,Input e) {
     if (Kernel::serving()) return Kernel::inject(d,e);
+#ifndef FLUX_X11_ONLY
+    if (wayland()) return PortalDesk::inject(d,e);
+#endif
     if (d.portal || !x11() || e.action==Action::WindowsSecurity) return;
     auto *x=input.display;
     if (!x) return;
@@ -521,8 +583,14 @@ void inject(const Display &d,Input e) {
         if (!e.free) XTestFakeMotionEvent(x,DefaultScreen(x),at.x(),at.y(),0);
         else if (e.action==Action::Move) XTestFakeRelativeMotionEvent(x,e.distance().x(),e.distance().y(),0);
         if ((e.action==Action::Scroll || e.action==Action::Pan) && e.code) {
-            const int button=(e.action==Action::Pan?6:4)+(e.code<0);
-            for (int n=0;n<qMax(1,qAbs(qBound(-2400,e.code,2400))/120);++n) {
+            // X11 knows whole notches only. A trackpad sends many small turns, which add up to them.
+            static int rest[2]{};
+            int &sum=rest[e.action==Action::Pan];
+            if ((sum<0)!=(e.code<0)) sum=0;
+            sum+=qBound(-2400,e.code,2400);
+            const int button=(e.action==Action::Pan?6:4)+(e.code<0),notches=qAbs(sum)/120;
+            sum%=120;
+            for (int n=0;n<notches;++n) {
                 XTestFakeButtonEvent(x,button,True,0);XTestFakeButtonEvent(x,button,False,0);
             }
         }

@@ -1,6 +1,10 @@
 #pragma once
 #include "model.h"
 #include "arrange.h"
+#include "phonehost.h"
+#include "signedin.h"
+#include <QRect>
+#include <QTimer>
 #include <array>
 #include <atomic>
 #include <mutex>
@@ -85,16 +89,51 @@ QByteArray publicKeyOf(const QByteArray &seed);
 quint16 resumePort(const QByteArray &key);
 QByteArray randomBytes(int size);
 
+// What the viewer chose for the picture. A height of zero is the full size.
+struct PictureChoiceNow {
+    Mode mode=Mode::Weave;
+    int height=0,mbps=80;
+    bool operator==(const PictureChoiceNow &) const=default;
+};
+// The modes on offer as bits, the largest height and the most each display may use.
+struct PictureOffer {
+    int modes=0,height=0,mbps=0;
+    PictureChoiceNow now;
+    bool offers(Mode mode) const {return modes>>int(mode)&1;}
+    PictureChoiceNow within(PictureChoiceNow wish) const; // The nearest that is allowed.
+};
+
 // Messages of the Machine kind (Link::Machine): one op byte, then fixed fields. Everything
 // fits in 128 bytes, the limit of the control lane.
 namespace HostWire {
 enum Op : quint8 {
     // To the viewer.
-    Modes=1, ModeResult, PowerOffer, PowerResult, Ticket, Layout, LayoutResult, Shell,
+    Modes=1, ModeResult, PowerOffer, PowerResult, Ticket, Layout, LayoutResult, Shell, OwnShell,
+    PictureOffered=10,
+    PointerOn=11, // The numbers of the displays with the pointer and with the active window, from 1. 0: none of them.
+    InputBlocked=12, // Whether, and why not: see Link::Uncovered.
+    Sides=13, // One of the answers below about switching sides.
+    Sessions=15, // Who is signed in to a Windows PC, or what became of a choice. See signedin.h.
+    Computer=16, // A question or an answer of loopguard.h.
+    PhoneTold=40,
+    Cards=30, // The network cards of this computer, see wake.h.
+    Brought=32,  // A key of 32 bytes, and whether that device may connect now.
+    MayBring=33, // 0 or 1.
+    DesktopAsks=36, // A display, and what became of the question of a Wayland desktop: a Link::DesktopNews. See portallink.cpp.
     // To the host.
-    AskMode=17, RestoreMode, AskPower, ResumeKey, Proof, AskLayout
+    AskMode=17, RestoreMode, AskPower, ResumeKey, Proof, AskLayout,
+    AskPicture=23,
+    AskInputBlock=24, // 0 or 1.
+    AskSides=25, // An offer to switch sides, or a part of the invitation. See sideslink.cpp.
+    AskSession=27, // Whose screen to see. See signedin.h.
+    FollowPointer=28, // 0 or 1.
+    ViewerComputer=29,
+    WakeOther=31, // The cards of a computer that sleeps in this network.
+    BringDevice=34, // The key of another device of this person, and its name.
+    AskPhone=44
 };
 enum Answer : quint8 { Done, Restored, Declined, Failed, Busy, Unavailable, Asking };
+enum SidesAnswer : quint8 { SidesDeclined, SidesAgreed, SidesTaken, SidesBusy, SidesWanted };
 enum ModeFlag : quint8 { Scaled=1, Current=2, Original=4 };
 constexpr int modeBytes=7, modesPerPart=17, maxModes=64, maxParts=4;
 QByteArray mode(const DisplayMode &m,quint8 flags=0);
@@ -118,6 +157,10 @@ std::optional<LayoutPart> readLayout(const QByteArray &b);
 QByteArray places(quint8 serial,const QVector<QPoint> &at);
 bool readPlaces(const QByteArray &b,quint8 &serial,QVector<QPoint> &at);
 QString layoutText(quint8 answer);
+QByteArray pictureOffer(const PictureOffer &offer);
+std::optional<PictureOffer> readPictureOffer(const QByteArray &b);
+QByteArray pictureWish(const PictureChoiceNow &wish);
+std::optional<PictureChoiceNow> readPictureWish(const QByteArray &b);
 }
 
 // Calls back into an object on its own thread, only while it exists.
@@ -144,6 +187,16 @@ struct HostControls {
     std::shared_ptr<Power> power;
     bool modesGranted=false,powerGranted=false; // No question for this device.
     bool withdrawn=false;                       // The host took them back.
+    bool kept=false;                            // This viewer got saved access in this session.
+    bool cardsTold=false;
+    qint64 wokeAt=0;
+    bool sides=false,sidesAgreed=false; // Switching sides, and whether someone here said yes to it.
+    bool sidesTurned=false;             // They are switched, so this visit is over.
+    qint64 sidesWanted=0;               // When someone here asked for it.
+    QByteArray sidesText;
+    int sidesParts=0;
+    bool brings=false,bringsTold=false; // This device may bring others of the same person.
+    int brought=0;
     int actions=0;
     struct Screen {
         QVector<DisplayMode> modes;
@@ -151,10 +204,15 @@ struct HostControls {
         DisplayMode original;
         Display before;      // As it was approved.
         bool changed=false;
+        // Why its capture ended, until a look at the displays tells whether
+        // it only has another size now. See arrangelink.cpp.
+        QString lost;
+        qint64 lostUntil=0;
+        QSize next;          // A new size that the last look found.
     };
     std::array<Screen,maxDisplays> screens;
     // One question to the person at the host at a time.
-    enum class Asking { Nothing, Mode, Power } asking=Asking::Nothing;
+    enum class Asking { Nothing, Mode, Power, Sides } asking=Asking::Nothing;
     int display=-1,action=0;
     DisplayMode mode;
     qint64 deadline=0,patience=30000000; // Nobody answering means no.
@@ -184,8 +242,36 @@ struct HostControls {
     Resume ticket,awaiting;
     QByteArray viewerSeed,addresses; // Host: IPv4 addresses for the routes, 4 bytes each.
     bool resuming=false,resumeWithdrawn=false;
+    // The picture. See picturelink.cpp.
+    struct {Mode mode=Mode::Weave;int resolution=0,mbps=80;} ceiling; // As the host set it.
+    PictureChoiceNow wish;
+    bool wishing=false,pictureOffered=false;
+    qint64 pictureAt=0;
+    // Which computers are at the two ends. See loopguard.h.
+    QByteArray computer,avoided;
+    int computersAsked=0;
+    bool introduced=false;
+    // Where the pointer and the active window are. See followlink.cpp.
+    std::function<std::pair<QPoint,QRect>()> here;
+    std::unique_ptr<QTimer> placeTimer;
+    std::pair<int,int> toldPlace{-2,-2};
+    bool following=false,lookingAtPlace=false;
+    // Who is signed in to a Windows PC. The host's own list, or for the viewer
+    // what the host said, and its parts as they arrive. See sessionslink.cpp.
+    QVector<SignedIn> people,peopleComing;
+    int peopleNext=0;
+    bool peopleOffered=false,peopleTold=false;
+    qint64 peopleAskedAt=0;
+    // Host: the desktop asks the person here which screen to share. See portallink.cpp.
+    std::array<std::shared_ptr<void>,maxDisplays> desktop;
+    std::array<int,maxDisplays> desktopTold{};
+    std::array<QSize,maxDisplays> desktopSize;
+    std::unique_ptr<QTimer> desktopTimer;
+    QString desktopReason; // Why it is about to end.
+    // A host that is a phone. `told` is what this viewer knows. See phonehost.h.
+    struct {bool here=false;PhoneState state,told{-1};std::function<void(PhoneAct)> press;qint64 second=0;int asked=0;} phone;
     // Host: the way to its SSH server, for a saved device. See shelldoor.h.
-    QByteArray shellKey;
+    QByteArray shellKey,ownShell; // To the SSH server here, and to what this app offers itself.
     QString shellAccount;
 };
 }

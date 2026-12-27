@@ -42,9 +42,11 @@ void Elided::say(const QString &text) {
     full=text;setAccessibleName(text);cut();
 }
 void Elided::cut() {
-    const auto shown=fontMetrics().elidedText(full,Qt::ElideRight,qMax(0,contentsRect().width()));
+    // What a style sheet leaves free at the sides is no room for words.
+    const int beside=text().isEmpty()?width()-contentsRect().width():qBound(0,QLabel::sizeHint().width()-fontMetrics().horizontalAdvance(text()),width());
+    const auto shown=fontMetrics().elidedText(full,Qt::ElideRight,qMax(0,width()-beside));
     if (shown!=text()) setText(shown);
-    setToolTip(shown==full?QString():full);
+    setToolTip(shown==full?QString():ui::plainTip(full));
 }
 void Elided::resizeEvent(QResizeEvent *event) {QLabel::resizeEvent(event);cut();}
 void Elided::changeEvent(QEvent *event) {

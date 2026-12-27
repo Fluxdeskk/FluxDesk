@@ -3,6 +3,7 @@
 #include "brandinfo.h"
 #include "design.h"
 #include "home.h"
+#include "participants.h"
 #include "managed.h"
 #include "log.h"
 #include "sshwindow.h"
@@ -296,7 +297,7 @@ void Home::checkAccessVersion() {
     work->setFuture(QtConcurrent::run([]{
 #ifdef Q_OS_WIN
         const auto access=Unattended::status();
-        return (access.serving() || access.answersTeam()) && !access.current;
+        return (access.serving() || access.answersTeam()) && !access.silent && !access.current;
 #else
         const auto access=LoginWindow::status();
         return access.serving() && !access.current;
@@ -311,8 +312,9 @@ void Home::leaveForUpdate() {
     for (auto *client:sessions) if (!client->computer.isEmpty() && !client->ending())
         prefs.setValue(returnKey,QStringList{QString::fromLatin1(client->computer.toHex()),QString::number(QDateTime::currentSecsSinceEpoch())});
     // Its viewer waits for this computer instead of taking the end for final.
-    const bool visited=link && hosting;
-    if (visited) QMetaObject::invokeMethod(link,[l=link]{l->leave();});
+    const bool visited=(link && hosting) || (participants && participants->saved());
+    if (link && hosting) QMetaObject::invokeMethod(link,[l=link]{l->leave();});
+    if (participants) participants->leave();
     Handover::giveSecrets();
     // A held copy only goes back to its place. There is nothing new to watch.
     Handover::arm(updates->where(),updates->release().version,!isVisible(),!updates->where().held);

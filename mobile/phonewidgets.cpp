@@ -11,6 +11,7 @@
 #include <QPainterPath>
 #include <QPointer>
 #include <QScrollArea>
+#include <QScrollBar>
 #include <QScroller>
 #include <QScrollerProperties>
 #include <QStyle>
@@ -21,16 +22,24 @@
 
 namespace flux {
 namespace {
+// The frame around a button is for people who go from one to the next with keys.
+// Qt also names Tab as the reason when the one with the focus just went away.
 class Frames final : public QObject {
+    bool keys=false;
 public:
     using QObject::QObject;
     bool eventFilter(QObject *object,QEvent *event) override {
         const auto type=event->type();
+        if (type==QEvent::MouseButtonPress || type==QEvent::TouchBegin) keys=false;
+        else if (type==QEvent::KeyPress) {
+            const int key=static_cast<QKeyEvent *>(event)->key();
+            keys=keys || key==Qt::Key_Tab || key==Qt::Key_Backtab || (key>=Qt::Key_Left && key<=Qt::Key_Down);
+        }
         if (type!=QEvent::FocusIn && type!=QEvent::FocusOut) return false;
         auto *b=qobject_cast<QAbstractButton *>(object);
         if (!b) return false;
         const auto why=static_cast<QFocusEvent *>(event)->reason();
-        const bool on=type==QEvent::FocusIn && (why==Qt::TabFocusReason || why==Qt::BacktabFocusReason);
+        const bool on=keys && type==QEvent::FocusIn && (why==Qt::TabFocusReason || why==Qt::BacktabFocusReason);
         if (b->property("framed").toBool()!=on) {b->setProperty("framed",on);b->style()->unpolish(b);b->style()->polish(b);b->update();}
         return false;
     }
@@ -158,12 +167,18 @@ namespace {
 class Page final : public QScrollArea {
 public:
     // The keyboard of the phone makes the window lower. The field that is
-    // written in stays in sight.
+    // written in stays in sight, with its name and with what follows it, such
+    // as the button for what comes next or what is wrong with it.
     void resizeEvent(QResizeEvent *event) override {
         QScrollArea::resizeEvent(event);
         if (event->size().height()<event->oldSize().height()) QTimer::singleShot(0,this,[this]{
             auto *now=QApplication::focusWidget();
-            if (now && widget() && widget()->isAncestorOf(now) && now->testAttribute(Qt::WA_InputMethodEnabled)) ensureWidgetVisible(now,0,24);
+            if (!now || !widget() || !widget()->isAncestorOf(now) || !now->testAttribute(Qt::WA_InputMethodEnabled)) return;
+            constexpr int name=36,next=120;
+            const int room=viewport()->height(),high=now->height(),top=now->mapTo(widget(),QPoint()).y();
+            if (high+24>room) return ensureWidgetVisible(now,0,24); // Of a long one, the line with the cursor.
+            const int least=top+high+qBound(0,room-high-name,next)-room;
+            verticalScrollBar()->setValue(qBound(least,verticalScrollBar()->value(),qMax(least,top-name)));
         });
     }
 };
@@ -309,7 +324,7 @@ constexpr int shadowHigh=5; // Below a surface, for its shadow.
 }
 void dropShadow(QPainter &p,const QRect &face) {
     // Light comes from above, so it falls below. Its ends are as square as the surface.
-    for (int i=0;i<shadowHigh;++i) p.fillRect(QRect(face.x()+2,face.bottom()+1+i,face.width()-4,1),QColor(8,20,44,(ui::darkMode()?120:46)*(shadowHigh-i)/shadowHigh));
+    for (int i=0;i<shadowHigh;++i) p.fillRect(QRect(face.x()+2,face.bottom()+1+i,face.width()-4,1),(ui::darkMode()?QColor(0,0,0,120*(shadowHigh-i)/shadowHigh):QColor(8,20,44,46*(shadowHigh-i)/shadowHigh)));
 }
 Group::Group(QWidget *parent) : QFrame(parent),column(new QVBoxLayout(this)) {
     setObjectName("group");column->setContentsMargins(0,0,0,shadowHigh);column->setSpacing(0);
@@ -382,6 +397,62 @@ void Segments::paintEvent(QPaintEvent *) {
     QPainter p(this);p.setRenderHint(QPainter::Antialiasing);
     const auto &c=colorsOf(this);
     p.setPen(Qt::NoPen);p.setBrush(c.canvas.lightness()<128?c.selected:QColor("#e6ecf4"));p.drawRect(rect());
+}
+
+QSize WrapRow::minimumSize() const {
+    QSize least;
+    for (const auto *item:items) least=least.expandedTo(item->minimumSize());
+    const auto m=contentsMargins();
+    return least+QSize(m.left()+m.right(),m.top()+m.bottom());
+}
+int WrapRow::arrange(const QRect &area,bool place) const {
+    const auto inside=area.marginsRemoved(contentsMargins());
+    int x=0,y=0,high=0;
+    for (auto *item:items) {
+        if (item->isEmpty()) continue;
+        const QSize size=item->sizeHint().boundedTo({qMax(1,inside.width()),QWIDGETSIZE_MAX});
+        if (x && x+size.width()>inside.width()) {x=0;y+=high+spacing();high=0;}
+        if (place) item->setGeometry(QStyle::visualRect(QGuiApplication::layoutDirection(),inside,QRect(inside.topLeft()+QPoint(x,y),size)));
+        x+=size.width()+spacing();high=qMax(high,size.height());
+    }
+    return y+high+contentsMargins().top()+contentsMargins().bottom();
+}
+Chip::Chip(const QString &text,QWidget *parent) : QPushButton(text,parent) {
+    setCheckable(true);setAutoDefault(false);setFocusPolicy(Qt::TabFocus);setSizePolicy(QSizePolicy::Fixed,QSizePolicy::Fixed);
+}
+QSize Chip::sizeHint() const {return {QFontMetrics(phoneFont(15,QFont::DemiBold)).horizontalAdvance(text())+28+(symbol<0?0:22),40};}
+void Chip::paintEvent(QPaintEvent *) {
+    QPainter p(this);
+    const auto &c=colorsOf(this);
+    const auto ink=isChecked()?c.canvas:c.ink;
+    p.fillRect(rect(),isChecked()?c.ink:isDown()?c.selected:c.field);
+    p.setPen(property("framed").toBool()?QPen(c.accent,3):QPen(isChecked()?c.ink:c.outline));p.drawRect(rect().adjusted(0,0,-1,-1));
+    auto words=rect().adjusted(14,0,-14,0);
+    if (symbol>=0) {
+        p.drawPixmap(QPoint(isRightToLeft()?width()-12-16:12,(height()-16)/2),ui::symbol(ui::Icon(symbol),16,ink));
+        words.adjust(isRightToLeft()?0:20,0,isRightToLeft()?-20:0,0);
+    }
+    const auto f=phoneFont(15,isChecked()?QFont::DemiBold:QFont::Medium);
+    p.setFont(f);p.setPen(ink);p.drawText(words,Qt::AlignCenter,QFontMetrics(f).elidedText(text(),Qt::ElideRight,words.width()));
+}
+Finder::Finder(const QString &hint,QWidget *parent) : QLineEdit(parent) {
+    setPlaceholderText(hint);setAccessibleName(hint);setMinimumHeight(48);
+    // What is typed counts letter by letter, and keyboards have nothing to suggest for it.
+    setInputMethodHints(Qt::ImhNoPredictiveText|Qt::ImhNoAutoUppercase);
+    setTextMargins(isRightToLeft()?40:28,0,isRightToLeft()?28:40,0);
+    empty=roundButton([](const ui::Colors &c){return ui::symbol(ui::Icon::Close,18,c.muted);},tr("Clear"),"clearSearch");
+    empty->setProperty("weight","bare");empty->setParent(this);empty->setCursor(Qt::ArrowCursor);empty->hide();
+    connect(empty,&QPushButton::clicked,this,&QLineEdit::clear);
+    connect(this,&QLineEdit::textChanged,empty,[this](const QString &text){empty->setVisible(!text.isEmpty());});
+}
+void Finder::resizeEvent(QResizeEvent *event) {
+    QLineEdit::resizeEvent(event);
+    empty->move(isRightToLeft()?2:width()-empty->width()-2,(height()-empty->height())/2);
+}
+void Finder::paintEvent(QPaintEvent *event) {
+    QLineEdit::paintEvent(event);
+    QPainter p(this);
+    p.drawPixmap(QPoint(isRightToLeft()?width()-14-18:14,(height()-18)/2),ui::symbol(ui::Icon::Search,18,ui::colors().muted));
 }
 
 class NavBar::Item final : public QAbstractButton {

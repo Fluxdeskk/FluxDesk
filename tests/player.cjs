@@ -22,7 +22,7 @@ const sof = (width, height, {code = 0xc0, precision = 8, parts = 3} = {}) =>
 const jpeg = (i, width = 1280, height = 720, frame = sof(width, height)) => Buffer.concat([Buffer.from([0xff, 0xd8]),
     segment(0xe0, text("JFIF\0\x01\x01\0\0\x01\0\x01\0\0")), segment(0xdb, Buffer.alloc(65)), frame, segment(0xc4, Buffer.alloc(29)),
     segment(0xda, Buffer.from([3, 1, 0, 2, 0x11, 3, 0x11, 0, 63, 0])), Buffer.alloc(i % 2 ? 6 : 7, i), Buffer.from([0xff, 0xd9])]);
-// MovieWriter: 00dc then 01wb per frame, an idx1 index, 48 kHz stereo slices of one frame each.
+// Before 1.0.2: 00dc then 01wb per frame, an idx1 index, 48 kHz stereo slices of one frame each.
 function movie(count, {width = 1280, height = 720, fps = 10, sound = true, picture = jpeg} = {}) {
     const samples = 48000 / fps, slice = 4 * samples, reserved = Buffer.alloc(16), parts = [], index = [];
     let offset = 4;
@@ -53,7 +53,7 @@ function movie(count, {width = 1280, height = 720, fps = 10, sound = true, pictu
     const body = Buffer.concat([text("AVI "), hdrl, text("LIST"), le(payload.length + 4), text("movi")]);
     return Buffer.concat([text("RIFF"), le(body.length + payload.length + tail.length), body, payload, tail]);
 }
-// WaveWriter: a 44-byte header and 48 kHz stereo samples.
+// Sound alone: a 44-byte header and 48 kHz stereo samples.
 function wave(samples) {
     const data = Buffer.alloc(samples * 4);
     for (let i = 0; i < samples; i++) { data.writeInt16LE(i % 30000, 4 * i); data.writeInt16LE(-(i % 30000), 4 * i + 2); }
@@ -62,7 +62,7 @@ function wave(samples) {
 }
 const png = (type, data) => Buffer.concat([be(data.length), text(type), data, be(zlib.crc32(Buffer.concat([text(type), data])))]);
 const rows = (width, height, shade) => Buffer.concat(Array.from({length: height}, () => Buffer.concat([Buffer.from([0]), Buffer.alloc(width * 3, shade)])));
-// ClipWriter: the first PNG's signature and IHDR, acTL, then fcTL with IDAT or fdAT per frame, 1/5 s each.
+// A clip: the first PNG's signature and IHDR, acTL, then fcTL with IDAT or fdAT per frame, 1/5 s each.
 function clip(count, {width = 8, height = 4} = {}) {
     const ihdr = png("IHDR", Buffer.concat([be(width), be(height), Buffer.from([8, 2, 0, 0, 0])]));
     const parts = [Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), ihdr, png("acTL", Buffer.concat([be(count), be(1)]))];
@@ -125,6 +125,32 @@ function fuzz(kind, original, rounds) {
     }
 }
 fuzz("avi", avi, 3000);
+// As FluxDesk writes them now: sixty places a second, of which most repeat the picture before them, sound
+// for six of them at a time, and after a gigabyte another part. Here it comes much sooner.
+function parts(...counts) {
+    const old = movie(1, {fps: 60}), at = old.indexOf("movi"), whole = [];
+    let i = 0;
+    for (const [n, count] of counts.entries()) {
+        const list = [text("movi")];
+        for (let group = 0; group < count; group++) {
+            const audio = Buffer.alloc(19200);
+            audio.writeInt16LE(500 + i, 0);
+            list.push(riff("01wb", audio));
+            for (let k = 0; k < 6; k++) list.push(riff("00dc", k ? Buffer.alloc(0) : jpeg(i)));
+            i++;
+        }
+        list.push(riff("ix00", Buffer.alloc(32)), riff("ix01", Buffer.alloc(32)));
+        const film = riff("LIST", Buffer.concat(list));
+        whole.push(n ? riff("RIFF", Buffer.concat([text("AVIX"), film])) :
+            riff("RIFF", Buffer.concat([old.subarray(8, at - 8), film, riff("idx1", Buffer.alloc(16))])));
+    }
+    return Buffer.concat(whole);
+}
+const long = parts(3, 2, 2), lengthy = FluxPlayer.parse("avi", bytes(long));
+assert.deepEqual([lengthy.fps, lengthy.frames.length / 2, lengthy.duration, lengthy.audio.samples, lengthy.audio.chunks.length], [60, 42, 0.7, 33600, 7]);
+assert.deepEqual([lengthy.frames[1] > 0, lengthy.frames[3], lengthy.audio.chunks[4].start, long.readInt16LE(lengthy.audio.chunks[4].offset)], [true, 0, 19200, 504]);
+for (const broken of [patch(long, long.indexOf("AVIX"), "AVI "), patch(long, long.lastIndexOf("movi"), "junk"), long.subarray(0, long.length - 20)]) refuses("avi", broken);
+fuzz("avi", long, 1500);
 
 // APNG
 const animation = clip(3);
@@ -168,7 +194,8 @@ for (const broken of [short(tone, 20, 3), short(tone, 34, 24), short(tone, 22, 3
     word(tone, 24, 4000), word(tone, 28, 1), word(tone, 40, 0xfffffff0)]) refuses("wav", broken);
 fuzz("wav", wave(100), 2000);
 assert.throws(() => FluxPlayer.parse("mp4", new Uint8Array(8)), /only after download/);
-assert.ok(FluxPlayer.playable("avi") && FluxPlayer.playable("wav") && !FluxPlayer.playable("mp4") && !FluxPlayer.playable("toString"));
+for (const type of ["mp4", "webm", "avi", "apng", "wav"]) assert.ok(FluxPlayer.playable(type), type);
+assert.ok(!FluxPlayer.playable("mkv") && !FluxPlayer.playable("toString"));
 
 // Playback and the console's archive views.
 class Element {
@@ -198,9 +225,15 @@ class AudioContext {
         return {connect() {}, start(when) { started.push([when, this.buffer]); }, stop() { this.stopped = true; }};
     }
 }
+// The browser's own player for MP4 and WebM. It knows the length once the file is there.
+const video = Object.assign(ids.film, {hidden: true, paused: true, ended: false, currentTime: 0, duration: NaN, loads: 0,
+    play() { this.paused = false; this.onplay(); return Promise.resolve(); }, pause() { this.paused = true; this.onpause?.(); },
+    removeAttribute(name) { delete this[name]; }, load() { this.loads++; }});
+const mp4 = Buffer.concat([be(24), text("ftypisom"), Buffer.alloc(12), Buffer.alloc(80, 7)]);
 const items = [{id: "a".repeat(24), owner: 2, ownerName: "Peer", name: "Call.avi", kind: "avi", size: avi.length, recorded: 1000, held: false,
                 sha256: require("node:crypto").createHash("sha256").update(avi).digest("hex"), automatic: true},
-               {id: "b".repeat(24), owner: 2, ownerName: "Peer", name: "Demo.mp4", kind: "mp4", size: 99, recorded: 900, held: false, sha256: "0".repeat(64)}];
+               {id: "b".repeat(24), owner: 2, ownerName: "Peer", name: "Demo.mp4", kind: "mp4", size: mp4.length, recorded: 900, held: false,
+                sha256: require("node:crypto").createHash("sha256").update(mp4).digest("hex")}];
 let served = avi, declared, type = "video/x-msvideo", collection = [{group: "Audio", since: 1000, actor: 1}];
 const requests = [];
 const fetch = async (url, options) => {
@@ -238,7 +271,7 @@ const cell = (row, col) => table.children[row].children[col];
     assert.deepEqual(ids.parts.children.map(tab => tab.textContent), ["Recordings", "Collection"]);
     assert.equal(cell(1, 3).textContent, "avi · automatic");
     assert.deepEqual(cell(1, 6).children.map(b => b.textContent), ["Download", "Hold", "Delete recording", "Play"]);
-    assert.deepEqual(cell(2, 6).children.map(b => b.textContent), ["Download", "Hold", "Delete recording"]);
+    assert.deepEqual(cell(2, 6).children.map(b => b.textContent), ["Download", "Hold", "Delete recording", "Play"]);
     await cell(1, 6).children[3].onclick();
     await flush(20);
     assert.equal(ids.notice.textContent, "");
@@ -312,6 +345,43 @@ const cell = (row, col) => table.children[row].children[col];
     await cell(1, 6).children[3].onclick();
     await flush(20);
     assert.deepEqual([ids.notice.textContent, decoded], [DAMAGED, pictures]);
+    // An MP4 goes to the browser's player from memory, after the same checks.
+    [served, type] = [mp4, "video/mp4"];
+    const start = async () => { await cell(2, 6).children[3].onclick(); await flush(20); };
+    // The digest comes from another thread, so this takes as long as it takes.
+    const loaded = async () => { for (let i = 0; i < 1000 && !video.src; i++) await new Promise(resolve => setTimeout(resolve, 5)); };
+    const opening = start();
+    await loaded();
+    assert.match(video.src, /^blob:/);
+    video.duration = 75.5;
+    video.onloadedmetadata();
+    await opening;
+    assert.deepEqual([ids.notice.textContent, ids.player.hidden, video.hidden, ids.screen.hidden, ids.clock.textContent, ids.position.max, ids.playback.textContent],
+                     ["", false, false, true, "0:00 / 1:15", "75.5", "Play"]);
+    await ids.playback.onclick();
+    assert.equal(ids.playback.textContent, "Pause");
+    ids.position.value = "61";
+    ids.position.oninput();
+    video.onseeked();
+    assert.deepEqual([video.currentTime, ids.clock.textContent], [61, "1:01 / 1:15"]);
+    ids.eject.onclick();
+    assert.deepEqual([video.src, video.paused, video.hidden, ids.player.hidden], [undefined, true, true, true]);
+    // Something else under that name, and a video that this browser cannot decode.
+    served = Buffer.concat([Buffer.from("<html>"), mp4.subarray(6)]);
+    items[1].sha256 = require("node:crypto").createHash("sha256").update(served).digest("hex");
+    await nav.children.find(tab => tab.textContent === "Archive").onclick();
+    await start();
+    assert.deepEqual([ids.notice.textContent, ids.player.hidden, video.src], [DAMAGED, true, undefined]);
+    served = mp4;
+    items[1].sha256 = require("node:crypto").createHash("sha256").update(served).digest("hex");
+    await nav.children.find(tab => tab.textContent === "Archive").onclick();
+    const hopeless = start();
+    await loaded();
+    video.onerror();
+    await hopeless;
+    await flush(5);
+    assert.match(ids.notice.textContent, /cannot play this recording/);
+    assert.equal(ids.player.hidden, true);
     await ids.logout.onclick();
     assert.equal(ids.player.hidden, true);
     console.log("Player parsers, damaged recordings, playback, digests and archive collection views passed");

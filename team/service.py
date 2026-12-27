@@ -44,6 +44,8 @@ DEFAULT = dict(allow=CHAT | BOARD, watermark=True, lan=False, duration=60, idle=
                start=0, end=24, displays=4)
 ROLES = ("admin", "member", "viewer", "guest")
 ADMIN = ("owner", "admin")
+# Of one share at the same time. Each has an invitation and an approval of its own.
+MOST_VIEWERS = 100
 LABEL = re.compile(r"[\w .@()+-]{1,48}")
 KEY = re.compile(r"[a-zA-Z0-9_-]{43}")
 ASSETS = {"/watch": ("watch.html", "text/html"), "/watch.js": ("watch.js", "text/javascript"),
@@ -61,7 +63,7 @@ BUILTIN = {"login", "logout", "logins", "terminate", "directory", "issue", "revo
 HEADERS = [("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"),
            ("Referrer-Policy", "no-referrer"),
            ("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; "
-                                       "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")]
+                                       "connect-src 'self'; media-src blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")]
 
 
 def number(obj, field, low=1, high=2147483647):
@@ -674,7 +676,7 @@ class Workspace:
                 peers = [s for s in self.active.values() if s["host"] == uid
                          and (s["publisher"] == key if own else "unattended" not in s or s["publisher"] == key)]
                 require(len(self.active) < self.limit, "Workspace concurrency limit reached.", 409)
-                require(len(peers)<3 and not any(s.get("web") or s["viewer"] == who or s["state"] != "approved" for s in peers),
+                require(len(peers)<MOST_VIEWERS and not any(s.get("web") or s["viewer"] == who or s["state"] != "approved" for s in peers),
                         "Finish the pending invitation or choose another viewer.", 409)
                 link = body.get("link")
                 local_only = check_invite(link, rules["lan"])

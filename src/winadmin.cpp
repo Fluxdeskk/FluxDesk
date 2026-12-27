@@ -5,6 +5,9 @@
 #include "screenhash.h"
 #include "../packaging/screeninput.h"
 #include "../packaging/screentask.h"
+#include "../packaging/servicelink.h"
+#include <aclapi.h>
+#include <sddl.h>
 #include <QCoreApplication>
 #include <QFileInfo>
 #include <QUuid>
@@ -17,6 +20,12 @@
 // against the hash of this build, and Windows shows its prompt for that. The
 // helper serves a pipe that only this account may open and only this process
 // may use, and injects what arrives there until the pipe or this process ends.
+//
+// With the account of an administrator that the viewer typed, the service of
+// FluxDesk checks it where it runs and this FluxDesk is installed for everyone,
+// and starts the helper itself. Otherwise Windows starts the helper as that
+// account in two steps, see startInput() in screeninput.cpp. Either way only the process that was
+// started for this request may serve the pipe.
 namespace flux {
 namespace {
 namespace S=screeninput;
@@ -25,6 +34,16 @@ static_assert(S::move==MOUSEEVENTF_MOVE && S::leftDown==MOUSEEVENTF_LEFTDOWN && 
               S::rightDown==MOUSEEVENTF_RIGHTDOWN && S::rightUp==MOUSEEVENTF_RIGHTUP && S::middleDown==MOUSEEVENTF_MIDDLEDOWN &&
               S::middleUp==MOUSEEVENTF_MIDDLEUP && S::xDown==MOUSEEVENTF_XDOWN && S::xUp==MOUSEEVENTF_XUP &&
               S::wheel==MOUSEEVENTF_WHEEL && S::virtualDesk==MOUSEEVENTF_VIRTUALDESK && S::absolute==MOUSEEVENTF_ABSOLUTE);
+static_assert(signin::why(ERROR_LOGON_FAILURE)==signin::No::Wrong && signin::why(ERROR_NO_SUCH_USER)==signin::No::Wrong &&
+              signin::why(ERROR_NONE_MAPPED)==signin::No::Wrong && signin::why(ERROR_NO_SUCH_DOMAIN)==signin::No::Wrong &&
+              signin::why(ERROR_NO_LOGON_SERVERS)==signin::No::Here && signin::why(ERROR_ACCOUNT_RESTRICTION)==signin::No::Here &&
+              signin::why(ERROR_INVALID_LOGON_HOURS)==signin::No::Here && signin::why(ERROR_INVALID_WORKSTATION)==signin::No::Here &&
+              signin::why(ERROR_PASSWORD_EXPIRED)==signin::No::Here && signin::why(ERROR_ACCOUNT_DISABLED)==signin::No::Here &&
+              signin::why(ERROR_LOGON_TYPE_NOT_GRANTED)==signin::No::Here && signin::why(ERROR_ACCOUNT_EXPIRED)==signin::No::Here &&
+              signin::why(ERROR_PASSWORD_MUST_CHANGE)==signin::No::Here && signin::why(ERROR_ACCOUNT_LOCKED_OUT)==signin::No::Here &&
+              signin::why(ERROR_SERVICE_DISABLED)==signin::No::Service && signin::why(ERROR_SERVICE_DOES_NOT_EXIST)==signin::No::Service &&
+              signin::why(ERROR_SERVICE_NOT_ACTIVE)==signin::No::Service && signin::why(RPC_S_SERVER_UNAVAILABLE)==signin::No::Service &&
+              signin::why(EPT_S_NOT_REGISTERED)==signin::No::Service && signin::why(ERROR_ACCESS_DENIED)==signin::No::File);
 static_assert(S::inRange==POINTER_FLAG_INRANGE && S::inContact==POINTER_FLAG_INCONTACT && S::penDown==POINTER_FLAG_DOWN &&
               S::penUpdate==POINTER_FLAG_UPDATE && S::penUp==POINTER_FLAG_UP);
 static_assert(S::barrel==PEN_FLAG_BARREL && S::inverted==PEN_FLAG_INVERTED && S::eraser==PEN_FLAG_ERASER);
@@ -120,12 +139,126 @@ void clear(const std::shared_ptr<Watch> &owner) {
     CloseHandle(std::exchange(r.pipe,nullptr));
     r.owner.reset();
 }
-// The helper's pipe once it is there. Only the process Windows started for
+// The helper looks at this process, to be sure of who asks and to end with it.
+// Where the password of another account started it, that takes leave from here.
+void letHelperLook() {
+    static std::once_flag once;
+    std::call_once(once,[]{
+        PACL now=nullptr,next=nullptr;
+        PSECURITY_DESCRIPTOR all=nullptr;
+        BYTE sid[SECURITY_MAX_SID_SIZE];
+        DWORD size=sizeof(sid);
+        EXPLICIT_ACCESSW entry{};
+        entry.grfAccessPermissions=SYNCHRONIZE|PROCESS_QUERY_LIMITED_INFORMATION;
+        entry.grfAccessMode=GRANT_ACCESS;
+        entry.Trustee.TrusteeForm=TRUSTEE_IS_SID;entry.Trustee.TrusteeType=TRUSTEE_IS_WELL_KNOWN_GROUP;
+        entry.Trustee.ptstrName=reinterpret_cast<LPWSTR>(sid);
+        const auto self=GetCurrentProcess();
+        if (CreateWellKnownSid(WinBuiltinAdministratorsSid,nullptr,sid,&size) &&
+            GetSecurityInfo(self,SE_KERNEL_OBJECT,DACL_SECURITY_INFORMATION,nullptr,nullptr,&now,nullptr,&all)==ERROR_SUCCESS &&
+            SetEntriesInAclW(1,&entry,now,&next)==ERROR_SUCCESS)
+            SetSecurityInfo(self,SE_KERNEL_OBJECT,DACL_SECURITY_INFORMATION,nullptr,nullptr,next,nullptr);
+        if (next) LocalFree(next);
+        if (all) LocalFree(all);
+    });
+}
+// The account this runs as, for a helper that may not look at it.
+std::wstring ownAccount() {
+    HANDLE token=nullptr;
+    BYTE user[SECURITY_MAX_SID_SIZE+sizeof(TOKEN_USER)]{};
+    DWORD size=0;
+    LPWSTR text=nullptr;
+    std::wstring result;
+    if (!OpenProcessToken(GetCurrentProcess(),TOKEN_QUERY,&token)) return result;
+    if (GetTokenInformation(token,TokenUser,user,sizeof(user),&size) &&
+        ConvertSidToStringSidW(reinterpret_cast<TOKEN_USER *>(user)->User.Sid,&text)) {result=text;LocalFree(text);}
+    CloseHandle(token);
+    return result;
+}
+// A start with an account that the viewer typed: the process to watch and the
+// one that serves the pipe, or why there is none.
+struct Start {
+    Elevation::Event problem=Elevation::Failed;
+    HANDLE helper=nullptr;
+    DWORD server=0;
+};
+// False where the service can't tell, so that Windows itself has to.
+bool byService(const Watch &w,const AdminAccount &account,Start &start) {
+    QString user,domain;
+    const auto status=fluxservice::ask(L"status")+L"\n";
+    if (status.find(L"\n"+std::wstring(fluxservice::accounts)+L"\n")==std::wstring::npos || !AdminAccount::split(account.name,user,domain)) return false;
+    std::wstring request;
+    request.reserve(1024); // It never moves, so that no copy of the password stays behind.
+    request.append(L"administer ").append(w.token).append(L" ");
+    for (const auto *part:std::initializer_list<const QString *>{&domain,&user,&account.password}) {
+        if (part!=&domain) request+=L'\n';
+        request.append(reinterpret_cast<const wchar_t *>(part->utf16()),size_t(part->size()));
+    }
+    auto answer=fluxservice::ask(request);
+    SecureZeroMemory(request.data(),request.size()*sizeof(wchar_t));
+    // Asking a domain can take a while.
+    for (int i=0,silent=0;i<600 && (answer==L"wait" || (i && answer.empty() && ++silent<10));++i) {
+        if (WaitForSingleObject(w.quit,200)==WAIT_OBJECT_0) return true;
+        answer=fluxservice::ask(L"administered "+w.token);
+    }
+    if (!answer.compare(0,3,L"ok ")) {
+        start.server=wcstoul(answer.c_str()+3,nullptr,10);
+        start.helper=OpenProcess(SYNCHRONIZE|PROCESS_QUERY_LIMITED_INFORMATION,FALSE,start.server);
+        if (!start.helper) qCWarning(lcAccess).noquote()<<"Could not watch the administrator input helper of the service:"<<Log::systemError(GetLastError());
+        return true;
+    }
+    // Also while it is busy or waits after others that were wrong. This session has a limit of its own.
+    start.problem=answer==L"wrong"?Elevation::Wrong:answer==L"member"?Elevation::NoAdministrator:answer==L"refused"?Elevation::Refused:Elevation::Failed;
+    if (start.problem==Elevation::Failed) qCInfo(lcAccess)<<"The FluxDesk service does not check the account that the viewer typed, so Windows itself does.";
+    return start.problem!=Elevation::Failed;
+}
+// Two steps, of which the first tells about the second through its output. It
+// lives as long as the second, so watching it is enough.
+void asAccount(const Watch &w,HWND owner,const AdminAccount &account,Start &start) {
+    SECURITY_ATTRIBUTES inherit{sizeof(SECURITY_ATTRIBUTES),nullptr,TRUE};
+    HANDLE read=nullptr,write=nullptr,file=INVALID_HANDLE_VALUE;
+    if (!CreatePipe(&read,&write,&inherit,0)) return;
+    SetHandleInformation(read,HANDLE_FLAG_INHERIT,0);
+    PROCESS_INFORMATION info{};
+    const auto params=std::to_wstring(GetCurrentProcessId())+L" "+w.token+L" account "+std::to_wstring(DWORD(reinterpret_cast<UINT_PTR>(owner)))+L" "+ownAccount();
+    const bool started=startAs(L"FluxScreen.exe",screenHelperHash,params,account,write,info,file);
+    if (!started) start.problem=refusal(signin::why(GetLastError()));
+    CloseHandle(write);
+    if (started) {
+        // Only the app in front can let another one bring something there, such as the prompt of Windows.
+        AllowSetForegroundWindow(info.dwProcessId);
+        ResumeThread(info.hThread);
+        CloseHandle(info.hThread);
+        const HANDLE waits[]{w.quit,info.hProcess};
+        for (;;) {
+            const auto which=WaitForMultipleObjects(2,waits,FALSE,50);
+            if (which==WAIT_OBJECT_0) break; // Taken back. The helper leaves by itself.
+            uint8_t message[S::toldBytes]{};
+            S::Told told;
+            DWORD there=0,done=0;
+            if (PeekNamedPipe(read,nullptr,0,nullptr,&there,nullptr) && there>=sizeof(message)) {
+                if (!ReadFile(read,message,DWORD(sizeof(message)),&done,nullptr) || done!=sizeof(message) || !S::unpack(message,told)) break;
+                if (told.step==S::Step::Serves) {start.helper=info.hProcess;start.server=told.process;}
+                else start.problem=told.step==S::Step::NoAdministrator?Elevation::NoAdministrator:told.step==S::Step::Cancelled?Elevation::Cancelled:Elevation::Failed;
+                break;
+            }
+            if (which==WAIT_TIMEOUT) continue;
+            DWORD code=0;
+            GetExitCodeProcess(info.hProcess,&code);
+            qCWarning(lcAccess).noquote()<<QString("The administrator input helper ended with exit code %1 before it asked Windows.").arg(code);
+            break;
+        }
+        if (!start.helper) CloseHandle(info.hProcess);
+    }
+    // Until here nothing could take the place of the program that was checked.
+    if (file!=INVALID_HANDLE_VALUE) CloseHandle(file);
+    CloseHandle(read);
+}
+// The helper's pipe once it is there. Only the process that was started for
 // this request may serve it, and it answers only after it checked the token
 // and that this process is at the other end.
-HANDLE open(const Watch &w,HANDLE helper) {
+HANDLE open(const Watch &w,HANDLE helper,DWORD expected) {
     const auto name=std::wstring(S::pipePrefix)+w.token;
-    const auto expected=GetProcessId(helper);
     const HANDLE waits[]{w.quit,helper};
     HANDLE pipe=INVALID_HANDLE_VALUE;
     for (int i=0;i<200 && pipe==INVALID_HANDLE_VALUE;++i) {
@@ -151,7 +284,8 @@ HANDLE open(const Watch &w,HANDLE helper) {
     const bool ok=event && expected && token.size()==qsizetype(S::tokenChars) &&
         GetNamedPipeServerProcessId(pipe,&server) && server==expected && SetNamedPipeHandleState(pipe,&mode,nullptr,nullptr) &&
         transfer(pipe,event,false,token.data(),DWORD(token.size()),done,5000,w.quit,helper) && done==DWORD(token.size()) &&
-        transfer(pipe,event,true,&answer,1,done,5000,w.quit,helper) && done==1 && quint8(answer)==S::ready;
+        transfer(pipe,event,true,&answer,1,done,5000,w.quit,helper) && done==1 && quint8(answer)==S::ready &&
+        WaitForSingleObject(helper,0)==WAIT_TIMEOUT; // It holds the number of the one that serves.
     if (event) CloseHandle(event);
     if (!ok && WaitForSingleObject(w.quit,0)!=WAIT_OBJECT_0) {
         if (server && server!=expected)
@@ -161,17 +295,28 @@ HANDLE open(const Watch &w,HANDLE helper) {
     if (!ok) {CloseHandle(pipe);return nullptr;}
     return pipe;
 }
-void watch(std::shared_ptr<Watch> w,HWND owner) {
+void watch(std::shared_ptr<Watch> w,HWND owner,AdminAccountPtr account) {
     const Com com;
     HANDLE helper=nullptr;
-    const auto params=std::to_wstring(GetCurrentProcessId())+L" "+w->token+L" input";
+    DWORD server=0;
+    letHelperLook();
     // Windows asks here, for as long as the person takes.
-    if (!startElevated(L"FluxScreen.exe",screenHelperHash,params,helper,owner)) {
-        const auto error=GetLastError();
-        return w->say(error==ERROR_CANCELLED?Elevation::Cancelled:Elevation::Failed);
+    if (account) {
+        Start start;
+        if (!byService(*w,*account,start)) asAccount(*w,owner,*account,start);
+        account.reset(); // The password goes with it.
+        if (!start.helper) return w->say(start.problem);
+        helper=start.helper;server=start.server;
+    } else {
+        const auto params=std::to_wstring(GetCurrentProcessId())+L" "+w->token+L" input "+ownAccount();
+        if (!startElevated(L"FluxScreen.exe",screenHelperHash,params,helper,owner)) {
+            const auto error=GetLastError();
+            return w->say(error==ERROR_CANCELLED?Elevation::Cancelled:Elevation::Failed);
+        }
+        server=GetProcessId(helper);
     }
     // A helper nobody connects to leaves by itself.
-    HANDLE pipe=w->ended()?nullptr:open(*w,helper);
+    HANDLE pipe=w->ended()?nullptr:open(*w,helper,server);
     if (!pipe || !install(pipe,w)) {
         if (pipe && !w->ended())
             qCInfo(lcAccess)<<"Administrator access did not start:"<<(ElevationBar::held()?"another participant's input reaches this computer now.":
@@ -195,9 +340,9 @@ void watch(std::shared_ptr<Watch> w,HWND owner) {
 }
 class WindowsElevation final : public Elevation {
 public:
-    WindowsElevation(HWND owner,std::function<void(Event)> tell) {
+    WindowsElevation(HWND owner,std::function<void(Event)> tell,AdminAccountPtr account) {
         w->tell=std::move(tell);
-        try {std::thread([w=w,owner]{watch(w,owner);}).detach();}
+        try {std::thread([w=w,owner,account=std::move(account)]() mutable {watch(w,owner,std::move(account));}).detach();}
         catch (const std::system_error &) {
             // Once whoever asked for this has it.
             if (qApp) QMetaObject::invokeMethod(qApp,[w=w]{w->say(Elevation::Lost);},Qt::QueuedConnection);
@@ -213,8 +358,8 @@ private:
 };
 }
 
-std::unique_ptr<Elevation> elevateInput(quintptr owner,std::function<void(Elevation::Event)> tell) {
-    return std::make_unique<WindowsElevation>(reinterpret_cast<HWND>(owner),std::move(tell));
+std::unique_ptr<Elevation> elevateInput(quintptr owner,std::function<void(Elevation::Event)> tell,AdminAccountPtr account) {
+    return std::make_unique<WindowsElevation>(reinterpret_cast<HWND>(owner),std::move(tell),std::move(account));
 }
 bool elevationSupported() {
     // FluxDesk that runs as administrator reaches those programs anyway.

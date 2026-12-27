@@ -25,6 +25,7 @@ public:
     int zoom() const {return size;}
     bool find(const QString &text,bool up);
     void clearHistory();
+    void present(const TermPicture &picture); // Shows this one, for tests.
     void reset(); // Out of a state in which it seems stuck.
     QString everything() const {return link?link->text(shell,SshSession::Text::Everything):QString();}
     bool hasSelection() const {return shown.info.selected;}
@@ -62,7 +63,11 @@ protected:
     QVariant inputMethodQuery(Qt::InputMethodQuery query) const override;
     void scrollContentsBy(int,int) override {}
 private:
-    void refresh();
+    void refresh(bool whole=false);
+    void present(bool whole);
+    QRect reach(int row) const;
+    QRect cursorBox() const;
+    QRect aroundCursor() const;
     void measure();
     void fit();
     void send(const QByteArray &bytes);
@@ -75,7 +80,7 @@ private:
     void block(QPainter &p,const QRect &box,quint32 ch,QColor ink) const;
     QPointer<SshSession> link;
     quint32 shell=0;
-    TermPicture shown;
+    TermPicture shown,next; // What is on the screen, and room for the one after it.
     QVector<QRgb> colors;
     QFont face,bold,italic,both;
     QSize cell{8,16};

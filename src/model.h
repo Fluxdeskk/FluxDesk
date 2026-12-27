@@ -29,7 +29,8 @@ inline bool supported(QSize s) {
 enum class Mode : quint8 { Motion, Studio, Exact, Weave };
 // Deep is H.265 with 10 bits, BT.2020 and PQ, and ordinary white at 203 nits.
 // HEVC444 is Studio as H.265 4:4:4 with 8 bits, for hosts without H.264 4:4:4.
-enum class Codec : quint8 { RGB, AVC420, AVC444, Weave, Weave2, Deep, HEVC444 };
+// VP9 and AV1 are Motion for a viewer that shows them, with 8 bits and 4:2:0.
+enum class Codec : quint8 { RGB, AVC420, AVC444, Weave, Weave2, Deep, HEVC444, VP9, AV1 };
 // Desktop sessions can use the built-in service. Diagnostics use only
 // explicitly configured services. A local-only share overrides both.
 enum class RelayAccess { Configured, Automatic, Disabled };
@@ -37,7 +38,9 @@ enum class KeyboardHost { Legacy, Windows, Apple, X11 };
 constexpr int keypadFlag=int(Qt::KeypadModifier);
 // What two current versions may do beyond the original messages. Each side
 // states its own part, and only what both know and the host permits is used.
-enum Ability : quint32 {
+// Versions before 1.0.2 know the lower 32 bits and never hear of the others.
+using Abilities=quint64;
+enum Ability : Abilities {
     FreePointer=1,   // Relative motion, side buttons and clicks in place.
     PenInput=2,      // Pressure, tilt, rotation and the eraser.
     Gamepads=4,      // Controllers can be used now.
@@ -61,23 +64,40 @@ enum Ability : quint32 {
     FinerWeave=1048576, // Weave 2 with film.h and letters.h, which takes far less on slow connections.
     ScreenWishes=2097152, // The viewer says which size a new virtual screen should have.
     Webcams=4194304, // Programs on the host can use the viewer's camera. See webcam.h.
+    PictureChoice=8388608, // The viewer chooses mode, size, rate and speed, within the host's limits.
+    OwnShell=16777216, // The host gives a saved device a terminal, files and ports by itself. See shelldoor.h.
+    Vp9Video=33554432, // Motion may come as VP9, which a processor can make.
+    Av1Video=67108864, // Motion may come as AV1.
+    CopiedFiles=134217728, // Files that are copied on one side can be pasted on the other.
+    InputBlock=268435456, // The viewer may keep people at the host from using it, with its displays visible.
+    PointerPlace=536870912, // The host tells on which display its pointer and its active window are.
+    SideSwitch=1073741824, // Viewer and host can trade places.
+    AdminSignIn=2147483648, // The viewer may type the account of an administrator of a Windows host.
+    OtherSessions=Abilities(1)<<32, // The viewer may choose between the people signed in to a Windows host.
+    Introduces=Abilities(1)<<33, // Says which computer it is, so that two do not control each other in circles. See loopguard.h.
+    PhoneHost=Abilities(1)<<34, // The host is a phone, with buttons for the viewer to press. See phonehost.h.
+    Brings=Abilities(1)<<36, // The host may let a saved device bring the other devices of its person. See bringlink.cpp.
+    Wakes=Abilities(1)<<35, // The host tells which network cards it has, and calls others that sleep in its network. See wake.h.
+    SharedDocuments=Abilities(1)<<40, // Both sides can write documents together. See shareddocs.h.
 };
 struct Display {
     QString id, name;
     QRect bounds;
     QSize pixels;
-    bool portal=false; // View-only source chosen by the OS after approval.
+    bool portal=false; // The desktop itself asks which screen this is, after approval. See portaldesk.h.
     QString hardwareId;
     bool virtualScreen=false;
     bool removed=false; // An empty place, so that later displays keep their number.
+    bool control=false; // For its capture: someone works there. A portal asks about that as well.
 };
 // Virtual screens one session can add. Each one needs its own capture.
 constexpr int maxVirtualScreens = 4;
 inline bool displaysIntact(const QVector<Display> &original,const QVector<Display> &current) {
     return !original.isEmpty() && std::all_of(original.begin(),original.end(),[&](const Display &old){
         return std::any_of(current.begin(),current.end(),[&](const Display &now){
+            // What the desktop chose has the size that it turns out to have.
             return old.id==now.id && old.hardwareId==now.hardwareId && old.portal==now.portal &&
-                   old.bounds==now.bounds && old.pixels==now.pixels;
+                   (old.portal || (old.bounds==now.bounds && old.pixels==now.pixels));
         });
     });
 }
@@ -121,12 +141,18 @@ struct Config {
     // Host permissions for current viewers. Never part of the original offer.
     bool gamepads = false, privacy = false;
     bool viewerCam = false; // Programs here may use the viewer's camera.
+    bool lockAfter = false; // Local to a host: this computer locks when the session ends.
     // Local to a host that serves the sign-in screen. Ctrl+Alt+Del is always
     // there, and a display that changes means a short break, not the end.
     bool unattended = false;
     // Local to a host: this viewer can open the session again without anyone
     // here, so a display that goes away means a short break as well.
     bool resumable = false;
+    // Local to a host: the viewer may choose the picture within these limits.
+    bool pictureChoice = true;
+    // Local to a host: Motion was chosen, but this viewer has no H.264. It gets
+    // Weave unless it says that it shows VP9 or AV1.
+    bool otherVideo = false;
     QByteArray viewerMicOutput; // Local playback device, never sent to a peer.
     ShareOptions options;
     QSize streamSize(int id) const {
@@ -281,6 +307,7 @@ void keepPen();          // Call often while a pen may rest in place.
 bool textSupported();    // Whether inject() can type any character. Windows and macOS always can.
 #endif
 QPoint cursorPosition();
+QRect activeWindow(); // On the desktop. Empty if there is none or nobody may know.
 PointerState pointerState(); // Shown if unknown.
 // What the pointer looks like. `system` is a Qt::CursorShape, or -1 when the
 // picture has to be sent. A key of zero means this platform cannot tell.
@@ -291,6 +318,7 @@ struct PointerShape {
     QPoint hot;
 };
 PointerShape pointerShape(quint64 known);
+bool soundSupported(); // Whether this computer can let others hear what it plays.
 class Audio {
 public:
     Audio();

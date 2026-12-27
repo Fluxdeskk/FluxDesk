@@ -18,13 +18,14 @@ Presence::Label Presence::label(State state) {
 }
 Presence::Presence(QObject *parent):QObject(parent) {
     // Most of the time is spent waiting for an answer.
-    pool.setMaxThreadCount(4);
+    pool.setMaxThreadCount(8);
 }
 Presence::~Presence() {
     cancel();
     pool.waitForDone();
 }
 Presence::Label Presence::labelOf(const Saved::Device &device,State state) {
+    if (!device.via.isEmpty()) return {tr("From %1").arg(device.via),tr("This computer has not let this device in yet. Connect once with a code from it, or with its address and password.")};
     if (!device.key.isEmpty()) return label(state);
     if (device.place.isEmpty()) return {tr("New code needed"),tr("This computer lets you in once for each code.")};
     if (state==Online) return {tr("Online"),tr("Ready to connect. It asks for its password unless it knows you.")};
@@ -58,7 +59,7 @@ void Presence::check(const QList<Saved::Device> &devices,RelayAccess relays) {
         // Moving between pages or windows should not dial again each time.
         if (entry.busy || (entry.age.isValid() && entry.age.elapsed()<5000)) continue;
         // An answer from long ago, such as before sleep, says nothing now.
-        if (entry.age.isValid() && entry.age.elapsed()>120000 && entry.state!=Checking) {
+        if (entry.age.isValid() && entry.age.elapsed()>qMax<qint64>(360000,devices.size()*3000) && entry.state!=Checking) {
             entry.state=Checking;news=true;
         }
         QByteArray secret;

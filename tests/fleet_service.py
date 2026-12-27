@@ -285,7 +285,7 @@ class Rollout(Base):
     def test_schema(self):
         full = dict(allowInternet=False, relays=["https://relay1.example.org", "https://relay2.example.org:8443/"],
                     savedAccess=False, fileSharing=True, clipboardSync=False, history=True, recordingIndex=True,
-                    archiveRecordings=True, invitationMinutes=5, watermark=" Studio ", personal=False,
+                    archiveRecordings=True, recordSessions=True, invitationMinutes=5, watermark=" Studio ", personal=False,
                     jobs="diagnostics", fleetReports=True, locked=["personal", "allowInternet"])
         self.save("Standard", full)
         stored = self.call(self.admin, "rollout-profiles")["profiles"][0]["settings"]

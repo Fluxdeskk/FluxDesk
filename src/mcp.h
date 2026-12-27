@@ -27,6 +27,7 @@ class QTcpServer;
 class QTcpSocket;
 class QTimer;
 namespace flux {
+class AgentSetup;
 class Home;
 class McpTools;
 class McpServer final : public QObject {
@@ -58,6 +59,14 @@ public:
     QString agent() const {return agentName;}
     qint64 activeAt() const {return lastUse;}
     McpTools &tools() const {return *toolbox;}
+    // Claude Code on this computer has an entry that leads here.
+    static bool introduced();
+    // Which start of the app this is. A call that names another one is refused,
+    // so that nothing is done twice when the app ended in the middle of it.
+    static const QByteArray &instance();
+    // What only this person's app can answer to a random question, so that the
+    // key goes to no other program that has the port.
+    static QByteArray proof(const QByteArray &question,const QByteArray &instance,const QString &key);
     // What initialize and server/discover tell agents about this server.
     static QJsonObject serverInfo();
     static QJsonObject capabilities();
@@ -81,6 +90,7 @@ private:
                 const QList<std::pair<QByteArray,QByteArray>> &headers={});
     void message(const QJsonObject &message,const Request &request,Done done);
     void noteAgent(const QJsonObject &info);
+    AgentSetup *setup=nullptr; // Claude Code here follows the switch.
     Home *home;
     std::unique_ptr<McpTools> toolbox;
     QTcpServer *server=nullptr;
@@ -88,6 +98,8 @@ private:
     QString failure,agentName;
     qint64 lastUse=0;
 };
+// Ends all connectors of this app, for a setup that replaces or removes it.
+void endConnectors();
 // Relays an agent's stdin and stdout to the running app. Call before any
 // QCoreApplication exists, with the names main() sets. Returns the exit code.
 int runMcpBridge(int argc,char **argv);

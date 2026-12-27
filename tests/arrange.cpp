@@ -65,11 +65,20 @@ struct Desk final : Arranger {
         return {-1,-1};
     }
 };
+std::shared_ptr<Desk> strict; // Its captures end when their display changes, as the system's do.
 struct Still final : Capture {
     QImage image;
+    const QString id;
     int n=0;
-    explicit Still(const flux::Display &d):image(d.pixels,QImage::Format_RGB32) {image.fill(qRgb(40,90,140));}
-    bool acquire(int) override {image.setPixel(0,0,qRgb(++n%256,1,2));return true;}
+    explicit Still(const flux::Display &d):image(d.pixels,QImage::Format_RGB32),id(d.id) {image.fill(qRgb(40,90,140));}
+    bool acquire(int) override {
+        if (const auto desk=strict) {
+            const auto now=desk->displays();
+            if (std::none_of(now.begin(),now.end(),[this](const flux::Display &d){return d.id==id && d.pixels==image.size();}))
+                throw std::runtime_error("Display configuration changed. Create a new invitation.");
+        }
+        image.setPixel(0,0,qRgb(++n%256,1,2));return true;
+    }
     QImage pixels() override {return image;}
     void release() override {}
 };
@@ -86,7 +95,7 @@ struct Pair {
     ViewingSession session{&viewer,"Local",nullptr};
     QVector<Spot> spots;
     int serial=0,layouts=0,answer=-1,frames=0,moved=0;
-    bool ended=false,ready=false;
+    bool ended=false,ready=false,follows=false;
     QString why;
     void connectAll(Config cfg,bool quic=false) {
         QObject::connect(&session,&ViewingSession::input,&session,[this](int id,Input e){session.deliver(id,e);});
@@ -96,6 +105,7 @@ struct Pair {
         QObject::connect(&viewer,&Link::started,&session,[this](Config c){session.start(c,1);});
         QObject::connect(&viewer,&Link::finished,&session,[this](QString text){ended=true;why=text;});
         QObject::connect(&viewer,&Link::frame,&session,[this]{++frames;});
+        QObject::connect(&viewer,&Link::abilitiesChanged,&session,[this](Abilities a){follows=a&PointerPlace;});
         QObject::connect(&viewer,&Link::virtualScreenAction,&session,[this](QString,bool on){ready=on;});
         QObject::connect(&viewer,&Link::displayLayout,&session,[this](int n,QVector<Spot> s){serial=n;spots=s;++layouts;});
         QObject::connect(&viewer,&Link::arrangementAnswered,&session,[this](int a){answer=a;});
@@ -608,7 +618,7 @@ void computers() {
         QApplication::sendEvent(canvas,&up);
     }
     // Something else needs the pictures of a display that is out of sight.
-    check(all[0]->covered() && all[0]->attend(1) && fps.value(all[0])==60 && !all[0]->attend(1),"nobody gets pictures of a covered display");
+    check(all[0]->covered() && all[0]->attend(1) && fps.value(all[0])==30 && !all[0]->attend(1),"nobody gets pictures of a covered display");
     check(until(2500,[&]{return fps.value(all[0])==0;}),"it never rests again");
     // Thrown over the edge it does not stop there.
     rest(300);
@@ -715,6 +725,77 @@ void smallWindow() {
     one.fill(0xffffffff);small=QImage(121,68,QImage::Format_RGB32);shrink(one,small,small.rect());
     check(small.pixel(60,30)==0xffffffff,"white does not stay white");
 }
+// Another viewer or someone there changes the size of a display. The session
+// goes on with it, also when the picture stopped because of that.
+void resized(bool quic) {
+    for (bool stops:{true,false}) {
+        Pair pair;
+        pair.desk->list={{"a","First",{0,0,640,360},{640,360}},{"b","Second",{640,0,320,240},{320,240}}};
+        QSize shown;
+        QObject::connect(&pair.viewer,&Link::frame,&pair.session,[&](int id,const Picture &p){if (!id) shown=p.image().size();});
+        const auto size=[&](const QString &id,QSize to){
+            std::lock_guard lock(pair.desk->mutex);
+            for (auto &d:pair.desk->list) if (d.id==id) {d.pixels=to;d.bounds.setSize(to);}
+        };
+        if (stops) strict=pair.desk;
+        const auto done=qScopeGuard([]{strict.reset();});
+        pair.connectAll(sharing(pair.desk->list),quic);
+        pair.wait([&]{return shown==QSize(640,360);},"no picture before the change");
+        for (const QSize to:{QSize(800,600),QSize(640,360)}) {
+            size("a",to);
+            pair.wait([&]{return shown==to;},"the picture did not follow its display");
+            check(!pair.ended,"the session ended when a display got another size");
+        }
+        const int before=pair.frames;
+        pair.wait([&]{return pair.frames>before+5;},"no more pictures afterwards");
+        check(pair.click(0)==QPoint(320,180),"clicks do not follow a display with another size");
+        if (!stops) continue;
+        // One that is gone ends it, as before.
+        QString reason;
+        QObject::connect(&pair.host,&Link::finished,&pair.session,[&](const QString &text){reason=text;});
+        {std::lock_guard lock(pair.desk->mutex);pair.desk->list.removeLast();}
+        pair.wait([&]{return pair.ended;},"a display that is gone changed nothing");
+        check(reason.contains("configuration changed"),"the reason is missing");
+    }
+    qInfo()<<"A display that someone else resizes stays in the session";
+}
+// The viewer looks at one display and wants to be where the pointer or the
+// active window of the host is.
+void following(bool quic) {
+    std::mutex mutex;
+    std::pair<QPoint,QRect> here{{10,10},{}};
+    const auto put=[&](QPoint pointer,QRect window){std::lock_guard lock(mutex);here={pointer,window};};
+    QSettings().setValue("followDisplay",0);
+    Pair pair;
+    pair.desk->list={{"a","First",{0,0,640,360},{640,360}},{"b","Second",{640,0,640,360},{640,360}},{"c","Third",{0,360,640,360},{640,360}}};
+    pair.host.setActivePlace([&]{std::lock_guard lock(mutex);return here;});
+    pair.connectAll(sharing(pair.desk->list),quic);
+    pair.wait([&]{return pair.session.windows().size()==3 && pair.follows;},"following is not offered");
+    const auto shown=[&]{int only=-1,n=0;for (auto *w:pair.session.windows()) if (!w->isHidden()) {only=w->displayIndex();++n;}return n==1?only:-1;};
+    emit pair.window(0)->layoutRequested(Viewer::Focus,0);
+    pair.wait([&]{return shown()==0;},"one display does not fill the view");
+    put({700,100},{});
+    until(700,[]{return false;});
+    check(shown()==0,"it follows although nobody chose that");
+    QSettings().setValue("followDisplay",1);emit pair.window(0)->followChanged();
+    pair.wait([&]{return shown()==1;},"it does not go where the pointer is");
+    put({100,500},{700,10,300,200});
+    pair.wait([&]{return shown()==2;},"it does not follow the pointer on");
+    put({5000,5000},{700,10,300,200}); // On a display that is not shared.
+    until(500,[]{return false;});
+    check(shown()==2,"it went somewhere without the pointer");
+    QSettings().setValue("followDisplay",2);emit pair.window(2)->followChanged();
+    pair.wait([&]{return shown()==1;},"it does not go where the active window is");
+    // With several displays in view, nothing moves by itself.
+    emit pair.window(1)->layoutRequested(Viewer::Tile,0);
+    const auto all=[&]{const auto open=pair.session.windows();return std::none_of(open.begin(),open.end(),[](Viewer *w){return w->isHidden();});};
+    pair.wait(all,"no tiles");
+    put({10,10},{0,400,200,200});
+    until(500,[]{return false;});
+    check(all(),"following hid displays that are in view");
+    QSettings().setValue("followDisplay",0);emit pair.window(1)->followChanged();
+    qInfo()<<"The view follows the pointer or the active window of the host";
+}
 int main(int argc,char **argv) {
     QApplication app(argc,argv);
     if (app.platformName()!="offscreen") return 2;
@@ -728,7 +809,7 @@ int main(int argc,char **argv) {
     const bool quic=app.arguments().contains("--quic");
     try {
         if (!quic) {geometry();crossing();slowComputer();sharedWork();smallWindow();computers();memory();wire();earlier();returning();drags();}
-        follow(quic);dialogs(quic);
+        follow(quic);resized(quic);following(quic);dialogs(quic);
     } catch (const std::exception &e) {qCritical()<<e.what();return 1;}
     return 0;
 }

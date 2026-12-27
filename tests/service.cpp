@@ -6,10 +6,19 @@
 // to another desktop and back, so it is never part of the automatic tests.
 // With --address, someone comes in with the permanent password instead, and
 // with --workspace PYTHON team/service.py through a Teams workspace on this
-// computer. .github/workflows/windows-access.yml runs all three.
+// computer. With --sessions a device asks who else is signed in. With --update
+// the service is set up anew while a program of its old copy still runs, and with
+// --silence another account (FLUX_PLAIN) keeps it from answering. With
+// --administrator someone uses the accounts that FLUX_ADMIN and FLUX_PLAIN name
+// in the environment, each as name and password with a line break between them,
+// through Windows. With --administrator installed it is in Program Files under
+// the name of FluxDesk, and the service checks the accounts. With
+// --administrator off, the Secondary Logon service has to be off.
+// .github/workflows/windows-access.yml runs all of them.
 #include "collaboration.h"
 #include "companion.h"
 #include "design.h"
+#include "elevation.h"
 #include "home.h"
 #include "privacy.h"
 #include "startup.h"
@@ -19,6 +28,7 @@
 #include "teamunattended.h"
 #include "unattended.h"
 #include "viewingsession.h"
+#include "winadmin.h"
 #include "../packaging/curtain.h"
 #include "../packaging/servicelink.h"
 #include <tlhelp32.h>
@@ -44,6 +54,7 @@
 #include <atomic>
 #include <stdexcept>
 #include <thread>
+#include <vector>
 
 using namespace flux;
 namespace {
@@ -146,6 +157,9 @@ void coverSignals() {
         auto pipe=CreateNamedPipeW(fluxservice::pipe,PIPE_ACCESS_DUPLEX|FILE_FLAG_FIRST_PIPE_INSTANCE,
                                    PIPE_TYPE_MESSAGE|PIPE_READMODE_MESSAGE|PIPE_REJECT_REMOTE_CLIENTS,1,1024,1024,0,nullptr);
         if (pipe==INVALID_HANDLE_VALUE) {qInfo("A real service is installed. Skipped its part in privacy mode.");return;}
+        // Any other program that takes the name is no service. This one says that it plays it.
+        check(fluxservice::ask(L"status",0).empty() && GetLastError()==ERROR_SERVICE_NOT_ACTIVE,"another program can pose as the service");
+        fluxservice::played=GetCurrentProcessId();
         std::wstring token;
         std::thread service([&]{
             wchar_t text[256]{};
@@ -161,8 +175,9 @@ void coverSignals() {
         std::mutex mutex;
         QList<int> told;
         const auto heard=[&](int e){std::lock_guard lock(mutex);return told.contains(e);};
-        auto cover=coverDisplays("Laptop",[&](Cover::Event e){std::lock_guard lock(mutex);told.append(e);});
+        auto cover=coverDisplays("Laptop",Cover::Dark,[&](Cover::Event e){std::lock_guard lock(mutex);told.append(e);});
         service.join();CloseHandle(pipe);
+        fluxservice::played=0;
         check(token.size()==32,"the service was asked for something else");
         const auto open=[&](const wchar_t *name){return OpenEventW(EVENT_ALL_ACCESS,FALSE,(L"Local\\FluxDesk.Curtain."+token+name).c_str());};
         const auto set=[](HANDLE event){return WaitForSingleObject(event,0)==WAIT_OBJECT_0;};
@@ -286,7 +301,7 @@ void cover() {
     paint(true);
     const auto before=light();
     QElapsedTimer clock;clock.start();
-    auto up=coverDisplays("Service test",tell);
+    auto up=coverDisplays("Service test",Cover::Dark,tell);
     check(until(6000,[&]{return heard(Cover::Up) || heard(Cover::Failed);}) && heard(Cover::Up),"no cover");
     qInfo()<<"Cover up after"<<clock.elapsed()<<"ms";
     const auto seen=sheets();
@@ -688,7 +703,199 @@ void byWorkspace(const QString &python,const QString &program) {
     qInfo()<<"Through a workspace: own key, visit, turned off passed"<<place.size();
 }
 }
+// Who is signed in, for a device that may choose. A machine of GitHub has one
+// person at most, so this asks for the list, for the screen that shows already
+// and for a session that does not exist.
+void sessions() {
+    QByteArray route;
+    for (const auto &net:QNetworkInterface::allInterfaces()) for (const auto &entry:net.addressEntries())
+        if (route.isEmpty() && net.flags().testFlag(QNetworkInterface::IsUp) && !net.flags().testFlag(QNetworkInterface::IsLoopBack) &&
+            entry.ip().protocol()==QAbstractSocket::IPv4Protocol && entry.ip().isPrivateUse()) {
+            route.resize(4);qToBigEndian(entry.ip().toIPv4Address(),route.data());
+        }
+    check(!route.isEmpty(),"needs a private network");
+    const auto key=Saved::publicKey(Saved::seed(Saved::Identity::LocalHost,true));
+    const auto secret=Saved::viewerSecret(Saved::seed(Saved::Identity::Viewer,true),key);
+    route.resize(6);qToBigEndian(Saved::port(key),route.data()+4);
+    for (const bool may:{false,true}) {
+        Saved::Device device;
+        device.key=Saved::publicKey(secret);device.name="Session test";device.local=device.control=true;device.everySession=may;device.displays=QStringList("any");
+        check(Saved::save(device,true),"cannot save the device");
+        check(Unattended::setUp(plain,{device})==Unattended::Outcome::Done,"set up failed");
+        const auto remove=removal();
+        std::unique_ptr<Visit> visit;
+        QList<QVector<SignedIn>> told;QList<int> answers;
+        for (int i=0;i<20;++i) {
+            visit=std::make_unique<Visit>(secret,key+route);
+            QObject::connect(&visit->link,&Link::signedInTold,&visit->tools,[&](const QVector<SignedIn> &people){told.append(people);});
+            QObject::connect(&visit->link,&Link::sessionAnswered,&visit->tools,[&](int answer){answers.append(answer);});
+            if (until(8000,[&]{return visit->frames>0 || visit->ended;}) && !visit->ended) break;
+            until(400,[]{return false;});
+        }
+        check(visit->frames>0,"cannot connect");
+        if (!may) {
+            visit->link.requestSession(1);
+            check(!until(6000,[&]{return !told.isEmpty() || !answers.isEmpty() || visit->ended;}),"a device that may not choose heard who is signed in");
+            continue;
+        }
+        check(until(8000,[&]{return !told.isEmpty();}),"no list of who is signed in");
+        for (const auto &one:std::as_const(told.last())) qInfo()<<"Session"<<one.id<<(one.name.isEmpty()?"nobody":"someone")<<"at the computer"<<one.screen<<"active"<<one.active<<"shown"<<one.shown;
+        const auto shown=std::find_if(told.last().begin(),told.last().end(),[](const SignedIn &s){return s.shown;});
+        check(shown!=told.last().end() && shown->screen,"the list does not say which one shows");
+        visit->link.requestSession(shown->id);
+        check(until(5000,[&]{return answers==QList<int>{Sessions::Here};}),"it does not know the screen that shows");
+        until(700,[]{return false;});
+        visit->link.requestSession(4000000);
+        check(until(5000,[&]{return answers.size()==2;}) && answers[1]==Sessions::Gone && !visit->ended,"it went to a session that does not exist");
+        // The service does not trust other programs with more than this.
+        check(Unattended::request("show screen")=="error" && Unattended::request("visits 0")=="error","any program can move the visit");
+    }
+}
+// An update while a program of the copy before still runs, as one with an open
+// text does after a visit. Nobody can delete its file then. The service has to
+// be there again, and that program goes on until it ends.
+void renewal() {
+    const auto programs=qEnvironmentVariable("ProgramFiles");
+    const auto copies=[&]{return QDir(programs).entryList({"FluxDesk Service*"},QDir::Dirs);};
+    check(copies().isEmpty(),"a service is already installed");
+    check(Unattended::setUp(plain,{},false)==Unattended::Outcome::Done && copies().size()==1,"set up failed");
+    auto remove=removal();
+    const auto program=programs+"\\FluxDesk Service\\FluxDesk.exe";
+    auto line=('"'+program+"\" --check-runtime").toStdWString();
+    STARTUPINFOW start{};
+    start.cb=sizeof(start);
+    PROCESS_INFORMATION info{};
+    check(CreateProcessW(nullptr,line.data(),nullptr,nullptr,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,nullptr,nullptr,&start,&info),"cannot start the copy");
+    const auto end=[&]{if (info.hProcess) {TerminateProcess(info.hProcess,1);WaitForSingleObject(info.hProcess,5000);CloseHandle(info.hThread);CloseHandle(info.hProcess);info={};}};
+    const auto last=qScopeGuard(end);
+    check(!QFile::remove(program) && QFile::exists(program),"a program that runs can be deleted, so this proves nothing");
+    for (int i=0;i<2;++i) {
+        // Everything is copied anew only while no service of this version answers.
+        service(L"stop");
+        check(until(20000,[]{return !Unattended::status().running;}),"the service does not stop");
+        check(Unattended::setUp(plain,{},false)==Unattended::Outcome::Done,"an old program that runs keeps the update away");
+        const auto now=Unattended::status();
+        qInfo()<<"After the update"<<now.running<<now.current<<copies();
+        check(now.running && now.current && QFile::exists(program),"the service is gone after the update");
+        check(WaitForSingleObject(info.hProcess,0)==WAIT_TIMEOUT && copies().size()==2,"the old program did not go on from a copy beside it");
+    }
+    end();
+    remove.dismiss();
+    check(Unattended::turnOff()==Unattended::Outcome::Done && copies().isEmpty(),"something stays in Program Files");
+}
+// Another account that keeps the service as busy as it can. Most of its threads
+// hold on to an end of the pipe and say nothing, the others come and go.
+int crowd(int seconds) {
+    const auto last=GetTickCount64()+seconds*1000ull;
+    std::vector<std::thread> all;
+    for (int i=0;i<12;++i) all.emplace_back([=]{
+        while (GetTickCount64()<last) {
+            const auto end=CreateFileW(fluxservice::pipe,FILE_GENERIC_READ|FILE_WRITE_DATA|FILE_WRITE_ATTRIBUTES,0,nullptr,OPEN_EXISTING,0,nullptr);
+            if (end==INVALID_HANDLE_VALUE) {WaitNamedPipeW(fluxservice::pipe,10);continue;}
+            char c=0;
+            DWORD size=0;
+            if (i<8) ReadFile(end,&c,1,&size,nullptr); // Until the service has enough of it.
+            CloseHandle(end);
+        }
+    });
+    for (auto &one:all) one.join();
+    return 0;
+}
+// A service that is crowded, does not run or has lost its name to another
+// program. None of these is the same as no service, and what is taken away
+// meanwhile arrives later.
+void silence() {
+    Saved::Device device;
+    device.key=Saved::publicKey(QByteArray(32,'d'));device.name="Taken out";device.local=device.control=true;device.displays=QStringList("any");
+    check(Saved::save(device,true),"cannot save the device");
+    check(Unattended::setUp(plain,{device},false)==Unattended::Outcome::Done,"set up failed");
+    const auto remove=removal();
+    check(Unattended::status().knows(device),"the service does not know the device");
+    const auto parts=qEnvironmentVariable("FLUX_PLAIN").split('\n');
+    check(parts.size()==2,"no account in the environment");
+    auto line=('"'+QDir::toNativeSeparators(QCoreApplication::applicationFilePath())+"\" --crowd 120").toStdWString();
+    STARTUPINFOW start{};
+    start.cb=sizeof(start);
+    PROCESS_INFORMATION info{};
+    check(CreateProcessWithLogonW(parts[0].toStdWString().c_str(),L".",parts[1].toStdWString().c_str(),LOGON_WITH_PROFILE,nullptr,line.data(),
+                                  CREATE_NO_WINDOW,nullptr,L"C:\\",&start,&info),"cannot start the program of another account");
+    {
+        const auto end=qScopeGuard([&]{TerminateProcess(info.hProcess,1);WaitForSingleObject(info.hProcess,5000);CloseHandle(info.hThread);CloseHandle(info.hProcess);});
+        until(3000,[]{return false;});
+        qint64 slowest=0;
+        for (int i=0;i<40;++i) {
+            QElapsedTimer clock;clock.start();
+            check(Unattended::status().running,"another account keeps the service from answering");
+            slowest=qMax(slowest,clock.elapsed());
+        }
+        check(WaitForSingleObject(info.hProcess,0)==WAIT_TIMEOUT,"the other account stopped, so this proves nothing");
+        qInfo()<<"40 answers while another account crowds the service, the slowest after"<<slowest<<"ms";
+    }
+    service(L"stop");
+    check(until(20000,[]{return Unattended::status().asleep;}) && !Unattended::status().serving() && Unattended::status().unheard(),"a service that does not run counts as none");
+    check(!Unattended::takeOut({device.key}) && Unattended::owed({})==QList<QByteArray>{device.key},"what it did not hear is forgotten");
+    const auto name=CreateNamedPipeW(fluxservice::pipe,PIPE_ACCESS_DUPLEX|FILE_FLAG_FIRST_PIPE_INSTANCE,PIPE_TYPE_MESSAGE|PIPE_REJECT_REMOTE_CLIENTS,1,1024,1024,0,nullptr);
+    check(name!=INVALID_HANDLE_VALUE,"cannot take the name of its pipe");
+    service(L"start");
+    const bool told=until(20000,[]{return Unattended::status().silent;}) && Unattended::status().serving();
+    CloseHandle(name);
+    check(told,"a service that can't answer counts as none");
+    check(until(20000,[]{return Unattended::status().running;}) && Unattended::status().knows(device),"it does not answer again");
+    check(Unattended::takeOut(Unattended::owed({})) && Unattended::owed({}).isEmpty() && !Unattended::status().devices.contains(device.key),"a device that was taken out is let in further on");
+}
+// The account of an administrator, one that is none, and wrong words. The
+// pointer moves through the helper, and by no more than it should.
+void administrator(const QString &how) {
+    const auto account=[](const char *name,const QString &other={}) {
+        const auto parts=qEnvironmentVariable(name).split('\n');
+        check(parts.size()==2 && !parts[0].isEmpty(),"no account in the environment");
+        return std::make_shared<const AdminAccount>(parts[0],other.isEmpty()?parts[1]:other);
+    };
+    const auto start=[](AdminAccountPtr who,std::unique_ptr<Elevation> &helper) {
+        auto said=std::make_shared<std::atomic<int>>(-1);
+        QElapsedTimer clock;clock.start();
+        helper=elevateInput(0,[said](Elevation::Event event){said->store(event);},std::move(who));
+        until(120000,[&]{return said->load()>=0;});
+        qInfo()<<"Answer"<<said->load()<<"after"<<clock.elapsed()<<"ms";
+        return said->load();
+    };
+    std::unique_ptr<Elevation> helper;
+    if (how=="off") return check(start(account("FLUX_ADMIN"),helper)==Elevation::ServiceOff,"a Windows service that is off was not told");
+    const auto works=[&] {
+        POINT was{},is{};
+        GetCursorPos(&was);
+        INPUT move{};
+        move.type=INPUT_MOUSE;move.mi.dx=was.x>200?-40:40;move.mi.dy=was.y>200?-30:30;move.mi.dwFlags=MOUSEEVENTF_MOVE;
+        check(elevatedInput(&move,1),"the helper takes no input");
+        check(until(3000,[&]{GetCursorPos(&is);return is.x!=was.x && is.y!=was.y;}),"the pointer does not move");
+        qInfo()<<"Pointer moved"<<is.x-was.x<<is.y-was.y;
+        helper.reset();
+        check(!elevatedInput(&move,1),"input still goes to the helper");
+    };
+    // Windows itself, in two steps. That is also so with the service, as this program is not the installed FluxDesk.
+    check(!Unattended::status().running,"a service is already installed");
+    check(Unattended::setUp(plain,{},false)==Unattended::Outcome::Done,"set up failed");
+    const auto remove=removal();
+    const bool installed=how=="installed";
+    check(start(account("FLUX_ADMIN","not this one"),helper)==Elevation::Wrong,"a wrong password was not told");
+    // The service lets nobody guess at once. Then Windows is asked, which is right about this one.
+    check(start(account("FLUX_ADMIN"),helper)==Elevation::Up && processes(L"FluxScreen.exe").isEmpty(),"the account of an administrator does not work");
+    works();
+    until(3500,[]{return false;});
+    check(start(account("FLUX_PLAIN"),helper)==Elevation::NoAdministrator,"an account that is no administrator was not told");
+    until(6500,[]{return false;});
+    check(start(account("FLUX_ADMIN"),helper)==Elevation::Up,"the account of an administrator does not work again");
+    check(processes(L"FluxScreen.exe").size()==(installed?1:0),installed?"the service does not check the account":"the service checks an account for any program");
+    works();
+    check(until(5000,[]{return processes(L"FluxScreen.exe").isEmpty();}),"the helper of the service stayed");
+    if (!installed) return;
+    // The service starts anew with other settings. Its helper ends with it, and holds nothing up.
+    check(start(account("FLUX_ADMIN"),helper)==Elevation::Up,"no helper before the update");
+    check(Unattended::setUp(plain,{},false)==Unattended::Outcome::Done && Unattended::status().running,"the update failed while a helper ran");
+    check(until(5000,[]{return processes(L"FluxScreen.exe").isEmpty();}),"the helper outlives the service");
+}
 int main(int argc,char **argv) {
+    if (argc==3 && !qstrcmp(argv[1],"--crowd")) return crowd(atoi(argv[2])); // Started by silence().
     QApplication app(argc,argv);
     QCoreApplication::setOrganizationName("FluxDesk Tests");
     QCoreApplication::setApplicationName("Service");
@@ -702,6 +909,10 @@ int main(int argc,char **argv) {
         if (args.contains("--real")) run();
         else if (args.contains("--address")) byAddress();
         else if (const auto by=args.indexOf("--workspace");by>0) byWorkspace(args.value(by+1),args.value(by+2));
+        else if (args.contains("--sessions")) sessions();
+        else if (args.contains("--update")) renewal();
+        else if (args.contains("--silence")) silence();
+        else if (const auto by=args.indexOf("--administrator");by>0) administrator(args.value(by+1));
         else {coverRules();coverSignals();companion(at>0?args.value(at+1):QString());}
         if (at>0) {
             for (const bool allowed:{false,true}) {

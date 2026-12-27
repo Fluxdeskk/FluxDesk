@@ -23,19 +23,27 @@ struct WindowPlace {
     bool shown=true,full=false,maximized=false;
     bool extra=false;           // It shows a virtual screen, of this size.
     QSize pixels;
+    // In the window with the tabs: the order there, and whether it is the one
+    // in front. The rest is about that window then. See tabwindow.h.
+    int tab=-1;
+    bool front=false;
+    int kept=0;                 // The tab that waits for it, for as long as the app runs.
 };
 class Viewer final : public QWidget {
     Q_OBJECT
     friend class McpTools; // AI agents use the session menu's features, see mcptools.h.
+    friend class TabWindow;
+    friend class ScreenMap;
     // The place it is to return to, and the one it got meanwhile. Whoever moves
     // it in between has decided otherwise.
     std::optional<WindowPlace> awaited;
     WindowPlace stand;
 public:
-    enum Layout { Focus, Tile, Spread, ToggleDisplay };
+    enum Layout { Focus, Tile, Spread, ToggleDisplay, Tabs };
     Viewer(int index,const Config &cfg,int sessionNumber=1);
     ~Viewer() override;
-    static void arrange(const QList<Viewer *> &windows,Viewer *origin,Layout layout,int target=0,QScreen *screen=nullptr);
+    // `quietly`: Focus takes neither the front nor the keyboard.
+    static void arrange(const QList<Viewer *> &windows,Viewer *origin,Layout layout,int target=0,QScreen *screen=nullptr,bool quietly=false);
     static QString screenLabel(QScreen *screen,int number);
     // Viewer windows shown on a monitor here, leaving out `except`.
     static int windowsOn(QScreen *screen,const QList<Viewer *> &except={});
@@ -51,6 +59,25 @@ public:
     // Its monitor goes away, or one was connected.
     void leaveMonitor(QScreen *gone);
     void lookForMonitor();
+    // A display has a window of its own or is a tab of the one that several
+    // share. window() is that one then, also for full screen and minimizing.
+    // Open means that there is a window or a tab, also behind others.
+    bool isOpen() const;
+    bool inFront() const {return isActiveWindow() && isVisible();} // The keyboard here goes to it.
+    void comeForward();     // Opens it where it was, in front of everything else here.
+    void putAway();         // Its window or its tab closes, and the session goes on.
+    // The display whose picture is there now, or nothing.
+    static Viewer *at(QPoint global);
+    // Before and after it goes to another window, as what draws it belongs to one.
+    void leaveWindow();
+    void enterWindow();
+    // Words over the picture, or at its tab if another one is in front.
+    void say(const QString &text,int ms);
+    void setComputer(const QString &name,const QByteArray &key={}) {computer=name;computerKey=key;updateMenu();emit described();}
+    QString computerName() const {return computer;}
+    QString displayName() const; // Empty if it is the only one of that computer.
+    bool heard() const {return microphones.send;} // The microphone here is on for that computer.
+    bool watched() const;                         // Its programs see the camera here.
     // Shows a new window on that monitor, or where the system puts it.
     void openOn(QScreen *screen,bool fullScreen=false);
     void setVisibleDisplays(const QList<int> &ids);
@@ -66,16 +93,20 @@ public:
     // all of them. Zero for no limit.
     void setCeiling(int fps) {if (std::exchange(ceiling,fps)!=fps) updateRate();}
 #ifdef FLUX_MOBILE
-    void setComputer(const QString &name) {computer=name;updateMenu();}
     // What is on the display now. The rest of the work can be on another thread.
     std::function<QImage()> snapshot() const;
 #endif
     void setDisplays(const Config &cfg);
     void setVirtualAction(const QString &text,bool enabled);
     // What the host offers now and this version understands.
-    void setAbilities(quint32 allowed);
+    void setAbilities(Abilities allowed);
+    void setPicture(const PictureOffer &offer); // What the host allows, or nothing.
+    void fillPicture();                         // Its menu, before it opens.
+    void setPhone(const PhoneState &state);     // The buttons of a host that is a phone.
+    void setRate(int perSecond);                // As it was the last time with this computer.
     void setMirrored(int peers);
     void setFileAction(const QString &action);
+    void setCode(bool offered,bool news); // `news`: someone shares code that nobody has looked at here.
     void setMicrophones(MicSelection state,bool revoked);
     // Whether the host lets programs there use the camera here, and whether one does now.
     void setWebcam(bool offered,bool on,bool live);
@@ -108,7 +139,9 @@ public:
     bool isStalled() const {return stalled;}
     // Someone else uses this display now, or nobody else when empty.
     void setDisplayUser(const QString &name);
-    quint32 allowed() const {return abilities;}
+    Abilities allowed() const {return abilities;}
+    // Earlier hosts with X11 make a whole notch of the wheel of every turn.
+    bool wholeNotches() const {return keyboardHost==KeyboardHost::X11 && !(abilities&Introduces);}
     bool automaticHold() const {return holdMouse;}
     bool menuOpen() const;
     void tellHeld();
@@ -130,8 +163,12 @@ public:
     void setModes(const QVector<flux::DisplayMode> &modes,int current,bool changed);
     void resizeSource(QSize pixels);
 signals:
+    void pictureChosen(flux::PictureChoiceNow choice);
+    void phonePressed(flux::PhoneAct act);
+    void rateChosen(int perSecond);
     void fileRequested();
     void toolsRequested();
+    void codeRequested();
     void controlLost();
     void keyboardChanged(int profile);
     void gamepadsChanged();
@@ -139,6 +176,11 @@ signals:
     void input(flux::Input event);
     void displayed(quint32 sequence);
     void ended();
+    void described();       // Its name, its display or whether it answers. For its tab.
+    void happened();        // Something that someone who looks elsewhere may want to know.
+    // To the next computer that is open or the one before. 0 only asks whether there is one.
+    void computerStep(int step,bool *any);
+    void followChanged(); // The pointer, the active window or nothing, as the settings say.
     void reconnectWanted();
     void muted(bool enabled);
     void frameRate(int fps);
@@ -175,6 +217,7 @@ private:
     void toggle();
     void layoutParts();
     void key(QKeyEvent *,bool);
+    bool shortcut(QKeyEvent *,bool);
     bool typeText(const QString &text);
     bool sendText(const QString &text);
     // Keys that the system here would take go to the other computer in full
@@ -191,10 +234,15 @@ private:
     void updateMenu();
     void listMonitors();
     Canvas *canvas=nullptr;
-    QString computer; // Its name on a phone, whose menu says whose screen this is.
+    QString computer; // Its name. The menu of a phone says it, and tabs do.
+    QByteArray computerKey; // If it is a saved one.
+    bool tabbed=false;      // Its place is among the tabs, also while it is closed.
+    int lastTab=-1;         // Which one it was then.
     SessionMenu *controls=nullptr; // Comes after the canvas, which asks for it.
-    QPushButton *full,*metrics,*sound=nullptr,*files=nullptr;
-    QMenu *rate=nullptr;
+    QPushButton *full,*metrics,*sound=nullptr,*files=nullptr,*code=nullptr;
+    QMenu *rate=nullptr,*picture=nullptr,*phone=nullptr;
+    PictureOffer pictures;
+    QAction *tabAction=nullptr; // Into the window with the tabs, or out of it.
     QMenu *displayMenu,*monitors=nullptr,*visibility=nullptr,*micMenu=nullptr,*camMenu=nullptr;
     QAction *virtualAction;
     QMenu *virtualTargets=nullptr; // Where a new virtual screen opens, with several monitors.
@@ -204,7 +252,7 @@ private:
     void fillModes(QMenu *menu);
     QMenu *virtualList=nullptr;
     bool arrangeable=false;
-    quint32 abilities=0;
+    Abilities abilities=0;
     Config config;          // With the displays as last announced.
     QPushButton *inputBadge,*micBadge,*camBadge,*userBadge;
     QFrame *stallNotice=nullptr;

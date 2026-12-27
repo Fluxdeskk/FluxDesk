@@ -1,7 +1,11 @@
+Asking at %1
+Someone there has to allow it.
 Looking for %1
 This takes a few seconds.
 Could not connect to %1
 This computer could not be saved. Check the free space of this device.
+Now choose Allow on the other computer
+It shows this number too. If it is different, choose Cancel.
 Connecting to %1
 Tailscale vouches for this device.
 Type the code that it shows.
@@ -12,11 +16,17 @@ Type its permanent password. Someone set it there under Settings, Access.
 Code
 Password or code
 Password
+Code of the authenticator app
+Six digits from the authenticator app
 Connect without the password next time
 That computer remembers this device, not the password. It can end that in its settings.
 Connect
+Ask someone there
 Checking the password…
 That is not the password. Capital letters count.
+The password is right, but the code is not. Each code works once, for about 30 seconds.
+Someone at %1 said no.
+%1 does not want to be asked again so soon.
 Too many wrong passwords for %1.
 Try again in a minute.
 Try again in %1 minutes.
@@ -26,7 +36,7 @@ No computer called %1 was found. Check the name, or type its address.
 %1 does not answer. The computer has to be on, with FluxDesk open or access before sign-in turned on. There, Settings, Access, Connect by address must be on, and FluxDesk as new as here.
 Something else than FluxDesk answers at %1.
 %1 lets nobody in by its address. There, choose Show code, or set a password under Settings, Access.
-Someone is connected to %1 already.
+%1 cannot take anyone else right now.
 %1 stopped answering. Try again.
 Try again
 You: 
@@ -46,6 +56,7 @@ Message to the other computer
 Message
 Send
 The file is on the other computer.
+The other computer no longer allows recording.
 File transfer
 Send file…
 Send more files
@@ -70,36 +81,79 @@ An image from the other computer is on your clipboard.
 Copied files stay on the other computer. Send them from its session tools.
 What was copied there is too large for the shared clipboard.
 What was copied there is marked as private and stays there.
-Connect to 
-Needs a new invitation
-More for %1
-Your computers, on this device
-Connect once with an invitation from a computer. If it allows this device for good, it appears here and opens with one tap.
-Connect to a computer
-Get %1 for your computer
-Computers
-Teams
-Settings
-Connect to another computer
-Finding the best way to connect…
-Stop trying
-Cancel
-You are signed in to a team
-Its computers are under Teams. The ones saved on this device come back when you sign out.
-%1 needs a new invitation
-The person there can then allow this device for good.
-Another computer
-Other computers
+From %1
 Last used: %1
+Wake it up
+Called %1 awake. It can take a minute until it answers.
+Rename
+Remove from favorites
+Add to favorites
+Group
+Tags
 Forget this computer
-Language
-Same as this device
+Rename %1
+Only you see this name.
+Only you see this name. That computer calls itself %1.
+Save
+New group
+Each group has its own part of the list. Only you see it.
+Such as Office or Family
+No group
+New tag
+Tags help to find a computer in a long list. Separate several with commas.
+Such as linux or build
+A computer can have %1 tags.
 Forget %1?
 You need a new invitation to connect to it again.
 To connect again, type its address.
 Forget
 Keep
 Could not forget it. Check the free space of this device.
+Favorite
+Tags: %1
+Connect to 
+Needs a new invitation
+More for %1
+Search by name, group or tag
+None of your computers matches.
+Favorites
+Show only favorites
+Show only computers with the tag %1
+%1 more
+Show all tags
+Without a group
+Another computer
+Other computers
+Your computers, on this device
+Connect once with an invitation from a computer. If it allows this device for good, it appears here and opens with one tap.
+Connect to a computer
+Get %1 for your computer
+Your other devices
+Close
+Computers
+Teams
+Settings
+Connect to another computer
+You are signed in to a team
+Its computers are under Teams. The ones saved on this device come back when you sign out.
+On this network
+Computers on this network
+They let others find them. Someone there decides whether you get in.
+%1 now has your list of computers. %2 let it in.
+%1 left your list of devices.
+%1 is no longer one of your devices. %2 took it out.
+%1 no longer shares its list with this device.
+This device can connect to %1 now. %2 brought it there.
+Another device took this one out of the common list. This device keeps its own computers.
+Finding the best way to connect…
+Stop trying
+Cancel
+%1 needs a new invitation
+The person there can then allow this device for good.
+Type a code from %1
+Show the same list of computers on all of them
+Language
+Same as this device
 Automatic
 Local network
 Do the digits match?
@@ -132,30 +186,179 @@ Ask for a new invitation
 This device lost its access to %1. Forget the computer and connect with an invitation.
 New connection
 Checking saved access…
-Reconnecting
-The connection was lost. The visit continues by itself as soon as the host answers.
-Reconnecting to %1
-It is restarting, or someone is signing in or out there. The session opens again by itself.
-The connection was lost. The session opens again as soon as that computer answers.
 The connection ended
 Could not connect
 New invitation
 Disconnected
+Reconnecting
+The connection was lost. The visit continues by itself as soon as the host answers.
+Waking %1
+It does not answer, so this device calls it awake over the network. The session opens as soon as it is there, which can take a minute or two.
+Reconnecting to %1
+It is restarting, or someone is signing in or out there. The session opens again by itself.
+The connection was lost. The session opens again as soon as that computer answers.
+%1 did not wake up. It may be switched off, or its network card may not listen while it sleeps.
 Could not reach %1 again. Connect when it is back.
 Sign in to the workspace again to connect.
 The host did not answer in time. Ask for a new invitation.
 %1 no longer allows this device. Ask for a new invitation.
+Share this phone
+The code has ended, because someone is connected to this phone.
+This phone is no longer shared, because you signed in to a team.
+This phone is shared
 On the other computer, open %1 and choose Show code.
 Type the 12 digits here. An invitation link works too, and so does the address or name of a computer on your network or on Tailscale.
 Choose Allow on the other computer.
 Code, invitation link or address
 Clear
 Paste
+The person there approves the connection, and can allow this device for good. This shows their screen here. To show yours, go back and choose Share this phone.
 The person there approves the connection, and can allow this device for good. This app never shares this device's own screen.
 Nothing to paste
 Copy the invitation first, for example from a message.
 Digits: %1
-Close
+Not heard from it yet
+Up to date
+Last heard %1 minutes ago
+Last heard at %1
+Last heard on %1
+This device now has the list of %1.
+The other device declined.
+The other device does not answer. Check that it is on and still shows the code, then try again.
+%1 no longer waits. Show a new code to try again.
+The code has ended. Show another one when you are ready.
+This device shares a list already. To share the one of another device, choose Stop sharing on this device first.
+The other device sent something this version cannot use. Update both and try again.
+This stopped when you left the app. Type the code again when you are ready.
+Type this code on the other device
+There, open Computers, then Your other devices.
+Code: %1
+It works once, for 10 minutes. You decide here before the other device gets the list.
+Share the list with %1?
+It gets the names and addresses of your computers, and you see its computers here. It does not get into any of them by that: each computer still decides for itself.
+Share
+Don't share
+%1 now has the list.
+%1 did not get the list. It was taken out before, or there are too many devices.
+Share your list with the device that shows this code?
+Only do this with a device of your own. It gets the names, addresses, groups and tags of your computers, and you see its computers here. This code never shows anyone's screen.
+Share my list
+Someone is connected to this phone right now. Stop sharing it first.
+Looking for the other device
+Waiting for the other device
+Someone there has to choose Share.
+Keep your list of computers the same on all your devices, with its names, groups, tags and favorites. They tell each other directly and encrypted, and no server keeps the list.
+Another device has the list
+There, open Computers, then Your other devices, and choose Show a code.
+Code of the other device
+Only for a device of your own, as it gets your list too.
+Continue
+This device has the list
+Add another device
+Show a code
+Show a code here and type it on the other one.
+Stop sharing on this device
+Stop sharing?
+This device keeps its own computers and forgets those of the others. The others forget the ones that only this device can reach.
+Stop sharing the list
+Remove this device
+%1 then gets no more news of your list. What it has already stays there, and so does its access to computers that let it in.
+Not met by this device yet: %1. They go on sharing with %2, so open FluxDesk there first, or remove it there too.
+Remove %1?
+Remove
+Also remove what came through it: %1
+Could not make a code. Check the network connection and try again.
+A code has %1 digits.
+This code is for a session, not for your list. Go back to Computers and choose + to type it there.
+Check that the code is still on the screen of the other device, or choose Show a code there again.
+Someone wanted to connect. They were turned away, because Android did not stop what others do on this phone. Try again.
+Android could not share the screen. Try again.
+Android ended the sharing. It does that when the phone is locked, or from its own notification.
+The sharing ended, because its notification was turned off. It has to show for as long as this phone is shared.
+%1 others are connected. Nobody else can come in before one of them leaves.
+Android gives no picture of this screen.
+Someone
+%1 wants to connect
+Open FluxDesk and compare the digits.
+This visit is allowed once. Its access could not be saved.
+They left before you answered.
+They left.
+%1 left.
+Could not change this. Stop sharing to keep it out.
+%1 others are connected
+%1 is using this phone
+%1 is watching this screen
+Waiting for someone with the code
+Ready for %1
+Ready for %1 devices
+Stop sharing
+Screen sharing
+Requests to connect
+The other person can
+Use this phone
+Hear its sound
+Of apps that allow it. Android asks about the microphone for this, but the microphone stays off.
+Share copied text
+What is copied there can be pasted here. What you copy here goes there once you open %1, because Android hides it before.
+Copy files both ways
+Files from there go to Downloads > FluxDesk
+Show code
+Copy code
+Send a link instead
+Code copied
+Let this device come back anytime
+It then needs no code and no answer, but only while this phone is shared.
+Allow
+Decline
+Let someone else in
+Can come in anytime
+Without a code, for as long as this phone is shared.
+Turn on notifications first
+A notification shows for as long as this phone is shared, and stops it with one tap. Without it, %1 does not share the screen.
+Open notification settings
+see this screen
+use this phone
+hear its sound
+share copied text
+copy files
+They can %1.
+They can %1 and %2.
+Someone wants to connect
+Someone is connected
+%1 is connected
+This phone can be reached now
+Show this screen to someone, and let them help you
+Tap, scroll and type from there
+Needs a switch in Android's settings. Tap to see how.
+Show your screen to someone
+The other screen shows these digits too. If they are different, choose Decline.
+There, open %1 and connect with it. You decide here who comes in.
+Android asks whether to share the screen. Choose the whole screen.
+You get a code for one person, and let them in yourself. A notification shows for as long as this phone is shared.
+Everything on the screen can be seen, also notifications and what you type. Apps that protect themselves stay black.
+A code does not work right now
+Only a link works right now
+The connection was lost. It can come back within two minutes.
+Connecting…
+Uses this phone
+Watches the screen
+The code works for %1 more minutes.
+The code works for %1 more seconds.
+%1 seconds to answer.
+It then needs a code and your answer again.
+Take away its access
+Sees the screen and uses this phone
+Sees the screen
+Clipboard and files
+Take back control
+Disconnect
+Let others use this phone
+Android has a switch for this under Accessibility. %1 uses it only to tap, scroll and type for someone you let in, and for typing it looks at the text field you are in. It is off until you turn it on.
+1. Open the settings and choose %1 under Downloaded apps.
+2. Turn it on and confirm.
+Android says that the setting is restricted? It does that for apps from outside a store. Open App info, choose the three dots at the top and then Allow restricted settings. After that, the switch works.
+Open settings
+Open App info
 Just now
 %1 min ago
 Today %1
@@ -183,7 +386,7 @@ Undo
 Select all
 Esc
 Enter
-Delete
+Del
 Switch app
 Quit app
 Start
@@ -195,6 +398,20 @@ It is typed where the cursor is on the other computer.
 Text to type
 Type it
 Up to %1 characters go at once. This has %2.
+My own relays
+On a computer that uses them, choose Settings, Connection, Relays, then Export to the clipboard. Paste that here, or type the address of one relay.
+Now: %1
+Relays
+Use these relays
+There are no relays in it.
+The settings could not be saved.
+How should computers find each other?
+Over the internet, computers meet at a relay. It carries only encrypted data and cannot see what you do. %1 has none of its own.
+For everyday use. You or your company runs them.
+Public test relays
+Free, for trying things out. The iroh project runs them, limits their speed and does not promise that they stay.
+Only on the same network
+Also with Tailscale or another VPN. It needs no relay.
 Touch
 One finger
 Moves the pointer
@@ -209,6 +426,7 @@ Copy on one device and paste on the other, if the other computer allows it
 Keep the screen on
 Use a relay if needed
 Encrypted, for networks that allow no direct connection. Without it some computers are out of reach.
+Set on this device
 Home screen
 Show screens
 A small picture of each computer's screen as you last saw it. It stays on this device.
@@ -273,7 +491,6 @@ Preapproved view
 None right now.
 Enter a fresh authenticator code first.
 Waiting for %1 to answer…
-Connecting…
 Invalid team invitation.
 Recording
 Your workspace keeps recordings: each one you save is uploaded to its archive (%1).
@@ -307,8 +524,11 @@ The main display has the menu bar or the taskbar, and new windows usually open t
 Apply
 Moving the displays there…
 The displays there changed. This is how they are now.
+%1 keeps this Mac awake while it records
 %1 keeps this Mac awake for computers that may connect
+%1 keeps this PC awake while it records
 %1 keeps this PC awake for computers that may connect
+A session is being recorded
 Other computers may connect to this one
 The guest offered an invalid file.
 Choose a folder for files from the guest.
@@ -330,7 +550,6 @@ The workspace policy does not allow this.
 This system cannot share its sound.
 Send a file…
 Accept file
-Decline
 Create browser link
 Copy private link
 Allow viewing
@@ -385,6 +604,7 @@ The files did not arrive as they should.
 File write failed.
 Cannot save to the folder for received files.
 Could not save %1.
+Almost there
 This computer could not be saved. See the log for the reason.
 This is the address of this computer.
 Tailscale vouches for this computer.
@@ -413,10 +633,171 @@ The other person marked your camera view. Stopping your camera removes all marks
 Too little detail there to follow. Place the mark on an edge or a corner of the object.
 A mark lost its object and is hidden. It comes back if the object does. Otherwise place it again.
 A mark did not reach the other camera. Place it again.
+Type this code on the other device, under Computers, Your other devices.
+Looking for the other device…
+Remove %1
+Remove device
+This code is for a session, not for your list. Type it on the Home page.
+This computer has no internet connection, and nothing on this network shows that code.
+No computer shows that code right now. Check that its code is still on the screen, or choose Show code there again.
 A code has %1 digits. This one has %2.
+High contrast, light
+High contrast, dark
+Sand
+Ember
+Forest
+Ocean
+Green screen
+Black on white
+Shared code
+Redo
+Comment on or off
+A line of more than %1 characters is too much for this window.
+Tabs: %1
+Spaces: %1
+New
+Shared
+%1 · from %2
+New · %1
+In this document: %1
+%1 (you)
+made this document
+only looks
+You can only look at this document.
+%1 shares “%2” with you.
+Open
+New document
+Open a file
+Search names and text
+Search
+Documents on this computer
+This document cannot be read.
+Show or hide the list
+Name of the document
+View only
+Look and defaults
+More
+Write code together
+Everyone in a session sees every letter as it is typed, and can write too. Documents stay on this computer until you delete them.
+Find
+Capital and small letters count
+Whole words
+Regular expression
+Previous
+Next
+Replace with
+Replace
+Replace all
+Too complex to search
+%1 replaced
+Language of the document
+How lines are indented
+How lines end in files: LF on Mac and Linux, CRLF on Windows
+Open a file…
+Save to a file
+Save to another file…
+Copy all text
+All text is on the clipboard.
+Make a copy
+Delete…
+Find…
+Replace…
+Find next
+Find previous
+Go to line…
+Lines
+Indent
+Indent less
+Move up
+Move down
+Copy up
+Copy down
+Delete lines
+Larger text
+Smaller text
+Normal text
+Look and defaults…
+Close window
+%1 turned this to view only. What you wrote meanwhile is in %2.
+%1 – Shared code
+On its way here…
+Live with %1
+Goes on with %1 when you connect again
+Not shared now. Others may have a copy.
+Only on this computer
+While this is on, only you can write. Others see all of it and can copy it.
+%1 made this document and decides who can write.
+Line %1, column %2
+%1 selected
+automatic
+Saved on this computer
+Could not save this.
+Not a valid expression
+Nothing found
+%1 of %2
+%1 found
+%1 wants to go on with this document. What you wrote since then goes to them as well.
+Go on together
+%1 has this document already. Someone there has to agree before you go on together.
+%1 turned this to view only. Your last change came too late.
+View only. %1 decides who can write.
+%1 cannot take part. That needs a current FluxDesk on a computer, and a workspace can turn it off. This stays on your computer.
+Choose who works on this document with you
+%1 (cannot take part)
+Nobody is connected. Connect to a computer, or let someone connect to this one.
+Stop waiting for %1
+Change your name…
+Go to where they are
+Follow them
+Can write
+Search languages
+Languages
+Automatic, by name and text
+Plain text
+Tabs, as wide as %1 spaces
+%1 spaces
+Delete
+Delete “%1” from this computer?
+Whoever you shared it with keeps their copy.
+Go to line
+Line number
+“%1” cannot be opened: %2
+“%1” is not text.
+“%1” is larger than 100 MB, which is too much for this window.
+Saved as %1
+Another program changed “%1” since it was opened here. Replace it with this text?
+You
+Your name
+Others see it at your cursor. Without one it is the name of this computer.
+How it looks here
+As FluxDesk
+Colors
+Only for you. Others have their own.
+Font
+Text size
+Wrap long lines
+Line numbers
+Lines at each step of indentation
+Show spaces and tabs
+Close brackets and quotes
+The second one comes by itself as you type the first.
+How new documents begin
+Indentation
+Line ends in files
+LF, for Mac and Linux
+CRLF, for Windows
+View only for others
+They can look and copy until you let them write.
+Done
+This session is being recorded.
+Recording…
+Recording system audio…
 FluxDesk · Session tools
 Only available during this connection.
 Revoke session tools
+The viewer
+The other computer
+%1 shares “%2” with you. Open it with Shared code.
 Save file…
 Finish the current transfer first.
 Camera
@@ -456,8 +837,10 @@ Clipboard image · %1%
 Image offered. Choose Receive to preview it.
 Invalid image.
 Image received. Choose Copy image to put it on your clipboard.
+The viewer gets the files that were copied here.
 Preparing the selection...
 Could not send %1. %2
+This is no longer allowed.
 1 link or unreadable file stays behind.
 %1 links or unreadable files stay behind.
 File waiting. Finish the open dialog, then choose Save file in this session.
@@ -471,7 +854,6 @@ Resume from %1
 Print preview
 Already there
 %1 is already there.
-Replace
 Choose a folder for %1 items (%2)
 Drop files or folders here or onto a session window. Use Browse to drag shared files between sessions.
 Drop files onto the remote desktop or an open folder to save them there. Other files are saved in %1.
@@ -512,31 +894,28 @@ Draw here in blue. The viewer can also mark your shared displays.
 Draw here in blue. For live marks, use Sessions → Mark this display.
 Clear for both
 Capture
-You allowed the viewer to save snapshots, clips with or without shared system sound, and audio. Revoke session tools to end in-app capture.
-Save the most recent frame or a silent animated PNG. Clips sample up to 1280 × 720 at 5 fps for up to 10 minutes or about 512 MiB. Keep the display visible. The host receives an activity notice.
+You allowed the viewer to record what it sees and to save pictures of it, with shared system sound.
+Allow no more recording
+Save what you see as a picture or a video. The other computer shows that you do.
+Display
 Display %1
+Record video
+Wait for the selected display to start.
 Save snapshot
 Cannot save snapshot. Make sure this display is visible.
 Snapshot saved.
-Record clip
-Cannot start. Check the display and destination.
-Stop and save
-Recording a silent clip…
-Record video with received stereo sound at 10 fps, or save sound alone. AVI inserts silence for gaps. Neither includes microphones.
-Record video with sound
-Wait for the selected display to start.
-Stop and save video
-Recording AVI video and shared system sound…
+Show recordings
+Could not open the local folder.
+Record a silent clip
+An animated picture with five pictures a second, for chats and documents.
 Record system audio
-Cannot create the audio file.
+What the other computer plays, without pictures.
+Videos have the sound that the other computer shares with you, never a microphone. The folder and the format are in Settings, Recording.
+The viewer can no longer record in this session.
+Stop and save video
+Stop and save clip
 Stop and save audio
-Recording system audio…
-Video and sound saved.
-Could not save the movie.
-Audio saved.
-No audio received or file unavailable.
-Clip saved.
-Could not save the clip.
+The other computer no longer allows recording. What was recorded is saved.
 Viewer started recording.
 Viewer stopped recording.
 Viewer saved a snapshot.
@@ -551,49 +930,111 @@ Shared folder ready. %1
 Session tools
 Switch to view only
 Remove saved access
-Stop sharing
 Revoke keyboard and mouse access for the rest of this session.
 This device needs a new code after this visit.
 This device needs approval next time. Stop sharing to end this visit.
 Could not turn it off. Turn off access before sign-in in FluxDesk.
 Could not remove saved access. Turn off access before sign-in in FluxDesk.
 %1 is connected - FluxDesk
-%1 is connected
 Turn off unattended support
 Ends this visit and refuses new ones until you allow them again under Teams, Unattended.
 Keyboard and mouse
-View only
 File sharing
 %1 gamepads
 1 gamepad
 Gamepads
 Privacy mode
 Ending the visit…
-More
 Show
 Enter new code
 Show %1
 Enter a new code for %1
 Your computers
+Computers in %1
+The other computer does not take files in this session, so nothing was pasted.
+The copied files did not arrive, so there is nothing to paste.
+More than %1 files and folders do not go at once. Put them in one folder and copy that.
+Files from this place cannot be pasted in a session. Copy them to a folder on a disk of this computer first.
+Stop getting copied files (%1%)
+Stop getting copied files
+Get copied files (%1)
+Get copied files
+Files were copied on the other computer. To paste them on this one, choose Sessions → Get copied files.
+Files that you copied there come to this computer when you leave the window of the session.
+The copied files are on their way to this computer. A message says when you can paste them.
+Stopped. The copied files stay on the other computer.
+The copied files did not arrive, because the session ended or no longer shares them.
+The copied files are on their way from the other session.
+The copied files did not arrive.
+%1 were copied there, which do not come by themselves. Choose Sessions → Get copied files.
+Cannot create a private folder for the copied files.
+More than %1 files and folders were copied there. Put them in one folder and copy that.
+The other computer cannot read the copied files.
+The copied files are no longer there to fetch. Copy them again.
+Paused
+Getting the copied files
+%1 from the other computer is on your clipboard. Paste it where you need it.
+%1 items from the other computer are on your clipboard. Paste them where you need them.
+1 file could not be read on the other computer.
+%1 files could not be read on the other computer.
+This computer is in use from another device.
+%1 uses this computer from another device.
+Keep holding. The session ends in %1.
+To end the session and lock this computer, hold Esc for three seconds.
+Keep holding. They work again in %1.
+The keyboard and mouse here are blocked. Hold Esc for three seconds to use them again.
 Alpine cable car
 Not shared
 Dropped on %1.
  %1 shows it.
+Waiting for the person there to allow administrator access…
+Waiting for the Windows prompt there. Someone there has to approve it as an administrator.
+Administrator access is on. Your keyboard and mouse also reach programs that run as administrator there. Windows prompts there stay out of reach.
+The host did not allow administrator access.
+The host is answering another request. Try again in a moment.
+Administrator access is not available there now.
+The Windows prompt there was cancelled. Administrator access is off.
+Administrator access could not start there.
+The host ended administrator access.
+Administrator access has ended.
+Administrator access ended there.
+Windows there checks the account. If it asks once more, someone there has to choose Yes.
+That name or password is wrong there. Each wrong one makes the next try wait longer.
+That account is not an administrator of that computer.
+Windows there does not let that account sign in now. It may have no password, be locked, or a policy may keep it out.
+The Windows service for this is off there. An administrator can start it: Secondary Logon.
+Too many wrong names or passwords. Wait a while before the next one.
+Type the name like this: name, DOMAIN\name or name@domain.
+Type the password. Windows there takes no account without one.
+That password is longer than any in Windows, or has a line break.
+Administrator access
+Your keyboard and mouse then also reach programs there that run as administrator. The person there decides first.
+Someone there has the password
+Or type an administrator's account of that computer. The person there sees its name and not the password. Windows there checks it, and neither side keeps it.
+Name of the account
+name, DOMAIN\name or name@domain
+Ask with this account
+Who has the password of an administrator?
+Someone there
+I have it
+Windows asks there for the password of an administrator, or only for a yes if that person is one.
+Type an administrator's account of that computer. The person there sees its name and not the password. Windows there checks it, and neither side keeps it.
+Ask
 End administrator access
 Waiting for administrator access…
 Request administrator access…
 Your input goes the ordinary way again, and programs there that run as administrator stop taking it.
 Asks the person there. Once they allow it and approve the Windows prompt, your keyboard and mouse also reach programs there that run as administrator. Windows prompts stay out of reach.
-Administrator access
 Administrator access is on
 %1 can also use programs that run as administrator on this computer. Windows prompts stay out of reach. It ends with the session.
-The viewer
 the viewer
 A viewer asked for administrator access. It is not allowed while other viewers are connected.
 Allow %1 to use programs that run as administrator?
-Allow
 Don’t allow
-Windows asks for an administrator next. Until you end it, %1 can also use programs here that run as administrator, such as installers and system settings. Windows prompts stay out of reach. It ends with the session.\n\nWithout an answer within 30 seconds, it is not allowed.
+Windows asks for an administrator next.
+%1 typed the password of this administrator account: %2\nWindows may ask you once more. Choose Yes there. It needs no password from you.
+Until you end it, %1 can also use programs here that run as administrator, such as installers and system settings. Windows prompts stay out of reach. It ends with the session.\n\nWithout an answer within 30 seconds, it is not allowed.
+Windows checks the account that %1 typed. If it asks you, choose Yes.
 Approve the Windows prompt as an administrator to give %1 administrator access.
 %1 has administrator access. End it in the notice at the top of the screen.
 Administrator access was not allowed.
@@ -601,11 +1042,22 @@ The Windows prompt was cancelled. Administrator access is off.
 Administrator access could not start. Keep FluxScreen.exe beside FluxDesk.
 %1 ended administrator access.
 Administrator access ended because its helper stopped.
-Administrator access has ended.
+The account that %1 typed was wrong. Administrator access is off.
+The account that %1 typed is not an administrator here. Administrator access is off.
+Windows does not let the account that %1 typed sign in here. Administrator access is off.
+The Windows service Secondary Logon is off, so other accounts can't be used here. Administrator access is off.
+There were too many wrong accounts. Administrator access is off.
 Use at least %1 characters.
 Use at most %1 characters.
 Leave out the spaces at the beginning and the end.
 This is easy to guess. Use a few words that don’t belong together.
+Codes from an authenticator app
+Scan this with an authenticator app on your phone, such as the one you use for your mail account. Then type the six digits it shows.
+QR code for the authenticator app
+Or type this key there:
+Keep the key in a safe place. With it you can set up another phone.
+Turn on
+That is not the code right now. Wait for the next one. If it stays wrong, check the time on both devices.
 Connect by address
 This computer has no address on a private network right now.
 On another computer, type one of these under Connect to a computer: %1
@@ -616,6 +1068,8 @@ New password
 Leave empty to keep the present one
 At least %1 characters
 Suggest one
+Ask for a code too
+From an authenticator app on your phone. The password alone lets nobody in then.
 Tailscale accounts without a password
 FluxDesk asks Tailscale on this computer whose computer it is that connects.
 Accounts
@@ -623,17 +1077,20 @@ Before anyone signs in to Windows, Tailscale is connected only if “Run unatten
 At the login window only the password works, as the Tailscale app does not run there.
 Who comes in this way can
 Use the mouse and keyboard
-Copy files both ways
 Change the resolution
 Restart and shut down this computer
 Use gamepads
 Darken the screens here while connected
+Open a terminal, all files and network ports
+Everything this account can do on this computer, without another password, also while the screen is locked.
+Record the session
+Lock this computer when they leave
 Access before sign-in uses this too, once you set it up or update it under Startup and sign-in.
 While you are signed in to a workspace, only its people can connect. This applies again once you use Personal.
-Save
 Good. Write it down, as it is not shown again.
 A new one signs out every computer that came in with the present one.
 Only what is needed to check it stays on this computer, never the password.
+This desktop has no way to darken the displays, or to block the keyboard and mouse.
 %1 is not the account of a person on Tailscale. They look like name@example.com.
 Choose at most %1 accounts.
 Type the account, or turn this off.
@@ -643,7 +1100,6 @@ The password could not be saved. This needs 64 MB of free memory.
 The settings could not be saved. See the log for the reason.
 Nobody can connect by address until an administrator approves the change for access before sign-in.
 Who may connect without asking changed. For access before sign-in, an administrator has to approve it.
-Open settings
 %1 does not accept files in this session.
 %1 items
 Release to copy to the desktop of this computer
@@ -679,6 +1135,26 @@ Choose readable files totaling less than 128 MiB.
 File changed during transfer preparation.
 The archive exceeds the 128 MiB limit.
 The selected folder has no visible entries.
+Addresses that may connect
+This comes on top of everything else. An address alone lets nobody in.
+Who may connect
+Everyone
+Only these
+All but these
+Addresses and networks
+Add the networks of this computer
+This computer is in no private network at the moment.
+Add at least one address or network.
+These are too many. Up to %1 are possible. A network counts as one.
+“%1” is neither an address nor a network. Write them like 192.168.1.7 or 192.168.1.0/24.
+One address or network per line. A relay hides the address, so whoever comes through one gets in only once there is a direct connection.
+Your other devices share the list of computers only from there, too.
+One address or network per line. A relay hides the address, so these can still get in that way if they have a code or saved access. Only these is the safer choice.
+Only %n
+Nobody
+All but %n
+Choose Update access before sign-in under Startup and sign-in to use this at the sign-in screen.
+The service for access before sign-in did not hear of this. Until it does, it goes by the addresses from before.
 Allow %1 on this Mac
 One step before you share
 macOS asks you to allow this once. Turn %1 on in each window that opens. This page notices by itself.
@@ -688,14 +1164,12 @@ In System Settings it is called Screen Recording.
 In System Settings it is called Accessibility.
 If macOS offers to quit and reopen %1, choose that. You can continue right after.
 Only let them watch
-Continue
 Allowed
 Everything is allowed. Choose Continue.
 Allowed. One more to go.
 Connection check
 Checking
 Check again
-Done
 Checking your connection…
 This computer is on a network
 The internet works
@@ -822,20 +1296,25 @@ Your desktop will ask on this computer. Choose the virtual display.
 Adding a virtual screen.
 Screen %1
 Main
+Your desktop remembers it
 Choose a screen after approval
-System picker · View only · Up to 1080p
+It does not ask again
+Your desktop asks which one
+Your desktop asks · View only
+Unsupported
+Your desktop asks which screen to share, and whether others may use it.
+Your desktop asks which screen to share. It lets others only watch.
 LITE
 Home
-Share
 History
 Recordings
 Terminals, files and tunnels on other computers
+Write code and text together with everyone in a session
 Share a workspace with other people
 Help
 Help and keyboard shortcuts    F1
 This computer
 Quick find
-Search
 Find a computer, a setting or an answer    %1
 Updates
 AI agents on
@@ -845,26 +1324,32 @@ Workspaces
 Open workspace or join a team
 Light theme
 Dark theme
+Your other devices…
+Keep this list the same on all of them
 Dismiss message
+Saved access is unavailable. %1
 Access before sign-in uses another version of %1. Update it under Settings, Access.
 AI agents can't connect: %1
 This Mac can now be shared.
-Show code
 Session options · Custom
 Session options
 This computer only allows local connections.
 This computer uses a private connection service.
 Internet connections are enabled by this computer’s settings.
 Turn this off to connect only on the same network.
+Set by your workspace
+Set on this computer
 Both mics
 Send mic
 Receive mic
 Microphones off
 Gamepads · not available here
-%1 more
+The Windows service that covers the displays does not answer. Restart this PC, or set it up again under Startup and sign-in.
 Set up privacy mode on this computer?
 Set up
+On this desktop, only the system itself can block the keyboard and mouse. This adds a small service that does it while a viewer works here. An administrator has to approve it once. Remove it under Settings, Startup and sign-in.
 This adds a small Windows service that can cover every window while a viewer works here. Windows asks for an administrator once. Remove it under Settings, Startup and sign-in.
+Privacy mode was not set up. Approve it as an administrator.
 Privacy mode was not set up. Approve the Windows prompt as an administrator.
 Works on the same network or over the internet. No setup needed.
 Both computers need internet access. The link leaves out local addresses.
@@ -874,8 +1359,9 @@ Internet connections are off. Both computers must be on the same network.
 Both computers must be on the same network. No internet needed.
 %1:%2 left
 Select fewer screens
-%1 selected
-Wayland screen sharing is view only.
+This desktop lets others watch its screen, but not use it.
+Choose another screen next time
+Your desktop asks again. Devices with saved access wait until someone answers.
 No active displays found. Connect a display, then refresh.
 Any network (recommended)
 Same network only
@@ -914,7 +1400,10 @@ Keep the code on the screen while you type it. If that is not it, check the conn
 In a session: open the menu
 In a session: full screen and back
 In a session: send or look at a file
-In a session: go to a screen, or tile all
+In a session: go to a screen
+In a session: tile all screens
+In a session: next computer
+In a session: next tab
 In a session: how the connection is doing
 Free software you may share under AGPL 3.0, without warranty. See LICENSE and NOTICE.
 %1 is a modified version of FluxDesk.
@@ -934,15 +1423,12 @@ Stop waiting
 Type this code on the other computer
 Creating invitation
 Checking this network…
-see this screen
 see %1 screens
 use the mouse and keyboard
 hear the sound
 hear the microphone
 speak here
 use their camera and microphone here
-copy files
-share copied text
 chat
 draw on the screen
 record
@@ -950,14 +1436,16 @@ share a camera
 use gamepads
 turn on privacy mode
 lend USB devices
-They can %1.
-They can %1 and %2.
  It ends after %1 minutes.
  It ends after %1 minutes without activity.
  The picture has a watermark.
 The signature of this link does not match. Ask for a fresh one.
-Terminal on %1
-Files on %1
+%1, with an account
+Terminal
+Remote Desktop (RDP)
+Ports…
+SSH with an account
+Through the SSH server of that computer, which asks for a password or a key
 Type the code from the other computer first.
 Connecting to the other computer
 Looking for it on this network…
@@ -980,24 +1468,19 @@ Could not save this computer.
 Checking authorization
 Verifying the preapproved visit…
 Checking the person against this computer's list…
-Someone
 Someone is asking
-%1 wants to connect
 The other screen shows this number too. If it is different, choose Decline.
 It is at %1 and has your code. Allow it only if you know who it is.
 Invited %1. %2
 Continuing the visit…
-Now choose Allow on the other computer
-It shows this number too. If it is different, choose Cancel.
 It asks there whether to let you in. You have one minute.
-Almost there
 %1 · %2 · %3 · %4 display(s)
 Allow the viewer to add a virtual screen?
 Add screen
 This extends your desktop and shares the new screen until the session ends. Your existing control permissions stay the same.
 Primary viewer
 Session tools revoked.
-Session tools revoked. Files and the clipboard are off for its next visits too.
+Session tools revoked. Files, the clipboard and recording are off for its next visits too.
 Session tools revoked for this visit. Could not turn them off for the next one.
 Microphone access revoked
 Sending and receiving
@@ -1009,18 +1492,20 @@ A program here uses their camera   ·   Stop
 Their camera is ready for programs here   ·   Stop
 The viewer offers a camera for programs here. Approve it once as an administrator.
 Programs here cannot use the viewer’s camera yet. See Settings, Camera.
+Your desktop asks which screen to share. Answer it there, and allow remote control in it if they should work here.
+Remote control was not allowed when your desktop asked, so they can only watch.
+No graphics card here makes video for this viewer, so the processor does. If this computer gets slow, choose Balanced in Settings.
+The picture is sent as in Balanced, because this computer makes no video that the viewer can show.
 + %1 more displays
 Remove virtual screen
 Removing virtual screen...
 Virtual screens (%1)
-Remove %1
 This team role can only view.
 Choose screens, sound, files and more
 Disconnect from the other computer before sharing this one.
 %1 joined with the same code. Manage everyone under Viewers.
-Viewers (1)
-Manage each viewer. Opening this panel pauses remote input.
 Viewers (%1)
+Manage each viewer. Opening this panel pauses remote input.
 Stop all sharing
 Lead viewer · %1
 Someone is using this computer
@@ -1032,22 +1517,24 @@ Arrange all screens…
 Say where the screens of all computers are beside each other. The pointer goes from one to the next that way.
 Tile all sessions here
 Spread all sessions across monitors
+Show all sessions as tabs
 Mirror keyboard and mouse to %1 sessions
 Pending connection
 The connection request or approval expired.
 %1 did not come back in time. Show a new code to continue.
-The other computer
 Sharing · Handed off
 Sharing your screen
 Manage permissions in Viewers. Disconnecting the lead viewer ends sharing for everyone.
 The connection was lost, and the screens here changed since. Show a new code to continue.
+Switching sides did not work. Try again in a moment.
 Nobody connected in time, so the code no longer works.
 Show a new code
-%1 - Available to allowed devices
 Open %1
 Check for updates…
 Hand control
 Quit %1
+%1 - Available to allowed devices
+%1 - An AI agent works on another computer
 Saved computer
 Connect to %1 with %2
 That link or shortcut does not work here. Type the code from the other computer instead.
@@ -1076,7 +1563,6 @@ An invitation link. Choose Connect.
 Clear the code
 Nothing is copied yet. Type the code instead.
 What you copied is not a code, an invitation link or an address.
-The other person can
 Options
 More sharing options
 Use this computer
@@ -1089,8 +1575,9 @@ Open %1 on both computers.
 On the computer you want to use, choose Show code.
 Type that code here, choose Connect, then Allow over there.
 Copy address
-Don’t show computers on Tailscale
+Don’t show computers on this network
 You can show them again under Settings, Connection.
+Don’t show computers on Tailscale
 Step %1%2
 , done
 Show window
@@ -1107,21 +1594,20 @@ A shortcut to %1 is on your desktop.
 Rename…
 Rename computer
 Name on this computer
+Group and tags…
 Remove from this list…
 Remove computer
 Remove %1 from this list? To connect again, you need a new code from it.
 Remove %1 from this list? To connect again, type its address.
 Could not remove this computer.
 The other computer sent an invitation this version cannot use. Update %1 on both computers.
-This computer has no internet connection, and nothing on this network shows that code.
 Nothing on this network shows that code.
 Nothing on this network shows that code. To look further, turn on internet connections in Settings.
-No computer shows that code right now. Check that its code is still on the screen, or choose Show code there again.
+The connection was lost. The visit continues by itself if the other computer answers in time.
 %1 now shows %2.
 %1 is back to its own resolution.
 The host did not allow another resolution.
 The host could not change display %1.
-The host is answering another request. Try again in a moment.
 The host does not offer that resolution now.
 Waiting for the host to allow %1…
 The displays are arranged.
@@ -1160,11 +1646,26 @@ Changed for the viewer: %1.
 %1 came back after the connection was lost. The visit continues as approved.
 Without an answer within 30 seconds, it is not allowed.
 Stop requests
+%1 may now connect too. %2 brought it.
 Waiting for the viewer to come back
 Waiting for %1 to come back
 The connection was lost. The visit continues as approved if the same device returns in time. No one else can use it.
 1 display
 %1 displays
+Shortcuts in a session
+These keys are for this app while you use another computer. Everything else you type goes there. Click a field and press the keys, or empty it to give them to the other computer.
+Go to a screen (1 to 9)
+None
+Use the usual ones
+Speed of the wheel
+How far the wheel or two fingers scroll on other computers.
+Turn the wheel the other way
+On other computers, up scrolls down. Here nothing changes.
+Swap the left and right mouse button
+On other computers, the right button selects and the left one opens menus.
+Change…
+Change the shortcuts in a session
+Which keys open the menu, go to a screen and more. All others go to the other computer.
 Opens again as soon as it answers: %1
 Do not open
 %1 no longer allows this computer. Ask for a new code.
@@ -1180,18 +1681,21 @@ Pair these computers again with a new invitation.
 Invalid saved computer.
 Join the same network or ask for a new invitation.
 Could not open the saved device connection.
+The other device disconnected.
 This link only works on the same network. Join that network or ask for a new Automatic link.
 Your administrator only allows connections on the same network.
 Internet connections are off. Turn them on in Settings or join the same network.
 Could not start the connection. Check your network and try again.
 Could not admit another viewer.
 The other viewer left before the session started.
+The other computer cannot take anyone in at the moment. Try again shortly.
 Can’t reach this computer. Make sure FluxDesk is open and you still have access.
 Invalid internet invitation.
 Invalid internet stream.
 Connection failed.
 This viewer is outside the selected local network.
-The other device disconnected.
+Its address may not connect here.
+The other computer turned this connection away. It may only take connections from certain addresses.
 Host identity mismatch. Request a fresh invitation.
 The other device stopped responding.
 Network queues are full. Lower the stream rate and reconnect.
@@ -1207,16 +1711,21 @@ System audio is unavailable on this device.
 Frame too large. Reduce the share resolution.
 Connection timed out. Check your network and try again.
 Connection timed out. Check the invitation and network.
+The viewer is at an address that may not connect here.
 Virtual screen negotiation expired.
 Team authorization expired.
 Session duration limit reached.
 Session closed after inactivity.
 Connection interrupted. Waiting for the network...
+That computer controls this one right now. If both control each other, the pointer runs in circles. Disconnect it first.
 %1 needs the Qt OpenSSL plugin and OpenSSL 3 with TLS 1.3. Install the matching runtime for this processor or reinstall %2.
 %1 is already running. Open it from the system tray or taskbar.
+Group and tags
+They sort your list and help to find %1 in it. Only you see them.
+Separate them with commas
 Run it once in a terminal.
 Claude Code
-%1 New Claude Code sessions connect by themselves. In an open one, use /mcp.
+%1 New Claude Code sessions connect by themselves. Start an open one again.
 %1 Codex starts %2's connector itself and needs no key.
 Gemini CLI
 Choose Install in VS Code, or add this to mcp.json (MCP: Open User Configuration).
@@ -1244,6 +1753,7 @@ at %1
 %1 · AI agents
 Allow AI agents
 Agents such as Claude Code, Codex, Cursor or VS Code can operate %1 on this computer through MCP: connect to computers, see and control their screens, share this one and change settings, as you can. It stays off until you turn it on, and only programs on this computer with the key can connect.
+On computers that let this one use a terminal, they can also run commands, copy files both ways and give a task to Claude Code there.
 Connect an agent
 Agent
 Setup for this agent
@@ -1251,7 +1761,7 @@ Port
 Use this port
 New key
 Agents set up before can't connect until they get the new setup.
-The key in a setup lets a program operate %1. Keep it private. New key shuts out every agent set up before.
+The key in a setup lets a program operate %1. Keep it private. New key shuts out every agent that was set up with the old one.
 %1 did not open. Copy the setup instead.
 %1 is connected.
 %1 last used a tool %2.
@@ -1259,6 +1769,7 @@ An agent
 Off. No agent can operate %1.
 On. Agents connect at %1.
 On, but agents can't connect: %1
+Claude Code on this computer is set up already. New sessions connect by themselves. Start an open one again.
 AI agent
 AI agents can't connect
 %1 at work
@@ -1279,7 +1790,6 @@ Not possible here: %1.
 Ready for programs that find cameras through PipeWire. Set it up to have it in every program.
 Set it up once. macOS then asks you to allow it in System Settings.
 Set it up once. It asks for an administrator.
-Remove
 Ready. Choose “%1” as the microphone in a program here.
 Set it up once. It asks for an administrator, and sound stops for a moment.
 Windows needs a virtual audio cable for this. VB-CABLE is one, and its maker asks for a donation. It is found by itself once installed.
@@ -1303,6 +1813,16 @@ Looking for audio devices…
 For other apps, as “%1”
 For other apps, install the %1 or a virtual audio cable
 For other apps, install a virtual audio cable such as VB-CABLE
+It is at %1 on this network. The other screen shows this number too. If it is different, choose Decline.
+Verification code
+They can
+Always let this computer in
+Then also without asking, and when nobody is here. You can end that in Settings, Access.
+Your system does not let FluxDesk show or control this computer yet. Choose Show code once to set that up.
+This computer can't be shared right now. Look at the Share page.
+Letting them in
+The other computer connects now.
+The other computer no longer waits. It can ask again.
 Preparing an invitation…
 Copy invitation
 Allow control
@@ -1319,6 +1839,7 @@ Came with the invitation link. Joins when the first viewer is let in.
 Joining with the invitation link…
 Compare the viewer’s code before approving   ·   %1
 Confirm the viewer at %1 before approving.
+It has to ask again next time. This visit goes on until you stop it.
 Control revoked. Viewing only.
 Lead viewer
 Handed off to %1. Removing the lead stops all sharing.
@@ -1326,8 +1847,9 @@ Connected · keyboard and mouse
 Connected · viewing only
 gamepads
 Viewer disconnected.
+Joining with saved access…
 Invite more viewers
-Each viewer invited here needs separate approval. Up to three more people who open your invitation link join without approval and are listed here too. Remote input pauses while this panel is open or an invitation is pending. Close the panel to resume. It closes after 30 seconds without activity here. Hand off disconnects the first viewer and keeps the selected viewer’s permissions.
+Each viewer invited here needs separate approval. Everyone who opens your invitation link after the first viewer joins without approval and is listed here too. Remote input pauses while this panel is open or an invitation is pending. Close the panel to resume. It closes after 30 seconds without activity here. Hand off disconnects the first viewer and keeps the selected viewer’s permissions.
 Invite viewer
 Allow this viewer to control the entire desktop
 Allow file sharing with this viewer
@@ -1366,6 +1888,13 @@ Encode
 Decode
 Awaiting video
 Idle
+Nobody answered this computer's desktop when it asked which screen to share.
+Sharing the screen was turned down when this computer's desktop asked.
+This computer's desktop stopped sharing the screen. It does so when someone here ends it or the screen locks.
+Screen sharing stopped. This needs the desktop's own portal and PipeWire to work.
+Nobody there answered when that computer's desktop asked which screen to share. Someone has to choose it there once and let the desktop remember it.
+Someone at that computer turned down sharing the screen.
+The desktop of that computer stopped sharing its screen. Someone there ended it, or the screen locked.
 Checking…
 Checking whether this computer can be reached.
 Ready to connect.
@@ -1374,6 +1903,7 @@ No access
 This computer no longer allows this device. Ask for a new code.
 Connected
 You have an open session with this computer.
+This computer has not let this device in yet. Connect once with a code from it, or with its address and password.
 New code needed
 This computer lets you in once for each code.
 Ready to connect. It asks for its password unless it knows you.
@@ -1406,16 +1936,24 @@ Results
   ·  1 match
   ·  %1 matches
 saved recent computer reconnect %1
+ssh shell command console sftp tunnel port forwarding %1
+SSH with an account on %1
+Terminal on %1
+Files on %1
+Remote Desktop on %1
+rdp windows sign in
+Ports of %1
+write together pair programming editor text notes live documents view only
 Connect with a code
 invitation join link remote paste access device type digits
 send files transfer folder receive
-Show a code
 share this computer host invite someone in
 host screen create invitation link options displays
 All computers
 devices group join verified trusted host id signing wake lan rdp vnc
 Add computer
 new save device address
+sync same list computers address book laptop phone
 terminal shell server console command sftp files tunnel port forwarding socks key
 Local history
 activity events sessions export notes
@@ -1456,11 +1994,17 @@ Speed limit for each screen
 bitrate pacing mbps settings bandwidth target
 Connect over the internet
 settings public relays private n0 network remote allow
+relay server own self-hosted public token import export internet settings
+Proxy
+http socks5 proxy server company network firewall settings
 test network internet problem firewall slow offline cannot connect
 Anonymous usage statistics
 telemetry analytics privacy tracking settings share aptabase
+Controls
+wheel scroll speed direction reverse natural swap buttons left handed shortcuts keys settings
 Camera and microphone
 webcam camera microphone video call virtual zoom teams meet settings
+record video session movie film mp4 webm folder automatic settings
 Startup and sign-in
 start login boot remote desktop windows password pin
 Allowed computers
@@ -1509,7 +2053,6 @@ Actual size
 In Fit to window the remote desktop follows the window size when the computer allows it.
 Ctrl+Alt+Del
 Forget certificate
-Disconnect
 Connecting to %1…
 Connected · %1 × %2 · %3
 Connected · %1 × %2
@@ -1519,7 +2062,6 @@ Fit to window
 Sign in to %1
 Enter a Windows account of this computer. Nothing is saved.
 Enter a Windows account, or leave the password empty to sign in on the remote screen. Nothing is saved.
-name, DOMAIN\name or name@domain
 Account
 Optional
 Domain
@@ -1531,6 +2073,18 @@ Issued to: %1\nIssued by: %2\nValid from %3 to %4%5
 \nThis certificate has expired.
 \nThis certificate is not valid yet.
 Trust and connect
+Allow a terminal, files and ports
+Allow recording
+It can save what it sees and hears as a video.
+Lock this computer when it leaves
+Whoever sits here then has to sign in again.
+Allow the other devices of this person
+Devices that share its list of computers can then connect too, with the same permissions. They appear here and go when this one goes.
+Allow the sessions of others who are signed in
+It can choose between everyone who is signed in to this PC. This needs access before sign-in.
+%1 can still do that before sign-in, as the service did not answer. Turn off access before sign-in under Startup and sign-in.
+Could not remove access before sign-in. Turn it off under Startup and sign-in.
+The service for access before sign-in does not answer. It may still let in devices and passwords that you took away here. Restart this PC, or turn it off under Startup and sign-in.
 Access before sign-in still takes the old password. Turn it off under Startup and sign-in.
 Allowed devices (%1)
 Saved access is off · Set by your workspace
@@ -1539,34 +2093,126 @@ Internet or local network
 Turn off for future connections. A new code is needed to turn it back on.
 Could not turn off saved file sharing.
 File sharing off
-Text and pictures that are copied on one computer can be pasted on the other.
+Text and pictures that are copied on one computer can be pasted on the other. A change counts from its next connection on.
 Could not change this permission.
-Choose Update access before sign-in under Startup and sign-in to use this at the sign-in screen.
 Allow power controls
 Allow display changes
 Restart or shut down this computer without asking anyone here.
 Change the resolution of the shared displays without asking anyone here.
+Its other devices are only let in while access before sign-in is off.
 Also before sign-in
 Not yet approved for access before sign-in
+Brought by %1
 Remove access
 Could not remove access. Close FluxDesk and check your settings.
-Could not remove access before sign-in. Turn it off under Startup and sign-in.
 SSH for devices with keyboard and mouse
 They can reach the SSH server of this computer through %1. It still asks for an account here.
 Quit FluxDesk
 The connection was lost. The visit continues by itself if the host answers in time. Choose Stop trying to end it.
+It does not answer, so this computer calls it awake over the network. The session opens as soon as it is there, which can take a minute or two.
+Changing the screen
+%1 changes to the screen you chose. The session opens again by itself.
 The host did not answer in time. Ask for a new code.
 This visit is allowed once. Its access could not be saved. See Settings, Access.
 This computer can still connect without asking, as you chose before.
 Could not change this. Close FluxDesk to stop accepting connections.
-It has to ask again next time. This visit goes on until you stop it.
 Saved access is unavailable. Pair your computers again.
-Saved access is unavailable. %1
 Connecting %1
 This device has saved access.
    ·   File sharing
    ·   Privacy mode
 Displays changed. Show a new code for this device.
+%1 is using this computer
+Another computer is connected
+%1 other computers are connected
+Manage each one under Viewers.
+The disk is nearly full, so the recording ended. What was recorded is saved.
+The disk with your recordings fills up. %1 GB are free.
+The disk is full, so the recording ended.
+The recording ended because it could not be written any further.
+The recording could not start. Check the folder for recordings in Settings.
+This computer has no encoder for H.264 video, so it records WebM instead of MP4.
+This computer has no encoder for VP9 or AV1 video, so it records MP4 instead of WebM.
+The recording ended because its format can hold no more.
+Record every session
+A video of each display starts by itself when you connect to a computer that allows it. People there see that you record.
+Change
+Change the folder for recordings
+Folder for recordings
+Nothing in it is ever deleted by itself.
+Open the folder for recordings
+Format
+MP4 plays everywhere. WebM is free of patents and takes more work to make.
+This edition records AVI, which needs a lot of space while something moves. The Full edition makes much smaller files.
+%1 GB free
+This folder is not there now.
+Choose the folder for recordings
+How to run a relay
+Address of the relay
+Access token
+Token, if needed
+Add
+Test
+Connects to each one for a moment
+Import
+From a file…
+From the clipboard
+Export
+To a file…
+To the clipboard
+With the access tokens
+Whoever has them can use these relays. The other computer needs them too.
+Use at most %1 relays.
+Without an access token
+With an access token
+Import relays
+Relays (*.json);;All files (*)
+This file cannot be read.
+Export relays
+Relays (*.json)
+The file could not be written.
+Over the internet, two computers find each other at a relay. Where no direct way leads from one to the other, it also carries the picture. It cannot see what you do, as everything is encrypted from end to end. It can see IP addresses, times and how much data flows.
+Both computers need at least one relay in common. Export yours here and import them there.
+Add the address of a relay, or choose the public ones.
+Some networks reach the internet only through a proxy. Relays, updates and workspaces then go through it. A direct connection between two computers never does.
+Kind of proxy
+No proxy
+The one of this system
+Kind
+Address of the proxy
+User name
+User name, if it wants one
+This computer names its proxy in FLUXDESK_PROXY, which goes before this setting.
+The way to the relay is open.
+The proxy answers, but it does not reach the relay.
+This system has no proxy at the moment.
+%1 has no servers of its own. On the same network, and with Tailscale or another VPN, it needs none. Over the internet, computers meet at a relay. It carries only encrypted data and cannot see what you do.
+You can change this at any time under Settings, Connection.
+Type the address of the relay, such as relay.example.org.
+A relay has an address that starts with https://.
+This is not the address of a relay. It has a name and perhaps a port, and nothing after that.
+The access token has characters that no relay takes. Copy it again.
+Type the address of the proxy.
+Type the port of the proxy.
+The user name or password of the proxy is too long.
+The user name of an HTTP proxy cannot contain a colon.
+Type the user name for the proxy too.
+This is not the address of a proxy. Type only its name or IP address.
+As this system
+Can't be read
+Of this app
+Not chosen yet
+%1 of my own
+This is not a list of relays from %1.
+This list comes from a newer version. Update %1 first.
+The list has more than %1 relays.
+Works · %1 ms
+No answer
+Wants another access token
+The proxy does not answer
+The proxy wants another user name or password
+The proxy does not allow this address
+Something else answers there, or its certificate is not valid
 Document
 FluxDesk session
 No local port was free for the printer.
@@ -1650,6 +2296,20 @@ Typed into %1. Check the credential in when you are done.
 Session controls (%1)
 Hide button
 Restore controls with %1
+The connection was lost for a moment. The recording goes on in another file.
+A recording ended with the connection. What it had until then is saved.
+Saved as %1.
+Nothing was recorded.
+Whose screen do you want to see?
+Several people are signed in to %1.
+Sign-in screen
+Several people are signed in to %1. You find this again under Windows sessions in the session menu.
+Opens the sign-in screen there. Whoever is at the computer now is locked out until they sign in again, and their programs keep running.
+Open the sign-in screen there?
+Open it
+It takes the place of %1, who has to sign in again and finds every program as it was. You then choose %2 there and type the password of %2.
+Windows sessions
+The session closes and opens again by itself with that screen.
 Video engine: %1
 Reset defaults
 Put back the picture and connection settings
@@ -1674,6 +2334,8 @@ Open the last sessions again
 Sessions that were open come back when %1 starts, with their windows and virtual screens.
 Open windows on
 The screen where other computers appear.
+Open computers as tabs of one window
+Each screen of another computer gets a tab instead of a window. Any of them can have a window of its own later.
 Could not change which app opens invitation links.
 Open invitation links here
 Links that start with flux:// open in %1, filled in. You still choose Connect.
@@ -1693,9 +2355,13 @@ No limit
 Decrease speed limit
 Increase speed limit
 The most a picture may use. It adapts below that by itself.
+Viewers may choose the picture
+What matters most, the size and the speed, but never more than what is set here.
 Works from any network. Turn it off to connect only on the same network.
-Everything is end-to-end encrypted. A connection service helps computers find each other and can see IP addresses, timing and data use.
-Both computers must be on the same network. %1 won’t use a connection service.
+Everything is end-to-end encrypted. A relay helps computers find each other and can see IP addresses, timing and data use.
+Both computers must be on the same network. %1 won’t use a relay.
+Where computers find each other over the internet: your own, or public ones for trying things out.
+For networks that reach the internet only through one.
 Check now
 Is my connection ready?
 Finds out whether other computers can reach this one, and what is in the way if not.
@@ -1706,17 +2372,20 @@ After a lost connection
 Someone you let in can come back without a new code. Never after you end the session.
 My computers on Tailscale
 Shows them on Home when Tailscale is installed here.
+Looks for those that let others find them, and shows them on Home.
 Computers that can connect anytime
 Allowed devices
 Set up…
 With a permanent password, or from your computers on Tailscale. For when nobody is here.
+Others on this network can find this computer
+It appears on their Home page with its name. Whoever chooses it asks you first, and you compare a number.
+Also needed on top of a code, a password or saved access. For example only your own network.
 SSH for these computers
 Those that may use the mouse and keyboard can also reach the SSH server here. It still asks for an account.
 Keep this computer awake for them
 It cannot be reached while it sleeps. Only while it is plugged in. The screen may still turn off.
 Let them in after a restart, also before anyone signs in.
 Let assistants such as Claude Code or Codex operate %1 through MCP.
-Text size
 Normal
 Large
 Larger
@@ -1731,7 +2400,7 @@ VoiceOver reads every button, field and message here.
 Narrator, NVDA and other screen readers read every button, field and message here.
 Orca reads every button, field and message here.
 The picture and connection settings are back to their defaults.
-For smooth video and games. Switches to Balanced if your computer needs it.
+For smooth video and games. Without a graphics card that makes video, the processor does, or it switches to Balanced.
 Keeps small details clear during movement. Switches to Balanced on unsupported computers.
 Keeps colors exact. Moving pictures can use a lot of data.
 Keeps text sharp and saves data by sending only the parts of the screen that change.
@@ -1743,8 +2412,11 @@ no clipboard
 came in by address
 same network
 any network
-Change
 Change access for %1
+Untitled
+Untitled %1
+Copy of %1
+%1 viewers of this computer
 Another viewer
 Look for screens and networks again
 Choose what the other person gets. You still decide who comes in.
@@ -1754,7 +2426,7 @@ Microphone permissions
 More permissions
 Games here see the viewer’s gamepads. Works without keyboard and mouse permission.
 The viewer can darken the displays here and block this keyboard and mouse. Needs keyboard and mouse permission.
-Not available on Linux. X11 sharing would show the dark screen to the viewer too.
+The viewer can block this keyboard and mouse. This desktop has no safe way to darken the displays.
 USB devices · not available here
 The viewer may lend security keys, smart card readers, scanners and other USB devices. You approve each one.
 Needs a Linux or Windows computer with a USB/IP client.
@@ -1770,9 +2442,6 @@ How they connect
 Internet settings
 Preapprove one view-only visit
 Viewer must use an authenticator. No remote input or tools. Up to 15 minutes.
-Copy code
-Code copied
-Verification code
 Open %1 on the other computer.
 Type this code under Connect to a computer.
 Come back here and choose Allow.
@@ -1780,76 +2449,151 @@ Your private invitation
 Reveal invitation
 Hide invitation
 Not in the same place? Send a link instead.
-They can
 They use the mouse and keyboard, and whatever else you share.
-Always let this computer in
 Ask before it connects again
 Remove its saved access. Next time you decide again.
 Switch to only watching
 Restore display
 Put back the resolution your displays had before the viewer changed it.
+Switch sides…
+Ask to see the screen of the other person instead.
 Chat and tools
 They keep seeing the screen, without mouse and keyboard, until they leave.
 Revoke microphone access
+Viewers (1)
 Your code
+Open the menu
+Full screen and back
+Send or look at a file
+How the connection is doing
+Hold or release the mouse
+Go to a screen
+Tile all screens
+Next computer
+Previous computer
+Next tab
+Previous tab
+The menu needs a shortcut, as its button can be hidden.
+Press a key together with the others.
+The Windows key goes to the other computer. Use Ctrl, Alt or Shift.
+Alone, this key is for typing. Use it together with %1.
+Command, Option or Control
+Ctrl or Alt
+The other computer needs these keys.
+Press a digit from 1 to 9 together with the others.
+These keys are already for “%1”.
+Show this computer to %1 instead?
+The person there asks to see this computer. If you agree, this session ends, and they see your screen in its place.
+The person there has to agree. Then this session ends, and they see your screen in its place.
+You see who is here in the %1 window, and end it there at any time.
+Switch sides
+You have other sessions open, which %1 would see. Close them first.
+Someone is connected to this computer or about to. End that first.
+Your system does not let %1 show or control this computer yet. Choose Show code once to set that up.
+%1 did not agree to switch.
+Waiting for %1 to agree…
+The other computer cannot ask right now. Try again in a moment.
+Switching sides
+%1 connects in a moment.
+%1 offered to switch sides. That needs a session with one person only.
+Switch sides with %1?
+You then see their screen here and can use their computer. They no longer see yours.
+You then see their screen here. They no longer see yours.
+Switching sides needs a session with one person only.
+Asked %1 to show their screen instead.
+The sign-in screen there opens in a moment. Choose %1 and type the password.
+That computer changes to the other screen. It takes a moment.
+You see the sign-in screen already. Choose %1 there and type the password.
+You see this screen already.
+Someone else is connected to that computer too and would move with you. Try again when you are alone there.
+That person is no longer signed in there.
+That computer no longer lets this one choose between the people who are signed in.
+That computer could not change to the other screen.
+%1 · not on a screen, asks for the password of %1
+%1 · at the computer
+%1 · over Remote Desktop
+On no screen now. The sign-in screen opens and asks for this person's password.
+At the computer
+Over Remote Desktop
+Opening Remote Desktop on %1…
+%1 does not answer to Remote Desktop. Turn it on there under Settings, System, Remote Desktop. Windows Home does not have it.
+Remote Desktop on %1 is open. This computer reaches it at 127.0.0.1:%2.
+Remote Desktop Connection could not be started on this PC. Any other RDP client reaches it at %1 for the next ten minutes.
+Install the Windows App by Microsoft from the App Store. Any other RDP client reaches it at %1 for the next ten minutes.
+Install FreeRDP or Remmina with your package manager. Any other RDP client reaches it at %1 for the next ten minutes.
+Remote Desktop could not be opened.
 Open the folder above
 Open your home folder there
+Open your home folder
+Folder there
+Folder here
+Filter
+Filter files
+Hidden files
+Files there
+Files here
 Name
 Size
 Changed
 Permissions
 Owner
-Copy what is selected to your Downloads folder, or the one you chose last
-Upload…
-Copy files to this folder. You can also drop them here.
+Copy to the other
+Copy what is selected to the folder of this computer (F5)
+Copy what is selected to the folder there (F5)
 New folder
-Create a folder here
-Hidden files
-Filter
-Filter files
-Stop copying
-Show in folder
-Open the folder with the downloaded files
-Upload files
-%1 %2 · %3 of %4
-Uploading
-Downloading
-Opening…
-Uploaded 1 file, %2.
-Uploaded %1 files, %2.
-Downloaded 1 file, %2.
-Downloaded %1 files, %2.
- %1 left out.
-Some items were left out
-%1 of the items could not be copied.
+Create a folder here (F7)
+Upload…
+Choose files of this computer to copy to this folder
 No file here matches "%1".
-This folder is empty.\nDrop files here to upload them.
+This folder is empty.\nDrop files here to copy them.
 Only hidden files are here.
 1 item
  · %1 not shown
-Select what to download first.
-Download to
-Downloading…
-Uploading…
+Copy to another folder…
+Copy path
+Permissions…
+New folder…
+Side to show
+The other
+Copies
+Progress
+State
+Stop the selected copies. They can go on later where they stopped.
+Again
+Copy the selected ones once more, or go on where they stopped
+Clear list
+Take what is done or stopped off this list
+Opening…
+There is no such folder on this computer.
+This computer does not allow FluxDesk to look into this folder.
+Stopped. It can go on from here.
+1 file, %1
+%1 files, %2
+%1 left out: %2
+%1 to the other computer, into %2
+%1 to this computer, into %2
+Goes on once the connection is back
+%1 per second
+Finishing this file…
+A name cannot contain a slash.
 Delete %1?
 Delete these %1 items?
  Everything in the folders goes too.
 The other computer has no trash for this, so it cannot be undone.
+They go to the trash where this computer has one.
 Deleting…
-Rename
+This could not be moved to the trash: %1
+Select what to copy first.
+Upload files
+Copy to
+Select one item to rename it.
 New name
-A name cannot contain a slash.
 Renaming…
+This computer does not allow it.
 Creating the folder…
 Permissions as digits, such as 644 for a file or 755 for a folder or program
 Enter three or four digits from 0 to 7.
 Changing permissions…
-Open
-Download to…
-Copy path
-Permissions…
-Delete…
-New folder…
 Match %1
 Enter the name or address of the computer.
 Enter a port from 1 to 65535.
@@ -1857,6 +2601,7 @@ Enter the name of your account there.
 Enter each computer on the way as user@host or user@host:port.
 Your OpenSSH configuration reaches this computer with a ProxyCommand, which FluxDesk does not run. Choose Edit to save it here, and enter the computers on the way under Through.
 Enter each variable as NAME=value.
+%1 does not offer a terminal, files and ports to this computer. Someone there can allow it under Settings, Access. Then connect to its desktop once.
 Connect to the desktop of %1 once, with keyboard and mouse. After that SSH works on its own.
 Ask for a new invitation to pair these computers again.
 %1 can only be reached on its own network. Join that network.
@@ -1896,7 +2641,6 @@ Choose…
 New key…
 Choose private keys
 More settings
-Group
 Through
 me@gateway.example.org, next:2222
 Command
@@ -1920,32 +2664,25 @@ There is no key file at %1.
 Could not save this connection.
 This connection cannot be opened.
 SSH · %1
-Terminal
 Open another terminal on this connection
 Look through the files there and copy them
+Ports
 Reach services through this connection
 Find, font, keys and details
 Change settings…
 Connect again
 Find in this terminal
-Find
-Previous
 Towards older output
-Next
 Towards newer output
 New terminal
 Close terminal
 Next terminal
 Previous terminal
-Find…
 Save output…
 Save output
 Text (*.txt)
 Reset terminal
 When it looks stuck or shows odd characters. The program there goes on.
-Larger text
-Smaller text
-Font
 Use Option as Meta key
 Programs may copy to my clipboard
 For programs there that copy by themselves, such as tmux and vim. They can never read it.
@@ -1996,7 +2733,7 @@ Remember it on this computer
 Kept in %1.
 Unlock
 Without this key
-Replace it, or keep both?
+Already there: %1\nTo be copied: %2
 Keep both
 Skip
 Do the same for the rest
@@ -2013,6 +2750,7 @@ The key was added.
 Computer: %1
 %1, through FluxDesk
 Account: %1
+Account: %1, without a password, as someone there allowed
 Through: %1
 Key of the computer: %1
 Key exchange: %1
@@ -2025,35 +2763,45 @@ The password was forgotten.
 Write to %1?
 Open %1 in your browser?
 Open link
+A file on the other computer is being replaced. If this ends now, only half of it is there.
 Files are still being copied.
-Its tunnels close too.
+Its ports close too.
 %1 terminals are open.
 Close this connection
 %1 Close the connection?
-Reach services on the other network from here, or let the server reach one of yours.
-Tunnel
-State
-Add…
-Close tunnel
+Reach services on the other computer and its network from here, or let it reach one of yours.
+Open a port…
+Close port
 Open in browser
 Waiting for the connection
 Open · %1 in use
-Add a tunnel
-Kind
+Open a port
 Reach a service there from this computer
-Let the server reach a service here
+Let the other computer reach a service here
 SOCKS proxy: browse from there
 Any free port
+Service
+Another one
+Website, encrypted
+Website of a program, 8080
+Website of a program, 3000
+Screen Sharing (VNC)
+Windows file sharing (SMB)
+Printer
 Also for other computers on this network
 Without this, only programs on this computer can use it.
-Listen on port
-Lead to
-Its port
+Port on that computer
+Or on one it can reach
+Port here
+Computer it can reach
+Port of this computer
+Or of one this can reach
+Port there
 Also for other computers on that network
 Set a program to use the SOCKS5 proxy 127.0.0.1 with this port. Its connections then start at the server.
-The port opens on the server. Connections to it arrive at the address you enter here.
-127.0.0.1 means the server itself. Any other computer it can reach works too.
-Open tunnel
+The port opens on the other computer. Connections to it arrive at the address you enter here.
+127.0.0.1 means that computer itself. The name or address of any other one it can reach works too.
+Open port
 Enter a name or address, without a URL.
 Turn off
 Could not set it up. Use the complete FluxDesk folder and approve the Windows prompt as an administrator.
@@ -2065,9 +2813,13 @@ your %1 allowed devices
 whoever may connect by address
 the people you chose in %1
 Set up access before sign-in
+Access before sign-in is set up on this PC, but its service does not answer. It may still let in devices and passwords that were taken away. Turn it off or set it up again.
+Access before sign-in is set up on this PC, but its service does not run. Once it does, it goes by its last list. Turn it off or set it up again.
+Set it up again
 Access before sign-in is on for %1. This PC can be reached after a restart, at the sign-in screen and while it is locked. Windows still asks for a password there.
 Access before sign-in is on for %1. This Mac can be reached while the login window shows, for example after you log out. macOS still asks for a password there.
 Access before sign-in is on for %1. This computer can be reached after a restart and at the sign-in screen, which still asks for a password.
+An administrator set up access before sign-in for this whole computer. Whoever has the password they chose can connect at any time, and you see when someone does.
 Another account or edition of FluxDesk on this computer is set up for access before sign-in. Only one can be.
 Use this account instead
 To reach this computer before anyone signs in, first let someone connect without asking: allow a device, set a permanent password under Settings, Access, or turn on unattended support in Teams.
@@ -2078,7 +2830,7 @@ Who may connect without asking changed. Update access before sign-in to match.
 Whoever may connect without asking can also reach this PC after a restart, at the sign-in screen and while it is locked. They see every display. Windows asks for an administrator once.
 Whoever may connect without asking can also reach this Mac while the login window shows, for example after you log out or after a restart without FileVault. They see every display. macOS asks for an administrator once.
 Whoever may connect without asking can also reach this computer after a restart and at the sign-in screen. They see every display. This asks for an administrator once.
-On this Wayland desktop it also answers while you are signed in, where FluxDesk itself would have to ask someone to pick a screen. It has the screens, the mouse and the keyboard, but no clipboard and no files.
+On this Wayland desktop it also answers while you are signed in, without asking anyone to pick a screen. It has the screens, the mouse and the keyboard, but no clipboard and no files.
 Privacy mode is set up. 
 Working. The system may ask for an administrator.
 Nothing changed. The administrator prompt was cancelled.
@@ -2114,6 +2866,20 @@ Never sent: names, device IDs or anything about your sessions. Your country is a
 You can change this under Settings.
 Share statistics
 No thanks
+Close tab
+Open computers
+The session has ended
+Does not answer
+Your microphone is on there
+Your camera is on there
+Something happened here
+Close %1
+Close all tabs?
+This ends the sessions with these computers: %1
+Close all
+Close other tabs
+Show in a window of its own
+The connection was lost.
 Check the managed HTTPS workspace address with your administrator.
 Enter an HTTPS server origin and a valid workspace key.
 Device certificates require HTTPS.
@@ -2154,7 +2920,7 @@ Unattended support was turned off on this computer.
 This computer no longer allows this visit.
 Ended on this computer.
 %1 no longer knows this computer. For unattended support, sign in to it here again.
-Wayland asks someone to pick the screen.
+The desktop there asks someone to pick the screen.
 No display can be shared.
 The team requires a local network.
 Permission missing.
@@ -2178,13 +2944,14 @@ The team policy allows viewing only.
 The team policy does not allow this.
 Update the Teams server to use this.
 Share the clipboard with them
+Let them record what they see
 Let me connect from my other computers with this account
 On this Wayland desktop access before sign-in answers, which shows the screens and takes the mouse and keyboard, but has no clipboard and no files.
 While FluxDesk is open here, the people you choose can connect without asking, also when nobody is signed in to the workspace. Named people must also be in a chosen group. A notice names whoever is connected and can end the visit. Turning this off ends a visit in progress at once.
 Name this computer, and choose groups or your own computers.
-Unattended support needs X11. The Wayland screen picker asks someone each time.
+This desktop asks someone each time which screen to share. Share this computer once and let the desktop remember your choice.
 Saved. Access before sign-in still goes by the earlier list. Update it under Startup and sign-in.
-Saved. On this Wayland desktop, also set up access before sign-in. It answers without someone who picks a screen.
+Saved. This desktop still asks someone which screen to share. Set up access before sign-in, or share this computer once and let the desktop remember your choice.
 On. The workspace lists this computer while FluxDesk is open.
 Who may connect here changed since access before sign-in was set up. Update it, or this computer can't be reached after a restart until someone signs in.
 To reach this computer after a restart, before anyone signs in to it, save this first and then set up access before sign-in.
@@ -2236,7 +3003,6 @@ Could not prepare the partial file.
 Connection ended.
 Outside the preview size limit.
 Transfer cancelled.
-Paused
 Receiving
 Sending
 %1 and %2 more
@@ -2251,8 +3017,6 @@ Received and verified.
 File saved and verified.
 Saved
 %1 items in %2
-1 file could not be read on the other computer.
-%1 files could not be read on the other computer.
 Could not save to the new destination.
 Could not save file.
 An earlier update was interrupted, and its files could not go back: %1
@@ -2262,6 +3026,7 @@ The package does not look like one of %1.
 This copy was not installed from a release package, so it can't replace itself.
 Windows manages this copy as an app package.
 Move %1 to the Applications folder first. Another app has its name there.
+This copy is in a folder that only an administrator can change.
 This system's packages or an administrator manage this copy.
 GitHub did not say which version is the newest. Try again later.
 Could not reach GitHub. Check the internet connection and try again.
@@ -2305,6 +3070,7 @@ Comparing it with the checksum of the release.
 Preparing the new version
 Unpacking it and trying whether it starts on this computer.
 The download continues by itself where it stopped.
+Downloading
 %1 of %2 MB
 %1 MB
  · %1 MB/s
@@ -2437,6 +3203,7 @@ This computer cannot use it while it is lent.
 Lend it
 Waiting for the first frame…
 Session %1
+Phone
 Displays
 Clipboard, files and messages
 Virtual screen unavailable
@@ -2461,6 +3228,16 @@ FluxDesk  /  Session %1  /  %2  ·  %3 × %4  ·  %5
   ·  Input to %1 sessions
   ·  Mic on
   ·  Camera on
+Picture  ·  %1
+Full size
+%1 Mbps
+Right mouse button
+Middle mouse button
+Recent apps
+Notifications
+Louder
+Quieter
+Lock the phone
 New virtual screens fit your monitor
 Otherwise they have 1920 × 1080 pixels, which is less work for a slow computer.
 Remove this virtual screen
@@ -2470,8 +3247,14 @@ Say where the displays of the other computer are beside each other, and which is
 Move this window to
 Show or hide displays
 Focus %1
+Follow there
+With one display in view, changes to the one where something happens.
+Nothing
+The pointer
+The active window
 Tile on this screen	%1
 Spread across monitors
+Show as tabs of one window
 Resolution
 Match this window
 Asks the host for the resolution that fills this window without scaling.
@@ -2479,11 +3262,14 @@ Restore original
 Connected computer
 Session %1  /  %2  ·  %3
 Monitor %1%2   ·   %3   ·   %4 × %5
+Show as a tab
+Several displays can share one window, each in a tab.
 Open the new screen on
 A monitor with room
 The monitor with the fewest FluxDesk windows. Open windows stay where they are.
 %1 windows
 1 window
+Your workspace keeps shared code off.
 The host can enable File sharing in Share before connecting.
 Open Files for this session (%1)
 Input × %1  ·  Stop
@@ -2498,6 +3284,7 @@ Camera on
 The other computer does not answer. This picture is not live.
  Press Esc to leave full screen.
 The host switched this session to view only.
+VP9, made by the processor there
 The other computer holds your mouse. Press %1 to get it back.
 Drag to mark the remote display. Press Escape to return.
 Use my gamepads there
@@ -2527,11 +3314,20 @@ Windows / Mac Control
 Open Windows security on the other computer? Screen sharing may stop until the desktop is unlocked.
 Windows security
 Some colors stay as they are. The other computer does not report a color profile for every display.
+The keyboard and mouse there are blocked. People there still see the screen.
+The keyboard and mouse there could not be blocked. That Mac must allow FluxDesk under Accessibility and Screen Recording.
+The keyboard and mouse there could not be blocked. The log on that computer says why.
+The keyboard and mouse there could not be blocked. Set it up again under Settings, Startup and sign-in on that computer.
+Someone there took the keyboard and mouse back.
+The keyboard and mouse there work again.
+The desktop there asks someone which screen to share. The picture comes once they answer.
 Privacy mode is on. The displays there are dark, and the keyboard and mouse there are blocked.
 Privacy mode did not start. People there can see the screen. That Mac must allow FluxDesk under Accessibility and Screen Recording.
+Privacy mode did not start. People there can see the screen. The log on that computer says why.
 Privacy mode did not start. People there can see the screen. Set it up again under Settings, Startup and sign-in on that computer.
 Privacy mode has ended. People there can see the screen.
 Privacy mode is off. People there can see the screen.
+You can only watch this phone. To let you use it, its owner turns on control in FluxDesk there.
 Shut down the other computer?
 Restart the other computer in safe mode with networking?
 Restart the other computer?
@@ -2547,6 +3343,8 @@ Mark this display
 Laser pointer
 Fading pen
 Darkens the displays there and blocks the keyboard and mouse there. The computer locks when this session ends.
+Block the keyboard and mouse there
+People there still see the screen. They can take their keyboard and mouse back by holding Esc for three seconds.
 HDR color
 Displays that show HDR there arrive with 10-bit color. This computer shows it as HDR where it can.
 Match host colors
@@ -2555,6 +3353,7 @@ Power
 Restart…
 Shut down…
 Restart in Safe Mode with Networking…
+Show this computer to the person there instead.
 %1 adds a microphone for other programs on this Mac.
 %1 removes its microphone for other programs from this Mac.
 The computer did not finish the VNC handshake within %1 seconds.
@@ -2685,6 +3484,8 @@ Copied. FluxDesk clears the clipboard in 30 seconds.
 Collaboration
 Choose what to allow for the next share. Files are saved where they are dropped, or in Downloads > FluxDesk. Images require acceptance. Copied text and images follow both ways while the clipboard is on.
 Camera assistance · each person starts their own camera
+Lock this computer when the session ends
+Whoever sits here then has to sign in again. If the connection breaks, it locks after 20 seconds.
  min
 No local limit
 Optional visible text
@@ -2794,7 +3595,6 @@ Enrolled. Check-ins are on for this sign-in.
  The device inventory is being collected.
 Stop check-ins
 Remove listing
-Remove device
 End check-ins and remove the selected listing?
 Support · %1
 %1 · %2 · %3\nFirst reply target %4   ·   Appointment %5
@@ -2895,6 +3695,7 @@ No approvals during this period.
 Seconds are measured between approval and the last successful authorization check.
 Load audit log
 Through FluxDesk
+Through FluxDesk, with an account
 OpenSSH configuration
 Saved here
 Protected
@@ -2914,14 +3715,12 @@ Delete all local activity and notes?
 Cannot clear history.
 Index the last 500 new recordings on this device
 Forget removes the local entry and keeps the file. Review cleanup skips protected, missing or changed files.
-Format
 Local file
 Retention
 New recordings will appear here when indexing is on.
 Filter by date, file, format or protection
 Show folder
 Recording moved, changed or unavailable.
-Could not open the local folder.
 Recordings changed. Select the file again.
 Could not update the recording index.
 Protect
@@ -2952,7 +3751,7 @@ Move to trash
 Recordings changed. Review cleanup again.
 %1 moved to trash. %2 skipped.
 Could not update the index.
-Terminals, files and tunnels on any computer with an SSH server. Saved FluxDesk computers need no address.
+Terminals, files and ports on any computer with an SSH server. Saved FluxDesk computers need no address, and no server or account where that was allowed.
 Address
 ssh me@server.example.org
 SSH address or command

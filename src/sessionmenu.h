@@ -3,6 +3,7 @@
 #include "phonemenu.h" // The same for fingers, see mobile/.
 #else
 #include "design.h"
+#include "shortcuts.h"
 #include <QFrame>
 #include <QTimer>
 #include <functional>
@@ -20,7 +21,8 @@ class SessionMenu final : public QFrame {
     Q_OBJECT
 public:
     explicit SessionMenu(QWidget *viewer,QWidget *canvas);
-    QPushButton *addButton(QString name,QString text,ui::Icon icon,QString hint={});
+    QPushButton *addButton(QString name,QString text,ui::Icon icon,std::optional<Shortcuts::Action> keys={});
+    void setNews(const QString &name,bool on); // Something new waits behind this button.
     void addHideButton();
     QMenu *addMenu(QString name,QString text,ui::Icon icon,std::function<void(QMenu *)> prepare={});
     void setStatus(const QString &title,const QString &detail);
@@ -29,7 +31,6 @@ public:
     void open(bool keyboard);
     bool handleKey(QKeyEvent *event,bool down);
     bool isOpen() const;
-    static QString shortcut(Qt::Key key);
 signals:
     void opened();
     void toggled(); // After it became visible or went away.
@@ -39,6 +40,7 @@ private:
     class Row;
     void select(int row);
     void showSubmenu(QMenu *menu,QPushButton *button);
+    void nameKeys(); // The shortcuts may be others now.
     QWidget *canvas;
     QAbstractButton *handle;
     QLabel *heading,*status,*maker;

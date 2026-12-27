@@ -1,4 +1,5 @@
 #include "knock.h"
+#include "link.h"
 #include "log.h"
 #include <QCryptographicHash>
 #include <QDateTime>
@@ -31,6 +32,9 @@ bool take(QByteArray &buffer,char &kind,QByteArray &content) {
 }
 QByteArray mark(const QByteArray &hostKey,const QByteArray &random) {
     return QMessageAuthenticationCode::hash("FluxDesk address v1\n"+random,hostKey,QCryptographicHash::Sha256).left(16);
+}
+QByteArray farMark(const QByteArray &internet,const QByteArray &local,const QByteArray &random) {
+    return mark(internet.size()==32?internet:QCryptographicHash::hash("FluxDesk no other identity"+local,QCryptographicHash::Sha256),random);
 }
 Pake::Secret vouched() {
     const auto part=[](const char *text){return QCryptographicHash::hash(text,QCryptographicHash::Sha256);};
@@ -79,14 +83,14 @@ void Knock::drop() {
         socket->abort();
         socket->deleteLater();
     }
-    buffer.clear();prover.reset();
+    buffer.clear();prover.reset();question.reset();sealed=0;
     for (auto *secret:{&sending,&receiving,&secretKey}) {
         if (!secret->isEmpty()) OPENSSL_cleanse(secret->data(),size_t(secret->size()));
         secret->clear();
     }
     password.fill(QChar(0));password.clear();
 }
-void Knock::cancel() {drop();entering=false;}
+void Knock::cancel() {drop();entering=asking=false;}
 void Knock::fail(Problem problem) {
     qCInfo(lcSession).noquote()<<"No access by the address"<<typed.text()+":"<<QMetaEnum::fromType<Problem>().valueToKey(int(problem));
     cancel();
@@ -163,6 +167,8 @@ bool Knock::handle(char kind,const QByteArray &content) {
         case Front::Wait: fail(Problem::Wait);return true;
         case Front::InUse: fail(Problem::InUse);return true;
         case Front::Closed: fail(Problem::Nothing);return true;
+        case Front::Code: fail(Problem::Code);return true;
+        case Front::Declined: fail(Problem::Declined);return true;
         }
         return false;
     }
@@ -180,6 +186,13 @@ bool Knock::handle(char kind,const QByteArray &content) {
             return true;
         }
         if (flags&Front::Busy) {fail(Problem::InUse);return true;}
+        if (asking) {
+            question=std::make_unique<Asking>();
+            if (!(flags&Front::Asks)) {fail(Problem::Nothing);return true;}
+            if (!question->valid()) return false;
+            line->write(Front::message('S',QByteArray(1,char(Front::ByAsking))+question->promise()));
+            return true;
+        }
         if (password.isEmpty()) {
             if (!(flags&Front::Account)) {fail(Problem::Nothing);return true;}
             prove(Front::vouched());
@@ -195,6 +208,16 @@ bool Knock::handle(char kind,const QByteArray &content) {
         work->setFuture(QtConcurrent::run([text=password,salt=salt]{return Pake::secret(text,salt);}));
         return true;
     }
+    if (kind=='A' && question && sending.isEmpty()) {
+        const auto result=question->finish(content,question->share(),question->promise(),hello+greeting);
+        if (!result) return false;
+        sending=Pake::direction(result->key,"FluxDesk address viewer");
+        receiving=Pake::direction(result->key,"FluxDesk address host");
+        line->write(Front::message('P',question->share()+question->opening()+Pake::seal(sending,sealed++,Saved::ownLabel())));
+        deadline->start((Front::patience+10)*1000);
+        emit digits(result->digits);
+        return true;
+    }
     if (kind=='A' && prover && sending.isEmpty()) {
         const auto proof=prover->finish(content);
         // The computer proves first. Without that, someone else is in between
@@ -206,14 +229,25 @@ bool Knock::handle(char kind,const QByteArray &content) {
         line->write(Front::message('P',proof));
         return true;
     }
-    if (kind=='K' && !receiving.isEmpty() && device.key.isEmpty()) {
+    if (kind=='I' && asking && !receiving.isEmpty()) {
+        QByteArray text;
+        if (!Pake::open(receiving,0,content,text)) return false;
+        const auto invitation=QString::fromUtf8(text);
+        if (!Invite::parse(invitation).valid()) return false;
+        cancel();
+        emit invited(invitation);
+        return true;
+    }
+    if (kind=='K' && !asking && !receiving.isEmpty() && device.key.isEmpty()) {
         QByteArray info;
         if (!Pake::open(receiving,0,content,info)) return false;
         device=Saved::fromHost(info);
         secretKey=Saved::viewerSecret(Saved::seed(Saved::Identity::Viewer,true),device.key);
         const auto key=Saved::publicKey(secretKey);
         if (device.key.isEmpty() || key.isEmpty()) return false;
-        line->write(Front::message('V',Pake::seal(sending,0,key+QByteArray(1,char(remember))+Saved::ownLabel())));
+        const bool code=(flags&Front::Second) && !password.isEmpty() && !ignoring;
+        if (code) line->write(Front::message('C',Pake::seal(sending,sealed++,second.toLatin1().leftJustified(6,'0',true))));
+        line->write(Front::message('V',Pake::seal(sending,sealed++,key+QByteArray(1,char(remember))+Saved::ownLabel())));
         return true;
     }
     if (kind=='O' && !device.key.isEmpty()) {
@@ -238,10 +272,19 @@ void Knock::prove(const Pake::Secret &secret) {
     if (share.isEmpty()) return fail(Problem::Failed);
     line->write(Front::message('S',QByteArray(1,char(way))+share));
 }
-void Knock::enter(const QString &text,bool keep) {
+void Knock::enter(const QString &text,bool keep,const QString &code) {
     cancel();
     greeting.clear();device={};
-    entering=true;remember=keep;password=text;
+    entering=true;asking=asked=false;remember=keep;password=text;second=code;
+    begin();
+}
+void Knock::ask() {
+    cancel();
+    greeting.clear();device={};
+    entering=asking=asked=true;password.clear();second.clear();
+    begin();
+}
+void Knock::begin() {
     // Once it answered, the same address will again.
     if (!at.isNull()) addresses={at};
     if (addresses.isEmpty()) return fail(Problem::Silent);

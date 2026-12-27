@@ -50,7 +50,7 @@ struct CurtainParts {
     virtual void unblock()=0;
     virtual void show()=0;              // Clear windows over every display, soon.
     virtual std::vector<uint32_t> windows()=0;
-    // These windows black. Seconds left while Escape is held, or zero.
+    // These windows black, or with their notice. Seconds left while Escape is held, or zero.
     virtual void dark(const std::vector<uint32_t> &windows,int countdown)=0;
     virtual void hide()=0;
     virtual void lock(int attempt)=0;
@@ -59,7 +59,7 @@ struct CurtainParts {
 // One cover from start to end. step() runs on the cover's own thread.
 class Curtain {
 public:
-    Curtain(std::unique_ptr<CurtainParts> parts,std::function<void(Cover::Event)> tell);
+    Curtain(std::unique_ptr<CurtainParts> parts,std::function<void(Cover::Event)> tell,Cover::Style style=Cover::Dark);
     ~Curtain();
     void lock(); // Any thread. Locks this Mac before the cover lifts.
     void lift(); // Any thread. Nothing is told after this.
@@ -70,6 +70,7 @@ private:
     bool end(Cover::Event event);
     void takeDown();
     std::unique_ptr<CurtainParts> parts;
+    const Cover::Style style;
     std::mutex telling;
     std::function<void(Cover::Event)> tell;
     std::atomic_bool lifting{false},locking{false};

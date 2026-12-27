@@ -16,6 +16,10 @@ use crate::helpers::NameList;
 use crate::kex::{EXTENSION_SUPPORT_AS_CLIENT, KexCause, SessionKexState};
 use crate::{ChannelOpenFailure, map_err, msg};
 
+/// FluxDesk: as in client/mod.rs, where the reason is told.
+const BEHIND: usize = 32;
+const LATE: Duration = Duration::from_millis(4);
+
 /// A connected server session. This type is unique to a client.
 #[derive(Debug)]
 pub struct Session {
@@ -24,6 +28,10 @@ pub struct Session {
     pub(crate) priority_receiver: UnboundedReceiver<Msg>,
     pub(crate) receiver: Receiver<Msg>,
     pub(crate) target_window_size: u32,
+    /// FluxDesk: channels whose reader is behind, and whose window therefore
+    /// waits. See `take_window` below, and the same in client/mod.rs.
+    pub(crate) late: Vec<ChannelId>,
+    pub(crate) look: tokio::time::Instant,
     pub(crate) pending_reads: Vec<Vec<u8>>,
     pub(crate) pending_len: u32,
     pub(crate) channels: HashMap<ChannelId, ChannelRef>,
@@ -776,6 +784,13 @@ impl Session {
                     sent_keepalive = true;
                     self.keepalive_request()?;
                 }
+                // FluxDesk: at a fixed time, however busy the other channels are.
+                () = tokio::time::sleep_until(self.look), if !self.late.is_empty() => {
+                    self.look = tokio::time::Instant::now() + LATE;
+                    for channel in std::mem::take(&mut self.late) {
+                        self.take_window(channel, &[])?;
+                    }
+                }
                 () = &mut inactivity_timer => {
                     debug!("timeout");
                     return Err(crate::Error::InactivityTimeout.into());
@@ -867,6 +882,31 @@ impl Session {
         }
 
         Ok(())
+    }
+
+    /// FluxDesk: count received data, and let the client send more only once the
+    /// channel's reader has caught up. As in client/mod.rs: a reader that paused
+    /// blocked the whole connection, with every other channel on it.
+    pub(crate) fn take_window(&mut self, channel: ChannelId, data: &[u8]) -> Result<bool, crate::Error> {
+        let target = self.target_window_size;
+        let behind = self
+            .channels
+            .get(&channel)
+            .is_some_and(|c| !c.is_closed() && c.max_capacity() - c.capacity() > BEHIND);
+        let Some(ref mut enc) = self.common.encrypted else {
+            return Ok(false);
+        };
+        if behind {
+            enc.count_window(channel, data);
+            if self.late.is_empty() {
+                self.look = tokio::time::Instant::now() + LATE;
+            }
+            if !self.late.contains(&channel) {
+                self.late.push(channel);
+            }
+            return Ok(false);
+        }
+        enc.adjust_window_size(channel, data, target)
     }
 
     /// Get a handle to this session.
@@ -1149,6 +1189,9 @@ impl Session {
 
     /// Close a channel.
     pub fn close(&mut self, channel: ChannelId) -> Result<(), Error> {
+        // FluxDesk: the other side's answer finds no such channel anymore, so
+        // this would stay for as long as the connection.
+        self.channels.remove(&channel);
         if let Some(ref mut enc) = self.common.encrypted {
             enc.close(channel)
         } else {
@@ -1668,6 +1711,8 @@ mod tests {
             priority_receiver,
             receiver,
             target_window_size: config.window_size,
+            late: Vec::new(),
+            look: tokio::time::Instant::now(),
             pending_reads: Vec::new(),
             pending_len: 0,
             channels: HashMap::new(),

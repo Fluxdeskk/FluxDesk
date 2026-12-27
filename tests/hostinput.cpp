@@ -32,6 +32,10 @@ void keysyms() {
     check((spareKeycodes(map,8,6,3,10)==std::vector<int>{12,10,8}),"spare keys");
     check((spareKeycodes(map,8,6,3,2)==std::vector<int>{12,10}),"more spare keys than asked for");
     check(spareKeycodes(map,8,6,0,10).empty() && spareKeycodes(map,8,0,3,10).empty(),"an empty map");
+    const auto plain=[&](unsigned long sym,int per=3){return plainKey(map,8,per?6:0,per,sym);};
+    check(plain(0x61).key==9 && !plain(0x61).shift,"a key that makes the character by itself");
+    check(plain(0x41).key==9 && plain(0x41).shift && plain(0x62).key==11 && plain(0x62).shift,"a key that makes it with Shift");
+    check(!plain(0x64).key && !plain(0).key && !plain(0x61,0).key,"a character that no key makes");
 }
 void scratchKeys() {
     ScratchKeys keys;
@@ -49,6 +53,7 @@ void scratchKeys() {
     const auto c=keys.pick(0x1000436,t+20);
     check(c.key==a.key && c.remap && c.wait==settle-20,"a busy key waits until programs have read its last press");
     check(keys.unsettled(t+20)==settle-10 && !keys.idle(),"how long until every key may change");
+    check(keys.has(0x61) && keys.has(0xe9) && !keys.has(0x62),"which characters are on spare keys");
     check(keys.expired(t+50,false).empty() && keys.expired(t+50,true).empty(),"keys keep their character for a while");
     check((keys.expired(t+settle+10,true)==std::vector<int>{a.key,b.key}) && keys.idle(),"everything settled goes back");
     keys.used(a.key,0x61,t);
@@ -292,11 +297,11 @@ struct Run {
     std::shared_ptr<Parts::Log> log;
     QList<Cover::Event> told;
     std::unique_ptr<Curtain> curtain;
-    explicit Run(std::function<void(Parts::Log &)> setup={}) {
+    explicit Run(std::function<void(Parts::Log &)> setup={},Cover::Style style=Cover::Dark) {
         auto parts=std::make_unique<Parts>();
         log=parts->log;
         if (setup) setup(*log);
-        curtain=std::make_unique<Curtain>(std::move(parts),[this](Cover::Event e){told.append(e);});
+        curtain=std::make_unique<Curtain>(std::move(parts),[this](Cover::Event e){told.append(e);},style);
     }
     // Windows appear, every capture leaves them out, and the cover is up.
     void up(const std::shared_ptr<HiddenWindows::Capture> &capture,qint64 &t) {
@@ -332,6 +337,17 @@ void curtain() {
         check(!run.curtain->step(t+5002000) && run.told==QList{Cover::Failed} && run.log->darks.isEmpty() &&
               HiddenWindows::now().windows.empty(),"a capture that cannot leave the cover out");
         capture->applied=HiddenWindows::now().version;
+    }
+    {
+        // Only the input: Escape gives it back at once, and nothing gets locked.
+        Run run({},Cover::Clear);
+        run.up(capture,t);
+        auto down=CGEventCreateKeyboardEvent(nullptr,53,true);
+        run.curtain->gate.pass(kCGEventKeyDown,down,t);
+        CFRelease(down);
+        check(run.curtain->step(t+=2000000) && run.log->darks.last().second==1,"no countdown in the notice");
+        check(!run.curtain->step(t+=1000000) && run.told==(QList{Cover::Up,Cover::EndedHere}) && run.log->locks.isEmpty() && run.log->unblocks==1 && run.log->hides==1,
+              "Escape did not give the keyboard and mouse back");
     }
     {
         // Someone here holds Escape.
@@ -429,7 +445,7 @@ int realCover() {
     while (shot->acquire(300)) shot->release();
     std::mutex lock;
     QList<Cover::Event> told;
-    auto cover=coverDisplays("Real test",[&](Cover::Event e){std::lock_guard guard(lock);told.append(e);});
+    auto cover=coverDisplays("Real test",Cover::Dark,[&](Cover::Event e){std::lock_guard guard(lock);told.append(e);});
     const auto seen=[&](Cover::Event e){std::lock_guard guard(lock);return told.contains(e);};
     QElapsedTimer clock;clock.start();
     double darkest=0;

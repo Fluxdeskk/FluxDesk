@@ -6,10 +6,14 @@
 #include <QDateTime>
 #include <QElapsedTimer>
 #include <QFutureWatcher>
+#include <QThread>
+#include <QScopeGuard>
 #include <QThreadPool>
 #include <QUdpSocket>
 #include <QtConcurrentRun>
 #include <QtEndian>
+#include <array>
+#include <memory>
 #include <openssl/crypto.h>
 #include <openssl/evp.h>
 #include <openssl/rand.h>
@@ -97,15 +101,41 @@ Answer lookUp(const QString &digits,RelayAccess relays,const QList<QHostAddress>
         secrets.append(secret.left(transportPart));tags.append(secret.mid(transportPart));
     }
     if (stop.load()) return {-1,{}};
-    // The other computer may be in the same room, even without the internet.
-    const auto nearby=qgetenv("FLUXDESK_RELAY_ONLY")=="1"?Nearby():askAround(tags,also,stop);
-    qCInfo(lcSession).noquote()<<"Looks for the computer that shows a code. It"<<(nearby.which<0?"did not answer on this network.":"answered on this network.");
-    // Two identities at one address would get in each other's way.
-    const auto keys=nearby.which<0?secrets.join():secrets[nearby.which];
-    QByteArray text(2048,0);
-    const int size=fx_code_find(bytes(keys),size_t(keys.size()/transportPart),bytes(nearby.route),size_t(nearby.route.size()),options(relays),
-                                &stop,reinterpret_cast<uint8_t *>(text.data()),size_t(text.size()));
-    return {size,text.left(qMax(0,size))};
+    // The other computer may be in the same room, even without the internet. Most
+    // are not, so the relays are asked beside that unless somebody here answers at
+    // once. The first one to find it ends the others, which nobody waits for.
+    struct Part {std::atomic<quint8> enough{0};std::atomic_bool over{false};bool begun=false;Nearby nearby;Answer answer{-1,{}};};
+    static QThreadPool searches;
+    searches.setMaxThreadCount(8); // They only wait, three for each code.
+    const auto parts=std::array{std::make_shared<Part>(),std::make_shared<Part>(),std::make_shared<Part>()};
+    const auto &[around,near,far]=parts;
+    const auto find=[relays](const std::shared_ptr<Part> &part,const QByteArray &keys,const QByteArray &route) {
+        part->begun=true;
+        searches.start([part,keys,route,relays]{
+            QByteArray text(2048,0);
+            const int size=fx_code_find(bytes(keys),size_t(keys.size()/transportPart),bytes(route),size_t(route.size()),options(relays),
+                                        &part->enough,reinterpret_cast<uint8_t *>(text.data()),size_t(text.size()));
+            part->answer={size,text.left(qMax(0,size))};part->over=true;
+        });
+    };
+    const auto end=qScopeGuard([&]{for (const auto &part:parts) part->enough=1;});
+    const bool here=qgetenv("FLUXDESK_RELAY_ONLY")!="1";
+    if (here) searches.start([part=around,tags,also]{part->nearby=askAround(tags,also,part->enough);part->over=true;});
+    else around->over=true;
+    QElapsedTimer clock;clock.start();
+    for (bool heard=false;;QThread::msleep(5)) {
+        if (stop.load()) return {-1,{}};
+        for (const auto &part:{near,far}) if (part->over && part->answer.size>0) return part->answer;
+        if (around->over && !heard) {
+            heard=true;
+            const auto &at=around->nearby;
+            qCInfo(lcSession).noquote()<<"Looks for the computer that shows a code. It"<<(at.which<0?"did not answer on this network.":"answered on this network.");
+            // Two identities at one address would get in each other's way.
+            if (at.which>=0) find(near,secrets[at.which],at.route);
+        }
+        if (!far->begun && (clock.elapsed()>=60 || (heard && !near->begun))) find(far,secrets.join(),{});
+        if (heard && (!near->begun || near->over) && far->over) return near->begun?near->answer:far->answer;
+    }
 }
 }
 QString Code::create() {

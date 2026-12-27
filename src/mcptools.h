@@ -10,6 +10,8 @@
 #include <QPointer>
 #include <QSet>
 #include <functional>
+#include <memory>
+#include <optional>
 
 class QAbstractButton;
 class QAbstractItemView;
@@ -17,14 +19,19 @@ class QAction;
 class QMenu;
 class QWidget;
 namespace flux {
+class Errands;
 class Home;
 class Viewer;
+struct SshHost;
 class ViewingSession;
 class McpTools final : public QObject {
     Q_OBJECT
 public:
     explicit McpTools(Home *home);
     ~McpTools() override;
+    // In seconds. Claude Code gives up on a request over HTTP after 60, and what
+    // the tool had to say would be lost. Whatever takes longer is asked for again.
+    static constexpr int longestWait=50;
     // A CallToolResult: content blocks, and isError when the tool failed.
     using Reply=std::function<void(QJsonObject)>;
     // What tools/list returns. It needs no window, so `--mcp` lists it too.
@@ -34,6 +41,13 @@ public:
     static QString instructions();
     // Runs a tool. The reply may come at once or after a wait.
     void call(const QString &name,const QJsonObject &arguments,Reply reply);
+    // Ends what agents do on other computers. See errands.h.
+    void halt();
+    // Whether something goes on there, or its end was not told yet.
+    bool working() const;
+signals:
+    void jobsOver(); // Again and again while it does not.
+public:
 
     // Results, also for the server's own errors.
     static QJsonObject text(const QString &text,bool error=false);
@@ -65,6 +79,18 @@ private:
     QJsonObject helpSearch(const QJsonObject &args);
     QJsonObject log(const QJsonObject &args);
     void waitFor(const QJsonObject &args,Reply reply);
+
+    // On other computers without a window. See mcperrands.cpp.
+    static QStringList reachable();
+    std::optional<SshHost> elsewhere(const QJsonObject &args,QString &error);
+    QJsonObject report(int number);
+    void await(int number,const QString &why,int waitSeconds,Reply reply);
+    void runCommand(const QJsonObject &args,Reply reply);
+    void jobs(const QJsonObject &args,Reply reply);
+    void copyFiles(const QJsonObject &args,Reply reply);
+    void listFolder(const QJsonObject &args,Reply reply);
+    void askAgent(const QJsonObject &args,Reply reply);
+    std::unique_ptr<Errands> errands;
 
     // The windows, as text with refs, and acting on refs. See mcpui.cpp.
     QJsonObject uiSnapshot(const QJsonObject &args);

@@ -1,7 +1,7 @@
 #include "home.h"
 #include "language.h"
 #include "mcp.h"
-#include "brandinfo.h"
+#include "agentsetup.h"
 #include <QApplication>
 #include <QClipboard>
 #include <QDateTime>
@@ -50,11 +50,6 @@ QString shellQuote(const QString &value) {
     return "'"+QString(value).replace("'","'\\''")+"'";
 #endif
 }
-QStringList bridgeCommand() {
-    if (const auto flatpak=qEnvironmentVariable("FLATPAK_ID");!flatpak.isEmpty()) return {"flatpak","run",flatpak,"--mcp"};
-    const auto image=qEnvironmentVariable("APPIMAGE");
-    return {QDir::toNativeSeparators(image.isEmpty()?QCoreApplication::applicationFilePath():image),"--mcp"};
-}
 QString pretty(const QJsonObject &value) {return QString::fromUtf8(QJsonDocument(value).toJson(QJsonDocument::Indented)).trimmed();}
 QString compact(const QJsonObject &value) {return QString::fromUtf8(QJsonDocument(value).toJson(QJsonDocument::Compact));}
 QJsonObject http(const Setup &s) {return {{"url",s.url},{"headers",QJsonObject{{"Authorization","Bearer "+s.key}}}};}
@@ -68,15 +63,14 @@ QString commandLine(const Setup &s) {
     for (const auto &part:s.command) parts<<shellQuote(part);
     return parts.join(' ');
 }
-QString name() {return QString::fromUtf8(brand::id).section('.',-1).toLower();}
 QList<Agent> agentList() {
-    const auto server=name();
+    const auto server=AgentSetup::name();
     const QString product=QCoreApplication::applicationName();
     const QString terminal=tr("Run it once in a terminal.");
     QList<Agent> list;
     list.append({tr("Claude Code"),[server](const Setup &s){
-        return "claude mcp add --transport http --scope user "+server+" "+s.url+" --header \"Authorization: Bearer "+s.key+"\"";
-    },tr("%1 New Claude Code sessions connect by themselves. In an open one, use /mcp.").arg(terminal),{},{}});
+        return "claude mcp add --scope user "+server+" -- "+commandLine(s); // No key, also not in the history of the terminal.
+    },tr("%1 New Claude Code sessions connect by themselves. Start an open one again.").arg(terminal),{},{}});
     list.append({"Codex",[server](const Setup &s){return QString("codex mcp add %1 -- %2").arg(server,commandLine(s));},
         tr("%1 Codex starts %2's connector itself and needs no key.").arg(terminal,product),{},{}});
     list.append({tr("Gemini CLI"),[server](const Setup &s){
@@ -160,6 +154,7 @@ public:
         toggle=new ui::Switch(tr("Allow AI agents"));toggle->setObjectName("agentsSwitch");
         top->addWidget(toggle);
         v->addWidget(text(tr("Agents such as Claude Code, Codex, Cursor or VS Code can operate %1 on this computer through MCP: connect to computers, see and control their screens, share this one and change settings, as you can. It stays off until you turn it on, and only programs on this computer with the key can connect.").arg(product),"body"));
+        v->addWidget(text(tr("On computers that let this one use a terminal, they can also run commands, copy files both ways and give a task to Claude Code there."),"note"));
         state=text({},"note");v->addWidget(state);
         activity=text({},"subtle");v->addWidget(activity);
         setup=new QWidget;v->addWidget(setup,1);
@@ -192,7 +187,7 @@ public:
         renew=new QPushButton(tr("New key"));renew->setAutoDefault(false);
         renew->setToolTip(tr("Agents set up before can't connect until they get the new setup."));
         advanced->addWidget(renew);
-        s->addWidget(text(tr("The key in a setup lets a program operate %1. Keep it private. New key shuts out every agent set up before.").arg(product),"subtle"));
+        s->addWidget(text(tr("The key in a setup lets a program operate %1. Keep it private. New key shuts out every agent that was set up with the old one.").arg(product),"subtle"));
         auto *bottom=new QHBoxLayout;v->addLayout(bottom);bottom->addStretch();
         auto *done=new QPushButton(tr("Done"));done->setAutoDefault(false);bottom->addWidget(done);
         connect(done,&QPushButton::clicked,this,&QDialog::accept);
@@ -220,7 +215,7 @@ public:
         refresh();
     }
 private:
-    Setup current() const {return {McpServer::endpoint(McpServer::port()),McpServer::key(),bridgeCommand()};}
+    Setup current() const {return {McpServer::endpoint(McpServer::port()),McpServer::key(),AgentSetup::connector()};}
     void showActivity() {
         const auto who=server->agent();
         activity->setText(!server->activeAt()?(who.isEmpty()?QString():tr("%1 is connected.").arg(who)):
@@ -240,7 +235,8 @@ private:
         {const QSignalBlocker block(port);port->setValue(McpServer::port());}
         const auto &agent=agents.value(choice->currentIndex());
         if (on && agent.text) command->setPlainText(agent.text(current()));
-        hint->setText(agent.hint);
+        hint->setText(!choice->currentIndex() && McpServer::introduced()?
+            tr("Claude Code on this computer is set up already. New sessions connect by themselves. Start an open one again."):agent.hint);
         install->setVisible(bool(agent.link));
         install->setText(agent.linkLabel);
         showActivity();

@@ -1,6 +1,6 @@
 # FluxDesk with Tailscale
 
-[Tailscale](https://tailscale.com/) connects your own computers as if they were on one network, wherever they are. FluxDesk uses that network directly: no relay, no open port and no code. This guide is for computers you want to reach when nobody is there. It needs a FluxDesk newer than 1.0.1 on both computers.
+[Tailscale](https://tailscale.com/) connects your own computers as if they were on one network, wherever they are. FluxDesk uses that network directly: no relay, no open port and no code. This guide is for computers you want to reach when nobody is there. It needs FluxDesk 1.0.2 or newer on both computers.
 
 FluxDesk has no part in Tailscale and works without it. Any other VPN that gives your computers private addresses works in the same way, except for the two parts below that ask Tailscale who someone is.
 

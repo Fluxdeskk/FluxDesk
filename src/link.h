@@ -1,5 +1,6 @@
 #pragma once
 #include "stream.h"
+#include "wake.h"
 #include "microphones.h"
 #include "webcam.h"
 #include "virtualscreen.h"
@@ -59,8 +60,14 @@ public:
     using ViewerProof=std::function<QByteArray(const QByteArray &hostKey,const QByteArray &invitation)>;
     void allowPairing(HostIdentity identity);
     void offerPairing(ViewerProof proof);
-    // `places`: where a viewer looks first, from Places::find().
-    void openSaved(quint16 listenPort,QByteArray seed,QByteArray peers,RelayAccess relays,QList<QHostAddress> places={});
+    // `places`: where a viewer looks first, from Places::find(). `hall`: this
+    // host stays where it is and takes in several devices at the same time. It
+    // never becomes a session. Each visitor arrives with visitorArrived() and
+    // gets a Link of its own with adoptSaved(). Its end is the end of them all.
+    void openSaved(quint16 listenPort,QByteArray seed,QByteArray peers,RelayAccess relays,QList<QHostAddress> places={},bool hall=false);
+    void adoptSaved(quint64 visitor,QByteArray peer);
+    // A hall that is shut says that it is busy. Visits go on.
+    void admitVisitors(bool on);
     // Host: who may come in from now on, while it still waits for someone.
     void allowSaved(const QByteArray &peers);
     void acceptSaved(Config config);
@@ -85,6 +92,9 @@ public:
     void presented(int id,quint32 sequence);
     void mute(bool enabled);
     void requestRate(int id,int fps);
+    // Host: at most this many pictures a second, whatever the viewer asks for.
+    // One of many viewers gets a share. None: as the viewer asks.
+    void limitRate(int most);
     void revokeControl();
     void selectMicrophones(bool send,bool listen,QByteArray output);
     void revokeMicrophones();
@@ -94,14 +104,22 @@ public:
     // Host: no longer.
     void revokeWebcam();
     void sendTool(QByteArray message);
+    // Documents that everyone in a session writes together, see shareddocs.h.
+    // This side knows them from now on, or no longer. `large` messages go the
+    // way of files, so that they hold up nothing else.
+    void shareDocuments(bool on);
+    void sendDocument(QByteArray message,bool large);
+    void documentConsumed(qsizetype bytes) {documentBytes=std::max<qsizetype>(0,documentBytes-bytes);}
     // Files, pictures and input each have their own way through the connection.
     bool hasLanes() const {return lanes;}
     void toolConsumed() {if (pendingTools) --pendingTools;}
     void recordSound(quint64 id) {audioCapture=id;}
     void soundConsumed() {if (queuedSound) --queuedSound;}
     void revokeTools();
+    void withdrawRecording(); // Host: for this visit, also when it continues after a lost connection.
     // Host: nobody is signed in who could use the session tools. The viewer's
-    // question about them waits until someone is.
+    // question about them waits until someone is. Recording needs nobody
+    // there, so a viewer who may do that hears so at once.
     void holdTools(bool hold);
     void renewLease(qint64 until);
     void enableVirtualScreen(ScreenFactory factory);
@@ -110,16 +128,43 @@ public:
     void answerVirtualScreen(bool allow);
     // The newest one unless a display is named.
     void removeVirtualScreen(int id=-1);
+    // Viewer: asks the host to call a computer that sleeps in its network.
+    void wakeThere(const QByteArray &cards);
+    // Switching sides: the viewer offers to show its own computer, the person
+    // at the host answers with answerRequest() or asked for it first, and then
+    // the viewer gives an invitation that leads there. See sideslink.cpp.
+    void allowSides(bool on);                  // Host, for the one it is about.
+    void wantSides();                          // Host.
+    void offerSides(bool control);             // Viewer.
+    void giveSides(const QString &invitation); // Viewer.
+    // Host: who is signed in to this Windows PC, for a saved device that may
+    // choose whose screen it sees, and what became of a choice. Without a list
+    // it may not. Viewer: chooses one. See sessionslink.cpp.
+    void offerPeople(std::optional<QVector<SignedIn>> people);
+    void answerSession(int answer);
+    void requestSession(quint32 id);
+    // Host: whether this saved device may bring the other devices of its
+    // person, and what came of one. Viewer: brings one, by the key it uses here.
+    void letBring(bool on);
+    void answerBrought(const QByteArray &key,bool in);
+    void bring(const QByteArray &key,const QString &name);
+    // Tests say which cards there are, and see who would be called.
+    std::function<QList<Wake::Card>()> cardSource;
+    std::function<void(const QList<Wake::Card> &)> caller;
     // Leave out abilities. Tests use this to act as an earlier version.
-    void limitAbilities(quint32 allowed) {allowedAbilities=allowed;}
+    void limitAbilities(Abilities allowed) {allowedAbilities=allowed;}
+    void withoutAvc() {avcDecoder=false;} // The same as a viewer whose FFmpeg has no H.264.
     void tellShape(const PointerShape &shape); // To the viewer, who draws the host's pointer.
     // Host: controllers can be used from now on, or no longer without a factory.
     void enableGamepads(PadFactory factory);
     // Host: the viewer may darken the displays here and block the input of
     // people here. If the session ends meanwhile, the computer locks first.
-    void enablePrivacy(CoverFactory factory);
+    void enablePrivacy(CoverFactory factory,Abilities kinds=PrivacyMode|InputBlock); // `kinds` is what this computer can do of it.
     // Viewer: ask for that, or end it.
     void setPrivacy(bool on);
+    void setInputBlock(bool on);
+    void followPlace(bool on); // Viewer: placeChanged() tells from now on, or no longer.
+    void setActivePlace(std::function<std::pair<QPoint,QRect>()> look); // For tests.
     // Viewer: take HDR from displays that show it, or ordinary color.
     void setDeepColor(bool on);
     // Viewer: ask for the profiles of the host's displays, or no longer.
@@ -128,13 +173,19 @@ public:
     void setProfileSource(std::function<QByteArray(const Display &)> source) {profileSource=std::move(source);}
     // Why the displays of the host are visible again.
     enum class Uncovered : quint8 { Asked, Unavailable, Lost, EndedThere };
+    // What became of the question that a Wayland desktop asks the person there. The last is only for people there.
+    enum class DesktopNews : quint8 { Asks=1, Shared, Unanswered, TurnedDown, Stopped, NoControl };
     // Viewer: what a controller here does.
     void pad(int index,bool connected,flux::PadState state);
     // Host: the viewer may ask for another display mode, or for a restart or
     // shutdown. The person here answers each with answerRequest() unless the
     // device was allowed that in advance. See hostlink.cpp.
     void enableDisplayModes(std::shared_ptr<Resolutions> modes,bool granted=false);
+    void grantDisplayModes(bool on) {controls->modesGranted=on;} // Without a question, or with one again.
     void enablePower(std::shared_ptr<Power> power,bool granted=false);
+    // What a saved device may do without a question changed during its visit. `asks`: otherwise someone here decides.
+    void grantPower(bool on,bool asks);
+    void lockWhenOver(bool on) {cfg.lockAfter=on;}
     void answerRequest(bool allow);
     // Host: no more questions from this viewer about this computer, also from
     // one that only views. One that waits is not allowed.
@@ -149,7 +200,14 @@ public:
     void enableArranging(std::shared_ptr<Arranger> arranger);
     // Host: this viewer is a saved device and may use SSH here. See shelldoor.h.
     void offerShell(QByteArray key,QString account);
+    // The same for a terminal, files and ports without an SSH server. An
+    // empty key takes the offer back.
+    void offerOwnShell(QByteArray key,QString account);
     // Host: where the displays are looked up. Tests use this.
+    // Which computer this side runs on, for tests with both ends on one.
+    void setComputer(QByteArray identity) {controls->computer=std::move(identity);}
+    // Viewer: ends if one of these controls this computer. See LoopGuard::visitors().
+    void avoid(const QByteArray &visitors);
     void setDisplaySource(std::function<QVector<Display>()> source) {controls->look=std::move(source);}
     // Host: a visit by invitation that loses its connection may come back
     // within this many seconds without a new question.
@@ -166,19 +224,29 @@ public:
     // The one at 0,0 becomes the main display.
     void requestArrangement(int serial,QVector<QPoint> places);
     void requestPower(int action);
+    // Viewer: another picture, within what pictureOffered() said. Host: whether
+    // that is possible, also during the session. See picturelink.cpp.
+    void requestPicture(flux::PictureChoiceNow wish);
+    void allowPictureChoice(bool on);
     // Host: while the viewer has control, it may ask for administrator access
     // on this computer. The person here answers each request with
     // answerElevation(), and then Windows asks too. See elevationlink.cpp.
-    void enableElevation(ElevationFactory factory);
+    // With `accounts`, the viewer may also type the account of an administrator.
+    void enableElevation(ElevationFactory factory,bool accounts=false);
     void answerElevation(bool allow);
     // Viewer: ask the host. Either side: end it.
     void requestElevation();
+    void requestElevationAs(AdminAccountPtr account);
     void endElevation();
+    // Host: this is a phone. Its viewers may press its buttons while they
+    // control it. Call it again when something changed. See phonehost.h.
+    void enablePhone(PhoneState state,std::function<void(flux::PhoneAct)> press);
+    void requestPhone(flux::PhoneAct act); // Viewer: press one.
     // Tests shorten how long a question waits for the person here.
     void limitQuestions(int ms) {controls->patience=elevation.patience=qint64(ms)*1000;}
 signals:
     // Viewer: what the host offers now and this side understands.
-    void abilitiesChanged(quint32 abilities);
+    void abilitiesChanged(flux::Abilities abilities);
     void virtualScreenRequested();
     void virtualScreenSetupFinished();
     void virtualScreenAction(QString text,bool enabled);
@@ -194,6 +262,8 @@ signals:
     void viewerIdentified(QByteArray info,QByteArray invitation,bool local);
     void hostSaved(QByteArray info);
     void returning(QByteArray publicKey);
+    // A hall: this device is at the door. adoptSaved() or turnAway() it.
+    void visitorArrived(quint64 visitor,QByteArray publicKey);
     void waiting();
     void started(flux::Config cfg,bool hosting);
     void finished(QString message);
@@ -207,11 +277,17 @@ signals:
     // Host: a controller of the viewer arrived or left.
     void padsChanged(int count);
     void privacyChanged(bool on,flux::Link::Uncovered why);
+    // People there see everything, but their keyboard and mouse do nothing.
+    void inputBlockChanged(bool on,flux::Link::Uncovered why);
+    void desktopNews(int id,flux::Link::DesktopNews what); // Both sides.
+    // The displays with the pointer and with the active window there. -1: none that is shared.
+    void placeChanged(int pointer,int window);
     // Viewer: the profile of a display there, checked. Empty if unknown there.
     void colorProfile(int id,QByteArray icc);
     void ping(double ms);
     void encoder(int id,QString name);
     void warning(QString message);
+    void soundBegan(); // Viewer: something can be heard after a silence.
     // Nothing arrives at the moment, or does again. `resumes` tells whether the
     // visit could go on in a new connection.
     void stalled(bool on,bool resumes);
@@ -225,6 +301,12 @@ signals:
     // Viewer: for the WebcamSender.
     void webcamAcknowledged(quint16 stream,quint32 number);
     void webcamLost();
+    // Both sides know them and may use them, or no longer.
+    // `mark` belongs to this connection, and both sides know it: the key or
+    // certificate of the host, or that of the viewer between saved devices.
+    // Someone in between, who has a connection to each of them, has two.
+    void documentsReady(bool on,QByteArray mark={});
+    void documentReceived(QByteArray message);
     void toolsChanged(int permissions);
     void extendedTools();
     void toolReceived(QByteArray message);
@@ -248,12 +330,32 @@ signals:
     // Viewer: what became of requestArrangement(), as a HostWire::Answer.
     void arrangementAnswered(int answer);
     void powerOffered(int actions);
+    void visitorIntroduced(); // LoopGuard::visitors() changed.
+    // Viewer: what can be chosen for the picture and what is now, or no modes.
+    void pictureOffered(flux::PictureOffer offer);
+    // Host: the viewer chose another one.
+    void pictureChanged(flux::Mode mode,int height,int mbps);
+    // Viewer: the network cards of the host, to wake it another time, as Wake::pack() writes them.
+    void cardsTold(QByteArray cards);
+    void sidesPossible(bool on);             // Host: the viewer can switch sides, so someone here may ask for it.
+    void sidesOffered(bool control);         // Host. See answerRequest().
+    void sidesInvited(QString invitation);   // Host: where to go once this session is over.
+    void sidesAnswered(int answer);          // Viewer: one of HostWire::SidesAnswer.
+    void sessionChosen(quint32 id);          // Host. See offerPeople().
+    void signedInTold(QVector<flux::SignedIn> people); // Viewer.
+    void sessionAnswered(int answer);        // Viewer: a Sessions::Answer.
+    void bringRequested(QByteArray key,QString name); // Host. See bring().
+    void mayBring(bool on);                  // Viewer.
+    void brought(QByteArray key,bool in);    // Viewer.
+    void phoneOffered(flux::PhoneState state); // Viewer: the host is a phone, and this works there now.
     // Viewer: the way to SSH on that computer, or no key if there is none.
     void shellOffered(QByteArray key,QString account);
+    void ownShellOffered(QByteArray key,QString account,int system);
     void hostGoing(int action);
     // Host: ask the person here about administrator access, and take the
-    // question away again with elevationSettled().
-    void elevationRequested();
+    // question away again with elevationSettled(). `account` is the one that
+    // the viewer typed for it, if any.
+    void elevationRequested(QString account);
     void elevationSettled();
     // Where administrator access stands, as an ElevationWire::Answer: the
     // host's own, or what the host told the viewer.
@@ -262,8 +364,11 @@ private:
     enum class Phase { Idle, Rendezvous, Listening, Handshake, Auth, Approval, Starting, Live, Ended };
     enum Kind : quint8 { Hello=1, Offer, Video, Ack, Control, Ping, Pong, Cursor, Pcm, Waiting, Ready, Timing, Preferences, Revoke,
                          MicPcm, MicState, Collaboration, Bulk, CameraFrame, ViewerInfo, HostInfo, Screen, Shape, Opus,
-                         Able, PenPoint, Hold, Pad, Privacy, Profile, Machine, Users, WebcamFrame, WebcamState };
-    quint32 allowedAbilities=~0u,peerAbilities=0,statedAbilities=0;
+                         Able, PenPoint, Hold, Pad, Privacy, Profile, Machine, Users, WebcamFrame, WebcamState, DocumentPart };
+    Abilities allowedAbilities=~Abilities(0),peerAbilities=0,statedAbilities=0;
+    Abilities peerStated=0; // Viewer: all that the host stated in this session.
+    Abilities unable=0;     // Viewer: what did not work here after all. See giveUpCodec().
+    quint32 peerLater=0; // The upper half of the viewer's, which comes first.
     // Host: when the viewer's abilities last changed, and how often since.
     qint64 abilitiesAt=0;
     int abilityChanges=0;
@@ -282,7 +387,7 @@ private:
     bool receiveProfile(const QByteArray &b);
     void sayAbilities();
     bool statesAbilities=false; // The viewer listens for changes.
-    quint32 abilities() const;
+    Abilities abilities() const;
     bool can(Ability ability) const {return abilities()&peerAbilities&ability;}
     void stateAbilities();
     PadFactory padFactory;
@@ -294,12 +399,12 @@ private:
     ElevationState elevation;
     bool elevationOffered() const;
     bool elevationMessage(const QByteArray &body);
-    void askElevation();
+    void askElevation(AdminAccountPtr account);
     void tellElevation(ElevationWire::Answer answer);
     void elevationEvent(quint32 serial,Elevation::Event event);
     void dropElevation(ElevationWire::Answer why);
     std::unique_ptr<HostControls> controls;
-    quint32 hostWithheld() const;
+    Abilities hostWithheld() const;
     bool asking() const;
     bool machineMessage(const QByteArray &body);
     void offerHostControls();
@@ -313,8 +418,33 @@ private:
     void restoreMode(int id,bool tell);
     void modeApplied(int id,const DisplayMode &mode,const QVector<Display> &now,bool restoring);
     QString changedModes() const;
+    // A display may get another size at any time. Earlier viewers only expect
+    // that where they may change it themselves.
+    bool takesSizes() const {return can(DisplayModes) || can(Introduces);}
+    void watchPlace(bool on);
+    void lookAtPlace();
+    void askComputer(const QByteArray &question);
+    bool computerMessage(const QByteArray &b);
+    void forgetComputer();
+    void tellPhone();
+    bool phoneMessage(const QByteArray &body);
+    void tellPeople(bool news=false);
+    bool askedForSession(const QByteArray &body);
+    bool heardPeople(const QByteArray &body);
+    bool lookAgain(int id,quint64 serial,const QString &reason);
+    void giveUpDisplay(int id);
     void refitDisplay(int i,const Display &now);
     bool resizeView(int i,const QByteArray &body);
+    PictureOffer pictureOffer() const;
+    bool offersPicture() const; // Host: whether this viewer may choose the picture at all.
+    void keepLimits();
+    void tellPicture();
+    void askPicture(const PictureChoiceNow &wish);
+    void changePicture(const PictureChoiceNow &next);
+    static bool pictureMarker(const QByteArray &body);
+    bool repicture(int i,const QByteArray &body);
+    std::array<std::optional<Mode>,maxDisplays> modes; // Viewer: of a display that is ahead of the others.
+    Mode modeOf(int id) const {return modes[size_t(id)].value_or(cfg.mode);}
     void askPower(int action);
     void startPower();
     void powerStarted(int action,const QString &error);
@@ -329,10 +459,13 @@ private:
     bool resumeArmed() const;
     void lost();
     CoverFactory coverFactory;
+    Abilities coverKinds=PrivacyMode|InputBlock;
     std::unique_ptr<Cover> cover;
-    bool covered=false;
+    bool covered=false;      // In the dark, so that nobody may see what this session leaves open.
+    Cover::Style coverStyle=Cover::Dark;
+    bool blockEnded=false;   // Someone here took their keyboard and mouse back.
     quint32 covers=0; // Events of an earlier one are ignored.
-    void coverDisplays();
+    void coverDisplays(Cover::Style style);
     void coverEvent(quint32 number,Cover::Event event);
     void uncover(Uncovered why);
     // One virtual screen is set up at a time. Several can be open together when
@@ -374,12 +507,15 @@ private:
     void arrange(const QVector<Display> &wanted,bool tell);
     bool layoutMessage(const QByteArray &body);
     void startDisplay(int i);
+    void openEarly(); // The captures, while the viewer still answers.
+    bool hall=false;
     bool saved=false, pairedHello=false, supportsVideo=true, ordinaryVideo=false, extendedKeys=false;
     HostIdentity hostIdentity;
     ViewerProof viewerProof;
-    QByteArray pairingHost,viewerIdentity,authenticatedPeer;
+    QByteArray pairingHost,viewerIdentity,authenticatedPeer,ownKey; // `ownKey`: of a viewer that is a saved device.
     bool handleTool(const QByteArray &data);
-    bool hasTools=false, negotiated=false, toolsRevoked=false, toolsHeld=false;
+    bool endsRecordings=false,recordingEnded=false; // Host: whether the viewer does it when told, and whether it was.
+    bool hasTools=false, negotiated=false, toolsRevoked=false, toolsHeld=false, mayRecord=false, avcDecoder=true;
     QByteArray heldQuestion;
     bool extended=false,bulkReady=false;
     qint64 startedAt=0,activeAt=0,leaseUntil=0,toolWindow=0,lastSecurityRequest=0;
@@ -391,6 +527,22 @@ private:
     void internetEvent(quint32 type,QByteArray data);
     void hello();
     void settleMode();
+    void tellCards();
+    bool heardCards(const QByteArray &b);
+    bool askedToWake(const QByteArray &b);
+    void sidesAnswer(int answer);
+    bool askedForSides(const QByteArray &b);
+    bool heardSides(const QByteArray &b);
+    void watchDesktop(int id);
+    void lookAtDesktop();
+    void leaveDesktop();
+    void tellDesktop(int id,DesktopNews what);
+    bool desktopEnded(int id,const QString &reason);
+    bool heardDesktop(const QByteArray &b);
+    void tellBring();
+    bool askedToBring(const QByteArray &b);
+    bool heardBring(const QByteArray &b);
+    Mode pictureMode() const; // What the picture is made for. A viewer without H.264 gets Motion in another way.
     void incomingConnection(qintptr fd) override;
     void setup();
     void secure();
@@ -399,6 +551,10 @@ private:
     // False if there was no room for it or no connection.
     bool send(Kind kind,int id,QByteArrayView data = {},const QByteArray &prefix = {},bool more = false);
     QPoint owed; // Relative motion that has not been sent yet.
+    // Viewer: keys and characters that found the queue to the network full, as
+    // when a whole text is typed at once. They follow in order in a moment.
+    QList<std::pair<int,QByteArray>> waitingInput;
+    void sendWaitingInput();
     std::atomic<Parting> how{Parting::Here};
     bool comingBack=false;
     void begin();
@@ -420,6 +576,7 @@ private:
     QSet<quint64> sentShapes;
     QHash<quint64,std::pair<QImage,QPoint>> shapes;
     void submit(int id,Picture picture);
+    void giveUpCodec(Codec codec);
     void fail(QString message);
     void tick();
     void probe(qint64 now);
@@ -430,6 +587,11 @@ private:
     std::atomic<bool> lanes{false};
     // Files that the transport has no room for at the moment.
     void haul(QByteArray data);
+    static constexpr char documentMark=64; // What the first byte of a tool never is.
+    bool documents=false,documentsTold=false;
+    qsizetype documentBytes=0; // Not consumed yet.
+    bool documentMessage(QByteArray b);
+    void tellDocuments();
     void unload();
     QList<QByteArray> freight;
     QTimer *unloading = nullptr;
@@ -454,6 +616,8 @@ private:
     bool hosting = false, revoked = false;
     std::atomic<bool> muted{false};
     std::array<int,maxDisplays> rates{};
+    int mostRate = 0;
+    int rateOf(int i) const {return mostRate ? qMin(rates[i],mostRate) : rates[i];}
     QTimer *timer, *pointer;
     qint64 limit = 0, lastRead = 0;
     QByteArray buffer;
@@ -468,6 +632,7 @@ private:
     bool webcamPicture(QByteArray b);
     void tellWebcam(webcam::Status status);
     std::unique_ptr<Audio> audio;
+    qint64 heardAt=0;
     std::atomic<int> pendingAudio{0};
     // Names this session in the log, as "Host session 3f9a2c1b", from the
     // first step to the last. The transport's thread reads it too.

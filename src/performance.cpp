@@ -29,6 +29,8 @@ Performance::Performance(QWidget *parent) : QWidget(parent) {
     setFocusPolicy(Qt::NoFocus);
     setCursor(Qt::ArrowCursor);
     setAttribute(Qt::WA_NoMousePropagation);
+    // The pictures below then leave it alone, instead of drawing all of it again.
+    setAttribute(Qt::WA_OpaquePaintEvent);
     history.fill(-1);
     hide();
 #ifndef FLUX_MOBILE
@@ -56,13 +58,13 @@ void Performance::paintEvent(QPaintEvent *) {
     QPainter p(this);
     p.setRenderHint(QPainter::Antialiasing);
     const bool compact=height()<304;
-    p.scale(width()/334.,1.);
 #ifdef FLUX_MOBILE
     const auto &theme=ui::nightColors(); // As all that lies on the picture.
-    p.setBrush(theme.field);p.setPen(Qt::NoPen);p.drawRect(QRectF(0,0,334,height()));
+    p.fillRect(rect(),theme.field);p.scale(width()/334.,1.);
 #else
     const auto &theme=ui::colors();
-    p.setBrush(theme.surface);p.setPen(QPen(theme.outline,1));
+    p.fillRect(rect(),theme.surface);p.scale(width()/334.,1.);
+    p.setBrush(Qt::NoBrush);p.setPen(QPen(theme.outline,1));
     p.drawRect(QRectF(.5,.5,333,height()-1));
 #endif
     const auto &ink=theme.ink,&muted=theme.muted,&blue=theme.accent,&orange=theme.warning,&grid=theme.grid;

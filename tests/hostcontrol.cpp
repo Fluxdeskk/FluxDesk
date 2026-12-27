@@ -3,7 +3,9 @@
 // connections, viewer windows and menus. The displays, their modes and the
 // power switch are made up, so this never changes this computer's resolution
 // and never restarts it.
+#include "collaboration.h"
 #include "hostcontrol.h"
+#include "sessionrecorder.h"
 #include "viewingsession.h"
 #include <QAction>
 #include <QApplication>
@@ -475,8 +477,10 @@ struct Raw {
         return std::any_of(got.begin(),got.end(),[&](const auto &m){return m.first==kind && (op<0 || (!m.second.isEmpty() && quint8(m.second[0])==op));});
     }
 };
-constexpr int machine=31,video=3,able=25,ping=6,hello=1,waitingKind=10,offerKind=2,collaboration=17,profileKind=30;
+constexpr int machine=31,video=3,able=25,ping=6,hello=1,waitingKind=10,offerKind=2,collaboration=17,profileKind=30,pointerKind=8;
 QByteArray abilityPing(quint32 bits) {QByteArray b("FXA3");char v[4];qToBigEndian(bits,v);return b+QByteArray(v,4);}
+// A network card, as computers tell of them to be woken later. See wake.h.
+const QByteArray card=QByteArray::fromHex("001122334455c0a8011418");
 // A raw viewer sends each of these to a real host. Malformed ones end the session.
 void hostileViewer() {
     const QList<std::pair<QByteArray,bool>> cases{
@@ -494,6 +498,47 @@ void hostileViewer() {
         // Well formed, but about a display that is not shared: ignored.
         {QByteArray(1,char(W::AskMode))+char(5)+W::mode(mode(640,360)),false},
         {QByteArray(1,char(W::RestoreMode))+char(4),false},
+        // Which computer is there: a question gets an answer. Half of one, or an answer that is too long, is none.
+        {QByteArray(1,char(W::ViewerComputer))+QByteArray(16,'q'),false},
+        {QByteArray(1,char(W::ViewerComputer))+QByteArray(32,'a'),false},
+        {QByteArray(1,char(W::ViewerComputer))+QByteArray(15,'q'),true},
+        {QByteArray(1,char(W::ViewerComputer))+QByteArray(33,'q'),true},
+        {QByteArray(1,char(W::ViewerComputer)),true},
+        {QByteArray(1,char(W::Computer))+QByteArray(16,'q'),true},
+        {QByteArray(1,char(W::FollowPointer))+char(1),false},
+        {QByteArray(1,char(W::FollowPointer))+char(3),true},
+        {QByteArray(1,char(W::FollowPointer)),true},
+        // The keyboard and mouse here: on or off, and ignored without permission.
+        {QByteArray(1,char(W::AskInputBlock))+char(1),false},
+        {QByteArray(1,char(W::AskInputBlock))+char(2),true},
+        {QByteArray(1,char(W::AskInputBlock)),true},
+        {QByteArray(1,char(W::AskInputBlock))+QByteArray(2,char(0)),true},
+        // Who is signed in, and whose screen to see: ignored without permission.
+        {QByteArray(1,char(W::AskSession)),false},
+        {QByteArray(1,char(W::AskSession))+QByteArray("\0\0\0\2",4),false},
+        {QByteArray(1,char(W::AskSession))+QByteArray(4,'\0'),true},
+        {QByteArray(1,char(W::AskSession))+QByteArray(3,'\1'),true},
+        {QByteArray(1,char(W::AskSession))+QByteArray(5,'\1'),true},
+        {QByteArray(1,char(W::Sessions))+QByteArray("\0\0\1",3),true},
+        // Another computer to wake: whole network cards, and ignored without permission.
+        {QByteArray(1,char(W::WakeOther))+card,false},
+        {QByteArray(1,char(W::WakeOther))+card.chopped(1),true},
+        {QByteArray(1,char(W::WakeOther))+card.repeated(5),true},
+        {QByteArray(1,char(W::WakeOther)),true},
+        // Switching sides: an offer, and an invitation in whole parts. Nobody said yes, so it leads nowhere.
+        {QByteArray(1,char(W::AskSides))+char(1)+char(1),false},
+        {QByteArray(1,char(W::AskSides))+char(1)+char(2),true},
+        {QByteArray(1,char(W::AskSides))+char(1),true},
+        {QByteArray(1,char(W::AskSides))+char(2)+char(0)+char(1)+"flux://x",false},
+        {QByteArray(1,char(W::AskSides))+char(2)+char(1)+char(1)+"flux://x",true},
+        {QByteArray(1,char(W::AskSides))+char(2)+char(0)+char(2)+"flux://x",true},
+        {QByteArray(1,char(W::AskSides))+char(2)+char(0)+char(9)+QByteArray(120,'x'),true},
+        {QByteArray(1,char(W::AskSides))+char(3)+char(0)+char(1)+"x",true},
+        // Another device of the same person: a whole key and a short name, and ignored without permission.
+        {QByteArray(1,char(W::BringDevice))+QByteArray(32,'k')+"Phone",false},
+        {QByteArray(1,char(W::BringDevice))+QByteArray(32,'k'),true},
+        {QByteArray(1,char(W::BringDevice))+QByteArray(97,'k'),true},
+        {QByteArray(1,char(W::BringDevice))+QByteArray(32,'k')+"\xff\xfe",true},
     };
     for (const auto &[body,fatal]:cases) {
         auto modes=fakeModes();
@@ -520,6 +565,7 @@ void hostileViewer() {
         check(until(5000,[&]{return raw.has(able) && raw.has(machine,W::Modes) && raw.has(machine,W::PowerOffer);}),"nothing offered");
         raw.send(machine,0,body);
         until(1000,[&]{return done;});
+        if (done!=fatal) qWarning()<<"The request was"<<body.left(48).toHex(' ');
         check(done==fatal,fatal?"a malformed request was accepted":"a harmless request ended the session");
         if (fatal) check(ended.contains("Invalid"),"a malformed request ended it for another reason");
         host.stop();
@@ -554,10 +600,19 @@ void hostileHost() {
     QVector<DisplayMode> full;
     for (int i=0;i<18;++i) full.append(mode(640+i*16,360+i*9));
     // `asked`: the viewer never asked for profiles, asks, or asked and stopped.
-    struct Case {QList<std::pair<int,QByteArray>> messages;bool fatal;int listed;quint32 bits=DisplayModes|PowerControl|ResumeVisit;int asked=0;};
+    struct Case {QList<std::pair<int,QByteArray>> messages;bool fatal;int listed;Abilities bits=DisplayModes|PowerControl|ResumeVisit;int asked=0;};
+    const auto shell=[](int key,const QByteArray &name={}){return QByteArray(1,char(W::OwnShell))+QByteArray(key,'k')+name;};
     const auto profile=[](int display){QByteArray b("FXCP");b+=char(display);return b+QByteArray(8,0);};
+    const auto place=[](qint32 x,qint32 y){QByteArray b(8,0);qToBigEndian(x,b.data());qToBigEndian(y,b.data()+4);return b;};
     QList<std::pair<int,QByteArray>> flood;
     for (int i=0;i<1100;++i) flood.append({collaboration,profile(i%2)});
+    QList<std::pair<int,QByteArray>> questions;
+    for (int i=0;i<20;++i) questions.append({machine,QByteArray(1,char(W::Computer))+QByteArray(16,char(i))});
+    const auto people=[](int part,int parts,const QList<int> &ids){
+        QByteArray b(1,char(W::Sessions));b+=char(0);b+=char(part);b+=char(parts);
+        for (const int id:ids) b+=QByteArray(3,char(0))+char(id)+char(2)+char(3)+"ben";
+        return b;
+    };
     QByteArray size("FXSIZE");size+=QByteArray("\x01\x00\x00\xb4",4); // 256 × 180
     QByteArray tiny("FXSIZE");tiny+=QByteArray("\x00\x0a\x00\x0a",4);
     const QList<Case> cases{
@@ -575,12 +630,73 @@ void hostileHost() {
         // A new size only once the host has offered display modes.
         {{{video,size}},true,0,PowerControl},
         {{{video,size}},false,0},
+        // Or at any time from a host that says which computer it is, as those know that.
+        {{{video,size}},false,0,Introduces},
+        {{{machine,QByteArray(1,char(W::Computer))+QByteArray(16,'q')}},false,0,Introduces},
+        {{{machine,QByteArray(1,char(W::Computer))+QByteArray(32,'a')}},false,0,Introduces},
+        {{{machine,QByteArray(1,char(W::Computer))+QByteArray(17,'q')}},true,0,Introduces},
+        {{{machine,QByteArray(1,char(W::ViewerComputer))+QByteArray(16,'q')}},true,0,Introduces},
+        {questions,true,0,Introduces},
+        // What became of the question that a Wayland desktop asks there. A display can go meanwhile.
+        {{{machine,QByteArray(1,char(W::DesktopAsks))+QByteArray("\0\1",2)},{machine,QByteArray(1,char(W::DesktopAsks))+QByteArray("\0\2",2)}},false,0,Introduces},
+        {{{machine,QByteArray(1,char(W::DesktopAsks))+QByteArray("\3\1",2)}},false,0,Introduces},
+        {{{machine,QByteArray(1,char(W::DesktopAsks))+QByteArray("\0\1",2)}},true},
+        {{{machine,QByteArray(1,char(W::DesktopAsks))+char(200)+char(1)}},true,0,Introduces},
+        {{{machine,QByteArray(1,char(W::DesktopAsks))+QByteArray("\0\0",2)}},true,0,Introduces},
+        {{{machine,QByteArray(1,char(W::DesktopAsks))+QByteArray("\0\6",2)}},true,0,Introduces},
+        {{{machine,QByteArray(1,char(W::DesktopAsks))+QByteArray("\0",1)}},true,0,Introduces},
+        {{{machine,QByteArray(1,char(W::PointerOn))+char(1)+char(0)}},false,0,PointerPlace},
+        {{{machine,QByteArray(1,char(W::PointerOn))+char(200)+char(0)}},true,0,PointerPlace},
+        {{{machine,QByteArray(1,char(W::PointerOn))+char(1)}},true,0,PointerPlace},
+        {{{machine,QByteArray(1,char(W::InputBlocked))+char(1)+char(0)}},false,0,InputBlock},
+        {{{machine,QByteArray(1,char(W::InputBlocked))+char(2)+char(0)}},true,0,InputBlock},
+        {{{machine,QByteArray(1,char(W::InputBlocked))+char(0)+char(4)}},true,0,InputBlock},
+        {{{machine,QByteArray(1,char(W::InputBlocked))+char(0)}},true,0,InputBlock},
+        // Who is signed in there: only from a host that offers it, one part after the other, and every number once.
+        {{{machine,people(0,1,{2,3})}},false,0,OtherSessions},
+        {{{machine,people(0,1,{2,3})}},true},
+        {{{machine,people(0,2,{2,3})},{machine,people(1,2,{4})}},false,0,OtherSessions},
+        {{{machine,people(1,2,{4})}},true,0,OtherSessions},
+        {{{machine,people(0,3,{2,3})},{machine,people(2,3,{4})}},true,0,OtherSessions},
+        {{{machine,people(0,2,{2,3})},{machine,people(1,2,{3})}},true,0,OtherSessions},
+        {{{machine,people(0,1,{2,2})}},true,0,OtherSessions},
+        {{{machine,people(0,1,{0})}},true,0,OtherSessions},
+        {{{machine,people(0,1,{2}).chopped(1)}},true,0,OtherSessions},
+        {{{machine,QByteArray(1,char(W::Sessions))+QByteArray("\1\0",2)}},false,0,OtherSessions},
+        {{{machine,QByteArray(1,char(W::Sessions))+QByteArray("\1\6",2)}},true,0,OtherSessions},
+        {{{machine,QByteArray(1,char(W::Sessions))+QByteArray("\2\0",2)}},true,0,OtherSessions},
+        {{{machine,QByteArray(1,char(W::AskSession))}},true,0,OtherSessions},
+        {{{machine,QByteArray(1,char(W::Sides))+char(4)}},false,0,SideSwitch},
+        {{{machine,QByteArray(1,char(W::Sides))+char(4)}},true},
+        {{{machine,QByteArray(1,char(W::Sides))+char(5)}},true,0,SideSwitch},
+        {{{machine,QByteArray(1,char(W::Sides))}},true,0,SideSwitch},
+        {{{machine,QByteArray(1,char(W::MayBring))+char(1)}},false,0,Brings},
+        {{{machine,QByteArray(1,char(W::MayBring))+char(1)}},true},
+        {{{machine,QByteArray(1,char(W::MayBring))+char(2)}},true,0,Brings},
+        {{{machine,QByteArray(1,char(W::MayBring))}},true,0,Brings},
+        {{{machine,QByteArray(1,char(W::Brought))+QByteArray(32,'k')+char(1)}},false,0,Brings},
+        {{{machine,QByteArray(1,char(W::Brought))+QByteArray(32,'k')}},true,0,Brings},
+        {{{machine,QByteArray(1,char(W::Brought))+QByteArray(32,'k')+char(3)}},true,0,Brings},
+        {{{machine,QByteArray(1,char(W::Cards))+card}},false,0,Wakes},
+        {{{machine,QByteArray(1,char(W::Cards))+card}},true},
+        {{{machine,QByteArray(1,char(W::Cards))+card.chopped(1)}},true,0,Wakes},
+        {{{machine,QByteArray(1,char(W::Cards))}},true,0,Wakes},
+        {{{machine,QByteArray(1,char(W::Cards))+card.repeated(5)}},true,0,Wakes},
         {{{machine,list(0,1,full.mid(0,1))},{video,size}},false,1},
+        // A pointer in the picture, in none, or after a change of its size. Far outside of everything it is damaged.
+        {{{pointerKind,place(-1,-1)},{pointerKind,place(319,179)},{pointerKind,place(8191,8191)}},false},
+        {{{pointerKind,place(0x7fffffff,5)}},true},
+        {{{pointerKind,place(5,-0x7fffffff)}},true},
         // Display profiles only after the viewer asked, and not without end.
         {{{collaboration,profile(0)}},true,0,ColorProfiles},
         {{{collaboration,profile(0)}},false,0,ColorProfiles,1},
         {{{collaboration,profile(0)}},false,0,ColorProfiles,2},
         {flood,true,0,ColorProfiles,1},
+        // A terminal, files and ports: a whole key, a short name, or nothing.
+        {{{machine,shell(32,"anna")},{machine,shell(32,QByteArray(64,'n'))},{machine,shell(0)}},false,0,OwnShell},
+        {{{machine,shell(31)}},true,0,OwnShell},
+        {{{machine,shell(32,QByteArray(65,'n'))}},true,0,OwnShell},
+        {{{machine,shell(32,"an\nna")}},true,0,OwnShell},
     };
     for (const auto &item:cases) {
         struct Server final : QTcpServer {
@@ -609,7 +725,7 @@ void hostileHost() {
         offer+=QByteArray("\x01\x40\x00\xb4",4); // 320 × 180
         raw.send(offerKind,0,offer);
         check(until(5000,[&]{return started;}),"the viewer did not start");
-        QByteArray bits(4,0);qToBigEndian(item.bits,bits.data());
+        QByteArray bits(8,0);qToBigEndian(quint32(item.bits),bits.data());qToBigEndian(quint32(item.bits>>32),bits.data()+4);
         raw.send(able,0,bits);
         const auto asks=[&]{return std::count_if(raw.got.begin(),raw.got.end(),[](const auto &m){return m.first==profileKind;});};
         if (item.asked) {viewer.setColorMatching(true);check(until(5000,[&]{return asks()==1;}),"the viewer did not ask");}
@@ -651,6 +767,33 @@ void withdraw() {
         check(until(3000,[&]{return !pair.input.isEmpty() && pair.input.last().second.x==9;}),"control ended with the requests");
     }
     qInfo()<<"The host takes requests back from a viewer that only views, and from one that keeps control";
+}
+// A saved device that may control hears of the terminal, files and ports the
+// host offers it, and that this is over, while the visit goes on.
+void ownShell() {
+    const QByteArray key(32,'k');
+    for (const bool viewOnly:{false,true}) {
+        Pair pair;
+        pair.viewOnly=viewOnly;
+        QList<QByteArray> keys;QString account;
+        QObject::connect(&pair.viewer,&Link::ownShellOffered,&pair.session,[&](QByteArray k,QString name,int){keys.append(k);account=name;});
+        pair.connectAll(false);
+        check(!(pair.abilities&OwnShell),"offered by itself");
+        pair.host.offerOwnShell(key,"anna");
+        if (viewOnly) {
+            pause(500);
+            check(keys.isEmpty() && !(pair.abilities&OwnShell),"offered to a viewer that only views");
+            continue;
+        }
+        check(until(5000,[&]{return keys==QList<QByteArray>{key} && account=="anna" && (pair.abilities&OwnShell);}),"no offer");
+        pair.host.offerOwnShell(key,"anna");
+        pair.host.offerOwnShell({},"anna");
+        check(until(5000,[&]{return keys==QList<QByteArray>{key,{}} && !(pair.abilities&OwnShell);}),"it was not taken back, or told twice");
+        pair.host.offerOwnShell(key,"anna");
+        check(until(5000,[&]{return keys.size()==3 && keys.last()==key;}),"not offered again");
+        check(!pair.ended,"the visit ended with it");
+    }
+    qInfo()<<"A terminal, files and ports are offered to those who may control, and taken back";
 }
 // A raw viewer states its abilities again and again and reads nothing. Only
 // news gets an answer, so what waits for it at the host stays small, and news
@@ -776,6 +919,21 @@ void resume() {
         h.awaitResume(soon);
         check(until(5000,[&]{return done;}),"the way back stayed open after its time");
     }
+    // Recording that ended in the visit stays ended when it continues, also as the viewer sees it.
+    {
+        Visit visit;
+        Config cfg;cfg.options.tools=Chat|Recording;
+        visit.open(120,cfg);
+        SessionRecorder *viewing=nullptr;
+        for (auto *w:QApplication::topLevelWidgets()) if (auto *t=qobject_cast<Collaboration *>(w);t && t->recordings()) viewing=t->recordings();
+        check(viewing && until(5000,[&]{return viewing->allowed();}),"the viewer may not record");
+        visit.pair.host.withdrawRecording();
+        check(until(5000,[&]{return !viewing->allowed();}) && !visit.pair.ended,"recording did not end, or everything did");
+        drop(visit.pair);
+        const auto h=visit.pair.host.resumption(),v=visit.pair.viewer.resumption();
+        check(h.valid() && h.cfg.options.tools==Chat,"the visit continues with recording");
+        back(h,v,true);
+    }
     // Ended on either side, or permission taken back: no way back.
     for (int how=0;how<4;++how) {
         Visit visit;visit.open(120);
@@ -845,7 +1003,7 @@ int main(int argc,char **argv) {
     QSslSocket::setActiveBackend("openssl");
     const bool quic=app.arguments().contains("--quic");
     try {
-        if (!quic) {wire();record();hostileViewer();hostileHost();withdraw();abilityFlood();}
+        if (!quic) {wire();record();hostileViewer();hostileHost();withdraw();ownShell();abilityFlood();}
         displayModes(quic);modesAtEnd(quic);power(quic);
         if (quic) resume();
     } catch (const std::exception &e) {qCritical()<<e.what();return 1;}

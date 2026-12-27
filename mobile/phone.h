@@ -14,9 +14,18 @@ void start();
 // A session is on the screen: keep the network awake, and the screen on unless
 // the person chose otherwise.
 void session(bool on);
+// Something here waits for another device, such as a code on the screen or a
+// computer that wakes up. The screen stays on, and calls to everyone on the
+// network arrive, which phones otherwise leave out to save power.
+void waiting(bool on);
 // What its owner calls this device. Hosts list it under this name.
 QString name();
 void toBackground();
+// Other apps and whoever sees this screen from elsewhere get nothing of this
+// app's window, such as while it shows a code.
+void conceal(bool on);
+// Text for another app that the person chooses, such as a messenger.
+void send(const QString &text);
 // The bars of the system above and below the app, in the color of its pages.
 void bars(bool dark,const QColor &color);
 // A short touch of the vibration motor.

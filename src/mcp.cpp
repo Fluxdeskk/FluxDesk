@@ -1,17 +1,21 @@
 #include "mcp.h"
 #include "mcptools.h"
 #include "home.h"
+#include "agentsetup.h"
 #include "brandinfo.h"
 #include "log.h"
 #include <QCoreApplication>
+#include <QCryptographicHash>
 #include <QDateTime>
 #include <QJsonDocument>
+#include <QMessageAuthenticationCode>
 #include <QRandomGenerator>
 #include <QSettings>
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QTimer>
 #include <QUrl>
+#include <QUuid>
 
 // MCP over Streamable HTTP, answered with plain JSON. Requests of the
 // 2026-07-28 revision carry their version in `_meta` and in headers, and need
@@ -92,7 +96,17 @@ struct McpServer::Peer {
     QTimer *idle=nullptr;
 };
 
-McpServer::McpServer(Home *home):QObject(home),home(home),toolbox(std::make_unique<McpTools>(home)) {}
+McpServer::McpServer(Home *home):QObject(home),setup(new AgentSetup(this)),home(home),toolbox(std::make_unique<McpTools>(home)) {
+    connect(setup,&AgentSetup::changed,this,&McpServer::changed);
+}
+bool McpServer::introduced() {return enabled() && AgentSetup::known();}
+QByteArray McpServer::proof(const QByteArray &question,const QByteArray &instance,const QString &key) {
+    return QMessageAuthenticationCode::hash("FluxDesk connector v1\n"+question+'\n'+instance,key.toLatin1(),QCryptographicHash::Sha256).toHex();
+}
+const QByteArray &McpServer::instance() {
+    static const auto id=QUuid::createUuid().toByteArray(QUuid::WithoutBraces);
+    return id;
+}
 McpServer::~McpServer() {stop();}
 bool McpServer::enabled() {return QSettings().value("agents/enabled",false).toBool();}
 quint16 McpServer::port() {
@@ -113,6 +127,8 @@ QJsonObject McpServer::capabilities() {return {{"tools",QJsonObject{{"listChange
 bool McpServer::listening() const {return server && server->isListening();}
 
 void McpServer::start() {
+    // Also while it is off, as taking the entry back may have failed last time.
+    QTimer::singleShot(3000,this,[this]{setup->settle(enabled(),false);});
     if (!enabled()) return;
     if (const auto error=listen(false);!error.isEmpty())
         qCWarning(lcApp).noquote()<<"AI agents can't connect:"<<error;
@@ -121,8 +137,10 @@ QString McpServer::setEnabled(bool on) {
     QSettings().setValue("agents/enabled",on);
     if (!on) {
         if (listening()) qCInfo(lcApp)<<"AI agents are turned off.";
-        stop();failure.clear();emit changed();return {};
+        // What agents began on other computers ends as well.
+        stop();failure.clear();toolbox->halt();setup->settle(false,false);emit changed();return {};
     }
+    setup->settle(true,true);
     if (key().isEmpty()) QSettings().setValue("agents/key",makeKey());
     // Before anyone set up an agent, a busy port is simply skipped.
     return listen(!QSettings().contains("agents/port"));
@@ -140,6 +158,9 @@ void McpServer::renewKey() {
     // Agents that still use the old key are turned away from now on.
     for (auto it=peers.begin();it!=peers.end();++it) if (!it.value()->busy) it.key()->disconnectFromHost();
     qCInfo(lcApp)<<"AI agents have a new key. Agents set up before need the new setup command.";
+    toolbox->halt();
+    // An entry in Claude Code that was made by hand has the old one.
+    if (enabled()) setup->settle(true,false);
     emit changed();
 }
 QString McpServer::listen(bool firstTime) {
@@ -283,6 +304,8 @@ void McpServer::answer(QTcpSocket *socket,const Request &request,int status,cons
     QByteArray head="HTTP/1.1 "+QByteArray::number(status)+' '+reason(status)+"\r\n";
     if (!body.isEmpty()) head+="Content-Type: application/json\r\n";
     head+="Content-Length: "+QByteArray::number(body.size())+"\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\n";
+    if (const auto question=request.header("flux-ask");question.size()>=32 && question.size()<=128)
+        head+="Flux-Instance: "+instance()+"\r\nFlux-Proof: "+proof(question,instance(),key())+"\r\n";
     if (!request.origin.isEmpty()) head+="Access-Control-Allow-Origin: "+request.origin+"\r\nVary: Origin\r\n";
     for (const auto &[name,value]:headers) head+=name+": "+value+"\r\n";
     if (request.close) head+="Connection: close\r\n";
@@ -420,6 +443,8 @@ void McpServer::message(const QJsonObject &message,const Request &request,Done d
     if (method=="ping") return finish({});
     if (method=="tools/list") return finish({{"tools",McpTools::definitions()}},true);
     if (method=="tools/call") {
+        if (const auto meant=request.header("flux-instance");!meant.isEmpty() && meant!=instance())
+            return done(409,rpcError(id,-32000,"This call was meant for an earlier start of the app. It was not carried out here."));
         const auto tool=params.value("name").toString();
         if (!McpTools::exists(tool)) return done(200,rpcError(id,-32602,"Unknown tool: "+tool));
         const auto arguments=params.value("arguments");

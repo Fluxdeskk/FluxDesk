@@ -21,7 +21,8 @@ function Get-FluxWindowsTarget([bool]$IsLite) {
     [PSCustomObject]@{Architecture=$arch;Build=$build;Name=$name;Program=$program;Suffix=$suffix;Directory=$directory}
 }
 
-function Test-FluxWindowsBinaries([string]$Folder,[string]$Architecture) {
+# Every program and DLL is for this processor and finds the DLLs it needs, in the folder or in Windows.
+function Test-FluxWindowsBinaries([string]$Folder,[string]$Architecture,[string]$Python='python.exe') {
     $machine=@{x64=0x8664;arm64=0xaa64}[$Architecture]
     foreach ($file in Get-ChildItem -LiteralPath $Folder -File -Recurse) {
         if ($file.Extension -notin '.exe','.dll') {continue}
@@ -37,4 +38,6 @@ function Test-FluxWindowsBinaries([string]$Folder,[string]$Architecture) {
             }
         } finally { $reader.Dispose() }
     }
+    & $Python -I (Join-Path $PSScriptRoot 'windows-imports.py') $Folder | Out-Host
+    if ($LASTEXITCODE) { throw "A DLL is missing in $Folder" }
 }

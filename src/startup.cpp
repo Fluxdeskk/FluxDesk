@@ -1,4 +1,5 @@
 #include "startup.h"
+#include "desktopasks.h"
 #include "teamunattended.h"
 #include "language.h"
 #include "brandinfo.h"
@@ -113,7 +114,27 @@ bool turnedOffInSystem() {
 }
 bool enabled() {
     const auto now=runValue();
-    return now && *now==command(QCoreApplication::applicationFilePath()) && !turnedOffInSystem();
+    return ((now && *now==command(QCoreApplication::applicationFilePath())) || (wanted() && forEveryone())) && !turnedOffInSystem();
+}
+bool forEveryone() {
+    // The 64-bit view, as installers write it.
+    wchar_t text[2048]{};
+    DWORD size=sizeof(text);
+    return RegGetValueW(HKEY_LOCAL_MACHINE,runKey,valueName().c_str(),RRF_RT_REG_SZ|RRF_SUBKEY_WOW6464KEY,nullptr,text,&size)==ERROR_SUCCESS &&
+        QString::fromWCharArray(text)==command(QCoreApplication::applicationFilePath())+" "+QString::fromLatin1(everyone);
+}
+bool setForEveryone(bool on) {
+    HKEY key=nullptr;
+    auto status=RegOpenKeyExW(HKEY_LOCAL_MACHINE,runKey,0,KEY_SET_VALUE|KEY_WOW64_64KEY,&key);
+    if (status==ERROR_SUCCESS) {
+        const auto name=valueName();
+        const auto text=(command(QCoreApplication::applicationFilePath())+" "+QString::fromLatin1(everyone)).toStdWString();
+        status=on?RegSetValueExW(key,name.c_str(),0,REG_SZ,reinterpret_cast<const BYTE *>(text.c_str()),DWORD((text.size()+1)*sizeof(wchar_t))):RegDeleteValueW(key,name.c_str());
+        RegCloseKey(key);
+    }
+    if (status==ERROR_SUCCESS || (!on && status==ERROR_FILE_NOT_FOUND)) return true;
+    qCWarning(lcAccess).noquote()<<"Could not change the startup entry for everyone:"<<Log::systemError(status);
+    return false;
 }
 bool setEnabled(bool on) {
     retire();
@@ -132,7 +153,7 @@ bool setEnabled(bool on) {
     }
     if (now && !mine) return false;
     const auto text=command(QCoreApplication::applicationFilePath());
-    if (now!=text) {
+    if (now!=text && !forEveryone()) {
         const auto data=text.toStdWString();
         const auto status=RegSetKeyValueW(HKEY_CURRENT_USER,runKey,name.c_str(),REG_SZ,data.c_str(),DWORD((data.size()+1)*sizeof(wchar_t)));
         if (status!=ERROR_SUCCESS) {
@@ -155,12 +176,22 @@ static QString shortcut() {
 }
 // `earlier` is what versions before --background wrote, which is ours to replace.
 static QByteArray entry(bool earlier=false) {
-    auto exe=QCoreApplication::applicationFilePath();
+    auto exe=program(); // An AppImage is somewhere else inside each time it runs.
     if (exe.contains('\n') || exe.contains('\r')) return {};
     exe.replace("%","%%").replace("\\","\\\\").replace("\"","\\\"").replace("$","\\$").replace("\x60","\\\x60");
     exe.replace("\\","\\\\");
     return ("[Desktop Entry]\nType=Application\nName="+QCoreApplication::applicationName()+
             "\nExec=\""+exe+"\""+(earlier?QString():" "+QString::fromLatin1(background))+"\nTerminal=false\n").toUtf8();
+}
+// Ours when it has this shape, whichever copy of this program it names. The folder of
+// an unpacked archive has the version in its name, and a package is somewhere else.
+static bool written(const QByteArray &data) {
+    const auto head=("[Desktop Entry]\nType=Application\nName="+QCoreApplication::applicationName()+"\nExec=\"/").toUtf8();
+    const QByteArray end("\nTerminal=false\n"),now=" "+QByteArray(background);
+    if (!data.startsWith(head) || !data.endsWith(end)) return false;
+    auto command=data.mid(head.size(),data.size()-head.size()-end.size());
+    if (command.endsWith(now)) command.chop(now.size());
+    return command.indexOf('"')==command.size()-1 && !command.contains('\n');
 }
 static QByteArray existing() {
     QFile file(shortcut());
@@ -177,7 +208,7 @@ bool setEnabled(bool on) {
     const auto now=existing();
     const auto data=entry();
     const bool present=QFileInfo::exists(path) || QFileInfo(path).isSymLink();
-    const bool ours=!data.isEmpty() && (now==data || now==entry(true));
+    const bool ours=!data.isEmpty() && (now==data || now==entry(true) || written(now));
     if (present && !ours) qCWarning(lcAccess).noquote()<<"An autostart entry that"<<QString::fromUtf8(brand::name)<<"did not write is at"
                                                        <<path+","<<"so it stays as it is.";
     if (!on) {
@@ -204,12 +235,18 @@ bool setEnabled(bool on) {
 #endif
 bool wanted() {return QSettings().value(wantedKey,true).toBool();}
 void setWanted(bool on) {QSettings().setValue(wantedKey,on);}
+bool choose(bool on) {
+    setWanted(on);
+    const bool ok=setEnabled(on);
+    if (on && ok) QSettings().setValue(addedKey,program());
+    return ok;
+}
 namespace {
 // A copy in a temporary or read-only place, such as a disk image, a copy that
-// macOS runs from a random place until it is moved, an unpacked archive or an
-// AppImage, would be gone or elsewhere at the next sign-in.
+// macOS runs from a random place until it is moved, or an unpacked archive,
+// would be gone or elsewhere at the next sign-in.
 bool lasting() {
-    const QFileInfo program(QCoreApplication::applicationFilePath());
+    const QFileInfo program(Startup::program());
     if (!program.isAbsolute()) return false;
     const auto temp=QFileInfo(QDir::tempPath()).canonicalFilePath();
     const auto here=program.canonicalFilePath();
@@ -236,8 +273,9 @@ bool lasting() {
 }
 }
 QString program() {
-    const auto image=qEnvironmentVariable("APPIMAGE");
-    return image.isEmpty()?QCoreApplication::applicationFilePath():image;
+    const auto self=QCoreApplication::applicationFilePath(),image=qEnvironmentVariable("APPIMAGE"),inside=qEnvironmentVariable("APPDIR");
+    // A terminal that is an AppImage itself hands its own name on to all it starts.
+    return image.isEmpty() || inside.isEmpty() || !self.startsWith(inside+"/")?self:image;
 }
 void reopen() {
     const auto program=Startup::program();
@@ -253,7 +291,7 @@ void reopen() {
 }
 void applyDefault() {
     if (!wanted() || !lasting() || enabled() || turnedOffInSystem()) return;
-    const auto program=QCoreApplication::applicationFilePath();
+    const auto program=Startup::program();
     QSettings settings;
     // This copy added it before, so the person removed it since.
     if (settings.value(addedKey).toString()==program) return;
@@ -267,7 +305,7 @@ void applyDefault() {
 namespace {
 #ifdef Q_OS_WIN
 namespace Guard=Unattended;
-bool installed(const Unattended::Status &now) {return now.running;}
+bool installed(const Unattended::Status &now) {return now.running || now.silent || now.asleep;}
 #else
 namespace Guard=LoginWindow;
 bool installed(const LoginWindow::Status &now) {return now.installed;}
@@ -344,6 +382,15 @@ private:
 #else
         const bool works=true;
 #endif
+#ifdef Q_OS_WIN
+        // Nobody knows whom it lets in. Both buttons go through an administrator and do not need its answer.
+        if (now.silent || now.asleep) {
+            about->setText(now.silent?tr("Access before sign-in is set up on this PC, but its service does not answer. It may still let in devices and passwords that were taken away. Turn it off or set it up again."):
+                                      tr("Access before sign-in is set up on this PC, but its service does not run. Once it does, it goes by its last list. Turn it off or set it up again."));
+            set->setText(tr("Set it up again"));set->setEnabled(!who.isEmpty());
+            return;
+        }
+#endif
         if (on && works && now.current && same && !who.isEmpty()) {
 #ifdef Q_OS_WIN
             const auto text=tr("Access before sign-in is on for %1. This PC can be reached after a restart, at the sign-in screen and while it is locked. "
@@ -358,7 +405,13 @@ private:
             about->setText(text.arg(who.join(", ")));
             set->hide();
         } else if (installed(now) && !now.ours) {
-            about->setText(tr("Another account or edition of FluxDesk on this computer is set up for access before sign-in. Only one can be."));
+#ifdef Q_OS_WIN
+            const bool computer=now.computer;
+#else
+            const bool computer=false;
+#endif
+            about->setText(computer?tr("An administrator set up access before sign-in for this whole computer. Whoever has the password they chose can connect at any time, and you see when someone does."):
+                                    tr("Another account or edition of FluxDesk on this computer is set up for access before sign-in. Only one can be."));
             set->setText(tr("Use this account instead"));set->setEnabled(!who.isEmpty());
         } else if (who.isEmpty()) {
             about->setText(ready(now)+tr("To reach this computer before anyone signs in, first let someone connect without asking: allow a device, set a permanent "
@@ -388,14 +441,17 @@ private:
         }
 #ifdef Q_OS_LINUX
         if (!who.isEmpty() && (installed(now)?now.ours:true) && (qgetenv("XDG_SESSION_TYPE")=="wayland" || !qEnvironmentVariableIsEmpty("WAYLAND_DISPLAY")))
-            about->setText(about->text()+" "+tr("On this Wayland desktop it also answers while you are signed in, where FluxDesk itself would have to ask someone to pick a screen. "
+            about->setText(about->text()+" "+tr("On this Wayland desktop it also answers while you are signed in, without asking anyone to pick a screen. "
                                               "It has the screens, the mouse and the keyboard, but no clipboard and no files."));
 #endif
     }
-    // The service of Windows also covers the displays for privacy mode.
+    // The service of Windows also covers the displays for privacy mode, and the
+    // one of Linux holds back the keyboard and mouse for it on Wayland.
     static QString ready(const decltype(Guard::status()) &now) {
 #ifdef Q_OS_WIN
         return now.running && now.ours?tr("Privacy mode is set up. "):QString();
+#elif defined(Q_OS_LINUX)
+        return now.installed && now.ours && now.runs && DesktopAsks::here()?tr("Privacy mode is set up. "):QString();
 #else
         Q_UNUSED(now);return {};
 #endif
@@ -474,9 +530,7 @@ void settings(QWidget *parent,bool personal,const Unattended::Settings &stream,s
     error->hide();
     if (wanted() && !login->isChecked() && turnedOffInSystem()) {error->setText(system);error->show();}
     QObject::connect(login,&QCheckBox::clicked,&dialog,[=](bool on){
-        setWanted(on);
-        const bool ok=setEnabled(on);
-        if (on && ok) QSettings().setValue(addedKey,QCoreApplication::applicationFilePath());
+        const bool ok=choose(on);
         login->setChecked(enabled());
         error->setText(on && turnedOffInSystem()?system:failed);
         error->setVisible(!ok || login->isChecked()!=on);

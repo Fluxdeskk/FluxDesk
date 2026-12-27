@@ -1,4 +1,5 @@
 #include "teamunattended.h"
+#include "desktopasks.h"
 #include "startup.h"
 #include "unattended.h"
 #include "language.h"
@@ -58,6 +59,7 @@ QJsonObject fields(const UnattendedConsent &consent) {
     if (consent.own) {result["own"]=true;result["owner"]=consent.owner;}
     if (consent.clipboard) result["clipboard"]=true;
     if (consent.files) result["files"]=true;
+    if (consent.recording) result["recording"]=true;
     return result;
 }
 QByteArray tag(const UnattendedConsent &consent,const QUrl &origin,const QByteArray &key) {
@@ -153,6 +155,7 @@ std::optional<UnattendedConsent> UnattendedConsent::unpack(const QByteArray &sto
     if (!data["groups"].isArray() || !data["members"].isArray() || !data["name"].isString() || !data["control"].isBool()) return {};
     UnattendedConsent consent;
     consent.own=data["own"].toBool();consent.owner=data["owner"].toInt();consent.clipboard=data["clipboard"].toBool();consent.files=data["files"].toBool();
+    consent.recording=data["recording"].toBool();
     for (const auto &group:data["groups"].toArray()) {
         if (!group.isString()) return {};
         consent.groups.append(group.toString());
@@ -386,6 +389,14 @@ void TeamUnattended::turnOff(Done done) {
         });
     });
 }
+void TeamUnattended::endRecording() {
+    if (!current || !current->recording) return;
+    auto less=*current;less.recording=false;
+    if (!team->computer()) return allow(less,{});
+    // With its own key this computer cannot change what the workspace shows. It decides here, and the next sign-in tells it.
+    if (UnattendedConsent::load(loaded)) less.save(loaded);
+    current=given=less;
+}
 bool TeamUnattended::admits(const QJsonObject &claimer,int expected) const {
     const auto list=consent();
     const auto id=claimer["id"],group=claimer["team"],name=claimer["name"];
@@ -418,11 +429,12 @@ void TeamUnattended::attach(TeamShare *share,Link *link,const UnattendedRequest 
     });
     // No prompt: the first lease names the person, and capture starts only if this computer agrees.
     connect(link,&Link::pending,share,[share]{if (share->ready()) share->approve();});
-    connect(this,&TeamUnattended::changed,share,[this,visit,stop,expected=request.viewer,tools=share->tools()&(Clipboard|Files)]{
+    connect(this,&TeamUnattended::changed,share,[this,visit,stop,guard,expected=request.viewer,tools=share->tools()&(Clipboard|Files)]{
         const auto list=consent();
         if (!list) return stop(tr("Unattended support was turned off on this computer."));
         if (!list->admits(expected,visit->group) || (visit->control && !list->control) || (tools&~((list->clipboard?Clipboard:0)|(list->files?Files:0))))
-            stop(tr("This computer no longer allows this visit."));
+            return stop(tr("This computer no longer allows this visit."));
+        if (guard && !list->recording) QMetaObject::invokeMethod(guard,&Link::withdrawRecording); // The visit goes on without.
     });
     connect(link,&Link::started,share,[self=QPointer<TeamUnattended>(this),visit,stop,workspace=team?team->title():QString()](const Config &cfg,bool){
         visit->control=cfg.control;
@@ -477,6 +489,8 @@ void Home::takeStation() {
 void Home::enrolled(bool on) {
     // Its key is worth nothing anymore, or the list is gone.
     if (!on) TeamUnattended::forget();
+    // People will come over the internet, so someone chooses the relays while they are here.
+    else askAboutRelays({});
 #ifdef FLUX_LOGIN_AGENT
     LoginWindow::publish(Saved::devices(true));
 #endif
@@ -539,18 +553,18 @@ bool Home::hostFor(TeamUnattended *by,const UnattendedRequest &request,const QVe
     const auto rules=team->rules();
     const int allowed=team->permissions(request.viewer);
     Config cfg;
-    cfg.mode=Mode(modes->checkedId());cfg.fps=rates->currentData().toInt();cfg.mbps=mbps->value();
+    cfg.mode=Mode(modes->checkedId());cfg.fps=rates->currentData().toInt();cfg.mbps=mbps->value();cfg.pictureChoice=viewersChoose();
     cfg.resolution=resolutions->currentData().toInt();
     cfg.control=request.control && consent->control && (allowed&32);
     QString why;
-    // Every display the policy allows. The Wayland screen picker needs someone here.
+    // Every display the policy allows. A desktop that asks which one needs someone here.
     for (const auto &display:present) {
-        if (display.portal) why=tr("Wayland asks someone to pick the screen.");
+        if (display.portal && !DesktopAsks::remembers(cfg.control)) why=tr("The desktop there asks someone to pick the screen.");
         else if (supported(display.pixels) && cfg.screens.size()<rules["displays"].toInt()) cfg.screens.append(display);
     }
-    // Chat and the board let someone who is there talk to the visitor. The rest is what was agreed to.
+    // Chat and the board let someone who is there talk to the visitor. The rest is what was agreed to here.
     cfg.options=Managed::shareDefaults();
-    cfg.options.tools=Team::tools(allowed)&(Chat|Board|(cfg.control && consent->clipboard?Clipboard:0)|(cfg.control && consent->files?Files:0));
+    cfg.options.tools=Team::tools(allowed)&(Chat|Board|(consent->recording?Recording:0)|(cfg.control && consent->clipboard?Clipboard:0)|(cfg.control && consent->files?Files:0));
     Managed::enforce(cfg.options);
     cfg.options.invitationSeconds=120;
     // A workspace from before takes only the address of one adapter as local.
@@ -641,17 +655,19 @@ void Workspace::unattended() {
         if (!control->isEnabled()) control->setToolTip(tr("The team policy allows viewing only."));
         fieldsLayout->addRow(QString(),control);
         // A workspace from before knows neither these nor computers with their own key.
-        const bool newer=info["version"].toInt()>=2;
-        const auto extra=[&](const QString &text,const char *id,int flag,bool on) {
+        const int version=info["version"].toInt();
+        const bool newer=version>=2;
+        const auto extra=[&](const QString &text,const char *id,int flag,bool on,int since=2) {
             auto *box=new QCheckBox(text);box->setObjectName(id);
-            const bool offered=newer && (!flag || (team->rules()["allow"].toInt()&flag));
+            const bool offered=version>=since && (!flag || (team->rules()["allow"].toInt()&flag));
             box->setEnabled(offered);box->setChecked(offered && on);
-            if (!offered) box->setToolTip(newer?tr("The team policy does not allow this."):tr("Update the Teams server to use this."));
+            if (!offered) box->setToolTip(version>=since?tr("The team policy does not allow this."):tr("Update the Teams server to use this."));
             fieldsLayout->addRow(QString(),box);
             return box;
         };
         auto *clipboard=extra(tr("Share the clipboard with them"),"unattendedClipboard",2,consent && consent->clipboard);
         auto *files=extra(tr("Copy files both ways"),"unattendedFiles",4,consent && consent->files);
+        auto *recording=extra(tr("Let them record what they see"),"unattendedRecording",16,consent && consent->recording,3);
         auto *own=extra(tr("Let me connect from my other computers with this account"),"unattendedOwn",0,!consent || consent->own);
         const auto follow=[clipboard,files](bool on){
             for (auto *box:{clipboard,files}) {
@@ -671,9 +687,10 @@ void Workspace::unattended() {
                           "Turning this off ends a visit in progress at once.")));
         auto *row=new QHBoxLayout;v->addLayout(row);
         auto *state=note(client->state(),"warning");row->addWidget(state,1);
-        auto *save=push(row,tr("Save"),[this,client,alias,groups,other,people,control,clipboard,files,own,state]{
+        auto *save=push(row,tr("Save"),[this,client,alias,groups,other,people,control,clipboard,files,recording,own,state]{
             UnattendedConsent next;next.name=alias->text().trimmed();next.control=control->isEnabled() && control->isChecked();
             next.clipboard=next.control && clipboard->isChecked();next.files=next.control && files->isChecked();
+            next.recording=recording->isChecked();
             next.own=own->isChecked();next.owner=next.own?data["me"].toInt():0;
             for (int i=0;i<groups->count();++i) if (groups->item(i)->checkState()==Qt::Checked) next.groups.append(groups->item(i)->text());
             if (!other->text().trimmed().isEmpty()) next.groups.append(other->text().trimmed());
@@ -683,9 +700,9 @@ void Workspace::unattended() {
             // Ask for screen and input access now, while someone is here to answer.
             QString why;
             bool picker=false;
-            for (const auto &display:displays()) picker|=display.portal;
+            for (const auto &display:displays()) picker|=display.portal && !DesktopAsks::remembers(next.control);
 #ifndef FLUX_LOGIN_AGENT
-            if (picker) why=tr("Unattended support needs X11. The Wayland screen picker asks someone each time.");
+            if (picker) why=tr("This desktop asks someone each time which screen to share. Share this computer once and let the desktop remember your choice.");
 #endif
             if (why.isEmpty() && !requestPermissions(next.control,why) && why.isEmpty()) why=tr("Permission missing.");
             if (!why.isEmpty()) return state->setText(why);
@@ -694,7 +711,7 @@ void Workspace::unattended() {
                 if (!w) return;
                 state->setText(!error.isEmpty()?error:
                     Startup::accessDiffers()?tr("Saved. Access before sign-in still goes by the earlier list. Update it under Startup and sign-in."):
-                    picker?tr("Saved. On this Wayland desktop, also set up access before sign-in. It answers without someone who picks a screen."):
+                    picker?tr("Saved. This desktop still asks someone which screen to share. Set up access before sign-in, or share this computer once and let the desktop remember your choice."):
                            tr("On. The workspace lists this computer while FluxDesk is open."));
             });
         },"primary");

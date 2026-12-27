@@ -1,3 +1,5 @@
+#include "endlock.h"
+#include "guard.h"
 #include "link.h"
 #include "pointershape.h"
 #include "language.h"
@@ -13,6 +15,7 @@
 #include <QSslCipher>
 #include <QUrl>
 #include <QtEndian>
+#include <openssl/crypto.h>
 #include <openssl/evp.h>
 #include <openssl/pem.h>
 #include <openssl/rand.h>
@@ -28,6 +31,7 @@ Net *fx_open_saved(quint16 port,const uint8_t *seed,const uint8_t *peers,size_t 
 Net *fx_adopt(quint64 guest,uintptr_t owner,int (*callback)(uintptr_t,quint32,const uint8_t *,size_t));
 void fx_turn_away(quint64 guest,int full);
 void fx_allow(const Net *,const uint8_t *keys,size_t size);
+void fx_gate(const flux::Net *net,int open);
 int fx_probe(const uint8_t *seed,const uint8_t *peer,size_t size,int options,const std::atomic<quint8> *cancel);
 int fx_send_parts(const Net *,quint8 kind,quint8 id,int more,const uint8_t *prefix,size_t prefixLen,
                   const uint8_t *data,size_t len);
@@ -61,12 +65,17 @@ void hearTransport() {
     static std::once_flag once;
     std::call_once(once,[]{fx_log_sink(&netNote);});
 }
+// Whether a piece of sound is more than silence or a faint noise.
+bool audible(const QByteArray &pcm) {
+    const auto *at=reinterpret_cast<const qint16 *>(pcm.constData());
+    return std::any_of(at,at+pcm.size()/2,[](qint16 one){return one>300 || one<-300;});
+}
 // Names of Link::Kind for the log, in the order of that enum.
 QString messageName(int kind,int id,qsizetype size) {
     static const char *names[]={"?","Hello","Offer","Video","Ack","Control","Ping","Pong","Cursor","Pcm","Waiting","Ready",
         "Timing","Preferences","Revoke","MicPcm","MicState","Collaboration","Bulk","CameraFrame","ViewerInfo","HostInfo",
         "Screen","Shape","Opus","Able","PenPoint","Hold","Pad","Privacy","Profile","Machine","Users",
-        "WebcamFrame","WebcamState"};
+        "WebcamFrame","WebcamState","DocumentPart"};
     const auto name=kind>0 && kind<int(std::size(names)) ? QString::fromLatin1(names[kind]) : QString("kind %1").arg(kind);
     return QString("%1 for display %2 with %3 bytes").arg(name).arg(id+1).arg(size);
 }
@@ -80,6 +89,8 @@ constexpr QByteArrayView secondGeneration("FXLIVE02",8);
 // The start of another such ping. Four bytes with the viewer's abilities
 // follow. A host that knows them answers with its own.
 constexpr QByteArrayView abilityPing("FXA3",4);
+// The same for the upper half of them, right before. Earlier hosts echo it.
+constexpr QByteArrayView laterPing("FXA4",4);
 // Marks a pointer action that has no position of its own.
 constexpr quint8 freeAction=0x40;
 // TLS keeps all that is written until the peer reads it. Pictures wait for
@@ -340,10 +351,10 @@ void Link::allowPairing(HostIdentity identity) {
 void Link::offerPairing(ViewerProof proof) {
     if (phase==Phase::Idle) viewerProof=std::move(proof);
 }
-void Link::openSaved(quint16 listenPort,QByteArray seed,QByteArray peers,RelayAccess relays,QList<QHostAddress> places) {
+void Link::openSaved(quint16 listenPort,QByteArray seed,QByteArray peers,RelayAccess relays,QList<QHostAddress> places,bool open) {
     if (phase!=Phase::Idle) return;
     hosting=listenPort!=0;
-    saved=true;
+    saved=true;hall=hosting && open;
     if (seed.size()!=32 || (!hosting && peers.isEmpty())) return stop(tr("Pair these computers again with a new invitation."));
     cfg.relays=directOnly()?RelayAccess::Disabled:relays;
     if (!hosting) {
@@ -354,6 +365,7 @@ void Link::openSaved(quint16 listenPort,QByteArray seed,QByteArray peers,RelayAc
     // This fixed framing field has no authority on the paired protocol.
     // Both keys must be authenticated in QUIC before Hello is accepted.
     invite.key=QByteArray(16,0);
+    if (!hosting) ownKey=publicKeyOf(seed);
     phase=hosting?Phase::Listening:Phase::Rendezvous;
     limit=hosting?0:micros()+42000000;
     if (!hosting) timer->start(1000);
@@ -362,11 +374,26 @@ void Link::openSaved(quint16 listenPort,QByteArray seed,QByteArray peers,RelayAc
                                     <<QString("with %1 local route(s), relays %2.").arg((peers.size()-32)/Places::routeSize)
                                        .arg(cfg.relays==RelayAccess::Disabled?"off":"allowed");
     net=fx_open_saved(listenPort,reinterpret_cast<const uint8_t *>(seed.constData()),
-                      reinterpret_cast<const uint8_t *>(peers.constData()),size_t(peers.size()),savedOptions(cfg.relays),
+                      reinterpret_cast<const uint8_t *>(peers.constData()),size_t(peers.size()),savedOptions(cfg.relays)|(hall?8:0),
                       reinterpret_cast<uintptr_t>(this),&Link::postInternet);
     OPENSSL_cleanse(seed.data(),size_t(seed.size()));
     lanes=net!=nullptr;
     if (!net) stop(tr("Could not open the saved device connection."));
+}
+void Link::admitVisitors(bool on) {
+    if (hall && net) fx_gate(net,on);
+}
+void Link::adoptSaved(quint64 visitor,QByteArray peer) {
+    if (phase!=Phase::Idle || peer.size()!=32) return turnAway(visitor);
+    hosting=saved=true;
+    // The transport checked who it is. The rest is like any visit of a saved
+    // device: this side looks at its access once more and accepts it.
+    invite.key=QByteArray(16,0);authenticatedPeer=std::move(peer);
+    phase=Phase::Listening;limit=micros()+30000000;
+    timer->start(1000);
+    net=fx_adopt(visitor,reinterpret_cast<uintptr_t>(this),&Link::postInternet);
+    lanes=net!=nullptr;
+    if (!net) stop(tr("The other device disconnected."));
 }
 void Link::allowSaved(const QByteArray &peers) {
     if (saved && hosting && net && phase==Phase::Listening && peers.size()%32==0)
@@ -376,7 +403,9 @@ Link::Answer Link::askSaved(QByteArray seed,const QByteArray &peer,RelayAccess r
     if (directOnly()) relays=RelayAccess::Disabled;
     hearTransport();
     const auto typed=Places::typed(place); // It can have a port and brackets.
-    const auto places=typed?Places::find(typed->host):QList<QHostAddress>();
+    // Its key leads there over a relay as well, so a name that takes long holds nothing up.
+    const bool ways=relays!=RelayAccess::Disabled || peer.size()>32;
+    const auto places=typed?Places::find(typed->host,ways?700:-1):QList<QHostAddress>();
     const auto routes=seed.size()==32 && validPeer(peer)?savedRoutes(peer,relays,places):QByteArray();
     // Same routes and relays as a connection. A computer that can only be
     // reached on another network is never looked for through a server.
@@ -447,10 +476,18 @@ void Link::internetEvent(quint32 type,QByteArray data) {
         return;
     }
     if (type==5) {
-        const bool unreachable=saved && !hosting && phase!=Phase::Live;
+        // It is there, but takes nobody else at the moment.
+        const bool full=data.startsWith("This session already has as many viewers"),busy=saved && data.startsWith("Someone else joined with this link");
+        if (busy) return stop(tr("The other computer cannot take anyone in at the moment. Try again shortly."));
+        const bool elsewhere=data.startsWith("That computer only takes connections from certain addresses");
+        const bool unreachable=saved && !hosting && phase!=Phase::Live && !full && !elsewhere;
         // The person only learns that the computer can't be reached. The log keeps why.
         if (unreachable) qCWarning(lcNet).noquote()<<tag()<<"transport ended:"<<QString::fromUtf8(data);
         return stop(unreachable ? tr("Can’t reach this computer. Make sure FluxDesk is open and you still have access.") : translated(QString::fromUtf8(data)));
+    }
+    if (type==8 && hall && data.size()==40) {
+        if (phase!=Phase::Listening) return turnAway(qFromBigEndian<quint64>(data.constData()));
+        return emit visitorArrived(qFromBigEndian<quint64>(data.constData()),data.mid(8));
     }
     if (type==8 && data.size()==8) {
         const auto guest=qFromBigEndian<quint64>(data.constData());
@@ -518,6 +555,7 @@ void Link::incomingConnection(qintptr fd) {
     const auto peer=socket->peerAddress();
     if (!peer.isLoopback() && !onLocalNetwork(peer,invite.address) && !Places::direct(peer))
         return fail(tr("This viewer is outside the selected local network."));
+    if (!Guard::admits(peer)) return fail(tr("Its address may not connect here."));
     qCInfo(lcSession).noquote()<<tag()<<"has a connection from"<<peer.toString()+".";
     socket->setLocalCertificate(cert);
     socket->setPrivateKey(privateKey);
@@ -539,7 +577,9 @@ void Link::setup() {
         // The other side closing the connection is how a session ends.
         routine=error==QAbstractSocket::RemoteHostClosedError;
         if (socket) qCDebug(lcNet).noquote()<<tag()<<"socket error"<<int(error)<<"while"<<QString::fromLatin1(stage())+":"<<socket->errorString();
-        if (socket) fail(socket->errorString());
+        if (!socket) return;
+        // The host decides about the address before it says anything.
+        fail(!hosting && phase==Phase::Handshake && routine ? tr("The other computer turned this connection away. It may only take connections from certain addresses.") : socket->errorString());
     });
     connect(socket,&QSslSocket::disconnected,this,[this]{ how=Parting::Ended;routine=true;fail(tr("The other device disconnected.")); });
     lastRead = micros(); timer->start(1000);
@@ -561,7 +601,7 @@ void Link::secure() {
 }
 void Link::hello() {
     // Older peers ignore the display slot on Hello and answer Waiting(0).
-    send(Hello,viewerProof?3:2,"FX02"+invite.key+char(!Decoder::supportsAvc()?0:Decoder::supportsAvc444()?1:2));
+    send(Hello,viewerProof?3:2,"FX02"+invite.key+char(!Decoder::supportsAvc() || !avcDecoder?0:Decoder::supportsAvc444()?1:2));
 }
 void Link::fail(QString message) {
     // Only the TCP listener can discard a handshake and accept again.
@@ -581,6 +621,10 @@ void Link::fail(QString message) {
 }
 void Link::stop(QString message) {
     if (phase==Phase::Ended) return;
+    // The viewer hangs up once it hears of this. The people here want to know why, too.
+    if (hosting && !controls->desktopReason.isEmpty()) {message=std::exchange(controls->desktopReason,{});routine=true;}
+    forgetComputer();
+    if (hosting && phase==Phase::Live) EndLock::ended(this,cfg.lockAfter && !comingBack && !controls->sidesTurned,!message.isEmpty() && !routine);
     // One line for every session: how far it got or how long it lasted, and
     // why it ended. Ending it here, the other side ending it and the limits
     // it was given are no failure.
@@ -600,10 +644,11 @@ void Link::stop(QString message) {
         else if (saved && hosting && phase==Phase::Listening) qCDebug(lcSession).noquote()<<line;
         else qCInfo(lcSession).noquote()<<line;
     } else if (!message.isEmpty()) qCWarning(lcSession).noquote()<<tag()<<"could not start:"<<message;
-    phase = Phase::Ended; timer->stop(); pointer->stop(); close();
+    phase = Phase::Ended; timer->stop(); pointer->stop(); controls->placeTimer.reset(); close();
     if (cancelScreen) cancelScreen->store(true);
     if (microphones) microphones->stop();
     webcams.reset();
+    documentsTold=false;documentBytes=0;
     virtualPads.reset();
     // Nobody there may see what this session leaves open.
     if (cover && covered) cover->lock();
@@ -623,6 +668,7 @@ void Link::stop(QString message) {
     for (auto &r : receivers) r.reset();
     pendingScreen={};
     for (auto &place : places) place.lease.reset();
+    leaveDesktop();
     invite = {}; buffer.clear();
     emit finished(message);
 }
@@ -650,7 +696,7 @@ bool Link::send(Kind kind,int id,QByteArrayView data,const QByteArray &prefix,bo
             reinterpret_cast<const uint8_t *>(data.constData()),size_t(data.size()));
         // Once the transport is gone, it reports why in a moment.
         if (!result && kind!=Pcm && kind!=Opus && kind!=MicPcm && kind!=Cursor && kind!=CameraFrame && kind!=WebcamFrame && kind!=Pad &&
-                 !(kind==Control && !(quint8(data[0])&~freeAction))) {
+                 !(kind==Control && (!hosting || !(quint8(data[0])&~freeAction)))) { // The viewer's input tries again. See input().
             qCWarning(lcNet).noquote()<<tag()<<"found the transport queue full for"<<messageName(kind,id,prefix.size()+data.size())+".";
             stop(tr("Network queues are full. Lower the stream rate and reconnect."));
         }
@@ -687,8 +733,10 @@ void Link::read() {
         const quint32 max = (phase==Phase::Live && !hosting && kind==Video) ? maxVideoBytes :
             (phase==Phase::Live && hasTools && (kind==Collaboration || kind==Bulk || kind==CameraFrame)) ? maxTool :
             (phase==Phase::Live && !hosting && kind==Collaboration && can(ColorProfiles) && profilesAt) ? maxTool :
+            (phase==Phase::Live && hosting && kind==Collaboration && can(AdminSignIn)) ? ElevationWire::longest :
             (phase==Phase::Live && microphones && kind==MicPcm) ? 4100 :
             (phase==Phase::Live && webcams && kind==WebcamFrame) ? webcam::most :
+            (phase==Phase::Live && documents && (kind==DocumentPart || kind==Bulk)) ? maxTool :
             (phase==Phase::Live && modern && !hosting && kind==Shape) ? maxTool :
             (phase==Phase::Live && !hosting && kind==Pcm ? 65536 : 128);
         if (id>=maxDisplays || len>max) {
@@ -703,6 +751,8 @@ void Link::read() {
             body.remove(0,6);
         } else {
             body=buffer.mid(6,len);
+            // The rest moves over it, and the end of a password could stay behind.
+            if (kind==Collaboration && body.startsWith(ElevationWire::mark)) OPENSSL_cleanse(buffer.data()+6,len);
             buffer.remove(0,6+len);
         }
         lastRead = micros();
@@ -845,6 +895,8 @@ bool Link::handle(Kind kind,int id,QByteArray b) {
         emit hostSaved(b);
         return true;
     }
+    if (kind==DocumentPart) return !id && documentMessage(std::move(b));
+    if (kind==Bulk && !id && b.size()>1 && b[0]==documentMark) return documentMessage(b.mid(1));
     if (kind==Bulk || kind==CameraFrame) {
         if (!extended || !negotiated || id || b.size()<2) return false;
         if (kind==CameraFrame ? b[0]!=Camera : !(b[0]==Files || (b[0]==Clipboard && b[1]==0) ||
@@ -852,7 +904,11 @@ bool Link::handle(Kind kind,int id,QByteArray b) {
         return handleTool(b);
     }
     if (kind==Collaboration && b.startsWith(profileMark)) return !id && receiveProfile(b);
-    if (kind==Collaboration && b.startsWith(ElevationWire::mark)) return !id && elevationMessage(b);
+    if (kind==Collaboration && b.startsWith(ElevationWire::mark)) {
+        const bool good=!id && elevationMessage(b);
+        wipe(b); // It may have brought a password.
+        return good;
+    }
     if (kind==Collaboration) return id==0 && handleTool(b);
     if (kind==MicPcm) return microphones && id==0 && microphones->receive(std::move(b));
     if (kind==MicState) return microphones && id==0 && microphones->control(b);
@@ -869,10 +925,14 @@ bool Link::handle(Kind kind,int id,QByteArray b) {
         }
         return true;
     }
+    if (kind==Ping && hosting && b.size()==8 && b.startsWith(laterPing)) {
+        peerLater=get<quint32>(b,4);
+        return true;
+    }
     if (kind==Ping && hosting && b.size()==8 && b.startsWith(abilityPing)) {
         // Only news gets an answer, which can be long, and news comes rarely.
         // A viewer that keeps changing them is not a viewer.
-        const auto stated=get<quint32>(b,4);
+        const auto stated=Abilities(peerLater)<<32|get<quint32>(b,4);
         const auto now=micros();
         if (statesAbilities && stated==peerAbilities) return true;
         if (now-abilitiesAt>=10000000) {abilitiesAt=now;abilityChanges=0;}
@@ -880,15 +940,20 @@ bool Link::handle(Kind kind,int id,QByteArray b) {
         peerAbilities=stated;
         statesAbilities=true;statedAbilities=~abilities();
         stateAbilities();
-        for (auto &s:senders) if (s) s->deepen(can(DeepColor),can(StudioHevc),can(FinerWeave));
+        for (auto &s:senders) if (s) s->deepen(can(DeepColor),can(StudioHevc),can(FinerWeave),{supportsVideo,can(Vp9Video),can(Av1Video)});
+        tellDocuments();
         offerHostControls();
         return true;
     }
     if (kind==Able && !hosting && !id && b.size()>=4) {
         // Later versions may append more.
         peerAbilities=get<quint32>(b);
+        if (b.size()>=8) peerAbilities|=Abilities(get<quint32>(b,4))<<32;
+        peerStated|=peerAbilities;
+        if (b.size()>=9 && b[8]==Recording && hasTools && !negotiated && !toolsRevoked && !std::exchange(mayRecord,true)) emit toolsChanged(Recording);
         qCDebug(lcSession).noquote()<<tag()<<QString("shares abilities 0x%1 with the host.").arg(abilities()&peerAbilities,0,16);
         emit abilitiesChanged(abilities()&peerAbilities);
+        tellDocuments();
         askProfiles();
         sendPads();
         viewerControls();
@@ -929,7 +994,7 @@ bool Link::handle(Kind kind,int id,QByteArray b) {
         if (b.size()!=1 || quint8(b[0])>1) return false;
         if (!can(PrivacyMode)) return true;
         if (!b[0]) uncover(Uncovered::Asked);
-        else if (!cover) coverDisplays();
+        else if (!cover || coverStyle==Cover::Clear) coverDisplays(Cover::Dark);
         activeAt=micros();
         return true;
     }
@@ -959,7 +1024,7 @@ bool Link::handle(Kind kind,int id,QByteArray b) {
                 stalledAt=resumeAfter=0;
                 for (int i=0;i<cfg.screens.size();++i) if (senders[i]) {
                     if (net) senders[i]->path(int(qMin<qint64>(elapsed,2000000)),true);
-                    senders[i]->setFrameRate(rates[i]);
+                    senders[i]->setFrameRate(rateOf(i));
                 }
                 if (!hosting) {for (auto &p:pads) p.unsent=p.connected;sendPads();}
                 emit warning(tr("Connection restored."));
@@ -978,7 +1043,7 @@ bool Link::handle(Kind kind,int id,QByteArray b) {
             cfg.liveControls=true;
             muted=bool(b[1]);
             rates[id]=quint8(b[0]);
-            if (!stalledAt) senders[id]->setFrameRate(rates[id]);
+            if (!stalledAt) senders[id]->setFrameRate(rateOf(id));
 #if defined(_WIN32) || defined(__linux__)
             if (source==&capture) {
                 bool active=std::any_of(rates.begin(),rates.begin()+cfg.screens.size(),[](int hz){return hz>0;});
@@ -1037,7 +1102,7 @@ bool Link::handle(Kind kind,int id,QByteArray b) {
     }
     if (cfg.liveControls && cfg.control && kind==Revoke && id==0 && b.isEmpty()) {
         qCInfo(lcSession).noquote()<<tag()<<"lost keyboard and mouse control: the host took it back.";
-        revoked=true;
+        revoked=true;forgetComputer();
         emit controlRevoked();
         return true;
     }
@@ -1063,6 +1128,7 @@ bool Link::handle(Kind kind,int id,QByteArray b) {
         if (places[id].leaving) return true;
     }
     if (kind==Video && b.size()==10 && b.startsWith("FXSIZE")) return resizeView(id,b);
+    if (kind==Video && pictureMarker(b)) return repicture(id,b);
     if (kind==Video && b.size()>14 && quint8(b[0])==quint8(Codec::Weave2)) {
         if (!modern) return false;
         Packet p;
@@ -1076,13 +1142,18 @@ bool Link::handle(Kind kind,int id,QByteArray b) {
     }
     if (kind==Video && b.size()>9) {
         const auto tag=quint8(b[0]);
-        const bool packed=tag==packedWeave && cfg.mode==Mode::Weave &&
+        const bool packed=tag==packedWeave && modeOf(id)==Mode::Weave &&
                           (cfg.compactUpdates || (cfg.compactStart && !received[id]));
         // H.265 4:4:4 only after this viewer said it can show it. On the
         // Internet it can overtake the host's own answer, so only an answer
         // without it counts against it.
-        const bool full=tag==quint8(Codec::HEVC444) && (abilities()&StudioHevc) && (!peerAbilities || (peerAbilities&StudioHevc));
-        if (!packed && tag>quint8(Codec::Weave) && !(tag==quint8(Codec::Deep) && Decoder::supportsDeep()) && !full) return false;
+        const bool full=tag==quint8(Codec::HEVC444) && modeOf(id)==Mode::Studio && Decoder::supportsHevc444() && (allowedAbilities&StudioHevc) &&
+                        (!peerAbilities || (peerAbilities&StudioHevc) || cfg.mode!=Mode::Studio);
+        // The same for VP9 and AV1. They can still be on their way when the
+        // host no longer states them, after a change of the mode.
+        const auto other=tag==quint8(Codec::VP9)?Vp9Video:tag==quint8(Codec::AV1)?Av1Video:Ability(0);
+        const bool agreed=other && ((abilities()|unable)&other) && (!peerAbilities || (peerStated&other));
+        if (!packed && tag>quint8(Codec::Weave) && !(tag==quint8(Codec::Deep) && Decoder::supportsDeep()) && !full && !agreed) return false;
         Packet p{packed?Codec::Weave:Codec(tag),get<quint32>(b,1),get<quint32>(b,5),{},packed};
         if (p.sequence!=received[id]+1 || p.sequence-acknowledged[id]>(net?10u:2u)) return false;
         received[id] = p.sequence;
@@ -1090,7 +1161,13 @@ bool Link::handle(Kind kind,int id,QByteArray b) {
         b.remove(0,9); p.data = std::move(b);
         return receivers[id]->push(std::move(p));
     }
-    if (kind==Cursor && b.size()==8) { emit cursor(id,{get<qint32>(b),get<qint32>(b,4)}); return true; }
+    if (kind==Cursor && b.size()==8) {
+        // In the picture of the display, or -1 for both. Nothing sends one that is far outside of all displays.
+        const QPoint at(get<qint32>(b),get<qint32>(b,4));
+        if (qMin(at.x(),at.y())<-65536 || qMax(at.x(),at.y())>65536) return false;
+        emit cursor(id,at);
+        return true;
+    }
     if (kind==Shape && modern && !id) return receiveShape(b);
     if (kind==Hold && b.size()==1 && can(FreePointer)) {emit pointerHeld(b[0]);return true;}
     if (kind==Opus && cfg.audio && modern) {
@@ -1101,7 +1178,8 @@ bool Link::handle(Kind kind,int id,QByteArray b) {
     }
     if (kind==Pcm && cfg.audio && b.size()%4==0) {
         if (!muted && audio) audio->play(b);
-        if (!muted && audioCapture && negotiated && !toolsRevoked && (cfg.options.tools&Recording)
+        if (!muted && audible(b)) if (const auto now=micros();now-std::exchange(heardAt,now)>3000000) emit soundBegan();
+        if (!muted && audioCapture && (negotiated ? !toolsRevoked && (cfg.options.tools&Recording) : mayRecord)
             && !b.isEmpty() && b.size()<=65536 && queuedSound<32) {
             ++queuedSound;emit systemSound(audioCapture,b);
         }
@@ -1113,6 +1191,8 @@ void Link::confirmPairing(QByteArray info) {
     if (hosting && phase==Phase::Live && pairedHello && !viewerIdentity.isEmpty() && info.size()<=128) {
         pairedHello=false;
         send(HostInfo,0,info);
+        controls->kept=!info.isEmpty() && info[0]; // Not one that was let in for this time only.
+        stateAbilities();tellCards();
     }
 }
 void Link::acceptSaved(Config config) {
@@ -1125,6 +1205,9 @@ void Link::acceptSaved(Config config) {
 // Without video the picture is lossless. Phones decode video, but not with
 // all the colors of Studio, so they get Motion.
 void Link::settleMode() {
+    // One without H.264 may still show Motion as VP9. It says so once the
+    // session starts, and until then this is Weave. See Sender::work().
+    if (cfg.mode==Mode::Motion) cfg.otherVideo=!supportsVideo;
     if (!supportsVideo && (cfg.mode==Mode::Studio || cfg.mode==Mode::Motion)) cfg.mode=Mode::Weave;
     if (ordinaryVideo && cfg.mode==Mode::Studio) cfg.mode=Mode::Motion;
 }
@@ -1148,6 +1231,7 @@ void Link::approve() {
     cfg.unicodeInput=cfg.control && textSupported();
 #endif
     hasTools=bool(cfg.options.tools&(allTools|Usb));
+    keepLimits();
     offer.append(char(cfg.screens.size()));
     offer.append(char(int(cfg.control)|(int(cfg.audio)<<1)|4|(int(cfg.hostMic)<<3)|(int(cfg.viewerMic)<<4)|
                       (hasTools?96:0)|(cfg.unicodeInput?128:0)));
@@ -1168,13 +1252,32 @@ void Link::approve() {
 #endif
     offerSentAt=micros();
     send(Offer,cfg.securityKeys?5:extendedKeys?int(platform):0,offer);
-    if (net) { phase=Phase::Starting;limit=micros()+15000000; }
+    if (net) { phase=Phase::Starting;limit=micros()+15000000;openEarly(); }
     else if (socket) begin();
 }
+// Opening a capture takes about as long as the viewer needs to answer. One that
+// fails now is replaced when the session starts, and that one says why.
+void Link::openEarly() {
+    if (phase!=Phase::Starting || controls->resuming || cfg.otherVideo) return;
+    pipe=std::make_shared<NetPipe>(net);
+    for (int i=0;i<cfg.screens.size();++i) {
+        Sound sound;
+#ifdef __APPLE__
+        if (cfg.audio && !i) sound=soundSender();
+#endif
+        auto *worker=new Sender(cfg,i,std::move(sound),source,pipe);senders[i].reset(worker);
+        worker->setObjectName(cfg.displayName(i));
+        worker->hold();
+        worker->start(QThread::HighestPriority);
+    }
+}
 // What this side may do. Permissions and the platform limit the host's part.
-quint32 Link::abilities() const {
-    quint32 result=FreePointer|PenInput|ManyScreens|Gamepads|PrivacyMode|DeepColor|DisplayModes|PowerControl|ResumeVisit|
-        ArrangeDisplays|SecureShell|SmartKeys|FinerWeave|ScreenWishes|Webcams;
+Abilities Link::abilities() const {
+    Abilities result=FreePointer|PenInput|ManyScreens|Gamepads|PrivacyMode|DeepColor|DisplayModes|PowerControl|ResumeVisit|
+        ArrangeDisplays|SecureShell|OwnShell|SmartKeys|FinerWeave|ScreenWishes|Webcams|PictureChoice|Introduces|InputBlock|PointerPlace|Wakes|Brings|OtherSessions;
+#ifndef FLUX_MOBILE
+    result|=SideSwitch;
+#endif
     // A host tells only when several viewers can share its displays.
     if (!hosting || displayUsers) result|=DisplayUsers;
     result|=ColorProfiles; // A host that cannot read one says so.
@@ -1184,9 +1287,12 @@ quint32 Link::abilities() const {
     if (!hosting || ((cfg.options.tools&Files) && canAddPrinters())) result|=RemotePrinting;
     // USB devices of the viewer travel as the Usb tool, which the host grants.
     if (!hosting || (cfg.options.tools&Usb)) result|=UsbDevices;
+    // Text that both write touches nothing on either computer. A workspace that allows no chat allows none of it.
+    if (documents && (!hosting || (!toolsRevoked && (!cfg.options.managed || (cfg.options.tools&Chat))))) result|=SharedDocuments;
     // Administrator access needs a Windows host that can start its helper. See elevationlink.cpp.
     if (!hosting || elevationOffered()) result|=ElevatedInput;
-    if (!hosting && (!deepColor || !Decoder::supportsDeep())) result&=~quint32(DeepColor);
+    if (!hosting || (elevationOffered() && elevation.accounts)) result|=AdminSignIn;
+    if (!hosting && (!deepColor || !Decoder::supportsDeep())) result&=~Abilities(DeepColor);
 #ifdef __APPLE__
     if (hosting && cfg.control && source==&capture) result|=HostPointer;
 #endif
@@ -1196,30 +1302,47 @@ quint32 Link::abilities() const {
     // Studio as H.265 4:4:4: a host with an encoder that may make it, and a
     // viewer that can decode it.
     if (cfg.mode==Mode::Studio && (hosting ? Encoder::supportsHevc444() : Decoder::supportsHevc444())) result|=StudioHevc;
+    // Motion in other codecs, where a host has no graphics card for H.264 or a better one.
+    // A viewer that may choose the picture can come to that later.
+    const bool motion=cfg.mode==Mode::Motion || cfg.otherVideo || cfg.pictureChoice;
+    if (hosting ? motion && Encoder::supportsVp9() : Decoder::supportsVp9()) result|=Vp9Video;
+    if (hosting ? motion && Encoder::supportsAv1() : Decoder::supportsAv1()) result|=Av1Video;
+    // A finger has no place before it touches, so nothing moves from where it is.
+    if (!hosting || controls->phone.here) result|=PhoneHost;
+    if (hosting && controls->phone.here) result&=~Abilities(FreePointer);
     if (hosting) result&=~hostWithheld();
     if (hosting) {
 #if !(defined(_WIN32) || defined(__APPLE__)) || defined(FLUX_LITE)
-        result&=~quint32(DeepColor);
+        result&=~Abilities(DeepColor);
 #endif
-        if (cfg.mode!=Mode::Motion) result&=~quint32(DeepColor);
-        if (!cfg.control) result&=~quint32(FreePointer|PenInput|SmartKeys);
-        if (!penSupported()) result&=~quint32(PenInput);
-        if (!screenFactory || cfg.options.managed) result&=~quint32(ManyScreens);
-        if (!cfg.gamepads || !padFactory) result&=~quint32(Gamepads);
-        if (!cfg.viewerCam || !VirtualCamera::possible()) result&=~quint32(Webcams);
-        if (!cfg.privacy || !cfg.control || revoked || !coverFactory) result&=~quint32(PrivacyMode);
+        if (cfg.mode!=Mode::Motion) result&=~Abilities(DeepColor);
+        if (!cfg.control) result&=~Abilities(FreePointer|PenInput|SmartKeys);
+        if (!penSupported()) result&=~Abilities(PenInput);
+        if (!screenFactory || cfg.options.managed) result&=~Abilities(ManyScreens);
+        if (!cfg.gamepads || !padFactory) result&=~Abilities(Gamepads);
+        if (!cfg.viewerCam || !VirtualCamera::possible()) result&=~Abilities(Webcams);
+        if (!cfg.privacy || !cfg.control || revoked || !coverFactory) result&=~Abilities(PrivacyMode|InputBlock);
+        else result&=coverKinds|~Abilities(PrivacyMode|InputBlock);
+        if (blockEnded) result&=~Abilities(InputBlock);
+        // One display, or one that the system chose, has nothing to follow.
+        if (std::all_of(cfg.screens.begin(),cfg.screens.end(),[](const Display &d){return d.portal;})) result&=~Abilities(PointerPlace);
     }
-    return result&allowedAbilities;
+    return result&allowedAbilities&~unable;
 }
 void Link::stateAbilities() {
     if (!hosting || phase!=Phase::Live || !statesAbilities || statedAbilities==abilities()) return;
     statedAbilities=abilities();
-    QByteArray own;put(own,statedAbilities);
+    QByteArray own;put(own,quint32(statedAbilities));put(own,quint32(statedAbilities>>32));
+    // Earlier viewers leave out what follows.
+    own.append(char(toolsHeld && !negotiated ? cfg.options.tools&Recording : 0));
     send(Able,0,own);
+    emit sidesPossible(can(SideSwitch));
 }
 void Link::sayAbilities() {
-    QByteArray own=abilityPing.toByteArray();put(own,abilities());
-    send(Ping,0,own);
+    const auto all=abilities();
+    QByteArray later=laterPing.toByteArray();put(later,quint32(all>>32));
+    QByteArray own=abilityPing.toByteArray();put(own,quint32(all));
+    if (send(Ping,0,later)) send(Ping,0,own);
 }
 void Link::setDeepColor(bool on) {
     if (std::exchange(deepColor,on)!=on && !hosting && phase==Phase::Live && (peerAbilities&DeepColor)) sayAbilities();
@@ -1229,30 +1352,48 @@ void Link::enableGamepads(PadFactory factory) {
     if (!padFactory) dropPads();
     stateAbilities();
 }
-void Link::enablePrivacy(CoverFactory factory) {
-    coverFactory=std::move(factory);
+void Link::enablePrivacy(CoverFactory factory,Abilities kinds) {
+    coverFactory=std::move(factory);coverKinds=kinds;
     stateAbilities();
 }
 void Link::setPrivacy(bool on) {
     if (!hosting && phase==Phase::Live && can(PrivacyMode)) send(Privacy,0,QByteArray(1,char(on)));
 }
-void Link::coverDisplays() {
-    cover=coverFactory([this,number=++covers](Cover::Event event){
+void Link::setInputBlock(bool on) {
+    if (!hosting && phase==Phase::Live && can(InputBlock)) send(Machine,0,QByteArray(1,char(HostWire::AskInputBlock))+char(on));
+}
+void Link::coverDisplays(Cover::Style style) {
+    if (cover) uncover(Uncovered::Asked); // The other kind takes its place.
+    coverStyle=style;
+    cover=coverFactory(style,[this,number=++covers](Cover::Event event){
         QMetaObject::invokeMethod(this,[this,number,event]{coverEvent(number,event);},Qt::QueuedConnection);
     });
-    if (!cover) qCWarning(lcInput).noquote()<<tag()<<"could not cover the displays for privacy mode.";
+    if (!cover) qCWarning(lcInput).noquote()<<tag()<<(style==Cover::Dark?"could not cover the displays for privacy mode.":"could not block the keyboard and mouse here.");
     if (!cover) uncover(Uncovered::Unavailable);
 }
 void Link::coverEvent(quint32 number,Cover::Event event) {
     if (phase!=Phase::Live || number!=covers || !cover) return;
     if (event==Cover::Up) {
+        if (coverStyle==Cover::Clear) {
+            qCInfo(lcInput).noquote()<<tag()<<"blocks the keyboard and mouse here.";
+            send(Machine,0,QByteArray(1,char(HostWire::InputBlocked))+QByteArray("\1\0",2));
+            emit inputBlockChanged(true,Uncovered::Asked);
+            return;
+        }
         qCInfo(lcInput).noquote()<<tag()<<"turned privacy mode on.";
         covered=true;
         send(Privacy,0,QByteArray("\1\0",2));
         emit privacyChanged(true,Uncovered::Asked);
         return;
     }
+    const bool clear=coverStyle==Cover::Clear;
+    // Whoever is here wants to use this computer. The visit goes on beside them.
+    if (clear && event==Cover::EndedHere) blockEnded=true;
     uncover(event==Cover::Failed?Uncovered::Unavailable:event==Cover::Lost?Uncovered::Lost:Uncovered::EndedThere);
+    if (clear) {
+        if (phase==Phase::Live && blockEnded) stateAbilities();
+        return;
+    }
     // Whoever held Escape there locked the computer and wants us gone.
     if (event==Cover::EndedHere) {
         routine=true;
@@ -1262,12 +1403,19 @@ void Link::coverEvent(quint32 number,Cover::Event event) {
 void Link::uncover(Uncovered why) {
     const char *reasons[]={"the viewer asked","the cover is unavailable","the cover was lost","someone at this computer ended it"};
     if (cover || covered) {
-        const auto line=QString("%1 turned privacy mode off: %2.").arg(tag(),QString::fromLatin1(reasons[int(why)]));
+        const auto line=QString("%1 %2: %3.").arg(tag(),QString::fromLatin1(coverStyle==Cover::Clear?"gives the keyboard and mouse here back":"turned privacy mode off"),
+                                                 QString::fromLatin1(reasons[int(why)]));
         if (why==Uncovered::Unavailable || why==Uncovered::Lost) qCWarning(lcInput).noquote()<<line;
         else qCInfo(lcInput).noquote()<<line;
     }
     cover.reset();covered=false;
     QByteArray state(2,0);state[1]=char(why);
+    if (coverStyle==Cover::Clear) {
+        coverStyle=Cover::Dark;
+        send(Machine,0,QByteArray(1,char(HostWire::InputBlocked))+state);
+        if (phase==Phase::Live) emit inputBlockChanged(false,why);
+        return;
+    }
     send(Privacy,0,state);
     if (phase==Phase::Live) emit privacyChanged(false,why);
 }
@@ -1336,6 +1484,7 @@ void Link::sendSound(const QByteArray &pcm) {
 void Link::begin() {
     phase = Phase::Live; lastRead = ticked = micros();
     activeAt=startedAt=lastRead;
+    if (hosting) EndLock::began(this);
     // A visit that comes back keeps its clocks. See hostlink.cpp.
     if (hosting && controls->resuming) {startedAt=controls->awaiting.started;activeAt=controls->awaiting.active;}
     originals=int(cfg.screens.size());
@@ -1364,8 +1513,8 @@ void Link::begin() {
         qCInfo(lcSession).noquote()<<QString("%1 %2 (%3): %4.").arg(tag(),verb,transport,parts.join(", "));
     }
     if (hosting) {
-        if (net) pipe=std::make_shared<NetPipe>(net);
-        else pipe=std::make_shared<LocalPipe>();
+        if (!net) pipe=std::make_shared<LocalPipe>();
+        else if (!pipe) pipe=std::make_shared<NetPipe>(net);
     } else {
         send(Ping,0,secondGeneration);
         if (phase!=Phase::Live) return;
@@ -1395,18 +1544,20 @@ void Link::begin() {
     }
     emit started(cfg,hosting);
     if (phase!=Phase::Live) return;
+    // Opening sound can take a moment, and the picture does not wait for it.
+    for (int i=0; i<cfg.screens.size(); ++i) startDisplay(i);
+    if (phase!=Phase::Live) return;
     if (cfg.audio) {
         audio = audioFactory ? audioFactory() : std::make_unique<Audio>();
         bool ok = true;
         if (!hosting) ok = audio->start();
-#ifdef _WIN32
+#if defined(_WIN32) || (defined(__linux__) && !defined(__ANDROID__))
         else ok = audio->start(soundSender());
 #else
         else if (audioFactory) ok = audio->start(soundSender());
 #endif
         if (!ok) { audio.reset(); emit warning(tr("System audio is unavailable on this device.")); }
     }
-    for (int i=0; i<cfg.screens.size(); ++i) startDisplay(i);
     watchDisplays();
     // Several viewers may share the displays. Tell this one who else uses them.
     if (hosting && displayUsers && !userCheck) {
@@ -1536,6 +1687,7 @@ void Link::startDisplay(int i) {
     // The viewer comes back at once, to whatever displays there are then.
     const bool returns=cfg.unattended || (hosting && (saved || cfg.resumable) && cfg.control);
     auto failure=[this,i,temporary,serial,returns](const QString &reason){
+        if (hosting && (lookAgain(i,serial,reason) || desktopEnded(i,reason))) return;
         if (phase==Phase::Live && serial==places[i].serial)
             qCWarning(lcSession).noquote()<<tag()<<"lost"<<cfg.displayName(i)+":"<<reason
                 <<(temporary?"The virtual screen closes.":returns?"The visit ends, and the viewer may come back by itself.":"The session ends.");
@@ -1547,16 +1699,24 @@ void Link::startDisplay(int i) {
     };
     if (hosting) {
         queueProfile(i); // A virtual screen while the viewer matches colors.
-        Sound sound;
+        watchDesktop(i);
+        auto *worker=senders[i].get(); // Of openEarly().
+        const bool early=worker && !worker->failed();
+        if (!early) {
+            Sound sound;
 #ifdef __APPLE__
-        if (cfg.audio && !i) sound = soundSender();
+            if (cfg.audio && !i) sound = soundSender();
 #endif
-        auto *worker = new Sender(cfg,i,std::move(sound),source,pipe); senders[i].reset(worker);
-        worker->setObjectName(cfg.displayName(i)); // Names its lines in the log.
+            worker = new Sender(cfg,i,std::move(sound),source,pipe); senders[i].reset(worker);
+            worker->setObjectName(cfg.displayName(i)); // Names its lines in the log.
+        }
         if (net) worker->path(pathRttUs,true);
+        if (mostRate) worker->setFrameRate(rateOf(i));
         if (modern) worker->upgrade();
-        if (statesAbilities) worker->deepen(can(DeepColor),can(StudioHevc),can(FinerWeave));
-        connect(worker,&Sender::failure,this,failure);
+        if (statesAbilities) worker->deepen(can(DeepColor),can(StudioHevc),can(FinerWeave),{supportsVideo,can(Vp9Video),can(Av1Video)});
+        connect(worker,&Sender::failure,this,[this,i,worker,failure](const QString &reason){
+            if (senders[i].get()==worker) failure(reason);
+        });
         connect(worker,&Sender::packet,this,[this,i,serial,previous=QString(),pipe=pipe](Packet p,QString name) mutable {
             // From here on the transport counts these bytes itself.
             const auto passed=qScopeGuard([&]{if (p.codec==Codec::Weave2) pipe->passing-=p.data.size();});
@@ -1574,11 +1734,14 @@ void Link::startDisplay(int i) {
                 previous = name; emit encoder(i,name);
             }
         });
-        worker->start(QThread::HighestPriority);
+        if (!early) worker->start(QThread::HighestPriority);
+        // It failed just before anyone listened. Another one says why.
+        else if (!worker->release(cfg)) return startDisplay(i);
     } else {
-        auto *worker = new Receiver(cfg.screens[i].pixels,net?10:2,cfg.mode==Mode::Weave || cfg.mode==Mode::Exact); receivers[i].reset(worker);
+        auto *worker = new Receiver(cfg.screens[i].pixels,net?10:2,modeOf(i)==Mode::Weave || modeOf(i)==Mode::Exact); receivers[i].reset(worker);
         worker->setObjectName(cfg.displayName(i));
         connect(worker,&Receiver::failure,this,failure);
+        connect(worker,&Receiver::unable,this,&Link::giveUpCodec);
         connect(worker,&Receiver::picture,this,[this,i,serial](Picture p){
             if (serial==places[i].serial) submit(i,std::move(p));
         });
@@ -1592,18 +1755,24 @@ void Link::requestRate(int id,int fps) {
     QByteArray b; b.append(char(fps)); b.append(char(muted.load()));
     send(Preferences,id,b);
 }
+void Link::limitRate(int most) {
+    if (std::exchange(mostRate,qMax(0,most))==most || !hosting || phase!=Phase::Live || stalledAt) return;
+    for (int i=0;i<cfg.screens.size();++i) if (senders[i]) senders[i]->setFrameRate(rateOf(i));
+}
 void Link::mute(bool enabled) {
     if (hosting || phase!=Phase::Live || !cfg.audio) return;
     muted=enabled;
     requestRate(0,rates[0]);
 }
 void Link::revokeControl() {
+    // One that is not here yet, such as after a lost connection, only watches when it comes.
+    if (hosting && phase<Phase::Starting) {cfg.control=cfg.gamepads=cfg.privacy=false;cfg.options.tools&=~Clipboard;}
     if (!hosting || phase!=Phase::Live) return;
     // A viewer that only views may still ask about this computer. That ends too.
     withdrawHostControls();
     if (phase!=Phase::Live || !(cfg.control || cfg.gamepads) || revoked) return;
     qCInfo(lcSession).noquote()<<tag()<<"took back keyboard, mouse and gamepad control.";
-    revoked=true;
+    revoked=true;forgetComputer();
     if (cfg.gamepads) {
         cfg.gamepads=false;
         dropPads();
@@ -1615,6 +1784,8 @@ void Link::revokeControl() {
     if (phase!=Phase::Live) return;
     inputSink(cfg.screens.first(),{Action::Release});
     dropElevation(ElevationWire::Ended);
+    if (phase!=Phase::Live) return;
+    tellPhone();
     if (phase!=Phase::Live) return;
     emit controlRevoked();
     if (cfg.liveControls) send(Revoke,0);
@@ -1643,7 +1814,8 @@ void Link::input(int id,Input e) {
     }
     const bool button=e.action==Action::Down || e.action==Action::Up;
     if ((e.free || (button && e.code>3)) && !can(FreePointer)) return;
-    const bool crowded=socket && socket->bytesToWrite()+socket->encryptedBytesToWrite()>8192;
+    if (e.action==Action::Release) waitingInput.clear();
+    const bool behind=!waitingInput.isEmpty(),crowded=behind || (socket && socket->bytesToWrite()+socket->encryptedBytesToWrite()>8192);
     if (e.action==Action::Move && e.free) {
         // A later position replaces an earlier one, but nothing replaces a
         // distance. What does not fit now travels with the next one.
@@ -1653,19 +1825,45 @@ void Link::input(int id,Input e) {
         e=Input::moveBy({part(owed.x()),part(owed.y())});
     } else if (e.action==Action::Move && crowded) return;
     b.append(char(quint8(e.action)|(e.free?freeAction:0))); put(b,e.x); put(b,e.y); put(b,e.code);
-    if (send(Control,id,b) && e.action==Action::Move && e.free) owed-=e.distance();
+    if (!behind && send(Control,id,b)) {
+        if (e.action==Action::Move && e.free) owed-=e.distance();
+        return;
+    }
+    // Only the queue of this computer is full. While the other one does not answer, nothing is kept for later.
+    if (e.action==Action::Move || !net || stalledAt || phase!=Phase::Live || waitingInput.size()>=100000) return;
+    waitingInput.append({id,b});
+    if (!behind) QTimer::singleShot(4,this,&Link::sendWaitingInput);
+}
+void Link::sendWaitingInput() {
+    if (phase!=Phase::Live || revoked) waitingInput.clear();
+    waitingInput.removeIf([this](const auto &one){return !present(one.first);});
+    while (!stalledAt && !waitingInput.isEmpty() && send(Control,waitingInput.first().first,waitingInput.first().second)) waitingInput.removeFirst();
+    if (!waitingInput.isEmpty()) QTimer::singleShot(4,this,&Link::sendWaitingInput);
 }
 void Link::submit(int id,Picture picture) {
     if (phase!=Phase::Live) return;
     // At most one GUI delivery per display. The decoder still consumes all
     // reference updates. Cumulative ACKs retire skipped submissions.
     if (submitted[id]!=acknowledged[id]) {
-        picture.bytes+=latest[id].bytes;
-        latest[id]=std::move(picture);
+        auto &next=latest[id];
+        picture.bytes+=next.bytes;
+        if (picture.missing && next.sequence && !next.missing) next.sequence=picture.sequence; // What there is to show still comes.
+        else next=std::move(picture);
         return;
     }
     submitted[id]=picture.sequence;
+    if (picture.missing) return presented(id,picture.sequence);
     emit frame(id,std::move(picture));
+}
+// Viewer: a decoder turned out not to work here. The host sends the picture in
+// another way once it hears that, and starts it with a whole one.
+void Link::giveUpCodec(Codec codec) {
+    const Abilities what=codec==Codec::VP9?Vp9Video:codec==Codec::AV1?Av1Video:codec==Codec::Deep?DeepColor:codec==Codec::HEVC444?StudioHevc:Ability(0);
+    if (phase!=Phase::Live || !what || (unable&what)==what) return;
+    unable|=what;
+    qCWarning(lcVideo).noquote()<<tag()<<"asks for another kind of video, as this computer does not decode"
+        <<(codec==Codec::VP9?"VP9.":codec==Codec::AV1?"AV1.":codec==Codec::Deep?"HDR.":"H.265 4:4:4.");
+    sayAbilities();
 }
 void Link::presented(int id,quint32 seq) {
     if (hosting || phase!=Phase::Live || !present(id) || seq<=acknowledged[id] || seq!=submitted[id]) return;
@@ -1712,6 +1910,10 @@ bool Link::handleTool(const QByteArray &data) {
         return true;
     }
     if (toolsRevoked) return true;
+    if (hosting && data[0]==Recording) {
+        if (recordingEnded) return true; // It was on its way.
+        if (data.size()==2 && data[1]=='2') endsRecordings=true;
+    }
     if (!permitted(cfg.options.tools,data)) return false;
     const auto now=micros();
     if (now-toolWindow>=1000000) {toolWindow=now;toolCount=filePackets=0;}
@@ -1719,8 +1921,10 @@ bool Link::handleTool(const QByteArray &data) {
     // A USB device sends many pieces too, and they count like file blocks.
     // So do larger contents of the clipboard, which go the way of a file.
     const int at=extended && data[0]==Files ? 1 : extended && data[0]==Clipboard && data[1]==0 && data.size()>3 && (data[2]==1 || data[2]==2) ? 3 : 0;
+    // And all that goes between a program and a shared folder once that is open, see WideDrive.
     const bool fileBlock=quint8(data[0])==Usb || (at &&
-        ((data.size()>at+9 && (data[at]=='D' || data[at]=='C')) || (data.size()==at+17 && data[at]=='W')));
+        ((data.size()>at+9 && (data[at]=='D' || data[at]=='C')) || (data.size()==at+17 && data[at]=='W'))) ||
+        (at==1 && data.size()>2 && data[1]=='M' && data[2]!='H');
     // Files of a newer version come as fast as the connection allows. As many
     // as FileWindow lets out may wait here, and a few other messages.
     if (pendingTools>=1100 || (fileBlock ? ++filePackets>65536 : ++toolCount>1024)) {
@@ -1780,7 +1984,17 @@ void Link::revokeTools() {
     toolsRevoked=true;
     if (negotiated) send(Collaboration,0,"!");
     emit toolsChanged(0);
+    if (phase==Phase::Live && documents) {stateAbilities();tellDocuments();}
     if (phase==Phase::Live) withdrawResume();
+}
+// The rest of the session tools stays. A viewer from before knows only the end
+// of all of them, and one that did not ask for any yet cannot be told.
+void Link::withdrawRecording() {
+    if (phase!=Phase::Live || !hosting || toolsRevoked || !(cfg.options.tools&Recording)) return;
+    if (!negotiated && toolsHeld) return stop({});
+    if (negotiated && !endsRecordings) return revokeTools();
+    sendTool(QByteArray(1,char(Recording))+"X");
+    cfg.options.tools&=~Recording;recordingEnded=true;
 }
 void Link::holdTools(bool hold) {
     toolsHeld=hold;
@@ -1804,6 +2018,9 @@ void Link::tick() {
     }
     if ((phase==Phase::Auth || phase==Phase::Handshake) && now-lastRead>10000000)
         return fail(tr("Connection timed out. Check the invitation and network."));
+    // The rules can change while someone is here. The transport looks after its own connections.
+    if (hosting && socket && phase!=Phase::Handshake && !Guard::admits(socket->peerAddress()))
+        return stop(tr("The viewer is at an address that may not connect here."));
     if (phase==Phase::Live) {
         if (hosting) {
             if (screenDeadline && now>=screenDeadline) {

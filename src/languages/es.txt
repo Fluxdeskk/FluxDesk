@@ -1,7 +1,11 @@
+Preguntando en %1
+Alguien allí tiene que permitirlo.
 Buscando %1
 Tarda unos segundos.
 No se pudo conectar con %1
 No se pudo guardar este equipo. Comprueba el espacio libre de este dispositivo.
+Ahora elige Permitir en el otro equipo
+Allí también se muestra este número. Si es distinto, elige Cancelar.
 Conectando con %1
 Tailscale responde por este dispositivo.
 Escribe el código que muestra.
@@ -12,11 +16,17 @@ Escribe su contraseña permanente. Alguien la estableció allí en Ajustes, Acce
 Código
 Contraseña o código
 Contraseña
+Código de la app de autenticación
+Seis dígitos de la app de autenticación
 Conectar sin la contraseña la próxima vez
 Ese equipo recuerda este dispositivo, no la contraseña. Puede anularlo en sus ajustes.
 Conectar
+Preguntar a alguien allí
 Comprobando la contraseña…
 Esa no es la contraseña. Las mayúsculas cuentan.
+La contraseña es correcta, pero el código no. Cada código sirve una sola vez, durante unos 30 segundos.
+Alguien en %1 dijo que no.
+%1 no quiere que le pregunten de nuevo tan pronto.
 Demasiadas contraseñas incorrectas para %1.
 Vuelve a intentarlo en un minuto.
 Vuelve a intentarlo en %1 minutos.
@@ -26,7 +36,7 @@ No se encontró ningún equipo llamado %1. Comprueba el nombre o escribe su dire
 %1 no responde. El equipo tiene que estar encendido, con FluxDesk abierto o el acceso antes de iniciar sesión activado. Allí, en Ajustes, Acceso, Conexión por dirección debe estar activado y FluxDesk ser tan nuevo como aquí.
 En %1 responde algo que no es FluxDesk.
 %1 no deja entrar a nadie por su dirección. Allí, elige Mostrar código o establece una contraseña en Ajustes, Acceso.
-Ya hay alguien conectado a %1.
+%1 no puede admitir a nadie más ahora mismo.
 %1 ha dejado de responder. Vuelve a intentarlo.
 Reintentar
 Tú: 
@@ -46,6 +56,7 @@ Mensaje para el otro equipo
 Mensaje
 Enviar
 El archivo ya está en el otro equipo.
+El otro equipo ya no permite grabar.
 Transferencia de archivos
 Enviar archivo…
 Enviar más archivos
@@ -70,36 +81,79 @@ Una imagen del otro equipo está en tu portapapeles.
 Los archivos copiados se quedan en el otro equipo. Envíalos desde sus herramientas de sesión.
 Lo que se copió allí es demasiado grande para el portapapeles compartido.
 Lo que se copió allí está marcado como privado y se queda allí.
-Conectar con 
-Necesita una nueva invitación
-Más opciones de %1
-Tus equipos, en este dispositivo
-Conéctate una vez con una invitación de un equipo. Si permite este dispositivo para siempre, aparecerá aquí y se abrirá con un toque.
-Conectarse a un equipo
-Descarga %1 para tu equipo
-Equipos
-Teams
-Ajustes
-Conectarse a otro equipo
-Buscando la mejor forma de conectar…
-Dejar de intentar
-Cancelar
-Has iniciado sesión en una organización
-Sus equipos están en Teams. Los guardados en este dispositivo vuelven cuando cierres sesión.
-%1 necesita una nueva invitación
-Así, la persona que está allí podrá permitir este dispositivo para siempre.
-Otro equipo
-Otros equipos
+Recibido de %1
 Último uso: %1
+Activar equipo
+Se pidió a %1 que se active. Puede tardar un minuto en responder.
+Cambiar nombre
+Quitar de favoritos
+Añadir a favoritos
+Grupo
+Etiquetas
 Olvidar este equipo
-Idioma
-El mismo del dispositivo
+Cambiar el nombre de %1
+Solo tú ves este nombre.
+Solo tú ves este nombre. El propio equipo se llama %1.
+Guardar
+Nuevo grupo
+Cada grupo tiene su propia parte de la lista. Solo tú la ves.
+Por ejemplo, Oficina o Familia
+Sin grupo
+Nueva etiqueta
+Las etiquetas ayudan a encontrar un equipo en una lista larga. Separa varias con comas.
+Por ejemplo, linux o build
+Un equipo puede tener hasta %1 etiquetas.
 ¿Olvidar %1?
 Necesitarás una nueva invitación para volver a conectarte.
 Para volver a conectarte, escribe su dirección.
 Olvidar
 Conservar
 No se pudo olvidar. Revisa el espacio libre de este dispositivo.
+Favorito
+Etiquetas: %1
+Conectar con 
+Necesita una nueva invitación
+Más opciones de %1
+Buscar por nombre, grupo o etiqueta
+Ninguno de tus equipos coincide.
+Favoritos
+Mostrar solo favoritos
+Mostrar solo equipos con la etiqueta %1
+%1 más
+Mostrar todas las etiquetas
+Sin grupo
+Otro equipo
+Otros equipos
+Tus equipos, en este dispositivo
+Conéctate una vez con una invitación de un equipo. Si permite este dispositivo para siempre, aparecerá aquí y se abrirá con un toque.
+Conectarse a un equipo
+Descarga %1 para tu equipo
+Tus otros dispositivos
+Cerrar
+Equipos
+Teams
+Ajustes
+Conectarse a otro equipo
+Has iniciado sesión en una organización
+Sus equipos están en Teams. Los guardados en este dispositivo vuelven cuando cierres sesión.
+En esta red
+Equipos en esta red
+Dejan que otros los encuentren. Alguien allí decide si puedes entrar.
+%1 ya tiene tu lista de equipos. Lo dejó entrar %2.
+%1 salió de tu lista de dispositivos.
+%1 ya no es uno de tus dispositivos. Lo quitó %2.
+%1 ya no comparte su lista con este dispositivo.
+Este dispositivo ya puede conectarse a %1. Lo añadió allí %2.
+Otro dispositivo quitó este de la lista común. Este dispositivo conserva sus propios equipos.
+Buscando la mejor forma de conectar…
+Dejar de intentar
+Cancelar
+%1 necesita una nueva invitación
+Así, la persona que está allí podrá permitir este dispositivo para siempre.
+Escribe un código de %1
+Mostrar la misma lista de equipos en todos
+Idioma
+El mismo del dispositivo
 Automático
 Red local
 ¿Coinciden los dígitos?
@@ -132,30 +186,179 @@ Pide una nueva invitación
 Este dispositivo perdió su acceso a %1. Olvida el equipo y conéctate con una invitación.
 Nueva conexión
 Comprobando el acceso guardado…
-Reconectando
-Se perdió la conexión. La sesión continuará sola en cuanto responda el anfitrión.
-Reconectando con %1
-Se está reiniciando, o alguien está iniciando o cerrando sesión allí. La sesión se abrirá sola de nuevo.
-Se perdió la conexión. La sesión se abrirá de nuevo en cuanto ese equipo responda.
 La conexión terminó
 No se pudo conectar
 Nueva invitación
 Desconectado
+Reconectando
+Se perdió la conexión. La sesión continuará sola en cuanto responda el anfitrión.
+Activando %1
+No responde, así que este dispositivo lo activa a través de la red. La sesión se abrirá en cuanto esté listo, lo que puede tardar uno o dos minutos.
+Reconectando con %1
+Se está reiniciando, o alguien está iniciando o cerrando sesión allí. La sesión se abrirá sola de nuevo.
+Se perdió la conexión. La sesión se abrirá de nuevo en cuanto ese equipo responda.
+%1 no se activó. Puede que esté apagado o que su tarjeta de red no escuche mientras está en reposo.
 No se pudo volver a contactar con %1. Conéctate cuando esté disponible.
 Vuelve a iniciar sesión en el espacio de trabajo para conectarte.
 El anfitrión no respondió a tiempo. Pide una nueva invitación.
 %1 ya no permite este dispositivo. Pide una nueva invitación.
+Compartir este teléfono
+El código ya no es válido, porque hay alguien conectado a este teléfono.
+Este teléfono ya no se comparte, porque iniciaste sesión en una organización.
+Este teléfono se está compartiendo
 En el otro equipo, abre %1 y elige Mostrar código.
 Escribe aquí los 12 dígitos. También sirve un enlace de invitación, o la dirección o el nombre de un equipo de tu red o de Tailscale.
 Elige Permitir en el otro equipo.
 Código, enlace de invitación o dirección
 Borrar
 Pegar
+La persona que está allí aprueba la conexión y puede permitir este dispositivo para siempre. Así ves aquí su pantalla. Para mostrar la tuya, vuelve atrás y elige Compartir este teléfono.
 La persona que está allí aprueba la conexión y puede permitir este dispositivo para siempre. Esta app nunca comparte la pantalla de este dispositivo.
 No hay nada que pegar
 Primero copia la invitación, por ejemplo desde un mensaje.
 Dígitos: %1
-Cerrar
+Aún sin contacto
+Al día
+Último contacto hace %1 minutos
+Último contacto: %1
+Último contacto: %1
+Este dispositivo tiene ahora la lista de %1.
+El otro dispositivo rechazó la solicitud.
+El otro dispositivo no responde. Comprueba que esté encendido y siga mostrando el código, y vuelve a intentarlo.
+%1 ya no espera. Muestra un código nuevo para volver a intentarlo.
+El código ha caducado. Muestra otro cuando quieras.
+Este dispositivo ya comparte una lista. Para compartir la de otro dispositivo, elige primero Dejar de compartir en este dispositivo.
+El otro dispositivo envió algo que esta versión no puede usar. Actualiza ambos e inténtalo de nuevo.
+Esto se detuvo cuando saliste de la app. Vuelve a escribir el código cuando quieras.
+Escribe este código en el otro dispositivo
+Allí, abre Equipos y luego Tus otros dispositivos.
+Código: %1
+Sirve una sola vez, durante 10 minutos. Aquí decides tú antes de que el otro dispositivo reciba la lista.
+¿Compartir la lista con %1?
+Recibe los nombres y las direcciones de tus equipos, y tú ves aquí los suyos. Eso no le da acceso a ninguno: cada equipo sigue decidiendo por sí mismo.
+Compartir
+No compartir
+%1 ya tiene la lista.
+%1 no recibió la lista. Se quitó antes, o hay demasiados dispositivos.
+¿Compartir tu lista con el dispositivo que muestra este código?
+Hazlo solo con un dispositivo tuyo. Recibe los nombres, las direcciones, los grupos y las etiquetas de tus equipos, y tú ves aquí los suyos. Este código nunca muestra la pantalla de nadie.
+Compartir mi lista
+Ahora mismo hay alguien conectado a este teléfono. Primero deja de compartirlo.
+Buscando el otro dispositivo
+Esperando al otro dispositivo
+Alguien allí tiene que elegir Compartir.
+Mantén la misma lista de equipos en todos tus dispositivos, con sus nombres, grupos, etiquetas y favoritos. Se comunican directamente y con cifrado, y ningún servidor guarda la lista.
+Otro dispositivo tiene la lista
+Allí, abre Equipos, luego Tus otros dispositivos y elige Mostrar un código.
+Código del otro dispositivo
+Solo para un dispositivo tuyo, porque también recibe tu lista.
+Continuar
+Este dispositivo tiene la lista
+Añadir otro dispositivo
+Mostrar un código
+Muestra un código aquí y escríbelo en el otro.
+Dejar de compartir en este dispositivo
+¿Dejar de compartir?
+Este dispositivo conserva sus propios equipos y olvida los de los demás. Los demás olvidan aquellos a los que solo puede llegar este dispositivo.
+Dejar de compartir la lista
+Quitar este dispositivo
+%1 ya no recibirá cambios de tu lista. Lo que ya tiene se queda allí, igual que su acceso a los equipos que lo dejan entrar.
+Aún sin contacto con este dispositivo: %1. Seguirán compartiendo con %2, así que abre FluxDesk allí primero o quítalo también allí.
+¿Quitar %1?
+Quitar
+Quitar también los dispositivos que llegaron a través de este: %1
+No se pudo crear un código. Comprueba la conexión de red y vuelve a intentarlo.
+Un código tiene %1 dígitos.
+Este código es para una sesión, no para tu lista. Vuelve a Equipos y elige + para escribirlo allí.
+Comprueba que el código siga en la pantalla del otro dispositivo o vuelve a elegir Mostrar un código allí.
+Alguien quería conectarse. Se rechazó la solicitud, porque Android no detuvo lo que otros hacen en este teléfono. Inténtalo de nuevo.
+Android no pudo compartir la pantalla. Inténtalo de nuevo.
+Android dejó de compartir la pantalla. Lo hace cuando el teléfono se bloquea, o desde su propia notificación.
+Se dejó de compartir, porque se desactivó la notificación. Tiene que verse mientras se comparta este teléfono.
+Hay otras %1 personas conectadas. Nadie más puede entrar hasta que se vaya una de ellas.
+Android no da ninguna imagen de esta pantalla.
+Alguien
+%1 quiere conectarse
+Abre FluxDesk y compara los dígitos.
+Esta sesión se permite una vez. No se pudo guardar su acceso.
+La otra persona se fue antes de que respondieras.
+La otra persona se ha ido.
+%1 se ha ido.
+No se pudo cambiar. Deja de compartir para que no entre.
+Hay otras %1 personas conectadas
+%1 está usando este teléfono
+%1 está mirando esta pantalla
+Esperando a alguien con el código
+Listo para %1
+Listo para %1 dispositivos
+Dejar de compartir
+Compartir pantalla
+Solicitudes de conexión
+La otra persona puede
+Usar este teléfono
+Oír su sonido
+El de las apps que lo permiten. Android pregunta por el micrófono para esto, pero el micrófono sigue apagado.
+Compartir el texto copiado
+Lo que se copia allí se puede pegar aquí. Lo que copies aquí llega allí cuando abras %1, porque Android lo oculta antes.
+Copiar archivos en ambos sentidos
+Los archivos de allí van a Descargas > FluxDesk
+Mostrar código
+Copiar código
+Enviar un enlace en su lugar
+Código copiado
+Dejar que este dispositivo vuelva cuando quiera
+Así no necesita código ni respuesta, pero solo mientras se comparta este teléfono.
+Permitir
+Rechazar
+Dejar entrar a otra persona
+Pueden entrar cuando quieran
+Sin código, mientras se comparta este teléfono.
+Primero activa las notificaciones
+Mientras se comparte este teléfono se ve una notificación, que permite detenerlo con un toque. Sin ella, %1 no comparte la pantalla.
+Abrir los ajustes de notificaciones
+ver esta pantalla
+usar este teléfono
+oír su sonido
+compartir el texto copiado
+copiar archivos
+Podrá %1.
+Podrá %1 y %2.
+Alguien quiere conectarse
+Hay alguien conectado
+%1 se ha conectado
+Ahora se puede acceder a este teléfono
+Muestra esta pantalla a alguien y deja que te ayude
+Tocar, desplazarse y escribir desde allí
+Requiere activar una opción en los ajustes de Android. Toca para ver cómo.
+Muestra tu pantalla a alguien
+La otra pantalla también muestra estos dígitos. Si son distintos, elige Rechazar.
+Allí, abre %1 y conéctate con este código. Aquí decides quién entra.
+Android pregunta si quieres compartir la pantalla. Elige toda la pantalla.
+Recibes un código para una persona y eres tú quien la deja entrar. Mientras se comparte este teléfono se ve una notificación.
+Se ve todo lo que hay en la pantalla, también las notificaciones y lo que escribes. Las apps que se protegen quedan en negro.
+Los códigos no funcionan ahora mismo
+Ahora mismo solo funciona un enlace
+Se perdió la conexión. Puede volver en los próximos dos minutos.
+Conectando…
+Usa este teléfono
+Mira la pantalla
+El código sirve durante %1 minutos más.
+El código sirve durante %1 segundos más.
+%1 segundos para responder.
+Volverá a necesitar un código y tu respuesta.
+Quitarle el acceso
+Ve la pantalla y usa este teléfono
+Ve la pantalla
+Portapapeles y archivos
+Recuperar el control
+Desconectar
+Dejar que otros usen este teléfono
+Android tiene un interruptor para esto en Accesibilidad. %1 lo usa solo para tocar, desplazarse y escribir por alguien a quien dejes entrar, y para escribir mira el campo de texto en el que estás. Está desactivado hasta que lo actives.
+1. Abre los ajustes y elige %1 en Aplicaciones descargadas.
+2. Actívalo y confirma.
+¿Android dice que el ajuste está restringido? Lo hace con las apps que no vienen de una tienda. Abre Información de aplicación, elige los tres puntos de arriba y luego Permitir ajustes restringidos. Después, el interruptor funciona.
+Abrir ajustes
+Abrir Información de aplicación
 Ahora mismo
 Hace %1 min
 Hoy %1
@@ -183,7 +386,7 @@ Deshacer
 Seleccionar todo
 Esc
 Enter
-Suprimir
+Supr
 Cambiar de app
 Salir de la app
 Inicio
@@ -195,6 +398,20 @@ Se escribe donde está el cursor en el otro equipo.
 Texto para escribir
 Escribirlo
 Se envían hasta %1 caracteres de una vez. Este texto tiene %2.
+Mis propios retransmisores
+En un equipo que los use, elige Ajustes, Conexión, Retransmisores y luego Exportar al portapapeles. Pégalo aquí o escribe la dirección de un retransmisor.
+Ahora: %1
+Retransmisores
+Usar estos retransmisores
+No contiene ningún retransmisor.
+No se pudieron guardar los ajustes.
+¿Cómo deben encontrarse los equipos?
+Por Internet, los equipos se encuentran en un retransmisor. Solo transporta datos cifrados y no puede ver lo que haces. %1 no tiene ninguno propio.
+Para el uso diario. Los gestionas tú o tu empresa.
+Retransmisores públicos de prueba
+Gratis, para hacer pruebas. El proyecto iroh los gestiona, limita su velocidad y no promete que sigan disponibles.
+Solo en la misma red
+También con Tailscale u otra VPN. No necesita ningún retransmisor.
 Control táctil
 Un dedo
 Mueve el puntero
@@ -209,6 +426,7 @@ Copia en un dispositivo y pega en el otro, si el otro equipo lo permite
 Mantener la pantalla encendida
 Usar un retransmisor si hace falta
 Cifrado, para redes que no permiten conexión directa. Sin él, no se puede llegar a algunos equipos.
+Definido en este dispositivo
 Pantalla de inicio
 Mostrar pantallas
 Una pequeña imagen de la pantalla de cada equipo tal como la viste por última vez. Se queda en este dispositivo.
@@ -273,7 +491,6 @@ Vista aprobada de antemano
 Ninguna por ahora.
 Primero escribe un código de autenticación nuevo.
 Esperando la respuesta de %1…
-Conectando…
 Invitación de la organización no válida.
 Grabación
 Tu espacio de trabajo conserva grabaciones: cada una que guardes se sube a su archivo (%1).
@@ -307,8 +524,11 @@ La pantalla principal tiene la barra de menús o la barra de tareas, y las venta
 Aplicar
 Moviendo las pantallas allí…
 Las pantallas de allí cambiaron. Así están ahora.
+%1 mantiene activo este Mac mientras graba
 %1 mantiene activo este Mac para los equipos que puedan conectarse
+%1 mantiene activo este PC mientras graba
 %1 mantiene activo este PC para los equipos que puedan conectarse
+Se está grabando una sesión
 Otros equipos pueden conectarse a este
 La persona invitada ofreció un archivo no válido.
 Elige una carpeta para los archivos de la persona invitada.
@@ -330,7 +550,6 @@ La directiva del espacio de trabajo no permite esto.
 Este sistema no puede compartir su sonido.
 Enviar un archivo…
 Aceptar archivo
-Rechazar
 Crear enlace para navegador
 Copiar enlace privado
 Permitir ver
@@ -385,6 +604,7 @@ Los archivos no llegaron como debían.
 Falló la escritura del archivo.
 No se puede guardar en la carpeta de archivos recibidos.
 No se pudo guardar %1.
+Ya casi está
 No se pudo guardar este equipo. Consulta el motivo en el registro.
 Esta es la dirección de este equipo.
 Tailscale responde por este equipo.
@@ -413,10 +633,171 @@ La otra persona marcó la vista de tu cámara. Si detienes la cámara, se quitan
 Hay muy poco detalle para seguirlo. Coloca la marca en un borde o una esquina del objeto.
 Una marca perdió su objeto y está oculta. Volverá si vuelve el objeto. Si no, colócala de nuevo.
 Una marca no llegó a la otra cámara. Colócala de nuevo.
+Escribe este código en el otro dispositivo, en Equipos, Tus otros dispositivos.
+Buscando el otro dispositivo…
+Quitar %1
+Quitar dispositivo
+Este código es para una sesión, no para tu lista. Escríbelo en la página Inicio.
+Este equipo no tiene conexión a Internet y nada en esta red muestra ese código.
+Ningún equipo muestra ese código ahora. Comprueba que el código siga en pantalla o vuelve a elegir Mostrar código allí.
 Un código tiene %1 dígitos. Este tiene %2.
+Alto contraste, claro
+Alto contraste, oscuro
+Arena
+Brasa
+Bosque
+Océano
+Pantalla verde
+Negro sobre blanco
+Código compartido
+Rehacer
+Comentar o descomentar
+Una línea de más de %1 caracteres es demasiado para esta ventana.
+Tabulaciones: %1
+Espacios: %1
+Nuevo
+Compartido
+%1 · de %2
+Nuevo · %1
+En este documento: %1
+%1 (tú)
+creó este documento
+solo mira
+Solo puedes ver este documento.
+%1 comparte “%2” contigo.
+Abrir
+Nuevo documento
+Abrir un archivo
+Buscar por nombre o texto
+Buscar
+Documentos en este equipo
+No se puede leer este documento.
+Mostrar u ocultar la lista
+Nombre del documento
+Solo ver
+Apariencia y valores predeterminados
+Más
+Escribe código con otras personas
+En una sesión, todos ven cada letra mientras se escribe y también pueden escribir. Los documentos se quedan en este equipo hasta que los elimines.
+Buscar
+Distinguir mayúsculas y minúsculas
+Palabras completas
+Expresión regular
+Anterior
+Siguiente
+Reemplazar con
+Reemplazar
+Reemplazar todo
+Búsqueda demasiado compleja
+Reemplazos: %1
+Lenguaje del documento
+Cómo se sangran las líneas
+Cómo terminan las líneas en los archivos: LF en Mac y Linux, CRLF en Windows
+Abrir un archivo…
+Guardar en un archivo
+Guardar en otro archivo…
+Copiar todo el texto
+Todo el texto está en el portapapeles.
+Crear una copia
+Eliminar…
+Buscar…
+Reemplazar…
+Buscar siguiente
+Buscar anterior
+Ir a la línea…
+Líneas
+Aumentar sangría
+Reducir sangría
+Mover hacia arriba
+Mover hacia abajo
+Copiar hacia arriba
+Copiar hacia abajo
+Eliminar líneas
+Texto más grande
+Texto más pequeño
+Texto normal
+Apariencia y valores predeterminados…
+Cerrar ventana
+%1 cambió este documento a solo ver. Lo que escribiste mientras tanto está en %2.
+%1 – Código compartido
+En camino…
+En vivo con %1
+Continúa con %1 cuando vuelvas a conectarte
+Ahora no está compartido. Otras personas pueden tener una copia.
+Solo en este equipo
+Mientras esté activado, solo tú puedes escribir. Los demás lo ven todo y pueden copiarlo.
+%1 creó este documento y decide quién puede escribir.
+Línea %1, columna %2
+%1 seleccionadas
+automático
+Guardado en este equipo
+No se pudo guardar.
+Expresión no válida
+Sin resultados
+%1 de %2
+Resultados: %1
+%1 quiere continuar con este documento. Lo que escribiste desde la última vez también le llegará.
+Continuar juntos
+%1 ya tiene este documento. Alguien allí tiene que aceptar antes de continuar juntos.
+%1 cambió este documento a solo ver. Tu último cambio llegó demasiado tarde.
+Solo ver. %1 decide quién puede escribir.
+%1 no puede participar. Hace falta una versión actual de FluxDesk en un equipo, y un espacio de trabajo puede desactivar esta función. Este documento se queda en tu equipo.
+Elige quién trabaja contigo en este documento
+%1 (no puede participar)
+No hay nadie conectado. Conéctate a un equipo o deja que alguien se conecte a este.
+Dejar de esperar a %1
+Cambiar tu nombre…
+Ir a donde está
+Seguir a esta persona
+Puede escribir
+Buscar lenguajes
+Lenguajes
+Automático, según el nombre y el texto
+Texto sin formato
+Tabulaciones, del ancho de %1 espacios
+%1 espacios
+Eliminar
+¿Eliminar “%1” de este equipo?
+Las personas con las que lo compartiste conservan su copia.
+Ir a la línea
+Número de línea
+No se puede abrir “%1”: %2
+“%1” no es texto.
+“%1” supera los 100 MB, demasiado para esta ventana.
+Guardado como %1
+Otro programa cambió “%1” desde que se abrió aquí. ¿Reemplazarlo con este texto?
+Tú
+Tu nombre
+Los demás lo ven junto a tu cursor. Si lo dejas vacío, es el nombre de este equipo.
+Cómo se ve aquí
+Como FluxDesk
+Colores
+Solo para ti. Los demás tienen los suyos.
+Fuente
+Tamaño del texto
+Ajustar líneas largas
+Números de línea
+Líneas verticales en cada nivel de sangría
+Mostrar espacios y tabulaciones
+Cerrar paréntesis y comillas
+El segundo aparece por sí solo al escribir el primero.
+Cómo empiezan los documentos nuevos
+Sangría
+Fin de línea en los archivos
+LF, para Mac y Linux
+CRLF, para Windows
+Solo ver para los demás
+Pueden ver y copiar hasta que les permitas escribir.
+Listo
+Esta sesión se está grabando.
+Grabando…
+Grabando audio del sistema…
 FluxDesk · Herramientas de sesión
 Disponibles solo durante esta conexión.
 Revocar herramientas de sesión
+La persona que mira
+El otro equipo
+%1 comparte “%2” contigo. Ábrelo con Código compartido.
 Guardar archivo…
 Primero termina la transferencia actual.
 Cámara
@@ -456,8 +837,10 @@ Imagen del portapapeles · %1%
 Te ofrecen una imagen. Elige Recibir para verla.
 Imagen no válida.
 Imagen recibida. Elige Copiar imagen para ponerla en tu portapapeles.
+Quien mira recibe los archivos que se copiaron aquí.
 Preparando la selección...
 No se pudo enviar %1. %2
+Esto ya no está permitido.
 1 enlace o archivo ilegible no se copiará.
 %1 enlaces o archivos ilegibles no se copiarán.
 Hay un archivo en espera. Termina el diálogo abierto y elige Guardar archivo en esta sesión.
@@ -471,7 +854,6 @@ Reanudar desde %1
 Vista previa de impresión
 Ya existe
 %1 ya está allí.
-Reemplazar
 Elige una carpeta para %1 elementos (%2)
 Suelta archivos o carpetas aquí o en una ventana de sesión. Usa Explorar para arrastrar archivos compartidos entre sesiones.
 Suelta archivos en el escritorio remoto o en una carpeta abierta para guardarlos ahí. Los demás se guardan en %1.
@@ -512,31 +894,28 @@ Dibuja aquí en azul. Quien mira también puede marcar tus pantallas compartidas
 Dibuja aquí en azul. Para marcas en vivo, usa Sesiones → Marcar esta pantalla.
 Borrar para ambos
 Capturar
-Permitiste que quien mira guarde capturas, clips con o sin el sonido compartido del sistema, y audio. Revoca las herramientas de sesión para terminar la captura desde la app.
-Guarda el fotograma más reciente o un PNG animado sin sonido. Los clips se muestrean hasta 1280 × 720 a 5 fps, durante un máximo de 10 minutos o unos 512 MiB. Mantén la pantalla visible. El anfitrión recibe un aviso de actividad.
+Permitiste que quien mira grabe lo que ve y guarde imágenes, con el audio del sistema compartido.
+No permitir más grabaciones
+Guarda lo que ves como imagen o vídeo. El otro equipo muestra que lo haces.
+Pantalla
 Pantalla %1
+Grabar vídeo
+Espera a que empiece la pantalla seleccionada.
 Guardar captura
 No se puede guardar la captura. Asegúrate de que la pantalla esté visible.
 Captura guardada.
-Grabar clip
-No se puede empezar. Revisa la pantalla y el destino.
-Detener y guardar
-Grabando un clip sin sonido…
-Graba vídeo con el sonido estéreo recibido a 10 fps, o guarda solo el sonido. El AVI rellena los huecos con silencio. Ninguno incluye micrófonos.
-Grabar vídeo con sonido
-Espera a que empiece la pantalla seleccionada.
-Detener y guardar vídeo
-Grabando vídeo AVI y el sonido compartido del sistema…
+Mostrar grabaciones
+No se pudo abrir la carpeta local.
+Grabar un clip sin sonido
+Una imagen animada con cinco imágenes por segundo, para chats y documentos.
 Grabar audio del sistema
-No se puede crear el archivo de audio.
+Lo que reproduce el otro equipo, sin imágenes.
+Los vídeos llevan el sonido que el otro equipo comparte contigo, nunca el de un micrófono. La carpeta y el formato están en Ajustes, Grabación.
+Quien mira ya no puede grabar en esta sesión.
+Detener y guardar vídeo
+Detener y guardar clip
 Detener y guardar audio
-Grabando audio del sistema…
-Vídeo y sonido guardados.
-No se pudo guardar la película.
-Audio guardado.
-No se recibió audio o el archivo no está disponible.
-Clip guardado.
-No se pudo guardar el clip.
+El otro equipo ya no permite grabar. Lo que se grabó está guardado.
 Quien mira empezó a grabar.
 Quien mira dejó de grabar.
 Quien mira guardó una captura.
@@ -551,49 +930,111 @@ Carpeta compartida lista. %1
 Herramientas de sesión
 Cambiar a solo ver
 Quitar acceso guardado
-Dejar de compartir
 Revocar el acceso al teclado y al ratón durante el resto de esta sesión.
 Este dispositivo necesitará un nuevo código después de esta sesión.
 Este dispositivo necesitará aprobación la próxima vez. Deja de compartir para terminar esta sesión.
 No se pudo desactivar. Desactiva el acceso antes de iniciar sesión en FluxDesk.
 No se pudo quitar el acceso guardado. Desactiva el acceso antes de iniciar sesión en FluxDesk.
 %1 se ha conectado - FluxDesk
-%1 se ha conectado
 Desactivar soporte sin supervisión
 Termina esta sesión y rechaza las nuevas hasta que las permitas otra vez en Teams, Sin supervisión.
 Teclado y ratón
-Solo ver
 Compartir archivos
 %1 mandos
 1 mando
 Mandos de juego
 Modo de privacidad
 Terminando la sesión…
-Más
 Mostrar
 Escribir código nuevo
 Mostrar %1
 Escribe un código nuevo para %1
 Tus equipos
+Equipos en %1
+El otro equipo no acepta archivos en esta sesión, así que no se pegó nada.
+Los archivos copiados no llegaron, así que no hay nada que pegar.
+No se pueden copiar más de %1 archivos y carpetas a la vez. Ponlos en una carpeta y cópiala.
+Los archivos de este lugar no se pueden pegar en una sesión. Primero cópialos a una carpeta en un disco de este equipo.
+Dejar de recibir archivos copiados (%1%)
+Dejar de recibir archivos copiados
+Recibir archivos copiados (%1)
+Recibir archivos copiados
+Se copiaron archivos en el otro equipo. Para pegarlos en este, elige Sesiones → Recibir archivos copiados.
+Los archivos que copiaste allí llegan a este equipo cuando sales de la ventana de la sesión.
+Los archivos copiados van de camino a este equipo. Un mensaje te avisará cuando puedas pegarlos.
+Detenido. Los archivos copiados se quedan en el otro equipo.
+Los archivos copiados no llegaron, porque la sesión terminó o ya no los comparte.
+Los archivos copiados están llegando desde la otra sesión.
+Los archivos copiados no llegaron.
+Allí se copiaron %1, que no llegan por sí solos. Elige Sesiones → Recibir archivos copiados.
+No se puede crear una carpeta privada para los archivos copiados.
+Allí se copiaron más de %1 archivos y carpetas. Ponlos en una carpeta y cópiala.
+El otro equipo no puede leer los archivos copiados.
+Los archivos copiados ya no están disponibles. Cópialos de nuevo.
+En pausa
+Recibiendo los archivos copiados
+%1, del otro equipo, está en tu portapapeles. Pégalo donde lo necesites.
+%1 elementos del otro equipo están en tu portapapeles. Pégalos donde los necesites.
+No se pudo leer 1 archivo en el otro equipo.
+No se pudieron leer %1 archivos en el otro equipo.
+Este equipo se está usando desde otro dispositivo.
+%1 usa este equipo desde otro dispositivo.
+Sigue pulsando. La sesión termina en %1 s.
+Para terminar la sesión y bloquear este equipo, mantén pulsada la tecla Esc durante tres segundos.
+Sigue pulsando. El teclado y el ratón vuelven a funcionar en %1 s.
+El teclado y el ratón de aquí están bloqueados. Mantén pulsada la tecla Esc durante tres segundos para volver a usarlos.
 Teleférico alpino
 Sin compartir
 Soltado en %1.
  %1 lo muestra.
+Esperando a que la persona que está allí permita el acceso de administrador…
+Esperando el aviso de Windows allí. Alguien allí tiene que aprobarlo como administrador.
+El acceso de administrador está activado. Tu teclado y ratón llegan también a los programas que se ejecutan allí como administrador. Los avisos de Windows de allí siguen fuera de alcance.
+El anfitrión no permitió el acceso de administrador.
+El anfitrión está atendiendo otra solicitud. Inténtalo de nuevo en un momento.
+El acceso de administrador no está disponible allí ahora.
+Allí se canceló el aviso de Windows. El acceso de administrador está desactivado.
+No se pudo iniciar allí el acceso de administrador.
+El anfitrión terminó el acceso de administrador.
+El acceso de administrador ha terminado.
+El acceso de administrador terminó allí.
+Windows comprueba allí la cuenta. Si pregunta una vez más, alguien allí tiene que elegir Sí.
+Ese nombre o esa contraseña no son correctos allí. Cada error alarga la espera hasta el siguiente intento.
+Esa cuenta no es de administrador en ese equipo.
+Windows no permite allí que esa cuenta inicie sesión ahora. Puede que no tenga contraseña, que esté bloqueada o que una directiva se lo impida.
+El servicio de Windows para esto está desactivado allí. Un administrador puede iniciarlo: Inicio de sesión secundario (Secondary Logon).
+Demasiados nombres o contraseñas incorrectos. Espera un rato antes del siguiente intento.
+Escribe el nombre así: nombre, DOMINIO\nombre o nombre@dominio.
+Escribe la contraseña. Allí, Windows no acepta ninguna cuenta sin contraseña.
+Esa contraseña es más larga de lo que permite Windows o contiene un salto de línea.
+Acceso de administrador
+Así, tu teclado y ratón llegan también a los programas que se ejecutan allí como administrador. Primero decide la persona que está allí.
+Alguien allí tiene la contraseña
+O escribe una cuenta de administrador de ese equipo. La persona que está allí ve su nombre, pero no la contraseña. Windows la comprueba allí y ninguno de los dos lados la guarda.
+Nombre de la cuenta
+nombre, DOMINIO\nombre o nombre@dominio
+Pedir con esta cuenta
+¿Quién tiene la contraseña de un administrador?
+Alguien allí
+La tengo yo
+Windows pide allí la contraseña de un administrador, o solo un sí si esa persona lo es.
+Escribe una cuenta de administrador de ese equipo. La persona que está allí ve su nombre, pero no la contraseña. Windows la comprueba allí y ninguno de los dos lados la guarda.
+Pedir
 Terminar el acceso de administrador
 Esperando el acceso de administrador…
 Pedir acceso de administrador…
 Tu entrada vuelve a ir por la vía normal, y los programas de allí que se ejecutan como administrador dejan de recibirla.
 Se le pregunta a la persona que está allí. Cuando lo permita y apruebe el aviso de Windows, tu teclado y ratón llegarán también a los programas que se ejecutan como administrador. Los avisos de Windows siguen fuera de alcance.
-Acceso de administrador
 El acceso de administrador está activado
 %1 también puede usar los programas que se ejecutan como administrador en este equipo. Los avisos de Windows siguen fuera de alcance. Termina con la sesión.
-La persona que mira
 la persona que mira
 Alguien que mira pidió acceso de administrador. No se permite mientras haya otras personas mirando.
 ¿Permitir que %1 use programas que se ejecutan como administrador?
-Permitir
 No permitir
-Windows pedirá un administrador a continuación. Hasta que lo termines, %1 también podrá usar aquí programas que se ejecutan como administrador, como instaladores y ajustes del sistema. Los avisos de Windows siguen fuera de alcance. Termina con la sesión.\n\nSi no respondes en 30 segundos, no se permitirá.
+A continuación, Windows pide un administrador.
+%1 escribió la contraseña de esta cuenta de administrador: %2\nPuede que Windows te pregunte una vez más. En ese caso, elige Sí. No necesita ninguna contraseña tuya.
+Hasta que lo termines, %1 también puede usar programas de aquí que se ejecutan como administrador, como instaladores y ajustes del sistema. Los avisos de Windows siguen fuera de alcance. Termina con la sesión.\n\nSi no respondes en 30 segundos, no se permitirá.
+Windows comprueba la cuenta que escribió %1. Si te pregunta, elige Sí.
 Aprueba el aviso de Windows como administrador para dar a %1 acceso de administrador.
 %1 tiene acceso de administrador. Puedes terminarlo en el aviso de la parte superior de la pantalla.
 No se permitió el acceso de administrador.
@@ -601,11 +1042,22 @@ Se canceló el aviso de Windows. El acceso de administrador está desactivado.
 No se pudo iniciar el acceso de administrador. Mantén FluxScreen.exe junto a FluxDesk.
 %1 terminó el acceso de administrador.
 El acceso de administrador terminó porque se detuvo su asistente.
-El acceso de administrador ha terminado.
+La cuenta que escribió %1 era incorrecta. El acceso de administrador está desactivado.
+La cuenta que escribió %1 no es de administrador aquí. El acceso de administrador está desactivado.
+Windows no permite que la cuenta que escribió %1 inicie sesión aquí. El acceso de administrador está desactivado.
+El servicio de Windows Inicio de sesión secundario (Secondary Logon) está desactivado, así que aquí no se pueden usar otras cuentas. El acceso de administrador está desactivado.
+Hubo demasiadas cuentas incorrectas. El acceso de administrador está desactivado.
 Usa al menos %1 caracteres.
 Usa como máximo %1 caracteres.
 Quita los espacios del principio y del final.
 Es fácil de adivinar. Usa varias palabras que no tengan relación entre sí.
+Códigos de una app de autenticación
+Escanea este código con una app de autenticación en tu teléfono, como la que usas para tu cuenta de correo. Luego escribe los seis dígitos que muestra la app.
+Código QR para la app de autenticación
+O escribe allí esta clave:
+Guarda la clave en un lugar seguro. Con ella puedes configurar otro teléfono.
+Activar
+Ese no es el código actual. Espera al siguiente. Si sigue sin ser correcto, comprueba la hora en ambos dispositivos.
 Conexión por dirección
 Ahora mismo este equipo no tiene ninguna dirección en una red privada.
 En otro equipo, escribe una de estas en Conectarse a un equipo: %1
@@ -616,6 +1068,8 @@ Nueva contraseña
 Déjalo vacío para conservar la actual
 Al menos %1 caracteres
 Sugerir una
+Pedir también un código
+De una app de autenticación en tu teléfono. Así, la contraseña sola no deja entrar a nadie.
 Cuentas de Tailscale sin contraseña
 FluxDesk pregunta a Tailscale en este equipo de quién es el equipo que se conecta.
 Cuentas
@@ -623,17 +1077,20 @@ Antes de que alguien inicie sesión en Windows, Tailscale solo está conectado s
 En la ventana de inicio de sesión solo funciona la contraseña, ya que la app de Tailscale no se ejecuta allí.
 Quien entre así puede
 Usar el ratón y el teclado
-Copiar archivos en ambos sentidos
 Cambiar la resolución
 Reiniciar y apagar este equipo
 Usar mandos de juego
 Oscurecer las pantallas de aquí durante la conexión
+Abrir una terminal, todos los archivos y los puertos de red
+Todo lo que esta cuenta puede hacer en este equipo, sin otra contraseña, también con la pantalla bloqueada.
+Grabar la sesión
+Bloquear este equipo cuando se vaya
 El acceso antes de iniciar sesión también usa esto, una vez que lo configures o actualices en Arranque e inicio de sesión.
 Mientras tengas la sesión iniciada en un espacio de trabajo, solo sus personas pueden conectarse. Esto vuelve a aplicarse cuando uses Personal.
-Guardar
 Bien. Apúntala, porque no se volverá a mostrar.
 Una nueva cierra la sesión de todos los equipos que entraron con la actual.
 En este equipo solo queda lo necesario para comprobarla, nunca la contraseña.
+Este escritorio no puede oscurecer las pantallas ni bloquear el teclado y el ratón.
 %1 no es la cuenta de una persona en Tailscale. Tienen el aspecto name@example.com.
 Elige como máximo %1 cuentas.
 Escribe la cuenta o desactiva esta opción.
@@ -643,7 +1100,6 @@ No se pudo guardar la contraseña. Se necesitan 64 MB de memoria libre.
 No se pudieron guardar los ajustes. Consulta el motivo en el registro.
 Nadie puede conectarse por dirección hasta que un administrador apruebe el cambio para el acceso antes de iniciar sesión.
 Ha cambiado quién puede conectarse sin preguntar. Para el acceso antes de iniciar sesión, un administrador tiene que aprobarlo.
-Abrir ajustes
 %1 no acepta archivos en esta sesión.
 %1 elementos
 Suelta para copiar en el escritorio de este equipo
@@ -679,6 +1135,26 @@ Elige archivos legibles que sumen menos de 128 MiB.
 Un archivo cambió mientras se preparaba la transferencia.
 El archivo comprimido supera el límite de 128 MiB.
 La carpeta seleccionada no tiene elementos visibles.
+Direcciones que pueden conectarse
+Esto se suma a todo lo demás. Una dirección sola no deja entrar a nadie.
+Quién puede conectarse
+Todos
+Solo estas
+Todas menos estas
+Direcciones y redes
+Añadir las redes de este equipo
+Ahora mismo este equipo no está en ninguna red privada.
+Añade al menos una dirección o una red.
+Son demasiadas. Puede haber hasta %1. Una red cuenta como una.
+“%1” no es una dirección ni una red. Escríbelas como 192.168.1.7 o 192.168.1.0/24.
+Una dirección o red por línea. Un retransmisor oculta la dirección, así que quien llega a través de uno entra únicamente cuando hay una conexión directa.
+Tus otros dispositivos también comparten la lista de equipos solo desde ahí.
+Una dirección o red por línea. Un retransmisor oculta la dirección, así que estas aún pueden entrar por esa vía si tienen un código o acceso guardado. Solo estas es la opción más segura.
+Solo %n
+Nadie
+Todas menos %n
+Elige Actualizar el acceso antes de iniciar sesión en Arranque e inicio de sesión para usarlo en la pantalla de inicio de sesión.
+El servicio de acceso antes de iniciar sesión no se ha enterado de esto. Hasta entonces se guía por las direcciones anteriores.
 Permite %1 en este Mac
 Un paso antes de compartir
 macOS te pide permitirlo una vez. Activa %1 en cada ventana que se abra. Esta página lo detecta sola.
@@ -688,14 +1164,12 @@ En Ajustes del Sistema se llama Grabación de pantalla.
 En Ajustes del Sistema se llama Accesibilidad.
 Si macOS ofrece salir y volver a abrir %1, elige eso. Podrás continuar enseguida.
 Solo dejar mirar
-Continuar
 Permitido
 Todo está permitido. Elige Continuar.
 Permitido. Falta uno.
 Comprobación de conexión
 Comprobando
 Comprobar de nuevo
-Listo
 Comprobando tu conexión…
 Este equipo está en una red
 Internet funciona
@@ -822,20 +1296,25 @@ Tu escritorio preguntará en este equipo. Elige la pantalla virtual.
 Añadiendo una pantalla virtual.
 Pantalla %1
 Principal
+Tu escritorio la recuerda
 Elige una pantalla tras la aprobación
-Selector del sistema · Solo ver · Hasta 1080p
+No vuelve a preguntar
+Tu escritorio pregunta cuál
+Tu escritorio pregunta · Solo ver
+No compatible
+Tu escritorio pregunta qué pantalla compartir y si otros pueden usarla.
+Tu escritorio pregunta qué pantalla compartir. A los demás solo les deja mirar.
 LITE
 Inicio
-Compartir
 Historial
 Grabaciones
 Terminales, archivos y túneles en otros equipos
+Escribe código y texto junto con todos en una sesión
 Comparte un espacio de trabajo con otras personas
 Ayuda
 Ayuda y atajos de teclado    F1
 Este equipo
 Búsqueda rápida
-Buscar
 Busca un equipo, un ajuste o una respuesta    %1
 Actualizaciones
 Agentes de IA activos
@@ -845,26 +1324,32 @@ Espacios de trabajo
 Abrir un espacio de trabajo o unirte a una organización
 Tema claro
 Tema oscuro
+Tus otros dispositivos…
+Mantener esta lista igual en todos
 Descartar mensaje
+El acceso guardado no está disponible. %1
 El acceso antes de iniciar sesión usa otra versión de %1. Actualízalo en Ajustes, Acceso.
 Los agentes de IA no pueden conectarse: %1
 Este Mac ya se puede compartir.
-Mostrar código
 Opciones de sesión · Personalizado
 Opciones de sesión
 Este equipo solo permite conexiones locales.
 Este equipo usa un servicio de conexión privado.
 Los ajustes de este equipo permiten las conexiones por Internet.
 Desactívalo para conectar solo en la misma red.
+Definido por tu espacio de trabajo
+Definido en este equipo
 Ambos micrófonos
 Enviar micrófono
 Recibir micrófono
 Micrófonos apagados
 Mandos · no disponibles aquí
-%1 más
+El servicio de Windows que cubre las pantallas no responde. Reinicia este PC o vuelve a configurarlo en Arranque e inicio de sesión.
 ¿Configurar el modo de privacidad en este equipo?
 Configurar
+En este escritorio, solo el propio sistema puede bloquear el teclado y el ratón. Esto añade un pequeño servicio que lo hace mientras alguien trabaja aquí a distancia. Un administrador tiene que aprobarlo una vez. Puedes quitarlo en Ajustes, Arranque e inicio de sesión.
 Añade un pequeño servicio de Windows que puede tapar todas las ventanas mientras alguien trabaja aquí a distancia. Windows pide un administrador una vez. Puedes quitarlo en Ajustes, Arranque e inicio de sesión.
+No se configuró el modo de privacidad. Apruébalo como administrador.
 No se configuró el modo de privacidad. Aprueba el aviso de Windows como administrador.
 Funciona en la misma red o por Internet. No hay que configurar nada.
 Ambos equipos necesitan acceso a Internet. El enlace no incluye direcciones locales.
@@ -874,8 +1359,9 @@ Las conexiones por Internet están desactivadas. Ambos equipos deben estar en la
 Ambos equipos deben estar en la misma red. No se necesita Internet.
 Quedan %1:%2
 Selecciona menos pantallas
-%1 seleccionadas
-Compartir pantalla en Wayland es solo para ver.
+Este escritorio permite que otros miren su pantalla, pero no que la usen.
+Elegir otra pantalla la próxima vez
+Tu escritorio vuelve a preguntar. Los dispositivos con acceso guardado esperan hasta que alguien responda.
 No se encontraron pantallas activas. Conecta una pantalla y actualiza.
 Cualquier red (recomendado)
 Solo la misma red
@@ -914,7 +1400,10 @@ Mantén el código en pantalla mientras lo escribes. Si no es eso, revisa la con
 En una sesión: abrir el menú
 En una sesión: pantalla completa y volver
 En una sesión: enviar o ver un archivo
-En una sesión: ir a una pantalla o ponerlas en mosaico
+En una sesión: ir a una pantalla
+En una sesión: poner todas las pantallas en mosaico
+En una sesión: equipo siguiente
+En una sesión: pestaña siguiente
 En una sesión: cómo va la conexión
 Software libre que puedes compartir bajo AGPL 3.0, sin garantía. Consulta LICENSE y NOTICE.
 %1 es una versión modificada de FluxDesk.
@@ -934,15 +1423,12 @@ Dejar de esperar
 Escribe este código en el otro equipo
 Creando la invitación
 Comprobando esta red…
-ver esta pantalla
 ver %1 pantallas
 usar el ratón y el teclado
 oír el sonido
 oír el micrófono
 hablar aquí
 usar su cámara y micrófono aquí
-copiar archivos
-compartir el texto copiado
 chatear
 dibujar en la pantalla
 grabar
@@ -950,14 +1436,16 @@ compartir una cámara
 usar mandos de juego
 activar el modo de privacidad
 prestar dispositivos USB
-Podrá %1.
-Podrá %1 y %2.
  Termina a los %1 minutos.
  Termina tras %1 minutos sin actividad.
  La imagen tiene una marca de agua.
 La firma de este enlace no coincide. Pide uno nuevo.
-Terminal en %1
-Archivos de %1
+%1, con una cuenta
+Terminal
+Escritorio remoto (RDP)
+Puertos…
+SSH con una cuenta
+A través del servidor SSH de ese equipo, que pide una contraseña o una clave
 Primero escribe el código del otro equipo.
 Conectando con el otro equipo
 Buscándolo en esta red…
@@ -980,24 +1468,19 @@ No se pudo guardar este equipo.
 Comprobando la autorización
 Verificando la sesión aprobada de antemano…
 Comprobando a la persona en la lista de este equipo…
-Alguien
 Alguien está preguntando
-%1 quiere conectarse
 La otra pantalla también muestra este número. Si es distinto, elige Rechazar.
 Está en %1 y tiene tu código. Permítelo solo si sabes quién es.
 Invitación a %1. %2
 Continuando la sesión…
-Ahora elige Permitir en el otro equipo
-Allí también se muestra este número. Si es distinto, elige Cancelar.
 Allí preguntan si dejarte entrar. Tienes un minuto.
-Ya casi está
 %1 · %2 · %3 · %4 pantalla(s)
 ¿Permitir que quien mira añada una pantalla virtual?
 Añadir pantalla
 Esto amplía tu escritorio y comparte la pantalla nueva hasta que termine la sesión. Tus permisos de control actuales no cambian.
 Participante principal
 Herramientas de sesión revocadas.
-Herramientas de sesión revocadas. Los archivos y el portapapeles quedan desactivados también en sus próximas visitas.
+Herramientas de sesión revocadas. Los archivos, el portapapeles y la grabación quedan desactivados también para sus próximas visitas.
 Herramientas de sesión revocadas para esta visita. No se pudieron desactivar para la próxima.
 Acceso al micrófono revocado
 Enviando y recibiendo
@@ -1009,18 +1492,20 @@ Un programa de aquí usa su cámara   ·   Detener
 Su cámara está lista para programas de aquí   ·   Detener
 El visor ofrece una cámara para programas de aquí. Apruébala una vez como administrador.
 Los programas de aquí aún no pueden usar la cámara del visor. Mira Ajustes, Cámara.
+Tu escritorio pregunta qué pantalla compartir. Responde en su ventana, y permite ahí el control remoto si la otra persona debe trabajar aquí.
+No se permitió el control remoto cuando preguntó tu escritorio, así que la otra persona solo puede mirar.
+Ninguna tarjeta gráfica de aquí genera vídeo para quien mira, así que lo hace el procesador. Si este equipo va lento, elige Equilibrado en Ajustes.
+La imagen se envía como en Equilibrado, porque este equipo no genera ningún vídeo que quien mira pueda ver.
 + %1 pantallas más
 Quitar pantalla virtual
 Quitando pantalla virtual...
 Pantallas virtuales (%1)
-Quitar %1
 Este rol de la organización solo puede ver.
 Elige pantallas, sonido, archivos y más
 Desconéctate del otro equipo antes de compartir este.
 %1 se unió con el mismo código. Gestiona a todos en Participantes.
-Participantes (1)
-Gestiona a cada participante. Al abrir este panel se pausa la entrada remota.
 Participantes (%1)
+Gestiona a cada participante. Al abrir este panel se pausa la entrada remota.
 Dejar de compartir todo
 Participante principal · %1
 Alguien está usando este equipo
@@ -1032,22 +1517,24 @@ Organizar todas las pantallas…
 Indique cómo están colocadas las pantallas de todos los equipos. El puntero pasa de una a otra de esa manera.
 Poner aquí todas las sesiones en mosaico
 Repartir las sesiones entre los monitores
+Mostrar todas las sesiones como pestañas
 Replicar teclado y ratón en %1 sesiones
 Conexión pendiente
 La solicitud de conexión o la aprobación caducó.
 %1 no volvió a tiempo. Muestra un código nuevo para continuar.
-El otro equipo
 Compartiendo · Cedido
 Compartiendo tu pantalla
 Gestiona los permisos en Participantes. Si se desconecta el participante principal, se deja de compartir para todos.
 Se perdió la conexión y las pantallas de aquí cambiaron desde entonces. Muestra un código nuevo para continuar.
+No se pudieron invertir los papeles. Inténtalo de nuevo en un momento.
 Nadie se conectó a tiempo, así que el código ya no sirve.
 Mostrar un código nuevo
-%1 - Disponible para los dispositivos permitidos
 Abrir %1
 Buscar actualizaciones…
 Control con la mano
 Salir de %1
+%1 - Disponible para los dispositivos permitidos
+%1 - Un agente de IA trabaja en otro equipo
 Equipo guardado
 Conectar con %1 mediante %2
 Ese enlace o acceso directo no funciona aquí. Escribe el código del otro equipo.
@@ -1076,7 +1563,6 @@ Un enlace de invitación. Elige Conectar.
 Borrar el código
 Aún no hay nada copiado. Escribe el código.
 Lo que has copiado no es un código, un enlace de invitación ni una dirección.
-La otra persona puede
 Opciones
 Más opciones para compartir
 Usar este equipo
@@ -1089,8 +1575,9 @@ Abre %1 en ambos equipos.
 En el equipo que quieres usar, elige Mostrar código.
 Escribe aquí ese código, elige Conectar y luego Permitir allí.
 Copiar dirección
-No mostrar equipos de Tailscale
+No mostrar equipos de esta red
 Puedes volver a mostrarlos en Ajustes, Conexión.
+No mostrar equipos de Tailscale
 Paso %1%2
 , hecho
 Mostrar ventana
@@ -1107,21 +1594,20 @@ En tu escritorio hay un acceso directo a %1.
 Cambiar nombre…
 Cambiar nombre del equipo
 Nombre en este equipo
+Grupo y etiquetas…
 Quitar de esta lista…
 Quitar equipo
 ¿Quitar %1 de esta lista? Para volver a conectarte, necesitarás un código nuevo de ese equipo.
 ¿Quitar %1 de esta lista? Para volver a conectarte, escribe su dirección.
 No se pudo quitar este equipo.
 El otro equipo envió una invitación que esta versión no puede usar. Actualiza %1 en ambos equipos.
-Este equipo no tiene conexión a Internet y nada en esta red muestra ese código.
 Nada en esta red muestra ese código.
 Nada en esta red muestra ese código. Para buscar más lejos, activa las conexiones por Internet en Ajustes.
-Ningún equipo muestra ese código ahora. Comprueba que el código siga en pantalla o vuelve a elegir Mostrar código allí.
+Se perdió la conexión. La sesión continuará sola si el otro equipo responde a tiempo.
 %1 ahora muestra %2.
 %1 ha vuelto a su resolución.
 El anfitrión no permitió otra resolución.
 El anfitrión no pudo cambiar la pantalla %1.
-El anfitrión está atendiendo otra solicitud. Inténtalo de nuevo en un momento.
 El anfitrión ya no ofrece esa resolución.
 Esperando a que el anfitrión permita %1…
 Las pantallas están organizadas.
@@ -1160,11 +1646,26 @@ Cambiado para quien mira: %1.
 %1 volvió tras perderse la conexión. La sesión continúa como se aprobó.
 Si no respondes en 30 segundos, no se permitirá.
 Detener solicitudes
+%1 ahora también puede conectarse. Lo añadió %2.
 Esperando a que vuelva quien mira
 Esperando a que vuelva %1
 Se perdió la conexión. La sesión continuará como se aprobó si el mismo dispositivo vuelve a tiempo. Nadie más puede usarla.
 1 pantalla
 %1 pantallas
+Atajos en una sesión
+Estas teclas son para esta app mientras usas otro equipo. Todo lo demás que escribas va allí. Haz clic en un campo y pulsa las teclas, o vacíalo para dejárselas al otro equipo.
+Ir a una pantalla (1 a 9)
+Ninguno
+Usar los habituales
+Velocidad de la rueda
+Cuánto se desplaza el contenido con la rueda o con dos dedos en otros equipos.
+Invertir el sentido de la rueda
+En otros equipos, hacia arriba desplaza hacia abajo. Aquí no cambia nada.
+Intercambiar los botones izquierdo y derecho del ratón
+En otros equipos, el botón derecho selecciona y el izquierdo abre los menús.
+Cambiar…
+Cambiar los atajos en una sesión
+Las teclas para abrir el menú, ir a una pantalla y más. Todas las demás van al otro equipo.
 Se abrirá de nuevo en cuanto responda: %1
 No abrir
 %1 ya no permite este equipo. Pide un nuevo código.
@@ -1180,18 +1681,21 @@ Vuelve a emparejar estos equipos con una nueva invitación.
 Equipo guardado no válido.
 Conéctate a la misma red o pide una nueva invitación.
 No se pudo abrir la conexión con el dispositivo guardado.
+El otro dispositivo se desconectó.
 Este enlace solo funciona en la misma red. Conéctate a esa red o pide un nuevo enlace Automático.
 Tu administrador solo permite conexiones en la misma red.
 Las conexiones por Internet están desactivadas. Actívalas en Ajustes o conéctate a la misma red.
 No se pudo iniciar la conexión. Revisa tu red e inténtalo de nuevo.
 No se pudo admitir a otra persona.
 La otra persona que miraba se fue antes de empezar la sesión.
+El otro equipo no puede admitir a nadie ahora mismo. Vuelve a intentarlo dentro de poco.
 No se puede llegar a este equipo. Asegúrate de que FluxDesk esté abierto y de que aún tengas acceso.
 Invitación por Internet no válida.
 Transmisión por Internet no válida.
 Falló la conexión.
 Quien mira está fuera de la red local seleccionada.
-El otro dispositivo se desconectó.
+Su dirección no puede conectarse aquí.
+El otro equipo rechazó esta conexión. Puede que solo acepte conexiones de ciertas direcciones.
 La identidad del anfitrión no coincide. Pide una nueva invitación.
 El otro dispositivo dejó de responder.
 Las colas de red están llenas. Reduce la velocidad de transmisión y vuelve a conectarte.
@@ -1207,16 +1711,21 @@ El audio del sistema no está disponible en este dispositivo.
 Fotograma demasiado grande. Reduce la resolución al compartir.
 Se agotó el tiempo de conexión. Revisa tu red e inténtalo de nuevo.
 Se agotó el tiempo de conexión. Revisa la invitación y la red.
+Quien mira está en una dirección que no puede conectarse aquí.
 La negociación de la pantalla virtual caducó.
 La autorización de la organización caducó.
 Se alcanzó el límite de duración de la sesión.
 Sesión cerrada por inactividad.
 Conexión interrumpida. Esperando a la red...
+Ese equipo controla este ahora mismo. Si ambos se controlan entre sí, el puntero da vueltas sin parar. Primero desconéctalo.
 %1 necesita el complemento OpenSSL de Qt y OpenSSL 3 con TLS 1.3. Instala el entorno de ejecución para este procesador o reinstala %2.
 %1 ya se está ejecutando. Ábrelo desde la bandeja del sistema o la barra de tareas.
+Grupo y etiquetas
+Ordenan tu lista y ayudan a encontrar %1 en ella. Solo tú los ves.
+Sepáralas con comas
 Ejecútalo una vez en una terminal.
 Claude Code
-%1 Las sesiones nuevas de Claude Code se conectan solas. En una abierta, usa /mcp.
+%1 Las sesiones nuevas de Claude Code se conectan solas. Vuelve a iniciar las que estén abiertas.
 %1 Codex inicia por sí mismo el conector de %2 y no necesita clave.
 Gemini CLI
 Elige Instalar en VS Code o añade esto a mcp.json (MCP: Open User Configuration).
@@ -1244,6 +1753,7 @@ a las %1
 %1 · Agentes de IA
 Permitir agentes de IA
 Agentes como Claude Code, Codex, Cursor o VS Code pueden manejar %1 en este equipo mediante MCP: conectarse a equipos, ver y controlar sus pantallas, compartir este y cambiar ajustes, igual que tú. Está desactivado hasta que lo actives, y solo pueden conectarse programas de este equipo que tengan la clave.
+En los equipos que permiten a este usar una terminal, también pueden ejecutar comandos, copiar archivos en ambos sentidos y encargar allí una tarea a Claude Code.
 Conectar un agente
 Agente
 Configuración para este agente
@@ -1251,7 +1761,7 @@ Puerto
 Usar este puerto
 Clave nueva
 Los agentes configurados antes no podrán conectarse hasta que reciban la nueva configuración.
-La clave de una configuración permite que un programa maneje %1. Mantenla en privado. Clave nueva deja fuera a todos los agentes configurados antes.
+La clave de una configuración permite que un programa maneje %1. Mantenla en privado. Clave nueva deja fuera a todos los agentes configurados con la anterior.
 %1 no se abrió. Copia la configuración.
 %1 está conectado.
 %1 usó una herramienta por última vez %2.
@@ -1259,6 +1769,7 @@ Un agente
 Desactivado. Ningún agente puede manejar %1.
 Activado. Los agentes se conectan en %1.
 Activado, pero los agentes no pueden conectarse: %1
+Claude Code ya está configurado en este equipo. Las sesiones nuevas se conectan solas. Vuelve a iniciar las que estén abiertas.
 Agente de IA
 Los agentes de IA no pueden conectarse
 %1 trabajando
@@ -1279,7 +1790,6 @@ No es posible aquí: %1.
 Lista para programas que buscan cámaras con PipeWire. Configúrala para tenerla en todos los programas.
 Configúrala una vez. Luego macOS te pide permitirla en Ajustes del Sistema.
 Configúrala una vez. Pide un administrador.
-Quitar
 Listo. Elige “%1” como micrófono en un programa de aquí.
 Configúralo una vez. Pide un administrador y el sonido se corta un momento.
 Windows necesita para esto un cable de audio virtual. VB-CABLE es uno, y su creador pide un donativo. Una vez instalado, se detecta solo.
@@ -1303,6 +1813,16 @@ Buscando dispositivos de audio…
 Para otras apps, como “%1”
 Para otras apps, instala el %1 o un cable de audio virtual
 Para otras apps, instala un cable de audio virtual como VB-CABLE
+Está en %1 en esta red. La otra pantalla también muestra este número. Si es distinto, elige Rechazar.
+Código de verificación
+Puede
+Permitir siempre este equipo
+Entonces también sin preguntar, y cuando no haya nadie aquí. Puedes anularlo en Ajustes, Acceso.
+Tu sistema aún no permite que FluxDesk muestre o controle este equipo. Elige una vez Mostrar código para configurarlo.
+Este equipo no se puede compartir ahora mismo. Mira la página Compartir.
+Dando acceso
+El otro equipo se conecta ahora.
+El otro equipo ya no espera. Puede volver a preguntar.
 Preparando una invitación…
 Copiar invitación
 Permitir control
@@ -1319,6 +1839,7 @@ Entró con el enlace de invitación. Se une cuando se deja entrar al primer part
 Uniéndose con el enlace de invitación…
 Compara el código del participante antes de aprobar   ·   %1
 Confirma quién mira en %1 antes de aprobar.
+La próxima vez tendrá que preguntar de nuevo. Esta sesión continúa hasta que la detengas.
 Control revocado. Solo ver.
 Participante principal
 Cedido a %1. Quitar al principal detiene todo lo compartido.
@@ -1326,8 +1847,9 @@ Conectado · teclado y ratón
 Conectado · solo ver
 mandos
 El participante se desconectó.
+Uniéndose con acceso guardado…
 Invitar a más personas
-Cada persona que invites aquí necesita aprobación aparte. Hasta tres personas más que abran tu enlace de invitación entran sin aprobación y también aparecen aquí. La entrada remota se pausa mientras este panel está abierto o hay una invitación pendiente. Cierra el panel para reanudarla. Se cierra tras 30 segundos sin actividad. Ceder desconecta al primer participante y conserva los permisos del seleccionado.
+Cada persona que invites aquí necesita aprobación aparte. Todas las personas que abran tu enlace de invitación después del primer participante entran sin aprobación y también aparecen aquí. La entrada remota se pausa mientras este panel está abierto o hay una invitación pendiente. Cierra el panel para reanudarla. Se cierra tras 30 segundos sin actividad. Ceder desconecta al primer participante y conserva los permisos del seleccionado.
 Invitar participante
 Permitir que este participante controle todo el escritorio
 Permitir compartir archivos con este participante
@@ -1366,6 +1888,13 @@ Codificación
 Decodificación
 Esperando vídeo
 Inactivo
+Nadie respondió al escritorio de este equipo cuando preguntó qué pantalla compartir.
+Se rechazó compartir la pantalla cuando lo preguntó el escritorio de este equipo.
+El escritorio de este equipo dejó de compartir la pantalla. Lo hace cuando alguien aquí lo termina o se bloquea la pantalla.
+Se dejó de compartir la pantalla. Para esto deben funcionar el portal del propio escritorio y PipeWire.
+Nadie respondió allí cuando el escritorio de ese equipo preguntó qué pantalla compartir. Alguien tiene que elegirla allí una vez y dejar que el escritorio la recuerde.
+Alguien en ese equipo rechazó compartir la pantalla.
+El escritorio de ese equipo dejó de compartir su pantalla. Alguien allí lo terminó, o se bloqueó la pantalla.
 Comprobando…
 Comprobando si se puede llegar a este equipo.
 Listo para conectar.
@@ -1374,6 +1903,7 @@ Sin acceso
 Este equipo ya no permite este dispositivo. Pide un nuevo código.
 Conectado
 Tienes una sesión abierta con este equipo.
+Este equipo aún no ha dejado entrar a este dispositivo. Conéctate una vez con un código suyo, o con su dirección y contraseña.
 Se necesita un código nuevo
 Este equipo te deja entrar una vez por cada código.
 Listo para conectar. Pide su contraseña salvo que ya te conozca.
@@ -1406,16 +1936,24 @@ Resultados
   ·  1 coincidencia
   ·  %1 coincidencias
 guardado reciente equipo reconectar %1
+ssh shell comando consola sftp túnel reenvío puertos %1
+SSH con una cuenta en %1
+Terminal en %1
+Archivos de %1
+Escritorio remoto en %1
+rdp windows iniciar sesión
+Puertos de %1
+escribir juntos programación en pareja pair programming editor texto notas en vivo documentos solo ver
 Conectar con un código
 invitación unirse enlace remoto pegar acceso dispositivo escribir dígitos
 enviar archivos transferir carpeta recibir
-Mostrar un código
 compartir este equipo anfitrión invitar a alguien
 pantalla anfitrión crear invitación enlace opciones pantallas
 Todos los equipos
 dispositivos grupo unirse verificado confianza anfitrión id firma wake lan rdp vnc
 Añadir equipo
 nuevo guardar dispositivo dirección
+sincronizar misma lista equipos libreta de direcciones portátil teléfono
 terminal shell servidor consola comando sftp archivos túnel reenvío puertos socks clave
 Historial local
 actividad eventos sesiones exportar notas
@@ -1456,11 +1994,17 @@ Límite de velocidad por pantalla
 bitrate ritmo mbps ajustes ancho de banda objetivo
 Conectar por Internet
 ajustes público retransmisores privado n0 red remoto permitir
+retransmisor servidor propio autoalojado público token importar exportar internet ajustes
+Proxy
+http socks5 proxy servidor empresa red cortafuegos ajustes
 probar red internet problema cortafuegos lento sin conexión no conecta
 Estadísticas de uso anónimas
 telemetría analítica privacidad seguimiento ajustes compartir aptabase
+Controles
+rueda desplazamiento velocidad dirección invertir natural intercambiar botones zurdo atajos teclas ajustes
 Cámara y micrófono
 webcam cámara micrófono videollamada videoconferencia virtual zoom teams meet ajustes
+grabar vídeo sesión película filmar mp4 webm carpeta automático ajustes
 Arranque e inicio de sesión
 arranque inicio sesión escritorio remoto windows contraseña pin
 Equipos permitidos
@@ -1509,7 +2053,6 @@ Tamaño real
 En Ajustar a la ventana, el escritorio remoto sigue el tamaño de la ventana cuando el equipo lo permite.
 Ctrl+Alt+Del
 Olvidar certificado
-Desconectar
 Conectando con %1…
 Conectado · %1 × %2 · %3
 Conectado · %1 × %2
@@ -1519,7 +2062,6 @@ Ajustar a la ventana
 Iniciar sesión en %1
 Escribe una cuenta de Windows de este equipo. No se guarda nada.
 Escribe una cuenta de Windows o deja la contraseña vacía para iniciar sesión en la pantalla remota. No se guarda nada.
-nombre, DOMINIO\nombre o nombre@dominio
 Cuenta
 Opcional
 Dominio
@@ -1531,6 +2073,18 @@ Emitido para: %1\nEmitido por: %2\nVálido del %3 al %4%5
 \nEste certificado ha caducado.
 \nEste certificado aún no es válido.
 Confiar y conectar
+Permitir una terminal, archivos y puertos
+Permitir grabar
+Puede guardar lo que ve y oye como vídeo.
+Bloquear este equipo cuando se vaya
+Quien esté aquí tendrá que volver a iniciar sesión.
+Permitir los otros dispositivos de esta persona
+Los dispositivos que comparten su lista de equipos también podrán conectarse, con los mismos permisos. Aparecen aquí y desaparecen junto con este.
+Permitir las sesiones de otras personas que hayan iniciado sesión
+Puede elegir entre todas las personas que han iniciado sesión en este PC. Para esto hace falta el acceso antes de iniciar sesión.
+%1 aún puede hacerlo antes de iniciar sesión, porque el servicio no respondió. Desactiva el acceso antes de iniciar sesión en Arranque e inicio de sesión.
+No se pudo quitar el acceso antes de iniciar sesión. Desactívalo en Arranque e inicio de sesión.
+El servicio de acceso antes de iniciar sesión no responde. Puede que siga admitiendo dispositivos y contraseñas que quitaste aquí. Reinicia este PC o desactívalo en Arranque e inicio de sesión.
 El acceso antes de iniciar sesión todavía acepta la contraseña anterior. Desactívalo en Arranque e inicio de sesión.
 Dispositivos permitidos (%1)
 Acceso guardado desactivado · Definido por tu espacio de trabajo
@@ -1539,34 +2093,126 @@ Internet o red local
 Desactívalo para futuras conexiones. Se necesitará un nuevo código para volver a activarlo.
 No se pudo desactivar el uso compartido de archivos guardado.
 Compartir archivos desactivado
-El texto y las imágenes que se copian en un equipo se pueden pegar en el otro.
+El texto y las imágenes que se copian en un equipo se pueden pegar en el otro. Un cambio se aplica a partir de su próxima conexión.
 No se pudo cambiar este permiso.
-Elige Actualizar el acceso antes de iniciar sesión en Arranque e inicio de sesión para usarlo en la pantalla de inicio de sesión.
 Permitir controles de energía
 Permitir cambios de pantalla
 Reiniciar o apagar este equipo sin preguntar a nadie aquí.
 Cambiar la resolución de las pantallas compartidas sin preguntar a nadie aquí.
+Sus otros dispositivos solo pueden entrar mientras el acceso antes de iniciar sesión esté desactivado.
 También antes de iniciar sesión
 Aún no aprobado para el acceso antes de iniciar sesión
+Añadido por %1
 Quitar acceso
 No se pudo quitar el acceso. Cierra FluxDesk y revisa tus ajustes.
-No se pudo quitar el acceso antes de iniciar sesión. Desactívalo en Arranque e inicio de sesión.
 SSH para dispositivos con teclado y ratón
 Pueden llegar al servidor SSH de este equipo a través de %1. Aun así, pide una cuenta de aquí.
 Salir de FluxDesk
 Se perdió la conexión. La sesión continuará sola si el anfitrión responde a tiempo. Elige Dejar de intentar para terminarla.
+No responde, así que este equipo lo activa a través de la red. La sesión se abrirá en cuanto esté listo, lo que puede tardar uno o dos minutos.
+Cambiando de pantalla
+%1 cambia a la pantalla que elegiste. La sesión se abrirá sola de nuevo.
 El anfitrión no respondió a tiempo. Pide un nuevo código.
 Esta sesión se permite una vez. No se pudo guardar su acceso. Consulta Ajustes, Acceso.
 Este equipo aún puede conectarse sin preguntar, como elegiste antes.
 No se pudo cambiar. Cierra FluxDesk para dejar de aceptar conexiones.
-La próxima vez tendrá que preguntar de nuevo. Esta sesión continúa hasta que la detengas.
 El acceso guardado no está disponible. Vuelve a emparejar tus equipos.
-El acceso guardado no está disponible. %1
 Conectando con %1
 Este dispositivo tiene acceso guardado.
    ·   Compartir archivos
    ·   Modo de privacidad
 Las pantallas cambiaron. Muestra un nuevo código para este dispositivo.
+%1 está usando este equipo
+Hay otro equipo conectado
+Hay otros %1 equipos conectados
+Gestiona cada uno en Participantes.
+El disco está casi lleno, así que la grabación terminó. Lo que se grabó está guardado.
+El disco de tus grabaciones se está llenando. Quedan %1 GB libres.
+El disco está lleno, así que la grabación terminó.
+La grabación terminó porque no se pudo seguir escribiendo.
+No se pudo iniciar la grabación. Comprueba la carpeta de grabaciones en Ajustes.
+Este equipo no tiene codificador para vídeo H.264, así que graba en WebM en lugar de MP4.
+Este equipo no tiene codificador para vídeo VP9 o AV1, así que graba en MP4 en lugar de WebM.
+La grabación terminó porque su formato no admite más.
+Grabar todas las sesiones
+Cuando te conectas a un equipo que lo permite, se graba automáticamente un vídeo de cada pantalla. Quienes están allí ven que grabas.
+Cambiar
+Cambiar la carpeta de grabaciones
+Carpeta de grabaciones
+Nada de lo que contiene se elimina nunca por sí solo.
+Abrir la carpeta de grabaciones
+Formato
+MP4 se reproduce en todas partes. WebM está libre de patentes y cuesta más generarlo.
+Esta edición graba en AVI, que ocupa mucho espacio mientras algo se mueve. La edición Full crea archivos mucho más pequeños.
+%1 GB libres
+Esta carpeta no está disponible ahora.
+Elige la carpeta de grabaciones
+Cómo poner en marcha un retransmisor
+Dirección del retransmisor
+Token de acceso
+Token, si hace falta
+Añadir
+Probar
+Se conecta un momento a cada uno
+Importar
+Desde un archivo…
+Desde el portapapeles
+Exportar
+A un archivo…
+Al portapapeles
+Con los tokens de acceso
+Quien los tenga puede usar estos retransmisores. El otro equipo también los necesita.
+Usa como máximo %1 retransmisores.
+Sin token de acceso
+Con token de acceso
+Importar retransmisores
+Retransmisores (*.json);;Todos los archivos (*)
+No se puede leer este archivo.
+Exportar retransmisores
+Retransmisores (*.json)
+No se pudo escribir el archivo.
+Por Internet, dos equipos se encuentran en un retransmisor. Cuando no hay un camino directo entre ellos, también transporta la imagen. No puede ver lo que haces, porque todo está cifrado de extremo a extremo. Sí puede ver las direcciones IP, las horas y cuántos datos circulan.
+Los dos equipos necesitan al menos un retransmisor en común. Exporta aquí los tuyos e impórtalos allí.
+Añade la dirección de un retransmisor o elige los públicos.
+Algunas redes solo llegan a Internet a través de un proxy. Los retransmisores, las actualizaciones y los espacios de trabajo pasan entonces por él. Una conexión directa entre dos equipos no pasa nunca por él.
+Tipo de proxy
+Sin proxy
+El de este sistema
+Tipo
+Dirección del proxy
+Nombre de usuario
+Nombre de usuario, si lo pide
+Este equipo indica su proxy en FLUXDESK_PROXY, que tiene prioridad sobre este ajuste.
+El camino al retransmisor está abierto.
+El proxy responde, pero no llega al retransmisor.
+Este sistema no tiene ningún proxy ahora mismo.
+%1 no tiene servidores propios. En la misma red, y con Tailscale u otra VPN, no necesita ninguno. Por Internet, los equipos se encuentran en un retransmisor. Solo transporta datos cifrados y no puede ver lo que haces.
+Puedes cambiarlo en cualquier momento en Ajustes, Conexión.
+Escribe la dirección del retransmisor, como relay.example.org.
+La dirección de un retransmisor empieza por https://.
+Esta no es la dirección de un retransmisor. Esa dirección tiene un nombre y quizá un puerto, y nada más después.
+El token de acceso tiene caracteres que ningún retransmisor acepta. Cópialo de nuevo.
+Escribe la dirección del proxy.
+Escribe el puerto del proxy.
+El nombre de usuario o la contraseña del proxy son demasiado largos.
+El nombre de usuario de un proxy HTTP no puede contener dos puntos.
+Escribe también el nombre de usuario del proxy.
+Esta no es la dirección de un proxy. Escribe solo su nombre o dirección IP.
+Como este sistema
+No se puede leer
+Los de esta app
+Aún sin elegir
+%1 propios
+Esto no es una lista de retransmisores de %1.
+Esta lista viene de una versión más reciente. Primero actualiza %1.
+La lista tiene más de %1 retransmisores.
+Funciona · %1 ms
+Sin respuesta
+Pide otro token de acceso
+El proxy no responde
+El proxy pide otro nombre de usuario u otra contraseña
+El proxy no permite esta dirección
+Allí responde otra cosa, o su certificado no es válido
 Documento
 Sesión de FluxDesk
 No había ningún puerto local libre para la impresora.
@@ -1650,6 +2296,20 @@ Escrito en %1. Devuelve la credencial cuando termines.
 Controles de sesión (%1)
 Ocultar botón
 Recupera los controles con %1
+La conexión se perdió un momento. La grabación continúa en otro archivo.
+Una grabación terminó con la conexión. Lo que se grabó hasta entonces está guardado.
+Guardado como %1.
+No se grabó nada.
+¿De quién quieres ver la pantalla?
+Varias personas han iniciado sesión en %1.
+Pantalla de inicio de sesión
+Varias personas han iniciado sesión en %1. Encontrarás esto de nuevo en Sesiones de Windows, en el menú de la sesión.
+Abre allí la pantalla de inicio de sesión. Quien esté ahora en el equipo queda fuera hasta que vuelva a iniciar sesión, y sus programas siguen en marcha.
+¿Abrir allí la pantalla de inicio de sesión?
+Abrirla
+Ocupa el lugar de %1, que tendrá que volver a iniciar sesión y encontrará todos sus programas como estaban. Después eliges allí a %2 y escribes la contraseña de %2.
+Sesiones de Windows
+La sesión se cierra y se abre sola de nuevo con esa pantalla.
 Motor de vídeo: %1
 Restablecer
 Restaurar los ajustes de imagen y conexión
@@ -1674,6 +2334,8 @@ Volver a abrir las últimas sesiones
 Las sesiones que estaban abiertas vuelven al iniciar %1, con sus ventanas y pantallas virtuales.
 Abrir ventanas en
 La pantalla donde aparecen los otros equipos.
+Abrir los equipos como pestañas de una ventana
+Cada pantalla de otro equipo tiene una pestaña en lugar de una ventana. Cualquiera de ellas puede tener después su propia ventana.
 No se pudo cambiar qué app abre los enlaces de invitación.
 Abrir aquí los enlaces de invitación
 Los enlaces que empiezan por flux:// se abren en %1, ya rellenados. Tú eliges Conectar.
@@ -1693,9 +2355,13 @@ Sin límite
 Reducir el límite de velocidad
 Aumentar el límite de velocidad
 Lo máximo que puede usar una imagen. Por debajo se adapta sola.
+Quien mira puede elegir la imagen
+Qué es lo más importante, el tamaño y la velocidad, pero nunca más de lo establecido aquí.
 Funciona desde cualquier red. Desactívalo para conectar solo en la misma red.
-Todo va cifrado de extremo a extremo. Un servicio de conexión ayuda a los equipos a encontrarse y puede ver direcciones IP, horarios y uso de datos.
-Ambos equipos deben estar en la misma red. %1 no usará un servicio de conexión.
+Todo está cifrado de extremo a extremo. Un retransmisor ayuda a los equipos a encontrarse y puede ver direcciones IP, horarios y uso de datos.
+Ambos equipos deben estar en la misma red. %1 no usará ningún retransmisor.
+Donde los equipos se encuentran por Internet: tus propios retransmisores, o los públicos para hacer pruebas.
+Para redes que solo llegan a Internet a través de uno.
 Comprobar ahora
 ¿Está lista mi conexión?
 Averigua si otros equipos pueden llegar a este y, si no, qué lo impide.
@@ -1706,17 +2372,20 @@ Tras perderse la conexión
 Alguien a quien dejaste entrar puede volver sin un código nuevo. Nunca después de que termines la sesión.
 Mis equipos en Tailscale
 Los muestra en Inicio cuando Tailscale está instalado aquí.
+Busca los que dejan que otros los encuentren y los muestra en Inicio.
 Equipos que pueden conectarse en cualquier momento
 Dispositivos permitidos
 Configurar…
 Con una contraseña permanente o desde tus equipos en Tailscale. Para cuando no hay nadie aquí.
+Otros en esta red pueden encontrar este equipo
+Aparece con su nombre en la página Inicio de los demás. Quien lo elija te pregunta primero, y se compara un número.
+Se exige además de un código, una contraseña o un acceso guardado. Por ejemplo, solo tu propia red.
 SSH para estos equipos
 Los que pueden usar el ratón y el teclado también pueden acceder al servidor SSH de aquí. Este sigue pidiendo una cuenta.
 Mantener este equipo activo para ellos
 No se puede llegar a él mientras está en reposo. Solo mientras está enchufado. La pantalla puede apagarse igualmente.
 Permitirles entrar tras un reinicio, también antes de que alguien inicie sesión.
 Permite que asistentes como Claude Code o Codex manejen %1 mediante MCP.
-Tamaño del texto
 Normal
 Grande
 Más grande
@@ -1731,7 +2400,7 @@ VoiceOver lee aquí todos los botones, campos y mensajes.
 Narrador, NVDA y otros lectores de pantalla leen aquí todos los botones, campos y mensajes.
 Orca lee aquí todos los botones, campos y mensajes.
 Los ajustes de imagen y conexión han vuelto a sus valores predeterminados.
-Para vídeo y juegos fluidos. Cambia a Equilibrado si tu equipo lo necesita.
+Para vídeo y juegos fluidos. Sin una tarjeta gráfica que genere vídeo, lo hace el procesador, o se cambia a Equilibrado.
 Mantiene nítidos los pequeños detalles en movimiento. Cambia a Equilibrado en equipos no compatibles.
 Mantiene los colores exactos. Las imágenes en movimiento pueden usar muchos datos.
 Mantiene el texto nítido y ahorra datos enviando solo las partes de la pantalla que cambian.
@@ -1743,8 +2412,11 @@ sin portapapeles
 entró por dirección
 misma red
 cualquier red
-Cambiar
 Cambiar el acceso de %1
+Sin título
+Sin título %1
+Copia de %1
+%1 participantes en este equipo
 Otra persona mirando
 Volver a buscar pantallas y redes
 Elige qué recibe la otra persona. Tú sigues decidiendo quién entra.
@@ -1754,7 +2426,7 @@ Permisos de micrófono
 Más permisos
 Los juegos de aquí ven los mandos de quien mira. Funciona sin permiso de teclado y ratón.
 Quien mira puede oscurecer las pantallas de aquí y bloquear este teclado y ratón. Requiere permiso de teclado y ratón.
-No disponible en Linux. Al compartir con X11, quien mira también vería la pantalla oscura.
+Quien mira puede bloquear este teclado y ratón. Este escritorio no tiene una forma segura de oscurecer las pantallas.
 Dispositivos USB · no disponibles aquí
 Quien mira puede prestar llaves de seguridad, lectores de tarjetas inteligentes, escáneres y otros dispositivos USB. Tú apruebas cada uno.
 Requiere un equipo Linux o Windows con un cliente USB/IP.
@@ -1770,9 +2442,6 @@ Cómo se conecta
 Ajustes de Internet
 Aprobar de antemano una sesión de solo ver
 Quien mira debe usar un autenticador. Sin entrada remota ni herramientas. Hasta 15 minutos.
-Copiar código
-Código copiado
-Código de verificación
 Abre %1 en el otro equipo.
 Escribe este código en Conectarse a un equipo.
 Vuelve aquí y elige Permitir.
@@ -1780,76 +2449,151 @@ Tu invitación privada
 Ver invitación
 Ocultar invitación
 ¿No están en el mismo lugar? Envía un enlace.
-Puede
 Usa el ratón y el teclado, y todo lo demás que compartas.
-Permitir siempre este equipo
 Preguntar antes de que vuelva a conectarse
 Quita su acceso guardado. La próxima vez decides de nuevo.
 Cambiar a solo mirar
 Restaurar pantalla
 Recupera la resolución que tenían tus pantallas antes de que quien mira la cambiara.
+Invertir los papeles…
+Pedir ver la pantalla de la otra persona en lugar de mostrar la tuya.
 Chat y herramientas
 Sigue viendo la pantalla, sin ratón ni teclado, hasta que se vaya.
 Revocar acceso al micrófono
+Participantes (1)
 Tu código
+Abrir el menú
+Pantalla completa y volver
+Enviar o ver un archivo
+Cómo va la conexión
+Retener o soltar el ratón
+Ir a una pantalla
+Poner todas las pantallas en mosaico
+Equipo siguiente
+Equipo anterior
+Pestaña siguiente
+Pestaña anterior
+El menú necesita un atajo, porque su botón se puede ocultar.
+Pulsa una tecla junto con las demás.
+La tecla Windows va al otro equipo. Usa Ctrl, Alt o Shift.
+Sola, esta tecla sirve para escribir. Úsala junto con %1.
+Command, Option o Control
+Ctrl o Alt
+El otro equipo necesita estas teclas.
+Pulsa un dígito del 1 al 9 junto con las demás.
+Estas teclas ya son para “%1”.
+¿Mostrar este equipo a %1 en su lugar?
+La persona que está allí pide ver este equipo. Si aceptas, esta sesión termina y esa persona ve tu pantalla en su lugar.
+La persona que está allí tiene que aceptar. Luego esta sesión termina y esa persona ve tu pantalla en su lugar.
+En la ventana de %1 ves quién está aquí, y allí puedes terminarlo cuando quieras.
+Invertir los papeles
+Tienes otras sesiones abiertas, que %1 vería. Primero ciérralas.
+Hay alguien conectado a este equipo o a punto de conectarse. Primero termina esa conexión.
+Tu sistema aún no permite que %1 muestre o controle este equipo. Elige una vez Mostrar código para configurarlo.
+%1 no aceptó invertir los papeles.
+Esperando a que %1 acepte…
+El otro equipo no puede preguntar ahora mismo. Inténtalo de nuevo en un momento.
+Invirtiendo los papeles
+%1 se conecta en un momento.
+%1 propuso invertir los papeles. Para eso hace falta una sesión con una sola persona.
+¿Invertir los papeles con %1?
+Entonces verás aquí su pantalla y podrás usar su equipo. Esa persona ya no verá la tuya.
+Entonces verás aquí su pantalla. Esa persona ya no verá la tuya.
+Para invertir los papeles hace falta una sesión con una sola persona.
+Has pedido a %1 que muestre su pantalla en lugar de la tuya.
+La pantalla de inicio de sesión se abrirá allí en un momento. Elige %1 y escribe la contraseña.
+Ese equipo cambia a la otra pantalla. Tarda un momento.
+Ya ves la pantalla de inicio de sesión. Elige %1 allí y escribe la contraseña.
+Ya ves esta pantalla.
+Hay otra persona conectada a ese equipo y cambiaría contigo. Inténtalo de nuevo cuando no haya nadie más allí.
+Esa persona ya no tiene la sesión iniciada allí.
+Ese equipo ya no permite que este elija entre las personas que han iniciado sesión.
+Ese equipo no pudo cambiar a la otra pantalla.
+%1 · en ninguna pantalla, pide la contraseña de %1
+%1 · en el equipo
+%1 · por Escritorio remoto
+Ahora no está en ninguna pantalla. Se abre la pantalla de inicio de sesión y pide la contraseña de esta persona.
+En el equipo
+Por Escritorio remoto
+Abriendo Escritorio remoto en %1…
+%1 no responde a Escritorio remoto. Actívalo allí en Configuración, Sistema, Escritorio remoto. Windows Home no lo incluye.
+Escritorio remoto en %1 está abierto. Este equipo llega a él en 127.0.0.1:%2.
+No se pudo iniciar Conexión a Escritorio remoto en este PC. Cualquier otro cliente RDP puede llegar a él en %1 durante los próximos diez minutos.
+Instala Windows App, de Microsoft, desde el App Store. Cualquier otro cliente RDP puede llegar a él en %1 durante los próximos diez minutos.
+Instala FreeRDP o Remmina con tu gestor de paquetes. Cualquier otro cliente RDP puede llegar a él en %1 durante los próximos diez minutos.
+No se pudo abrir Escritorio remoto.
 Abrir la carpeta superior
 Abrir allí tu carpeta personal
+Abrir tu carpeta personal
+Carpeta de allí
+Carpeta de aquí
+Filtrar
+Filtrar archivos
+Archivos ocultos
+Archivos de allí
+Archivos de aquí
 Nombre
 Tamaño
 Modificado
 Permisos
 Propietario
-Copia lo seleccionado a tu carpeta Descargas o a la última que elegiste
-Subir…
-Copia archivos a esta carpeta. También puedes soltarlos aquí.
+Copiar en el otro
+Copiar lo seleccionado en la carpeta de este equipo (F5)
+Copiar lo seleccionado en la carpeta de allí (F5)
 Nueva carpeta
-Crear una carpeta aquí
-Archivos ocultos
-Filtrar
-Filtrar archivos
-Dejar de copiar
-Mostrar en carpeta
-Abrir la carpeta con los archivos descargados
-Subir archivos
-%1 %2 · %3 de %4
-Subiendo
-Descargando
-Abriendo…
-Se subió 1 archivo, %2.
-Archivos subidos: %1, %2.
-Se descargó 1 archivo, %2.
-Archivos descargados: %1, %2.
- Omitidos: %1.
-Se omitieron algunos elementos
-Elementos que no se pudieron copiar: %1.
+Crear una carpeta aquí (F7)
+Subir…
+Elegir archivos de este equipo para copiarlos en esta carpeta
 Ningún archivo de aquí coincide con "%1".
-Esta carpeta está vacía.\nSuelta archivos aquí para subirlos.
+Esta carpeta está vacía.\nSuelta aquí archivos para copiarlos.
 Aquí solo hay archivos ocultos.
 1 elemento
  · %1 sin mostrar
-Primero selecciona qué descargar.
-Descargar en
-Descargando…
-Subiendo…
+Copiar en otra carpeta…
+Copiar ruta
+Permisos…
+Nueva carpeta…
+Lado que se muestra
+El otro
+Copias
+Progreso
+Estado
+Detener las copias seleccionadas. Pueden continuar más tarde donde se detuvieron.
+Repetir
+Copiar otra vez las seleccionadas, o continuar donde se detuvieron
+Vaciar lista
+Quitar de esta lista lo terminado o detenido
+Abriendo…
+Esa carpeta no existe en este equipo.
+Este equipo no permite que FluxDesk mire en esta carpeta.
+Detenida. Puede continuar desde aquí.
+1 archivo, %1
+%1 archivos, %2
+%1 omitidos: %2
+%1 al otro equipo, en %2
+%1 a este equipo, en %2
+Continúa cuando vuelva la conexión
+%1 por segundo
+Terminando este archivo…
+Un nombre no puede contener una barra.
 ¿Eliminar %1?
 ¿Eliminar estos %1 elementos?
  También se borrará todo lo que hay en las carpetas.
 El otro equipo no tiene papelera para esto, así que no se puede deshacer.
+Van a la papelera, si este equipo tiene una.
 Eliminando…
-Cambiar nombre
+No se pudo mover a la papelera: %1
+Primero selecciona qué copiar.
+Subir archivos
+Copiar en
+Selecciona un solo elemento para cambiarle el nombre.
 Nombre nuevo
-Un nombre no puede contener una barra.
 Cambiando el nombre…
+Este equipo no lo permite.
 Creando la carpeta…
 Permisos en dígitos, como 644 para un archivo o 755 para una carpeta o un programa
 Escribe tres o cuatro dígitos del 0 al 7.
 Cambiando permisos…
-Abrir
-Descargar en…
-Copiar ruta
-Permisos…
-Eliminar…
-Nueva carpeta…
 Match %1
 Escribe el nombre o la dirección del equipo.
 Escribe un puerto del 1 al 65535.
@@ -1857,6 +2601,7 @@ Escribe el nombre de tu cuenta allí.
 Escribe cada equipo del camino como usuario@host o usuario@host:puerto.
 Tu configuración de OpenSSH llega a este equipo con un ProxyCommand, que FluxDesk no ejecuta. Elige Editar para guardarlo aquí y escribe los equipos del camino en A través de.
 Escribe cada variable como NAME=value.
+%1 no ofrece terminal, archivos ni puertos a este equipo. Alguien allí puede permitirlo en Ajustes, Acceso. Después, conéctate una vez a su escritorio.
 Conéctate una vez al escritorio de %1, con teclado y ratón. Después, SSH funciona por sí solo.
 Pide una nueva invitación para volver a emparejar estos equipos.
 Solo se puede llegar a %1 en su propia red. Conéctate a esa red.
@@ -1896,7 +2641,6 @@ Elegir…
 Clave nueva…
 Elegir claves privadas
 Más ajustes
-Grupo
 A través de
 me@gateway.example.org, next:2222
 Comando
@@ -1920,32 +2664,25 @@ No hay ningún archivo de clave en %1.
 No se pudo guardar esta conexión.
 No se puede abrir esta conexión.
 SSH · %1
-Terminal
 Abrir otra terminal en esta conexión
 Explorar los archivos de allí y copiarlos
+Puertos
 Acceder a servicios a través de esta conexión
 Buscar, fuente, claves y detalles
 Cambiar ajustes…
 Volver a conectar
 Buscar en esta terminal
-Buscar
-Anterior
 Hacia la salida más antigua
-Siguiente
 Hacia la salida más reciente
 Nueva terminal
 Cerrar terminal
 Terminal siguiente
 Terminal anterior
-Buscar…
 Guardar salida…
 Guardar salida
 Texto (*.txt)
 Reiniciar terminal
 Para cuando parece atascada o muestra caracteres raros. El programa de allí sigue.
-Texto más grande
-Texto más pequeño
-Fuente
 Usar Option como tecla Meta
 Los programas pueden copiar en mi portapapeles
 Para programas de allí que copian por sí solos, como tmux y vim. Nunca pueden leerlo.
@@ -1996,7 +2733,7 @@ Recordarla en este equipo
 Guardada en %1.
 Desbloquear
 Sin esta clave
-¿Reemplazarlo o conservar ambos?
+Ya existe: %1\nSe copiará: %2
 Conservar ambos
 Omitir
 Hacer lo mismo con el resto
@@ -2013,6 +2750,7 @@ Se añadió la clave.
 Equipo: %1
 %1, a través de FluxDesk
 Cuenta: %1
+Cuenta: %1, sin contraseña, porque alguien allí lo permitió
 A través de: %1
 Clave del equipo: %1
 Intercambio de claves: %1
@@ -2025,35 +2763,45 @@ Se olvidó la contraseña.
 ¿Escribir a %1?
 ¿Abrir %1 en tu navegador?
 Abrir enlace
+Se está reemplazando un archivo en el otro equipo. Si esto termina ahora, allí solo quedará la mitad.
 Aún se están copiando archivos.
-Sus túneles también se cerrarán.
+También se cierran sus puertos.
 Terminales abiertas: %1.
 Cerrar esta conexión
 %1 ¿Cerrar la conexión?
-Accede desde aquí a servicios de la otra red, o deja que el servidor acceda a uno de los tuyos.
-Túnel
-Estado
-Añadir…
-Cerrar túnel
+Accede desde aquí a servicios del otro equipo y de su red, o deja que acceda a uno de los tuyos.
+Abrir un puerto…
+Cerrar puerto
 Abrir en el navegador
 Esperando la conexión
 Abierto · %1 en uso
-Añadir un túnel
-Tipo
+Abrir un puerto
 Acceder desde este equipo a un servicio de allí
-Dejar que el servidor acceda a un servicio de aquí
+Dejar que el otro equipo acceda a un servicio de aquí
 Proxy SOCKS: navegar desde allí
 Cualquier puerto libre
+Servicio
+Otro
+Sitio web, cifrado
+Sitio web de un programa, 8080
+Sitio web de un programa, 3000
+Compartir pantalla (VNC)
+Archivos compartidos de Windows (SMB)
+Impresora
 También para otros equipos de esta red
 Sin esto, solo pueden usarlo programas de este equipo.
-Puerto de escucha
-Lleva a
-Su puerto
+Puerto en ese equipo
+O en uno al que pueda llegar
+Puerto aquí
+Equipo al que puede llegar
+Puerto de este equipo
+O de uno al que este pueda llegar
+Puerto allí
 También para otros equipos de esa red
 Configura un programa para usar el proxy SOCKS5 127.0.0.1 con este puerto. Sus conexiones saldrán del servidor.
-El puerto se abre en el servidor. Las conexiones a él llegan a la dirección que escribas aquí.
-127.0.0.1 es el propio servidor. También sirve cualquier otro equipo al que pueda llegar.
-Abrir túnel
+El puerto se abre en el otro equipo. Las conexiones a él llegan a la dirección que escribas aquí.
+127.0.0.1 es ese mismo equipo. También sirve el nombre o la dirección de cualquier otro al que pueda llegar.
+Abrir puerto
 Escribe un nombre o una dirección, sin URL.
 Desactivar
 No se pudo configurar. Usa la carpeta completa de FluxDesk y aprueba el aviso de Windows como administrador.
@@ -2065,9 +2813,13 @@ tus %1 dispositivos permitidos
 quienes puedan conectarse por dirección
 las personas que elegiste en %1
 Configurar el acceso antes de iniciar sesión
+El acceso antes de iniciar sesión está configurado en este PC, pero su servicio no responde. Puede que siga admitiendo dispositivos y contraseñas que se quitaron. Desactívalo o vuelve a configurarlo.
+El acceso antes de iniciar sesión está configurado en este PC, pero su servicio no está en marcha. Cuando lo esté, se guiará por su última lista. Desactívalo o vuelve a configurarlo.
+Volver a configurar
 El acceso antes de iniciar sesión está activado para %1. Se puede acceder a este PC tras un reinicio, en la pantalla de inicio de sesión y mientras está bloqueado. Windows sigue pidiendo una contraseña allí.
 El acceso antes de iniciar sesión está activado para %1. Se puede acceder a este Mac mientras se muestra la ventana de inicio de sesión, por ejemplo tras cerrar la sesión. macOS sigue pidiendo una contraseña allí.
 El acceso antes de iniciar sesión está activado para %1. Se puede acceder a este equipo tras un reinicio y en la pantalla de inicio de sesión, que sigue pidiendo una contraseña.
+Un administrador configuró el acceso antes de iniciar sesión para todo este equipo. Quien tenga la contraseña que eligió puede conectarse en cualquier momento, y tú ves cuándo lo hace alguien.
 Otra cuenta o edición de FluxDesk en este equipo está configurada para el acceso antes de iniciar sesión. Solo puede haber una.
 Usar esta cuenta
 Para acceder a este equipo antes de que alguien inicie sesión, primero deja que alguien se conecte sin preguntar: permite un dispositivo, establece una contraseña permanente en Ajustes, Acceso, o activa el soporte sin supervisión en Teams.
@@ -2078,7 +2830,7 @@ Ha cambiado quién puede conectarse sin preguntar. Actualiza el acceso antes de 
 Quien pueda conectarse sin preguntar también puede acceder a este PC tras un reinicio, en la pantalla de inicio de sesión y mientras está bloqueado. Ve todas las pantallas. Windows pide un administrador una vez.
 Quien pueda conectarse sin preguntar también puede acceder a este Mac mientras se muestra la ventana de inicio de sesión, por ejemplo tras cerrar la sesión o tras un reinicio sin FileVault. Ve todas las pantallas. macOS pide un administrador una vez.
 Quien pueda conectarse sin preguntar también puede acceder a este equipo tras un reinicio y en la pantalla de inicio de sesión. Ve todas las pantallas. Se pide un administrador una vez.
-En este escritorio Wayland también responde mientras tienes la sesión iniciada, donde FluxDesk tendría que pedir a alguien que elija una pantalla. Tiene las pantallas, el ratón y el teclado, pero no el portapapeles ni los archivos.
+En este escritorio Wayland también responde mientras tienes la sesión iniciada, sin pedir a nadie que elija una pantalla. Tiene las pantallas, el ratón y el teclado, pero no el portapapeles ni los archivos.
 El modo de privacidad está configurado. 
 Trabajando. Puede que el sistema pida un administrador.
 No cambió nada. Se canceló el aviso de administrador.
@@ -2114,6 +2866,20 @@ Nunca se envían nombres, identificadores de dispositivo ni nada sobre tus sesio
 Puedes cambiarlo en Ajustes.
 Compartir estadísticas
 No, gracias
+Cerrar pestaña
+Equipos abiertos
+La sesión ha terminado
+No responde
+Tu micrófono está encendido allí
+Tu cámara está encendida allí
+Ha pasado algo aquí
+Cerrar %1
+¿Cerrar todas las pestañas?
+Esto termina las sesiones con estos equipos: %1
+Cerrar todas
+Cerrar las demás pestañas
+Mostrar en una ventana propia
+Se perdió la conexión.
 Revisa con tu administrador la dirección HTTPS del espacio de trabajo administrado.
 Escribe el origen de un servidor HTTPS y una clave de espacio de trabajo válida.
 Los certificados de dispositivo requieren HTTPS.
@@ -2154,7 +2920,7 @@ El soporte sin supervisión se desactivó en este equipo.
 Este equipo ya no permite esta sesión.
 Terminada en este equipo.
 %1 ya no conoce este equipo. Para el soporte sin supervisión, vuelve a iniciar sesión en él aquí.
-Wayland pide que alguien elija la pantalla.
+El escritorio de allí pide a alguien que elija la pantalla.
 No se puede compartir ninguna pantalla.
 La organización exige una red local.
 Falta un permiso.
@@ -2178,13 +2944,14 @@ La directiva de la organización solo permite ver.
 La directiva de la organización no lo permite.
 Actualiza el servidor de Teams para usar esto.
 Compartir el portapapeles con ellas
+Permitirles grabar lo que ven
 Permitirme conectar desde mis otros equipos con esta cuenta
 En este escritorio Wayland responde el acceso antes de iniciar sesión, que muestra las pantallas y admite el ratón y el teclado, pero no tiene portapapeles ni archivos.
 Mientras FluxDesk esté abierto aquí, las personas que elijas pueden conectarse sin preguntar, también cuando nadie tenga la sesión iniciada en el espacio de trabajo. Las personas nombradas también deben estar en un grupo elegido. Un aviso indica quién está conectado y permite terminar la visita. Desactivar esto termina al instante una visita en curso.
 Pon nombre a este equipo y elige grupos o tus propios equipos.
-El soporte sin supervisión requiere X11. El selector de pantalla de Wayland pregunta a alguien cada vez.
+Este escritorio pregunta cada vez a alguien qué pantalla compartir. Comparte este equipo una vez y deja que el escritorio recuerde tu elección.
 Guardado. El acceso antes de iniciar sesión aún usa la lista anterior. Actualízalo en Arranque e inicio de sesión.
-Guardado. En este escritorio Wayland, configura también el acceso antes de iniciar sesión. Responde sin que nadie elija una pantalla.
+Guardado. Este escritorio aún pregunta a alguien qué pantalla compartir. Configura el acceso antes de iniciar sesión, o comparte este equipo una vez y deja que el escritorio recuerde tu elección.
 Activado. El espacio de trabajo muestra este equipo mientras FluxDesk está abierto.
 Ha cambiado quién puede conectarse aquí desde que se configuró el acceso antes de iniciar sesión. Actualízalo o, tras un reinicio, no se podrá acceder a este equipo hasta que alguien inicie sesión.
 Para acceder a este equipo tras un reinicio, antes de que alguien inicie sesión, guarda esto primero y después configura el acceso antes de iniciar sesión.
@@ -2236,7 +3003,6 @@ No se pudo preparar el archivo parcial.
 La conexión terminó.
 Supera el límite de tamaño de la vista previa.
 Transferencia cancelada.
-En pausa
 Recibiendo
 Enviando
 %1 y %2 más
@@ -2251,8 +3017,6 @@ Recibido y verificado.
 Archivo guardado y verificado.
 Guardado
 %1 elementos en %2
-No se pudo leer 1 archivo en el otro equipo.
-No se pudieron leer %1 archivos en el otro equipo.
 No se pudo guardar en el nuevo destino.
 No se pudo guardar el archivo.
 Una actualización anterior se interrumpió y sus archivos no pudieron volver a su sitio: %1
@@ -2262,6 +3026,7 @@ El paquete no parece ser de %1.
 Esta copia no se instaló desde un paquete oficial, así que no puede reemplazarse sola.
 Windows gestiona esta copia como paquete de aplicación.
 Primero mueve %1 a la carpeta Aplicaciones. Otra app tiene allí su nombre.
+Esta copia está en una carpeta que solo puede modificar un administrador.
 Los paquetes de este sistema o un administrador gestionan esta copia.
 GitHub no indicó cuál es la versión más reciente. Inténtalo más tarde.
 No se pudo conectar con GitHub. Revisa la conexión a Internet e inténtalo de nuevo.
@@ -2305,6 +3070,7 @@ Comparándola con la suma de verificación de la versión.
 Preparando la versión nueva
 Desempaquetándola y probando si arranca en este equipo.
 La descarga continúa sola donde se detuvo.
+Descargando
 %1 de %2 MB
 %1 MB
  · %1 MB/s
@@ -2437,6 +3203,7 @@ Este equipo no puede usarlo mientras está prestado.
 Prestarlo
 Esperando el primer fotograma…
 Sesión %1
+Teléfono
 Pantallas
 Portapapeles, archivos y mensajes
 Pantalla virtual no disponible
@@ -2461,6 +3228,16 @@ FluxDesk  /  Sesión %1  /  %2  ·  %3 × %4  ·  %5
   ·  Entrada a %1 sesiones
   ·  Micro activado
   ·  Cámara encendida
+Imagen  ·  %1
+Tamaño original
+%1 Mbps
+Botón derecho del ratón
+Botón central del ratón
+Apps recientes
+Notificaciones
+Subir el volumen
+Bajar el volumen
+Bloquear el teléfono
 Las pantallas virtuales nuevas se ajustan a su monitor
 De lo contrario tienen 1920 × 1080 píxeles, lo que supone menos trabajo para un equipo lento.
 Quitar esta pantalla virtual
@@ -2470,8 +3247,14 @@ Indica cómo están colocadas entre sí las pantallas del otro equipo y cuál es
 Mover esta ventana a
 Mostrar u ocultar pantallas
 Ir a %1
+Seguir allí
+Con una sola pantalla a la vista, cambia a aquella en la que pasa algo.
+Nada
+El puntero
+La ventana activa
 Mosaico en esta pantalla	%1
 Repartir entre los monitores
+Mostrar como pestañas de una ventana
 Resolución
 Igualar a esta ventana
 Pide al anfitrión la resolución que llena esta ventana sin escalar.
@@ -2479,11 +3262,14 @@ Restaurar la original
 Equipo conectado
 Sesión %1  /  %2  ·  %3
 Monitor %1%2   ·   %3   ·   %4 × %5
+Mostrar como pestaña
+Varias pantallas pueden compartir una ventana, cada una en una pestaña.
 Abrir la pantalla nueva en
 Un monitor con espacio
 El monitor con menos ventanas de FluxDesk. Las ventanas abiertas no se mueven.
 %1 ventanas
 1 ventana
+Tu espacio de trabajo desactivó el código compartido.
 El anfitrión puede activar Compartir archivos en Compartir antes de conectar.
 Abrir Archivos de esta sesión (%1)
 Entrada × %1  ·  Detener
@@ -2498,6 +3284,7 @@ Cámara encendida
 El otro equipo no responde. Esta imagen no es en directo.
  Pulsa Esc para salir de pantalla completa.
 El anfitrión cambió esta sesión a solo ver.
+VP9, generado allí por el procesador
 El otro equipo retiene tu ratón. Pulsa %1 para recuperarlo.
 Arrastra para marcar la pantalla remota. Pulsa Escape para volver.
 Usar allí mis mandos
@@ -2527,11 +3314,20 @@ Windows / Mac Control
 ¿Abrir Seguridad de Windows en el otro equipo? Puede que la pantalla deje de compartirse hasta que se desbloquee el escritorio.
 Seguridad de Windows
 Algunos colores se quedan como están. El otro equipo no informa de un perfil de color para todas las pantallas.
+El teclado y el ratón de allí están bloqueados. Quienes están allí siguen viendo la pantalla.
+No se pudieron bloquear el teclado y el ratón de allí. Ese Mac debe permitir FluxDesk en Accesibilidad y Grabación de pantalla.
+No se pudieron bloquear el teclado y el ratón de allí. El motivo está en el registro de ese equipo.
+No se pudieron bloquear el teclado y el ratón de allí. Configúralo de nuevo en ese equipo, en Ajustes, Arranque e inicio de sesión.
+Alguien allí recuperó el teclado y el ratón.
+El teclado y el ratón de allí vuelven a funcionar.
+El escritorio de allí pregunta a alguien qué pantalla compartir. La imagen llegará cuando responda.
 El modo de privacidad está activado. Las pantallas de allí están oscuras, y su teclado y ratón, bloqueados.
 El modo de privacidad no se inició. Las personas que estén allí pueden ver la pantalla. Ese Mac debe permitir FluxDesk en Accesibilidad y Grabación de pantalla.
+El modo de privacidad no se inició. Las personas que estén allí pueden ver la pantalla. El motivo está en el registro de ese equipo.
 El modo de privacidad no se inició. Las personas que estén allí pueden ver la pantalla. Vuelve a configurarlo en Ajustes, Arranque e inicio de sesión en ese equipo.
 El modo de privacidad ha terminado. Las personas que estén allí pueden ver la pantalla.
 El modo de privacidad está desactivado. Las personas que estén allí pueden ver la pantalla.
+Solo puedes mirar este teléfono. Para que puedas usarlo, su dueño tiene que activar el control allí, en FluxDesk.
 ¿Apagar el otro equipo?
 ¿Reiniciar el otro equipo en modo seguro con funciones de red?
 ¿Reiniciar el otro equipo?
@@ -2547,6 +3343,8 @@ Marcar esta pantalla
 Puntero láser
 Lápiz que se desvanece
 Oscurece las pantallas de allí y bloquea su teclado y ratón. El equipo se bloquea al terminar esta sesión.
+Bloquear el teclado y el ratón de allí
+Quienes están allí siguen viendo la pantalla. Pueden recuperar su teclado y su ratón manteniendo pulsada la tecla Esc durante tres segundos.
 Color HDR
 Las pantallas que muestran HDR allí llegan con color de 10 bits. Este equipo lo muestra como HDR cuando puede.
 Igualar colores del anfitrión
@@ -2555,6 +3353,7 @@ Energía
 Reiniciar…
 Apagar…
 Reiniciar en modo seguro con funciones de red…
+En su lugar, mostrar este equipo a la persona que está allí.
 %1 añade un micrófono para otros programas en este Mac.
 %1 quita de este Mac su micrófono para otros programas.
 El equipo no terminó la negociación VNC en %1 segundos.
@@ -2685,6 +3484,8 @@ Copiado. FluxDesk borrará el portapapeles en 30 segundos.
 Colaboración
 Elige qué permitir la próxima vez que compartas. Los archivos se guardan donde se sueltan o en Descargas > FluxDesk. Las imágenes hay que aceptarlas. El texto y las imágenes copiados pasan en ambos sentidos mientras el portapapeles está activado.
 Ayuda con cámara · cada persona inicia la suya
+Bloquear este equipo cuando termine la sesión
+Quien esté aquí tendrá que volver a iniciar sesión. Si se corta la conexión, se bloquea a los 20 segundos.
  min
 Sin límite local
 Texto visible opcional
@@ -2794,7 +3595,6 @@ Inscrito. Los contactos están activados para esta sesión.
  Se está recopilando el inventario del dispositivo.
 Detener contactos
 Quitar entrada
-Quitar dispositivo
 ¿Terminar los contactos y quitar la entrada seleccionada?
 Soporte · %1
 %1 · %2 · %3\nObjetivo de primera respuesta %4   ·   Cita %5
@@ -2895,6 +3695,7 @@ No hubo aprobaciones en este periodo.
 Los segundos se miden entre la aprobación y la última comprobación de autorización correcta.
 Cargar registro de auditoría
 A través de FluxDesk
+A través de FluxDesk, con una cuenta
 Configuración de OpenSSH
 Guardada aquí
 Protegida
@@ -2914,14 +3715,12 @@ Borrar historial local
 No se puede borrar el historial.
 Indexar las últimas 500 grabaciones nuevas en este dispositivo
 Olvidar quita la entrada local y conserva el archivo. La limpieza con revisión omite los archivos protegidos, ausentes o modificados.
-Formato
 Archivo local
 Conservación
 Las grabaciones nuevas aparecerán aquí cuando la indexación esté activada.
 Filtrar por fecha, archivo, formato o protección
 Mostrar carpeta
 La grabación se movió, cambió o no está disponible.
-No se pudo abrir la carpeta local.
 Las grabaciones cambiaron. Selecciona de nuevo el archivo.
 No se pudo actualizar el índice de grabaciones.
 Proteger
@@ -2952,7 +3751,7 @@ Mover a la papelera
 Las grabaciones cambiaron. Revisa la limpieza de nuevo.
 Movidas a la papelera: %1. Omitidas: %2.
 No se pudo actualizar el índice.
-Terminales, archivos y túneles en cualquier equipo con un servidor SSH. Los equipos de FluxDesk guardados no necesitan dirección.
+Terminales, archivos y puertos en cualquier equipo con un servidor SSH. Los equipos de FluxDesk guardados no necesitan dirección, y tampoco servidor ni cuenta si allí se permitió.
 Dirección
 ssh me@server.example.org
 Dirección o comando SSH
@@ -3086,7 +3885,7 @@ No fue posible borrar el directorio.
 Directorio:
 Siguiente
 Ir hacia delante
-r al directorio superior
+Ir al directorio superior
 Lugares recientes
 Ir atrás
 Cambiar a modo de vista detallada

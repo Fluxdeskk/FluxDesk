@@ -1,8 +1,11 @@
 #include "participants.h"
 #include "language.h"
 #include "design.h"
+#include "desktopasks.h"
 #include "deviceid.h"
+#include "halls.h"
 #include "collaboration.h"
+#include "virtualscreen.h"
 #include "workspace.h"
 #include "log.h"
 #include <QApplication>
@@ -12,10 +15,13 @@
 #include <QJsonArray>
 #include <QLabel>
 #include <QPushButton>
+#include <QScreen>
+#include <QScrollArea>
 #include <QThread>
 #include <QFutureWatcher>
 #include <QtConcurrentRun>
 #include <QVBoxLayout>
+#include <algorithm>
 
 namespace flux {
 namespace {
@@ -23,12 +29,34 @@ QLabel *note(QString text) {
     auto *l=new QLabel(text);l->setWordWrap(true);l->setTextFormat(Qt::PlainText);l->setObjectName("note");return l;
 }
 }
+namespace {
+// As high as what is in it, up to a point. From there on it scrolls.
+class Rows final : public QScrollArea {
+public:
+    explicit Rows(QWidget *content) {
+        setFrameShape(QFrame::NoFrame);setWidgetResizable(true);setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        setSizePolicy(QSizePolicy::Preferred,QSizePolicy::Fixed);setWidget(content);content->setAutoFillBackground(false);
+    }
+    QSize sizeHint() const override {
+        const auto need=widget()->sizeHint();
+        const int most=std::max(200,(screen()?screen()->availableGeometry().height():900)*2/5);
+        return {need.width(),std::min(need.height(),most)};
+    }
+    QSize minimumSizeHint() const override {return {widget()->minimumSizeHint().width(),sizeHint().height()};}
+protected:
+    bool eventFilter(QObject *object,QEvent *event) override {
+        if (object==widget() && event->type()==QEvent::LayoutRequest) updateGeometry();
+        return QScrollArea::eventFilter(object,event);
+    }
+};
+}
 class Participants::Guest final : public QWidget {
 public:
     // `adopted` is a viewer who came with the first viewer's invitation and
     // needs no approval of their own. See Participants::adopt.
-    Guest(Participants *room,Config cfg,int id,QString who,quint64 adopted=0,QString invitation={})
-        : QWidget(room),recipient(id),automatic(adopted!=0) {
+    // `given` is the connection of a saved device, on a thread of its own.
+    Guest(Participants *room,Config cfg,int id,QString who,quint64 adopted=0,QString invitation={},Link *given=nullptr,const Saved::Device &device={})
+        : QWidget(room),recipient(id),automatic(adopted!=0 || given),device(device) {
         auto *col=new QVBoxLayout(this);
         col->setContentsMargins(0,8,0,8);
         auto *heading=note(who+"   ·   "+Team::describe(Team::permissions(cfg)));heading->setObjectName("field");
@@ -45,20 +73,27 @@ public:
             button->setAutoDefault(false);row->addWidget(button);button->hide();
         }
         remove->setObjectName("danger");remove->show();approve->setObjectName("primary");
-        std::function<QString(const Display &)> others;
-        auto *link=new Link(room->source,{},room->input->participant(who,&others));
-        link->displayUsers=std::move(others);
+        auto *link=given;
+        if (!link) {
+            std::function<QString(const Display &)> others;
+            link=new Link(room->source,{},room->input->participant(who,&others));
+            link->displayUsers=std::move(others);
+            link->moveToThread(&io);
+            connect(link,&QObject::destroyed,&io,&QThread::quit,Qt::DirectConnection);
+            io.start(QThread::HighestPriority);
+        }
         transport=link;
-        link->moveToThread(&io);
-        connect(link,&QObject::destroyed,&io,&QThread::quit,Qt::DirectConnection);
-        io.start(QThread::HighestPriority);
         if (id) lease=new TeamShare(room->team,link,id,cfg,room->team);
         tools=std::make_unique<Collaboration>(link,true);
         tools->attachDropTarget(this);
         tools->setWindowTitle("FluxDesk · "+who);
+        tools->setPeer(who,false);
         connect(tools.get(),&Collaboration::available,showTools,&QWidget::setVisible);
         connect(showTools,&QPushButton::clicked,tools.get(),&Collaboration::present);
         connect(tools.get(),&Collaboration::notice,message,&QLabel::setText);
+        connect(tools.get(),&Collaboration::recordingWithdrawn,this,[this,room]{
+            if (!this->device.key.isEmpty()) emit room->recordingEnded(this->device.key);
+        });
         connect(copy,&QPushButton::clicked,this,[this]{if (!secret.isEmpty()) QApplication::clipboard()->setText(secret);});
         connect(link,&Link::invitation,this,[this,copy](QString token){
             localOnly=Invite::parse(token).localOnly();
@@ -99,12 +134,21 @@ public:
         connect(remove,&QPushButton::clicked,this,[this,link]{
             setEnabled(false);QMetaObject::invokeMethod(link,[link]{link->stop();});
         });
-        connect(revoke,&QPushButton::clicked,this,[link,revoke]{
+        connect(revoke,&QPushButton::clicked,this,[this,room,link,revoke,who]{
+            // It could come back with control at once otherwise.
+            const auto gone=this->device.key.isEmpty()?QList<QByteArray>():Saved::takeOut(this->device);
+            if (!gone.isEmpty()) {
+                goesOn=true;
+                Workspace::log("Removed device",who);
+                emit room->forgotten(gone);
+            }
             revoke->setEnabled(false);QMetaObject::invokeMethod(link,&Link::revokeControl);
         });
         connect(link,&Link::controlRevoked,this,[this,revoke,heading,who,cfg]{
+            controls=false;
             revoke->hide();heading->setText(who+"   ·   "+Team::describe(Team::permissions(cfg)&~32));
-            message->setText(tr("Control revoked. Viewing only."));Workspace::log("Control revoked",who);
+            message->setText(goesOn?tr("It has to ask again next time. This visit goes on until you stop it."):tr("Control revoked. Viewing only."));
+            Workspace::log("Control revoked",who);
         });
         connect(handoff,&QPushButton::clicked,this,[this,room,who,handoff]{
             if (!active || room->lead) return;
@@ -120,6 +164,7 @@ public:
             // Who came with the link is connected through the first viewer's
             // session, so they cannot take over the lead from it.
             active=true;approve->hide();revoke->setVisible(granted.control || granted.gamepads);handoff->setVisible(!automatic);
+            if (!this->device.key.isEmpty()) Saved::visitBegins(this->device,true);
             // Control was taken back from the link while they were joining.
             if (viewOnly && granted.control && transport) QMetaObject::invokeMethod(transport,&Link::revokeControl);
             if (automatic) emit room->guestJoined(who);
@@ -132,6 +177,7 @@ public:
             const bool wasLead=room->lead==this;
             if (wasLead) room->lead=nullptr;
             room->status->setText(reason.isEmpty()?tr("Viewer disconnected."):reason);
+            if (active && !this->device.key.isEmpty()) Saved::visitEnds(this->device,true);
             room->guests.removeOne(this);room->updateList();hide();
             shutdown();deleteLater();
             if (wasLead) {
@@ -139,7 +185,20 @@ public:
                 room->input->pause(true);room->setEnabled(false);emit room->leadEnded();
             }
         });
-        if (automatic) {
+        if (given) {
+            message->setText(tr("Joining with saved access…"));
+            // What this device may do without a question, as when it comes first. Changing
+            // the size of displays and darkening them stays with one viewer at a time.
+            controls=cfg.control;
+            connect(link,&Link::virtualScreenRequested,this,[this,link]{
+                QMetaObject::invokeMethod(link,[link,yes=controls]{link->answerVirtualScreen(yes);});
+            });
+            QMetaObject::invokeMethod(link,[link,cfg,power=device.powerControls]{
+                if (cfg.control) {link->enableVirtualScreen(&createVirtualScreen);link->enableArranging(arranger());}
+                if (power) link->enablePower(powerControl(),true);
+                link->acceptSaved(cfg);
+            });
+        } else if (automatic) {
             message->setText(tr("Joining with the invitation link…"));
             QMetaObject::invokeMethod(link,[link,cfg,adopted,invitation]{link->adopt(cfg,invitation,adopted);});
         } else QMetaObject::invokeMethod(link,[link,cfg,ip=room->address]{
@@ -153,14 +212,25 @@ public:
     }
     // Who came with the link loses control together with the first viewer.
     void revokeControl() {
-        if (!automatic || !transport) return;
+        if (!automatic || !device.key.isEmpty() || !transport) return;
         viewOnly=true;
         QMetaObject::invokeMethod(transport,&Link::revokeControl);
     }
+    Link *link() const {return transport;}
+    void withdrawRecording() {if (tools) tools->withdrawRecording();}
+    // Pictures a second, of those that all further viewers get together.
+    void limitRate(int most) {
+        if (transport && std::exchange(share,most)!=most) QMetaObject::invokeMethod(transport,[l=transport,most]{l->limitRate(most);});
+    }
+    void leave() {if (transport && !device.key.isEmpty()) QMetaObject::invokeMethod(transport,&Link::leave);}
+    void dismiss() {if (transport) QMetaObject::invokeMethod(transport,[l=transport]{l->stop();});}
     int recipient;
     bool automatic;
+    const Saved::Device device; // Who came with saved access.
     bool active=false;
-    bool waiting=false,viewOnly=false;
+    bool waiting=false,viewOnly=false,controls=false;
+    bool goesOn=false; // Without saved access, as the person here chose.
+    int share=0;
 private:
     void clearSecret() {
         if (!secret.isEmpty() && QApplication::clipboard()->text()==secret) QApplication::clipboard()->clear();
@@ -206,17 +276,17 @@ Participants::Participants(Team *workspace,Config base,QHostAddress ip,int prima
     setWindowTitle("FluxDesk · Viewers");setMinimumWidth(530);
     auto *col=new QVBoxLayout(this);col->setContentsMargins(24,20,24,20);col->setSpacing(12);
     auto *title=note(tr("Invite more viewers"));title->setObjectName("heading");col->addWidget(title);
-    col->addWidget(note(tr("Each viewer invited here needs separate approval. Up to three more people who open your invitation link join "
-                        "without approval and are listed here too. Remote input pauses while this panel is open or an invitation is pending. "
+    col->addWidget(note(tr("Each viewer invited here needs separate approval. Everyone who opens your invitation link after the first viewer joins "
+                        "without approval and is listed here too. Remote input pauses while this panel is open or an invitation is pending. "
                         "Close the panel to resume. It closes after 30 seconds without activity here. Hand off disconnects the first viewer and keeps the selected viewer’s permissions.")));
     // Viewers who come with the first viewer's link may use the displays as
     // that viewer may. Each of them takes over a display by using it.
-    linkControl=config.control && !config.screens.value(0).portal;
+    linkControl=config.control;
     config.control=config.audio=config.hostMic=config.viewerMic=config.viewerCam=config.gamepads=config.privacy=false;
     // Invitations from this panel are for one viewer each.
     config.guests=0;
     config.viewerMicOutput.clear();
-    config.options.tools&=Chat|Clipboard|Board|Files;
+    config.options.tools&=Chat|Clipboard|Board|Files|Recording;
     config.fps=qMin(config.fps,30);
     auto *row=new QHBoxLayout;col->addLayout(row);people=new ui::Combo;
     if (team->signedIn()) row->addWidget(people,1);
@@ -238,12 +308,13 @@ Participants::Participants(Team *workspace,Config base,QHostAddress ip,int prima
         files->setEnabled(add->isEnabled() && (config.options.tools&Files) &&
             (!team->signedIn() || (team->permissions(people->currentData().toInt())&Files)));
         control->setChecked(false);
-        control->setEnabled(add->isEnabled() && !config.screens.value(0).portal &&
+        control->setEnabled(add->isEnabled() && (!config.screens.value(0).portal || DesktopAsks::control()) &&
             (!team->signedIn() || (team->permissions(people->currentData().toInt())&32)));
     };
     connect(people,&QComboBox::currentIndexChanged,this,permission);
     connect(this,&Participants::changed,this,permission);
-    list=new QVBoxLayout;col->addLayout(list);
+    auto *everyone=new QWidget;list=new QVBoxLayout(everyone);list->setContentsMargins(0,0,0,0);
+    col->addWidget(new Rows(everyone));
     status=note("");col->addWidget(status);updateList();
     // A controlling viewer can open this panel but not close it, because it
     // pauses remote input. Do not leave an unattended computer locked out.
@@ -287,10 +358,14 @@ void Participants::updateList() {
             || std::any_of(guests.begin(),guests.end(),[id](auto *g){return g->recipient==id;})) continue;
         people->addItem(m["name"].toString(),id);
     }
-    people->setPlaceholderText(guests.size()>=2?tr("All viewer slots filled"):tr("No other eligible members"));
+    people->setPlaceholderText(guests.size()>=most()?tr("All viewer slots filled"):tr("No other eligible members"));
     people->setEnabled(people->count()>0 && !pending);
     if (people->count()>0 && people->currentIndex()<0) people->setCurrentIndex(0);
-    add->setEnabled(guests.size()<2 && !pending && (!team->signedIn() || people->count()>0));
+    add->setEnabled(guests.size()<most() && !pending && (!team->signedIn() || people->count()>0));
+    // Three of them get every picture. With more, each one gets a share of that,
+    // so that this computer and the first viewer stay quick.
+    const int share=Halls::share(int(guests.size()));
+    for (auto *g:std::as_const(guests)) g->limitRate(share);
     updateInput();emit changed(guests.size());
 }
 void Participants::invite() {
@@ -304,8 +379,8 @@ void Participants::invite() {
     offer.gamepads=!gamepads->isHidden() && gamepads->isEnabled() && gamepads->isChecked();
     int id=team->signedIn()?people->currentData().toInt():0;
     if (team->signedIn()) {
-        // The workspace gives extra viewers no clipboard.
-        offer.options.tools&=team->permissions(id)&~Clipboard;
+        // The workspace gives extra viewers no clipboard and no recording.
+        offer.options.tools&=team->permissions(id)&~(Clipboard|Recording);
         auto error=team->apply(offer,id,address.isNull());
         if (!error.isEmpty()) {
             qCWarning(lcSession).noquote()<<"The team policy refused another viewer:"<<error;
@@ -325,9 +400,16 @@ void Participants::invite() {
     auto *guest=new Guest(this,offer,id,id?people->currentText():tr("Personal viewer %1").arg(nextViewer++));
     guests.append(guest);list->addWidget(guest);updateList();
 }
+int Participants::most() {
+    qint64 pixels=0;
+    for (const auto *s:QGuiApplication::screens()) {
+        const auto size=s->size()*s->devicePixelRatio();
+        pixels+=qint64(size.width())*size.height();
+    }
+    return std::min(Halls::most(pixels),maxGuests);
+}
 void Participants::adopt(quint64 guest,QString invitation) {
-    // Up to four people: the first viewer and three who came with the same link.
-    if (lead || team->signedIn() || !isEnabled() || guests.size()>=maxGuests) {
+    if (lead || team->signedIn() || !isEnabled() || guests.size()>=most()) {
         qCInfo(lcSession)<<"Turned away a viewer who came with the invitation link: no place left.";
         return Link::turnAway(guest,true);
     }
@@ -340,6 +422,32 @@ void Participants::adopt(quint64 guest,QString invitation) {
     auto *visitor=new Guest(this,offer,0,tr("Viewer %1").arg(nextViewer++),guest,invitation);
     guests.append(visitor);list->addWidget(visitor);updateList();
 }
+void Participants::welcome(Link *link,Config cfg,const Saved::Device &device) {
+    // Two of them must not take the camera, the sound or the displays from each other.
+    cfg.audio=cfg.hostMic=cfg.viewerMic=cfg.viewerCam=cfg.privacy=false;
+    cfg.viewerMicOutput.clear();cfg.fps=qMin(cfg.fps,60);
+    qCInfo(lcSession).noquote()<<"Admitting a saved device beside the first viewer, with"<<Team::describe(Team::permissions(cfg))+".";
+    auto *visitor=new Guest(this,cfg,0,Saved::nameOf(device),0,{},link,device);
+    guests.append(visitor);list->addWidget(visitor);updateList();
+}
+void Participants::eachSaved(const std::function<void(Link *,const Saved::Device &)> &what) const {
+    for (auto *g:std::as_const(guests)) if (!g->device.key.isEmpty() && g->link()) what(g->link(),g->device);
+}
+void Participants::withdrawLinkRecording() {
+    config.options.tools&=~Recording;
+    for (auto *g:std::as_const(guests)) if (g->automatic && g->device.key.isEmpty()) g->withdrawRecording();
+}
+void Participants::withdrawRecording(const Saved::Device &device) {
+    for (auto *g:std::as_const(guests)) if (g->device.key==device.key && g->device.local==device.local) g->withdrawRecording();
+}
+int Participants::saved() const {
+    return int(std::count_if(guests.begin(),guests.end(),[](Guest *g){return !g->device.key.isEmpty();}));
+}
+void Participants::keepOnly(const QList<Saved::Device> &allowed) {
+    for (auto *g:std::as_const(guests)) if (!g->device.key.isEmpty() && !g->goesOn &&
+        std::none_of(allowed.begin(),allowed.end(),[&](const Saved::Device &d){return d.key==g->device.key && d.local==g->device.local;})) g->dismiss();
+}
+void Participants::leave() {for (auto *g:std::as_const(guests)) g->leave();}
 void Participants::holdGuests(bool hold) {
     holding=hold;
     if (!hold) for (auto *g:std::as_const(guests)) g->letIn();

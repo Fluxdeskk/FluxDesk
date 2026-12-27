@@ -44,7 +44,8 @@ public:
     void browseFiles() {}
     void frame(int,const Picture &) {}
     void attachDropTarget(QWidget *) {}
-    std::function<void(int id,QImage &image)> addPointer;
+    void pointer(int,QPoint,int,const QImage &,QPoint) {}
+    void setComputer(const QString &) {}
     bool canMark() const {return false;}
     void mark(int,int,quint16,quint16) {}
 signals:
@@ -77,7 +78,7 @@ private:
 
     LinkTools *const channel;
     int flags=0;
-    bool extended=false;
+    bool extended=false,recording=false;
     QWidget *chatPart,*filePart,*clipPart,*speech,*moving;
     ChatView *log;
     QLineEdit *entry;

@@ -165,9 +165,9 @@ Claude Code, Codex বা Cursor-কে MCP-র মাধ্যমে [FluxDesk 
 - [সমস্যার সমাধান](https://fluxdeskk.github.io/docs/troubleshooting/)
 - [ডেস্কটপ গাইড](../../guides/desktop.md) · [Teams গাইড](../../guides/teams.md) · [Tailscale](../../guides/tailscale.md)
 
-## 1.0.1-এর অবস্থা
+## 1.0.2-এর অবস্থা
 
-Windows সবচেয়ে বেশি পরীক্ষা করা হয়েছে। Mac বা Linux কম্পিউটার শেয়ার করা এবং Android ভিউয়ার এখনও প্রিভিউ পর্যায়ে আছে। দেখুন [প্যাকেজ](../../guides/distribution.md), অথবা [নিজে বিল্ড করুন](../../guides/desktop.md#build-from-source)।
+Windows সবচেয়ে বেশি পরীক্ষা করা হয়েছে। Mac বা Linux কম্পিউটার শেয়ার করা এবং Android অ্যাপ এখনও প্রিভিউ পর্যায়ে আছে। দেখুন [প্যাকেজ](../../guides/distribution.md), অথবা [নিজে বিল্ড করুন](../../guides/desktop.md#build-from-source)।
 
 ## লাইসেন্স
 

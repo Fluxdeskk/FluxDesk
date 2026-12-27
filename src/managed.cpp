@@ -49,7 +49,7 @@ constexpr int outputLimit=65536;
 const QRegularExpression keyPattern("^[A-Za-z0-9_-]{43}$"),hexDigest("^[0-9a-f]{64}$");
 // Profile keys with a local setting. Keys this version does not know are reported as errors.
 const QList<std::pair<QString,QString>> localSettings{{"allowInternet","publicRelays"},{"history","saveActivity"},
-    {"recordingIndex","indexRecordings"},{"archiveRecordings","archiveRecordings"}};
+    {"recordingIndex","indexRecordings"},{"archiveRecordings","archiveRecordings"},{"recordSessions","recordSessions"}};
 // Choices a person makes for each share or device. A profile can only take them away, with a locked false.
 const QStringList grants{"savedAccess","fileSharing","clipboardSync","personal"};
 // This process put the profile's relays into its own environment at startup.
@@ -420,7 +420,7 @@ void ArchiveUpload::fail(QString error) {
 void ArchiveUpload::begin(qint64 bytes,QString digest) {
     size=bytes;
     if (!team || !team->signedIn()) return fail("Sign in to the workspace.");
-    if (size<1 || size>8*1024*mib) return fail("Recordings must be between 1 byte and 8 GiB.");
+    if (size<1 || size>64*1024*mib) return fail("Recordings must be between 1 byte and 64 GiB.");
     auto name=clean(QFileInfo(path).fileName(),120);
     if (name.isEmpty()) name="Recording";
     qCInfo(lcRecording).noquote()<<QString("Uploading %1 (%2) to the workspace archive at %3.").arg(QFileInfo(path).fileName(),Log::size(size),originOf(team->origin()));
@@ -882,7 +882,8 @@ void Managed::poll() {
         }
         if (status!=200 || !reply["runs"].isArray()) return;
         // Bounded by the person's choice in consent(), so a workspace that claims more gains nothing.
-        QSettings().setValue(scope()+"consent",reply["consent"].toString());
+        // It asks every minute, and a value that is written again rewrites the whole file on Linux.
+        if (const auto consent=reply["consent"].toString();QSettings().value(scope()+"consent").toString()!=consent) QSettings().setValue(scope()+"consent",consent);
         for (const auto &run:reply["runs"].toArray()) if (run.isObject()) execute(run.toObject());
     });
 }

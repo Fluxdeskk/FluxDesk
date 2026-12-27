@@ -75,6 +75,7 @@
       <section id="player" class="data" hidden>
         <div class="row"><h2 id="playing"></h2><button id="playback">Play</button><button id="eject">Close player</button></div>
         <canvas id="screen" width="1280" height="720" aria-label="Recorded picture"></canvas>
+        <video id="film" aria-label="Recorded video" playsinline hidden></video>
         <div class="row"><input type="range" id="position" min="0" max="0" step="0.1" value="0" aria-label="Position"><span id="clock">0:00 / 0:00</span></div>
         <small id="playnote">Plays in this browser only. Nothing is saved.</small>
       </section>

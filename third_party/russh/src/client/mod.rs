@@ -877,8 +877,23 @@ impl<H: Handler> Handle<H> {
     /// usable when it's confirmed by the server, as indicated by the
     /// `confirmed` field of the corresponding `Channel`.
     pub async fn channel_open_session(&self) -> Result<Channel<Msg>, crate::Error> {
+        self.open_session(None).await
+    }
+
+    /// FluxDesk: the same with a receive window of its own. What a server may
+    /// send ahead arrives before anything that is typed counts, so a terminal
+    /// needs a smaller one than a copy.
+    pub async fn channel_open_session_with_window(
+        &self,
+        window: u32,
+    ) -> Result<Channel<Msg>, crate::Error> {
+        self.open_session(Some(window)).await
+    }
+
+    async fn open_session(&self, own_window: Option<u32>) -> Result<Channel<Msg>, crate::Error> {
         let (sender, receiver) = channel(self.channel_buffer_size);
-        let channel_ref = ChannelRef::new(sender);
+        let mut channel_ref = ChannelRef::new(sender);
+        channel_ref.own_window = own_window;
         let window_size_ref = channel_ref.window_size().clone();
 
         self.sender
@@ -1688,7 +1703,7 @@ impl Session {
                 }
             }
             Msg::ChannelOpenSession { channel_ref } => {
-                let id = self.channel_open_session()?;
+                let id = self.channel_open_session_with(channel_ref.own_window)?;
                 self.channels.insert(id, channel_ref);
             }
             Msg::ChannelOpenX11 {
@@ -1919,11 +1934,10 @@ impl Session {
     /// reader that paused then blocked the whole connection, with every other
     /// channel on it, as soon as its queue was full.
     fn take_window(&mut self, channel: ChannelId, data: &[u8]) -> Result<bool, crate::Error> {
-        let target = self.common.config.window_size;
-        let behind = self
-            .channels
-            .get(&channel)
-            .is_some_and(|c| !c.is_closed() && c.max_capacity() - c.capacity() > BEHIND);
+        let of = self.channels.get(&channel);
+        let own = of.and_then(|c| c.own_window);
+        let target = own.unwrap_or(self.common.config.window_size);
+        let behind = of.is_some_and(|c| !c.is_closed() && c.max_capacity() - c.capacity() > BEHIND);
         let Some(ref mut enc) = self.common.encrypted else {
             return Ok(false);
         };

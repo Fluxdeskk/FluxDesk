@@ -1,5 +1,7 @@
 #pragma once
 #include "link.h"
+#include "reception.h"
+#include "nearby.h"
 #include "viewer.h"
 #include "design.h"
 #include "knock.h"
@@ -26,9 +28,11 @@ class QDialog;
 namespace flux {
 namespace parts {class Segments;}
 namespace ui {class Landscape;}
+class Circle;
 class CodeDesk;
 class CodeSearch;
 class ComputerGrid;
+class ComputerList;
 class Library;
 class ViewingSession;
 class Team;
@@ -43,6 +47,7 @@ class Update;
 class UpdateWindow;
 class ShellDoor;
 class HandControl;
+class Halls;
 class Reception;
 struct SshHost;
 class Stats;
@@ -62,6 +67,12 @@ struct Launch {
 class Home final : public QWidget {
     Q_OBJECT
     friend class McpTools; // AI agents operate this window, see mcp.h.
+    friend struct NearbyTest;  // tests/nearby.cpp asks to be let in.
+    friend struct SidesTest;   // tests/sides.cpp switches sides.
+    friend struct CircleTest;  // tests/circle.cpp looks at the list of computers.
+    friend struct VisitsTest;  // tests/visits.cpp looks at who is here.
+    friend struct RelaysTest;  // tests/relays.cpp answers its question.
+    friend struct SignedInTest; // tests/signedin.cpp changes the screen of a PC.
     friend struct GalleryTest; // tests/gallery.cpp puts it into states that need another computer.
 public:
     Home();
@@ -70,6 +81,8 @@ public:
     // Fills in the Connect page or selects a saved computer, and shows the
     // window. The user still chooses Connect.
     bool open(const Launch &request);
+    // A command of this person, which leaves the window as it is. See commands.h.
+    QJsonObject obey(const QJsonObject &question);
     // A launch at sign-in: waits in the tray for allowed devices, or opens
     // minimized when nothing would answer them without the window.
     void startInBackground();
@@ -104,10 +117,12 @@ private:
     void updateHome();
     void quickShare();
     void computerMenu(const Saved::Device &device,QMenu *menu);
+    void noteComputer(const Saved::Device &device); // Its group and tags, in marksdialog.cpp.
     void openComputer(const Saved::Device &device);
     void askForCode(const QString &computer);
     ui::Landscape *banner=nullptr;
-    ComputerGrid *computers=nullptr,*allComputers=nullptr;
+    ComputerGrid *computers=nullptr;
+    ComputerList *allComputers=nullptr;
     QWidget *computersArea=nullptr,*howTo=nullptr,*shareCard=nullptr,*sessionCard=nullptr,*connectCard=nullptr;
     QLabel *shareNote=nullptr;
     // One question instead of many switches: may they use this computer, or
@@ -162,15 +177,45 @@ private:
     void setTheme(bool dark);
     void updateWorkspace();
     void updateShareOptions();
+    void updateCode(); // Whether someone here can write code together, and has news.
     // Applies a changed workspace settings profile to this window, without a restart.
     void applyProfile();
     void updateInternetAccess();
+    void connectionChanged();
+    void openRelays();
+    void openProxy();
+    // True if a question about relays has to be answered first. `then` runs after it.
+    bool askAboutRelays(std::function<void()> then);
+    void describeWays();
+    // Saved devices that came through a hall, which stays open for more.
+    void visitorArrived(int way,quint64 visitor,const QByteArray &peer);
+    void tellOfVisit(const Saved::Device &device);
+    void considerVisitor(Link *transport,int way,std::shared_ptr<SharedInput> input,const QByteArray &peer,int waited);
+    void othersStay();      // The first of several left.
+    void reviewVisits();    // Whose access ended leaves.
+    int visitors() const;
+    QList<Link *> arriving;
+    bool leaving=false;                     // This window goes away.
+    bool goesOn=false;                      // The visit, although its saved access was taken away here.
+    // Where the picture comes from. Tests show something else.
+    inline static CaptureFactory eyes=&capture;
+    inline static std::function<QVector<Display>()> seen=&displays;
+    inline static std::function<bool(bool,QString &)> permitted=&requestPermissions;
+    static bool viewersChoose(); // The picture, within the limits in Settings.
+    QPushButton *relaysButton=nullptr,*proxyButton=nullptr;
+    QPointer<QDialog> relayQuestion;
     void joinInvitation(const QString &text);
     // By address, there and here, and the person's computers on Tailscale. See byaddress.cpp.
     std::unique_ptr<Knock> knock;
     QString knockName; // How the person knows that computer.
+    QString givenCode;
     QString givenPassword; // For the next address, from an agent that already has it.
     QPointer<QDialog> passwordDialog,entranceDialog;
+    // The other devices of this person, which show the same list. See circle.h.
+    void openCircle(const QString &invitation={});
+    Circle *circle=nullptr;
+    QPushButton *ownDevices=nullptr;
+    QPointer<QDialog> circleDialog;
     void joinAddress(const Places::Typed &place,const QString &name={});
     void addressAnswered();
     void askToEnter();
@@ -178,11 +223,42 @@ private:
     void addressFailed(Knock::Problem problem);
     void leaveAddress(const QString &text);
     Reception *reception=nullptr;
+    std::shared_ptr<Reception::Memory> doors=std::make_shared<Reception::Memory>(); // What both of them remember.
+    Reception *openDoor(Reception *door);
     void receive();
     bool admitVisitor(const Saved::Device &device);
+    bool tellDoor(bool local); // Whom it lets in now. False if nobody waits there.
     void openEntrance(); // entrancedialog.cpp
+    void openAddresses(); // guarddialog.cpp
+    // Being found on this network, and finding others there. See nearbypages.cpp.
+    static bool findable();
+    void beFound();
+    void visitorAsks(const Reception::Question &question);
+    void showVisitor(const Reception::Question &question);
+    void letIn(quint64 question,bool control,bool always);
+    void visitorLost();
+    void lookNearby(bool on);
+    void nearbyFound();
+    void askThere();
+    Reception *porch=nullptr; // Only for those who ask, at a port of its own.
+    NearbyDesk *nearbyDesk=nullptr;
+    NearbySearch *nearbySearch=nullptr;
+    QList<Saved::Device> onNetwork;
+    ComputerGrid *around=nullptr;
+    QWidget *aroundArea=nullptr;
+    QPointer<QDialog> visitorDialog;
+    void dismissVisitor(); // The question of a stranger must not keep out those who may come in.
+    struct Letting {quint64 question=0;bool always=false;std::function<void(const QString &)> give;};
+    std::optional<Letting> letting; // Someone here just agreed, so nobody is asked again.
+    void wake(const Saved::Device &device);
+    void wakeAndOpen(const Saved::Device &device);
+    void describeAddresses();
+    bool addressesChanged(); // False if the service for access before sign-in did not hear of it.
+    QPushButton *addressRules=nullptr;
     QPushButton *entrance=nullptr;
     static bool showsTailscale();
+    static bool showsNetwork();
+    void showNetwork(bool on);
     void lookOnTailscale();
     void tailscaleFound(const QList<Saved::Device> &found);
     ComputerGrid *tailnet=nullptr;
@@ -194,8 +270,26 @@ private:
     // SSH for saved devices to this computer, and from here to others. See
     // shelldoor.h and sshwindow.h.
     ShellDoor *door=nullptr;
-    void offerShell();
-    void addShells(QMenu *menu,const QByteArray &only={}); // Saved computers with SSH.
+    void offerShell(Link *to,const Saved::Device &device);
+    void offerShell(); // To everyone who is here, after what they may do has changed.
+    void bringDevice(const QByteArray &key,const QString &name);
+    // Switching sides, in sides.cpp. First at the computer of whoever watches.
+    void offerSides(ViewingSession *client,bool wanted=false);
+    void askSides(ViewingSession *client,bool control);
+    void sidesAnswered(ViewingSession *client,int answer);
+    void watchSides();
+    void wantSides();
+    struct Turning {QPointer<ViewingSession> client;Config cfg;int number=0;bool agreed=false;};
+    bool othersOpen(ViewingSession *client); // Whoever sees this screen would see those sessions, too.
+    int turns=0;
+    static inline int sidesWithin=40000; // Someone there has 30 seconds to decide. Tests are quicker.
+    static inline int sidesLeave=5000;   // For the other side to end the session once it knows where to go.
+    std::optional<Turning> turning;
+    QPointer<QDialog> sidesDialog;
+    QPushButton *askSwitch=nullptr;
+    QString switchTo; // Where this computer goes once the visit is over.
+    void addShells(QMenu *menu,const QByteArray &only={}); // Saved computers with a terminal, files and ports.
+    void openRdp(const SshHost &host);
     bool openSsh(const QString &text); // False if it is something else.
     // AI agents through MCP, off until turned on. See mcp.h and mcppanel.cpp.
     McpServer *agents=nullptr;
@@ -234,7 +328,7 @@ private:
     bool comesBack() const;
     int outwaited=0;bool outwaiting=false; // Linux: for the service from before sign-in to leave.
     bool hostFor(TeamUnattended *by,const UnattendedRequest &request,const QVector<Display> &present);
-    QPushButton *workspace,*optionsButton,*toolsButton,*sendFileButton;
+    QPushButton *workspace,*optionsButton,*toolsButton,*codeButton,*sendFileButton;
     std::unique_ptr<Collaboration> tools;
     std::unique_ptr<Participants> participants;
     std::shared_ptr<SharedInput> sharedInput;
@@ -258,8 +352,10 @@ private:
     void join();
     enum class Role { Host, Viewer };
     void setup(Role role,Link *adopt=nullptr,QByteArray computer={});
-    void startTransport(Link *transport);
     void refreshDevices();
+    bool narrow(const Saved::Device &less);
+    bool takeOutThere(const QList<QByteArray> &gone);
+    void awaitService();
     void checkPresence();
     void showPresence();
     Presence::State presenceOf(const Saved::Device &device) const;
@@ -268,11 +364,12 @@ private:
     void reconnect(const Saved::Device &device);
     void rememberViewer(const Config &cfg);
     void forgetViewer();
-    Link *listeners[2]{};
+    void endRecording(const QByteArray &key); // This device may not record anymore, now or later.
+    Halls *halls=nullptr;
     QSystemTrayIcon *tray=nullptr;
     // An idle Personal host with an explicit saved grant stays available without its window.
     bool availableInBackground() const;
-    void toTray();
+    void toTray(bool available=true); // To devices that may connect, or only because an agent still works elsewhere.
     QPushButton *allowedDevices,*forgetAccess,*startup;
     Presence *presence;
     QTimer *presenceTimer;
@@ -286,10 +383,14 @@ private:
     struct Comeback {
         Saved::Device device;
         QList<WindowPlace> windows;
+        QMap<int,int> recorded; // By hand until the connection was lost, see SessionRecorder::goOn().
         qint64 until=0;
         int hasty=0;
         bool announced=false,privacy=false;
+        bool moves=false; // To another screen of the same computer, as this side chose.
         bool quiet=false; // Nobody has to watch it, such as after a start of the app.
+        bool waking=false; // It slept or was off when someone chose it, so it is called until it answers.
+        qint64 called=0;
         int refusals=0;       // It answered, and then it did not open.
         qint64 notBefore=0;
         std::shared_ptr<std::atomic<quint8>> given;
@@ -334,6 +435,13 @@ private:
     void showReturn();
     void lookForReturn();
     void restoreWindows(ViewingSession *client);
+    // The tabs of computers that went away, see hometabs.cpp.
+    void keepTabs(ViewingSession *client,bool returning,const QString &why);
+    bool toldInTab() const;
+    void settleTabs();
+    void giveUpTab(int kept);
+    void openAgain(const QByteArray &computer);
+    void tabsLeft();
     void stopWaiting();
     // Questions about this computer from the viewer, and visits that come
     // back after a lost connection. See hostrequests.cpp.
@@ -355,6 +463,7 @@ private:
     bool busy() const {return link || sharing || comeback || search || knock;}
     // The Windows service answers saved devices in place of this window.
     bool served=false,servedTeam=false; // Who answers before sign-in here, for devices and for a workspace.
+    bool dormant=false,deaf=false,awaiting=false; // That service does not run now but goes by its list when it does, or it gives no answer.
     // Someone else, or a sign-in screen, is at the monitor, and the process for
     // access before sign-in answers there. Both would want the same port.
     bool aside=false;
@@ -363,6 +472,7 @@ private:
     QTimer *settingsTimer;
     void openStartup();
     void remindOfAccess();
+    void entranceChanged();
     Unattended::Settings streamSettings() const;
     void running(const Config &cfg,ViewingSession *client);
     void cleanup(ViewingSession *client,const QString &message);
@@ -407,7 +517,7 @@ private:
     QAction *allowGamepads,*allowPrivacy;
     QAction *allowUsb=nullptr,*allowLend=nullptr;
     QPushButton *revokeCam;
-    QWidget *mediaSettings=nullptr;
+    QWidget *mediaSettings=nullptr,*inputSettings=nullptr,*recordSettings=nullptr;
     void updateMorePermissions();
     void resetPermissions();
     void offerGamepads();
@@ -423,6 +533,7 @@ private:
     QVector<QVBoxLayout *> sections;
     QPointer<QDialog> help;
     QLabel *error,*selected,*countLabel,*codeText,*sessionLabel,*sessionGraphic,*accessHint,*shareTitle,*uncapped;
+    QPushButton *codeEntry=nullptr;
     QPushButton *helpButton,*paste,*go,*stepDown,*stepUp,*reveal,*openShare;
     QTimer *countTimer;
     qint64 deadline=0;

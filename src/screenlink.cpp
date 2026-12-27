@@ -313,7 +313,8 @@ void Link::dropScreen(int i) {
     rates[i]=0;
     cfg.screens[i].removed=true;
     while (cfg.screens.last().removed) cfg.screens.removeLast();
-    places[i].lease.reset();
+    places[i].lease.reset();controls->desktop[size_t(i)].reset();
+    controls->desktopTold[size_t(i)]=0;controls->desktopSize[size_t(i)]={};
     emit displayRemoved(i);
 }
 

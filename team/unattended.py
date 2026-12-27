@@ -3,8 +3,8 @@
 Off until a workspace administrator turns it on with unattended-policy. The
 person signed in on a computer opts it in there and chooses the groups, and
 optionally the members of those groups, that may connect and whether they may
-use the keyboard and mouse. The computer keeps that list and checks the person
-named in every lease against it, so the copy reported here cannot widen it.
+use the keyboard and mouse or record. The computer keeps that list and checks the
+person named in every lease against it, so the copy reported here cannot widen it.
 The copy lets members find the computer, narrows requests and is audited.
 
 A member asks with unattended-connect. The computer polls with unattended-poll
@@ -29,7 +29,7 @@ else:
 INSTALLATION = re.compile(r"[0-9a-f]{32}")
 REQUEST = re.compile(r"[0-9a-f]{16}")
 LABEL = re.compile(r"[\w .@()+-]{1,48}")
-CHAT, CLIPBOARD, FILES, BOARD, CONTROL = 1, 2, 4, 8, 32
+CHAT, CLIPBOARD, FILES, BOARD, RECORD, CONTROL = 1, 2, 4, 8, 16, 32
 # What an enrolled computer may ask for with its own key, see enroll_action.
 COMPUTER = ("unattended-poll", "unattended-refuse", "approve", "lease", "end", "logout")
 HOSTS = ("owner", "admin", "member")      # Roles that may share their own computer.
@@ -43,9 +43,9 @@ def setup(db):
         CREATE TABLE IF NOT EXISTS unattended_hosts(id INTEGER PRIMARY KEY, owner INTEGER, installation TEXT,
             name TEXT, groups TEXT, members TEXT, control INTEGER, since INTEGER, UNIQUE(owner,installation));
     """)
-    # Its owner's own sign-ins, and what else a visit may use. Computers from before allowed neither.
+    # Its owner's own sign-ins, and what else a visit may use. Computers from before allowed none of it.
     known = {r[1] for r in db.execute("PRAGMA table_info(unattended_hosts)")}
-    for name in ("own", "clipboard", "files"):
+    for name in ("own", "clipboard", "files", "recording"):
         if name not in known:
             db.execute(f"ALTER TABLE unattended_hosts ADD COLUMN {name} INTEGER NOT NULL DEFAULT 0")
 
@@ -185,10 +185,10 @@ def report_action(ctx):
         drop_computer(ctx.ws, ctx.uid, place)
         return {"enabled": False}
     active(db)
-    more = {"own", "clipboard", "files"}
+    more = {"own", "clipboard", "files", "recording"}
     require(set(body) - more == {"installation", "enabled", "name", "groups", "members", "control"}
             and all(type(body.get(name, False)) is bool for name in more), "Invalid report.", 400)
-    own, clipboard, files = (body.get(name, False) for name in ("own", "clipboard", "files"))
+    own, clipboard, files, recording = (body.get(name, False) for name in ("own", "clipboard", "files", "recording"))
     require(ctx.me["role"] in HOSTS, "Your role cannot share this computer.")
     name, control = body["name"], body["control"]
     require(isinstance(name, str) and LABEL.fullmatch(name) and name.strip() == name, "Invalid computer name.", 400)
@@ -199,19 +199,22 @@ def report_action(ctx):
                 "Turn off unattended support on another computer first.", 409)
         require(db.execute("SELECT COUNT(*) FROM unattended_hosts").fetchone()[0] < ctx.ws.endpoints,
                 "Workspace device limit reached.", 409)
-    columns = ("name", "groups", "members", "control", "own", "clipboard", "files")
-    values = (name, json.dumps(groups), json.dumps(named), int(control), int(own), int(clipboard and control), int(files and control))
+    columns = ("name", "groups", "members", "control", "own", "clipboard", "files", "recording")
+    values = (name, json.dumps(groups), json.dumps(named), int(control), int(own), int(clipboard and control), int(files and control),
+              int(recording))
     if not row or tuple(row[c] for c in columns) != values:
-        db.execute("""INSERT INTO unattended_hosts(owner,installation,name,groups,members,control,own,clipboard,files,since)
-            VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(owner,installation) DO UPDATE SET name=excluded.name,
+        db.execute("""INSERT INTO unattended_hosts(owner,installation,name,groups,members,control,own,clipboard,files,recording,since)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(owner,installation) DO UPDATE SET name=excluded.name,
             groups=excluded.groups,members=excluded.members,control=excluded.control,own=excluded.own,
-            clipboard=excluded.clipboard,files=excluded.files""", (ctx.uid, place, *values, ctx.now))
+            clipboard=excluded.clipboard,files=excluded.files,recording=excluded.recording""", (ctx.uid, place, *values, ctx.now))
         ctx.log("unattended opt-in", name + (f" · groups {', '.join(groups)}" if groups else "")
                 + (f" · members {', '.join(map(str, named))}" if named else "") + (" · its owner" if own else "")
                 + (" · control" if control else " · view only")
-                + "".join(f" · {word}" for word, on in (("clipboard", clipboard), ("files", files)) if on and control))
+                + "".join(f" · {word}" for word, on in (("clipboard", clipboard), ("files", files)) if on and control)
+                + (" · recording" if recording else ""))
         if row:
             # A narrower list ends what it no longer covers, as the computer does.
+            # Recording alone the computer takes back within the visit.
             now = db.execute("SELECT * FROM unattended_hosts WHERE id=?", (row["id"],)).fetchone()
             end(ctx.ws, ctx.uid, "computer list changed", lambda r: r["computer"] == row["id"] and (
                 r["viewer"] not in ctx.members or not welcome(now, ctx.members[r["viewer"]])
@@ -262,7 +265,7 @@ def poll_action(ctx):
 
 
 def granted(row, request):
-    return CHAT | BOARD | (permits(row) if request["control"] else 0)
+    return CHAT | BOARD | (RECORD if row["recording"] else 0) | (permits(row) if request["control"] else 0)
 
 
 def refuse_action(ctx):
@@ -384,7 +387,7 @@ def tick(ws):
 
 def directory(ctx):
     policy = load_policy(ctx.db)
-    info = dict(enabled=policy["enabled"], mfa=policy["mfa"], version=2)
+    info = dict(enabled=policy["enabled"], mfa=policy["mfa"], version=3)
     if not policy["enabled"]:
         return info
     me, online, computers = ctx.me, ctx.ws.unattended.online, []
@@ -395,7 +398,8 @@ def directory(ctx):
                 may = permits(row) & ctx.rules["allow"] & me["allow"] & owner["allow"] if row["control"] else 0
                 may = may if may & CONTROL else 0
                 computers.append(dict(id=row["id"], name=row["name"], owner=owner["id"], online=online.get(row["id"], 0) > ctx.now,
-                                      control=bool(may & CONTROL), clipboard=bool(may & CLIPBOARD), files=bool(may & FILES)))
+                                      control=bool(may & CONTROL), clipboard=bool(may & CLIPBOARD), files=bool(may & FILES),
+                                      recording=bool(row["recording"] and ctx.rules["allow"] & me["allow"] & owner["allow"] & RECORD)))
     info["computers"] = computers[:500]
     return info
 

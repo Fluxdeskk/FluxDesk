@@ -20,11 +20,13 @@ public:
     // Whoever has no key of their own here: the workspace vouches for them.
     static const QByteArray &visitorKey();
     static bool visits(const Saved::Device &device) {return device.key==visitorKey();}
+    // Someone here ended recording. Tells what this computer's list is from now on, or nothing if it said so already.
+    std::optional<TeamUnattended::Enrolled> endRecording();
     // A session for this visitor on its own thread, or nothing if someone is connected already.
     std::function<Link *(const Saved::Device &visitor)> take;
     // The displays to show, perhaps after making one for a computer without a monitor.
     std::function<void(Link *link,std::function<void(QVector<Display>)> ready)> screens;
-    int tools=Chat|Board|Clipboard|Files; // What this process can deal with.
+    int tools=Chat|Board|Clipboard|Files|Recording; // What this process can deal with.
 signals:
     void gone(); // The workspace no longer knows this computer's key.
 private:
@@ -33,6 +35,7 @@ private:
     Team *station;
     TeamUnattended *answers;
     Unattended::Settings settings;
-    const QByteArray mark;
+    TeamUnattended::Enrolled mine;
+    QByteArray mark;
 };
 }

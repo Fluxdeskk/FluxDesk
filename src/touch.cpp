@@ -22,6 +22,8 @@ namespace {
 // Fingers that land within this time make one gesture. Until then a direct
 // touch presses no button over there, because that could not be taken back.
 constexpr int settleMs=90;
+// A finger that rests this long is no tap, for another touch screen.
+constexpr int restMs=200;
 // Both fingers lifted within this time after the second landed are a tap.
 constexpr int pairTapMs=350;
 // Wheel units per point of finger travel. A notch of 120 takes 40 points.
@@ -119,8 +121,12 @@ void TouchControl::setMode(Mode mode) {
     QSettings().setValue("touchMode",mode==Trackpad?"trackpad":"direct");
     emit modeChanged(mode);
 }
+void TouchControl::setPlain(bool on) {
+    if (plain==on) return;
+    abandon();plain=on;
+}
 bool TouchControl::trackpad() const {
-    return current==Trackpad && view->touchUse()==TouchView::Use::Control;
+    return current==Trackpad && !plain && view->touchUse()==TouchView::Use::Control;
 }
 double TouchControl::slop() const {
     return qMax(8,QGuiApplication::styleHints()->startDragDistance());
@@ -174,7 +180,7 @@ void TouchControl::touch(const QTouchEvent *e) {
         if (fingers!=1) {if (fingers) phase=Phase::Done;return;}
         finger=active.firstKey();start=last=active.first();
         began=now;beyond=false;phase=Phase::Pending;
-        timer.start(holdMs);
+        timer.start(plain?restMs:holdMs);
         return;
     case Phase::Pending: {
         if (fingers>=2) {timer.stop();if (fingers==2) pair();else phase=Phase::Done;return;}
@@ -252,9 +258,11 @@ void TouchControl::touch(const QTouchEvent *e) {
         if (phase==Phase::Pinching) view->zoomView(centroid,c,spread>1 && d>1?d/spread:1);
         else {
             wheel+=(c.y()-centroid.y())*wheelPerPoint;
-            if (const int notches=int(wheel/120)) {
-                wheel-=notches*120;
-                view->input(Action::Scroll,trackpad()?spotPoint():origin,qBound(-20,notches,20)*120);
+            // Small turns follow the fingers. Some hosts only count whole notches.
+            const int least=view->wholeNotches()?120:15;
+            if (const int turns=int(wheel/least)) {
+                wheel-=turns*least;
+                view->input(Action::Scroll,trackpad()?spotPoint():origin,qBound(-2400,turns*least,2400));
             }
         }
         centroid=c;spread=d;
@@ -279,6 +287,12 @@ void TouchControl::expired() {
     if (beyond) return commit(last);
     // Only a mouse for the other computer has a right button and drags.
     if (view->touchUse()!=TouchView::Use::Control) return;
+    if (plain) {
+        // The touch screen there decides what a long touch means.
+        view->input(Action::Move,start,0);view->input(Action::Down,start,1);down=true;
+        phase=Phase::Dragging;last=start;
+        return;
+    }
     phase=Phase::Holding;
     ring(trackpad()?spotPoint():start);
 #ifdef FLUX_MOBILE
@@ -434,6 +448,10 @@ void TouchBar::setMode(int mode) {
     modeKey->setAccessibleName(mode==TouchControl::Trackpad?tr("Touch moves the pointer. Switch to direct touch"):
                                                             tr("Touch acts where you touch. Switch to trackpad"));
     place();
+}
+void TouchBar::dropModes() {
+    if (!keys.removeOne(modeKey)) return;
+    usual.removeOne(modeKey);modeKey->hide();place();
 }
 bool TouchBar::keyboard() const {return board->isChecked();}
 void TouchBar::setKeyboard(bool shown) {board->setChecked(shown);}

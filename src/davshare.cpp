@@ -1,6 +1,8 @@
 #include "davshare.h"
 #include "log.h"
+#include <QCoreApplication>
 #include <QDateTime>
+#include <QDeadlineTimer>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFileInfo>
@@ -17,6 +19,7 @@
 #include <QStorageInfo>
 #include <QTcpServer>
 #include <QTcpSocket>
+#include <QThread>
 #include <QTimeZone>
 #include <QTimer>
 #include <QUuid>
@@ -125,6 +128,7 @@ public:
     void clear() {queue.clear();timer.stop();}
     qsizetype size() const {return qsizetype(queue.size());}
     void setRate(int perSecond) {rate=std::clamp(perSecond,1,100000);}
+    void belong(QObject *owner) {timer.setParent(owner);}
     std::function<void()> room; // Called when a wait emptied the queue.
 private:
     static constexpr double burst=32;
@@ -147,7 +151,7 @@ private:
     QTimer timer;
     QElapsedTimer clock;
     double tokens=burst,last=0;
-    int rate=defaultRate;
+    int rate=Pace().rate;
     bool busy=false;
 };
 QJsonObject describe(const QFileInfo &info,const QString &name) {
@@ -162,12 +166,13 @@ QJsonObject describe(const QFileInfo &info,const QString &name) {
 
 // ---------------------------------------------------------------- Viewer side
 
-struct DriveShare::State {
-    DriveShare *q;
+struct DriveFolder::State {
+    DriveFolder *q;
     QString root,label;
     bool writable,hidden=false,offered=false,live=false,over=false;
     int timeout=30000;
     Pacer out;
+    Pace pace;
     struct Stream {std::unique_ptr<QFile> file;QByteArray bytes;qint64 length=0,sent=0,acked=0,touched=0;};
     struct Upload {std::unique_ptr<QSaveFile> file;QString path;qint64 expected=-1,received=0,touched=0;bool existed=false;};
     std::function<QString(const QString &)> resolve=longName;
@@ -181,13 +186,15 @@ struct DriveShare::State {
         bool found() const {return exists && !link && !concealed;}
     };
 
-    State(DriveShare *owner,const QString &folder,bool write)
+    State(DriveFolder *owner,const QString &folder,bool write)
         : q(owner),writable(write),out([owner](QByteArray b){emit owner->send(std::move(b));}) {
         const QFileInfo info(folder);
         if (info.isDir() && !linked(info)) root=info.canonicalFilePath();
         label=info.fileName().left(64);
         if (!validName(label)) label="Shared folder";
         clock.start();
+        // They go along to another thread.
+        watchdog.setParent(owner);answer.setParent(owner);out.belong(owner);
         out.room=[this]{pump();};
         watchdog.setInterval(1000);
         QObject::connect(&watchdog,&QTimer::timeout,[this]{expire();});
@@ -261,11 +268,11 @@ struct DriveShare::State {
         int flying=0;
         for (const auto &[id,stream]:streams) flying+=int((stream.sent-stream.acked+piece-1)/piece);
         bool progress=true;
-        while (progress && flying<inFlight && out.size()<32) {
+        while (progress && flying<pace.inFlight && out.size()<32) {
             progress=false;
-            for (auto it=streams.begin();it!=streams.end() && flying<inFlight;) {
+            for (auto it=streams.begin();it!=streams.end() && flying<pace.inFlight;) {
                 auto &stream=it->second;
-                if (stream.sent>=stream.length || stream.sent-stream.acked>=qint64(window)*piece) {++it;continue;}
+                if (stream.sent>=stream.length || stream.sent-stream.acked>=qint64(pace.window)*piece) {++it;continue;}
                 const auto n=std::min<qint64>(piece,stream.length-stream.sent);
                 QByteArray data=stream.file?stream.file->read(n):stream.bytes.mid(stream.sent,n);
                 if (data.size()!=n) {out.push(head('X',it->first));it=streams.erase(it);continue;}
@@ -503,10 +510,9 @@ struct DriveShare::State {
     }
 };
 
-DriveShare::DriveShare(const QString &root,bool writable,QObject *parent)
-    : QObject(parent),s(std::make_unique<State>(this,root,writable)) {}
-DriveShare::~DriveShare()=default;
-void DriveShare::start() {
+DriveFolder::DriveFolder(const QString &root,bool writable):s(std::make_unique<State>(this,root,writable)) {}
+DriveFolder::~DriveFolder()=default;
+void DriveFolder::start() {
     if (s->offered || s->over) return;
     if (s->root.isEmpty()) return s->finish("The shared folder is unavailable.",true);
     s->offered=true;
@@ -514,21 +520,21 @@ void DriveShare::start() {
     s->answer.start(120000);
     s->out.push(offer);
 }
-void DriveShare::stop() {
+void DriveFolder::stop() {
     if (s->over) return;
     s->out.clear();
     // Bypass the pacer, which is about to be emptied, so the host hears it.
     if (s->offered) emit send("Z");
     s->finish("You stopped sharing the folder.");
 }
-bool DriveShare::active() const {return s->live;}
-QString DriveShare::name() const {return s->label;}
-bool DriveShare::writable() const {return s->writable;}
-void DriveShare::setHiddenFiles(bool shown) {s->hidden=shown;}
-void DriveShare::setRate(int messagesPerSecond) {s->out.setRate(messagesPerSecond);}
-void DriveShare::setTimeout(int milliseconds) {s->timeout=std::max(100,milliseconds);}
-void DriveShare::setLongNames(std::function<QString(const QString &path)> resolve) {s->resolve=resolve?std::move(resolve):longName;}
-void DriveShare::receive(const QByteArray &m) {
+bool DriveFolder::active() const {return s->live;}
+QString DriveFolder::name() const {return s->label;}
+bool DriveFolder::writable() const {return s->writable;}
+void DriveFolder::setHiddenFiles(bool shown) {s->hidden=shown;}
+void DriveFolder::setPace(Pace pace) {s->pace=pace;s->out.setRate(pace.rate);}
+void DriveFolder::setTimeout(int milliseconds) {s->timeout=std::max(100,milliseconds);}
+void DriveFolder::setLongNames(std::function<QString(const QString &path)> resolve) {s->resolve=resolve?std::move(resolve):longName;}
+void DriveFolder::receive(const QByteArray &m) {
     if (s->over || m.isEmpty() || m.size()>maxMessage) return;
     const char type=m[0];
     if (!s->offered) return;
@@ -570,6 +576,74 @@ void DriveShare::receive(const QByteArray &m) {
         if (it!=s->uploads.end()) {it->second.file->cancelWriting();s->uploads.erase(it);}
         s->pump();
     }
+}
+
+// Folders that are still busy when the app ends get a moment, as an upload that
+// was not finished leaves a file that has to go.
+static QList<QPointer<QThread>> &workers() {static QList<QPointer<QThread>> all;return all;}
+static void awaitWorkers() {
+    const QDeadlineTimer end(2000);
+    for (const auto &thread:std::exchange(workers(),{})) if (thread) {thread->quit();thread->wait(end);}
+}
+DriveShare::DriveShare(const QString &root,bool writable,QObject *parent)
+    : QObject(parent),folder(new DriveFolder(root,writable)),label(folder->name()),mayWrite(folder->writable()) {
+    auto *thread=new QThread;
+    thread->setObjectName("Shared folder");
+    connect(folder,&DriveFolder::send,this,&DriveShare::send);
+    connect(folder,&DriveFolder::changed,this,&DriveShare::changed);
+    connect(folder,&DriveFolder::accepted,this,[this]{if (!over) {live=true;emit accepted();}});
+    connect(folder,&DriveFolder::ended,this,&DriveShare::finish);
+    folder->moveToThread(thread);
+    connect(thread,&QThread::finished,folder,&QObject::deleteLater);
+    connect(thread,&QThread::finished,thread,&QObject::deleteLater);
+    static const bool once=[]{qAddPostRoutine(&awaitWorkers);return true;}();
+    Q_UNUSED(once);
+    workers().removeIf([](const QPointer<QThread> &old){return !old;});
+    workers().append(thread);
+    thread->start();
+}
+DriveShare::~DriveShare() {
+    // It may be in the middle of something long. Nobody waits for that.
+    folder->disconnect(this);folder->left=true;
+    QMetaObject::invokeMethod(folder,[]{QThread::currentThread()->quit();});
+}
+void DriveShare::start() {
+    if (offered || over) return;
+    offered=true;
+    QMetaObject::invokeMethod(folder,&DriveFolder::start);
+}
+void DriveShare::stop() {
+    if (over) return;
+    // The host hears it at once, whatever the folder is doing.
+    folder->disconnect(this);folder->left=true;
+    if (offered) emit send("Z");
+    QMetaObject::invokeMethod(folder,&DriveFolder::stop);
+    finish("You stopped sharing the folder.");
+}
+void DriveShare::finish(const QString &why) {
+    if (std::exchange(over,true)) return;
+    live=false;
+    emit ended(why);
+}
+void DriveShare::receive(const QByteArray &m) {
+    if (over || !offered || m.isEmpty() || m.size()>maxMessage) return;
+    // While the disk is busy, what the host wants waits here.
+    if (folder->waiting.fetch_add(1)>=backlog) {
+        folder->disconnect(this);folder->left=true;
+        emit send("Z");
+        QMetaObject::invokeMethod(folder,&DriveFolder::stop);
+        return finish("The other computer sent more requests than the drive can answer.");
+    }
+    QMetaObject::invokeMethod(folder,[f=folder,m]{
+        --f->waiting;
+        if (!f->left) f->receive(m);
+    });
+}
+void DriveShare::setHiddenFiles(bool shown) {QMetaObject::invokeMethod(folder,[f=folder,shown]{f->setHiddenFiles(shown);});}
+void DriveShare::setPace(Pace pace) {QMetaObject::invokeMethod(folder,[f=folder,pace]{f->setPace(pace);});}
+void DriveShare::setTimeout(int milliseconds) {QMetaObject::invokeMethod(folder,[f=folder,milliseconds]{f->setTimeout(milliseconds);});}
+void DriveShare::setLongNames(std::function<QString(const QString &path)> resolve) {
+    QMetaObject::invokeMethod(folder,[f=folder,resolve=std::move(resolve)]() mutable {f->setLongNames(std::move(resolve));});
 }
 
 // ------------------------------------------------------------------ Host side
@@ -619,6 +693,7 @@ struct DriveServer::State {
     quint16 port=0;
     int timeout=30000;
     Pacer out;
+    Pace pace;
     quint32 next=0;
     std::vector<Lock> locks;
     std::map<QTcpSocket *,std::unique_ptr<Client>> clients;
@@ -1264,7 +1339,8 @@ struct DriveServer::State {
     }
     void pumpUpload(Client &c) {
         if (c.phase!=Client::Upload || !c.ready) return;
-        while (!c.bodyDone && c.sent-c.acked<qint64(window)*piece && uploading()<inFlight && out.size()<32) {
+        // Only with room for a whole piece, as programs also hand over smaller ones.
+        while (!c.bodyDone && c.sent-c.acked+piece<=qint64(pace.window)*piece && uploading()<pace.inFlight && out.size()<32) {
             QByteArray data;
             if (!takeBody(c,piece,data)) return abandon(c,400);
             if (data.isEmpty()) break;
@@ -1536,7 +1612,7 @@ bool DriveServer::openInFileManager() {
     return true;
 #endif
 }
-void DriveServer::setRate(int messagesPerSecond) {s->out.setRate(messagesPerSecond);}
+void DriveServer::setPace(Pace pace) {s->pace=pace;s->out.setRate(pace.rate);}
 void DriveServer::setTimeout(int milliseconds) {s->timeout=std::max(100,milliseconds);}
 void DriveServer::receive(const QByteArray &m) {
     if (!s->live || m.isEmpty() || m.size()>maxMessage) return;

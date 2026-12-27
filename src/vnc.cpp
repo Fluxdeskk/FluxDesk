@@ -257,6 +257,7 @@ struct VncSession::Inflate {
 #ifdef FLUX_VNC_ZLIB
     z_stream z{};
     bool started=false;
+    QByteArray out;
     ~Inflate() {if (started) inflateEnd(&z);}
 #endif
 };
@@ -286,6 +287,8 @@ VncSession::VncSession(QObject *parent) : QObject(parent),socket(new QSslSocket(
         close(tr("The computer did not finish the VNC handshake within %1 seconds.").arg(handshakeMs/1000.0));
     });
     connect(&pace,&QTimer::timeout,this,[this]{request(true);});
+    // A key or a click must not wait until the message before it is confirmed.
+    connect(socket,&QSslSocket::connected,this,[this]{socket->setSocketOption(QAbstractSocket::LowDelayOption,1);});
     connect(socket,&QSslSocket::readyRead,this,&VncSession::process);
     connect(socket,&QSslSocket::encrypted,this,&VncSession::secured);
     connect(socket,&QSslSocket::sslErrors,this,&VncSession::judge);
@@ -1009,6 +1012,10 @@ bool VncSession::message() {
         rects=u16(2);
         consume(4);
         drawn=0;largest=qint64(screen.width())*screen.height();
+        // The next one can be on its way while this one arrives and is drawn. On
+        // a slow connection it would only grow old behind this one.
+        arriving.start();
+        if (quick) {waiting=false;requestLater();}
         if (!rects) finishUpdate();
         return true;
     case 1: {
@@ -1203,20 +1210,23 @@ bool VncSession::zrle() {
         if (inflateInit(&z)!=Z_OK) return fail(tr("Cannot start ZRLE decompression."));
         inflater->started=true;
     }
-    // One zlib stream runs through the whole session.
-    QByteArray out;
+    // One zlib stream runs through the whole session, and so does the room for what comes out.
+    auto &out=inflater->out;
+    if (out.size()>(4<<20)) out.clear();
     qsizetype made=0;
     z.next_in=const_cast<uchar *>(peek()+4);
     z.avail_in=uInt(size);
     for (;;) {
-        if (made==out.size()) {
-            if (out.size()>=most) return fail(tr("A ZRLE rectangle expands beyond its area."));
-            out.resize(qsizetype(std::min<qint64>(most,std::max<qint64>(65536,qint64(out.size())*2))));
+        auto room=qsizetype(std::min<qint64>(most,out.size()));
+        if (made==room) {
+            if (room>=most) return fail(tr("A ZRLE rectangle expands beyond its area."));
+            room=qsizetype(std::min<qint64>(most,std::max<qint64>(65536,qint64(room)*2)));
+            if (out.size()<room) out.resize(room);
         }
         z.next_out=reinterpret_cast<uchar *>(out.data())+made;
-        z.avail_out=uInt(out.size()-made);
+        z.avail_out=uInt(room-made);
         const int result=::inflate(&z,Z_SYNC_FLUSH);
-        made=out.size()-qsizetype(z.avail_out);
+        made=room-qsizetype(z.avail_out);
         if (result==Z_STREAM_END) {inflateReset(&z);break;}
         if (result==Z_BUF_ERROR) break;
         if (result!=Z_OK) return fail(tr("The VNC server sent damaged ZRLE data (zlib %1: %2).").arg(result).arg(z.msg?z.msg:"no message"));
@@ -1239,13 +1249,12 @@ bool VncSession::zrleTiles(const uchar *p,qsizetype size) {
     QRgb palette[128];
     for (int ty=0;ty<current.h;ty+=64) for (int tx=0;tx<current.w;tx+=64) {
         const int w=std::min(64,current.w-tx),h=std::min(64,current.h-ty),area=w*h;
-        QRgb *origin=base+qsizetype(current.y+ty)*stride+current.x+tx;
-        const auto put=[&](int i,QRgb c){origin[qsizetype(i/w)*stride+i%w]=c;};
+        QRgb *line=base+qsizetype(current.y+ty)*stride+current.x+tx;
         if (!have(1)) return bad("truncated");
         const int kind=p[k++];
         if (!kind) {
             if (!have(qsizetype(area)*3)) return bad("truncated");
-            for (int i=0;i<area;++i,k+=3) put(i,color(p+k));
+            for (int y=0;y<h;++y,line+=stride) for (int x=0;x<w;++x,k+=3) line[x]=color(p+k);
         } else if (kind==1) {
             if (!have(3)) return bad("truncated");
             fill(current.x+tx,current.y+ty,w,h,color(p+k));
@@ -1255,16 +1264,16 @@ bool VncSession::zrleTiles(const uchar *p,qsizetype size) {
             for (int i=0;i<kind;++i,k+=3) palette[i]=color(p+k);
             const int bits=kind==2?1:kind<=4?2:4,row=(w*bits+7)/8;
             if (!have(qsizetype(row)*h)) return bad("truncated");
-            for (int y=0;y<h;++y,k+=row) for (int x=0;x<w;++x) {
+            for (int y=0;y<h;++y,k+=row,line+=stride) for (int x=0;x<w;++x) {
                 const int bit=x*bits,index=p[k+bit/8]>>(8-bits-bit%8)&((1<<bits)-1);
                 if (index>=kind) return bad("palette");
-                put(y*w+x,palette[index]);
+                line[x]=palette[index];
             }
         } else if (kind==128 || kind>=130) {
             const int colors=kind==128?0:kind-128;
             if (!have(qsizetype(colors)*3)) return bad("truncated");
             for (int i=0;i<colors;++i,k+=3) palette[i]=color(p+k);
-            for (int i=0;i<area;) {
+            for (int left=area,x=0;left>0;) {
                 QRgb c;
                 bool repeated=true;
                 if (colors) {
@@ -1284,11 +1293,17 @@ bool VncSession::zrleTiles(const uchar *p,qsizetype size) {
                     if (!have(1)) return bad("truncated");
                     more=p[k++];
                     run+=more;
-                    if (run>area-i) return bad("run");
+                    if (run>left) return bad("run");
                 }
-                if (run>area-i) return bad("run");
-                for (int n=0;n<run;++n) put(i+n,c);
-                i+=run;
+                if (run>left) return bad("run");
+                left-=run;
+                // It goes on in the next row of the tile.
+                while (run) {
+                    const int part=std::min(run,w-x);
+                    std::fill_n(line+x,part,c);
+                    run-=part;x+=part;
+                    if (x==w) {x=0;line+=stride;}
+                }
             }
         } else return bad("subencoding");
     }
@@ -1326,9 +1341,11 @@ void VncSession::finishRect() {
     if (--rects==0) finishUpdate();
 }
 void VncSession::finishUpdate() {
-    waiting=false;yielding=true;
+    yielding=true;
     emit refreshed();
-    requestLater();
+    const bool asked=std::exchange(quick,arriving.elapsed()<40);
+    // What was asked for no longer covers a screen of another size.
+    if (!asked || fullNext) {waiting=false;requestLater();}
 }
 // A few bytes can ask for a lot of drawing, such as a full-screen copy or RRE
 // piece, so the drawing of one update is bounded by the screen it draws on.

@@ -17,6 +17,7 @@
 #include <openssl/evp.h>
 #include <openssl/pem.h>
 #include "collaboration.h"
+#include "recording.h"
 #include "home.h"
 #include "participants.h"
 #include "printing.h"
@@ -182,30 +183,30 @@ void files(QString root) {
     check(renderPdf("wrong").isEmpty(),"invalid preview");
     b.receive("O12345678"+QByteArray(8,0)+"../danger");
     check(!b.busy(),"traversal name");
-    MovieWriter movie;
-    check(movie.start(root+"/video.avi",sample.size()),"AVI creation");
-    movie.audio(QByteArray(19200,'x'),100);
-    check(movie.append(sample,100) && movie.append(sample,300) && movie.finish(),"AVI write");
+    // Three tenths of a second: a picture, the same one, and silence before sound.
+    auto movie=MovieFile::make(MovieFile::Kind::AVI);
+    check(movie->start({root+"/video.avi",sample.size(),true}),"AVI creation");
+    check(movie->picture(sample,0) && movie->picture({},200000) && movie->sound(QByteArray(38400,0)) && movie->sound(QByteArray(19200,'x')) && movie->finish(300000),"AVI write");
     auto avi=read(root+"/video.avi");
     check(avi.startsWith("RIFF") && avi.mid(8,4)=="AVI " && avi.contains("MJPG") && avi.contains("auds")
-          && qFromLittleEndian<quint32>(avi.constData()+4)==avi.size()-8 && avi.count("01wb")==6
-          && avi.contains(QByteArray(19200,'x')) && avi.contains(QByteArray(19200,0)) && avi.contains("idx1"),"AVI tracks and silence");
+          && qFromLittleEndian<quint32>(avi.constData()+4)==avi.size()-8 && avi.count("01wb")==3*2+2 && avi.count("00dc")==18*2+2
+          && avi.contains(QByteArray(19200,'x')) && avi.contains(QByteArray(19200,0)) && avi.contains("idx1") && avi.contains("ix00"),"AVI tracks and silence");
     if (qApp->arguments().contains("--preview")) QFile::copy(root+"/video.avi","sample.avi");
-    WaveWriter audio;
-    check(audio.start(root+"/test.wav") && !audio.append("bad") && audio.append(QByteArray(1920,1)) && audio.finish(),"audio track");
+    auto audio=MovieFile::make(MovieFile::Kind::WAV);
+    check(audio->start({root+"/test.wav",{},true}) && !audio->sound("bad") && audio->sound(QByteArray(1920,1)) && audio->finish(10000),"audio track");
     auto wav=read(root+"/test.wav");
     check(wav.startsWith("RIFF") && wav.mid(8,4)=="WAVE" && wav.size()==1964 &&
           qFromLittleEndian<quint32>(wav.constData()+40)==1920,"WAV header");
-    ClipWriter writer;
+    auto writer=MovieFile::make(MovieFile::Kind::APNG);
     QImage image(200,100,QImage::Format_RGB32);
-    check(writer.start(root+"/clip.apng"),"create recording");
+    check(writer->start({root+"/clip.apng",image.size(),false}),"create recording");
     for (int i=0;i<3;++i) {
         image.fill(i==0?Qt::red:i==1?Qt::green:Qt::blue);
-        check(writer.append(image),"write frame");
+        check(writer->picture(image,i*200000),"write frame");
     }
-    check(writer.finish(),"commit recording");auto blob=read(root+"/clip.apng");
+    check(writer->finish(600000),"commit recording");auto blob=read(root+"/clip.apng");
     check(blob.mid(37,4)=="acTL" && qFromBigEndian<quint32>(blob.constData()+41)==3
-          && blob.count("fcTL")==3 && QImage::fromData(blob).pixelColor(0,0)==QColor(Qt::red),"invalid APNG");
+          && blob.count("fcTL")==3 && blob.contains(QByteArray::fromHex("00c803e8")) && QImage::fromData(blob).pixelColor(0,0)==QColor(Qt::red),"invalid APNG");
     if (qApp->arguments().contains("--preview")) QFile::copy(root+"/clip.apng","sample.apng");
 }
 struct Server {

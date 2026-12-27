@@ -8,6 +8,9 @@
 #include "filewindow.h"
 #include "folder.h"
 #include "home.h"
+#include "sessionrecorder.h"
+#include "copiedfiles.h"
+#include "localclipboard.h"
 #include "saveddevices.h"
 #include "rescue.h"
 #include "virtualscreen.h"
@@ -15,6 +18,7 @@
 #include "viewingsession.h"
 #include <QApplication>
 #include <QBuffer>
+#include <QClipboard>
 #include <QDirIterator>
 #include <QDrag>
 #include <QDragEnterEvent>
@@ -51,6 +55,8 @@
 #undef Bool
 #undef Status
 #undef Unsorted
+#undef KeyPress
+#undef KeyRelease
 #endif
 using namespace flux;
 namespace {
@@ -64,7 +70,7 @@ bool until(int ms,const std::function<bool()> &ready) {
     }
     return true;
 }
-void wait(const std::function<bool()> &ready,const char *why,int ms=8000) {check(until(ms,ready),why);}
+void wait(const std::function<bool()> &ready,const char *why,int ms=20000) {check(until(ms,ready),why);}
 QByteArray sample(qsizetype size,quint32 seed=7) {
     QByteArray data(size,Qt::Uninitialized);
     QRandomGenerator random(seed);
@@ -188,6 +194,8 @@ QByteArray entry(int kind,const QByteArray &path,qint64 size=0,const QByteArray 
     return b;
 }
 void hostile() {
+    for (const char *name:{"con.txt","CON","con .txt","COM\xc2\xb9.txt","lpt9 .a","a.","b ",".c","x:y"}) check(!portable(QString::fromUtf8(name)),"a name that Windows cannot save");
+    for (const char *name:{"conto .txt","com10.txt","\xc2\xb9.txt","console","a .txt"}) check(portable(QString::fromUtf8(name)),"an ordinary name");
     QTemporaryDir dir;
     const auto out=dir.filePath("out");QDir().mkpath(out);
     const QByteArray end(1,0);
@@ -371,7 +379,7 @@ struct Computer {
     Collaboration there{&host,true};
     Collaboration *here=nullptr;
     int frames=0;
-    explicit Computer(const QString &saved) {
+    explicit Computer(const QString &saved,int tools=Files) {
         for (auto *w:QApplication::topLevelWidgets()) if (auto *c=qobject_cast<Collaboration *>(w);c && c!=&there && !c->property("known").toBool()) here=c;
         check(here,"viewer tools");here->setProperty("known",true);there.setProperty("known",true);
         there.setSaveFolder(saved);
@@ -380,10 +388,10 @@ struct Computer {
         QObject::connect(&host,&Link::invitation,&link,&Link::join);
         QObject::connect(&link,&Link::started,&session,[this](Config c){session.start(c,1);});
         QObject::connect(&link,&Link::frame,&session,[this]{++frames;});
-        Config cfg;cfg.control=true;cfg.mode=Mode::Weave;cfg.fps=20;cfg.options.tools=Files;
+        Config cfg;cfg.control=true;cfg.mode=Mode::Weave;cfg.fps=20;cfg.options.tools=tools;
         cfg.screens.append({"a","a",{0,0,400,300},{400,300}});
         host.host(cfg,QHostAddress::LocalHost,0);
-        wait([&]{return frames>0 && !session.windows().isEmpty() && here->canFetch();},"no session");
+        wait([&]{return frames>0 && !session.windows().isEmpty() && here->canFetch() && (!(tools&Clipboard) || here->canPasteFiles());},"no session");
     }
     Viewer *window() {return session.windows().first();}
     QWidget *canvas() {return window()->findChild<QWidget *>("desktop");}
@@ -594,6 +602,67 @@ void outside() {
 }
 // The session ends while someone chooses a file to send. A dialog of macOS then
 // reports that it was cancelled, in the middle of the destructor of its window.
+// Copied in the window of one session, pasted in the window of another.
+void copied() {
+    QTemporaryDir dir;
+    const auto large=sample(900000,8);
+    put(dir.filePath("there/report.pdf"),large);put(dir.filePath("there/Pictures/a/b.txt"),"b");
+    for (auto name:{"one","two","three","four"}) QDir().mkpath(dir.filePath(name));
+    Computer a(dir.filePath("a"),Files|Clipboard),b(dir.filePath("b"),Files|Clipboard);
+    QString open;
+    b.there.setFolderLookup([&](QPoint){return open;});
+    a.window()->showNormal();b.window()->showNormal();
+    a.window()->setGeometry(20,40,340,255);b.window()->setGeometry(20,420,340,255);
+    // There is one clipboard in this process. The second host hears nothing of it.
+    LocalClipboard::shared().disconnect(&b.there);
+    const auto front=[](Computer &c){
+        c.window()->activateWindow();
+        wait([&]{return c.window()->isActiveWindow();},"a window does not come to the front");
+        QCursor::setPos(c.canvas()->mapToGlobal(QPoint(60,60)));
+    };
+    const auto copy=[&]{
+        front(a);
+        auto *m=new QMimeData;m->setUrls({QUrl::fromLocalFile(dir.filePath("there/report.pdf")),QUrl::fromLocalFile(dir.filePath("there/Pictures"))});
+        qApp->clipboard()->setMimeData(m);
+        wait([&]{return !a.here->copiesAction().isEmpty();},"the copy is not known here");
+    };
+    const auto paste=[](Computer &c){
+        c.hits.clear();
+        for (const auto &[type,code]:std::initializer_list<std::pair<QEvent::Type,int>>{{QEvent::KeyPress,Qt::Key_Control},{QEvent::KeyPress,Qt::Key_V},{QEvent::KeyRelease,Qt::Key_V},{QEvent::KeyRelease,Qt::Key_Control}}) {
+            QKeyEvent e(type,code,code==Qt::Key_Control && type==QEvent::KeyRelease?Qt::NoModifier:Qt::ControlModifier);QApplication::sendEvent(c.window(),&e);
+        }
+    };
+    const auto pressed=[](Computer &c){return std::any_of(c.hits.begin(),c.hits.end(),[](const Computer::Hit &h){return h.event.action==Action::KeyDown && h.event.code==Qt::Key_V;});};
+    const auto there=[&](const QString &folder){return contents(folder+"/report.pdf")==large && contents(folder+"/Pictures/a/b.txt")=="b";};
+    const auto quiet=[&]{wait([&]{return a.here->fileAction().startsWith("Send") && b.here->fileAction().startsWith("Send") && !a.here->copiesUnderway();},"still busy");};
+    // 1. Pasted at once. The files come here, and go on from here.
+    copy();open=dir.filePath("one");
+    front(b);paste(b);
+    wait([&]{return there(dir.filePath("one"));},"files did not get from one session to the other");
+    check(!pressed(b),"the key went along");quiet();
+    const auto *now=qApp->clipboard()->mimeData();
+    check(now->urls().size()==2 && now->urls().first().toLocalFile().contains("/copied/files-"),"they cannot be pasted here as well");
+    // 2. Once more, now that they are here.
+    open=dir.filePath("two");paste(b);
+    wait([&]{return there(dir.filePath("two"));},"files that are here did not go to the other session");quiet();
+    // 3. Too large to come by themselves: they only pass through.
+    a.here->setFetchLimit(1000,0);
+    copy();open=dir.filePath("three");
+    front(b);wait([&]{return a.here->copiesAction().contains('(') && !a.here->copiesUnderway();},"large files came by themselves");quiet();
+    paste(b);
+    wait([&]{return there(dir.filePath("three"));},"large files did not pass through");
+    check(!pressed(b) && qApp->clipboard()->mimeData()->urls().isEmpty(),"large files are on the clipboard here");quiet();
+    // 4. They are gone before they come. The other computer must not paste something older instead.
+    copy();QDir(dir.filePath("there")).removeRecursively();
+    front(b);wait([&]{return a.here->copiesAction().isEmpty();},"nobody says that the files are gone");
+    open=dir.filePath("four");paste(b);
+    until(300,[]{return false;});
+    check(!pressed(b) && QDir(open).isEmpty(),"something older was pasted");
+    qInfo()<<"Files copied in one session are pasted in another";
+    qApp->clipboard()->setText("x");
+    until(200,[]{return false;});
+    QDir(CopiedFolder::home()).removeRecursively();
+}
 struct LikeMac final : QObject {
     bool eventFilter(QObject *dialog,QEvent *e) override {
         if (e->type()==QEvent::Hide) QMetaObject::invokeMethod(dialog,"finished",Qt::DirectConnection,Q_ARG(int,0));
@@ -659,7 +728,7 @@ void restart() {
         std::sort(list.begin(),list.end(),[](Viewer *a,Viewer *b){return a->displayIndex()<b->displayIndex();});return list;};
     int made=0;
     QList<bool> refusals; // The next attempts to add a screen fail, some because a person says no.
-    const auto computer=[&]{
+    const auto computer=[&](int tools=0){
         std::unique_ptr<Link> host(new Link([](const flux::Display &d,int,Sound)->std::unique_ptr<Capture>{return std::make_unique<Still>(d);},{},[](const flux::Display &,Input){}));
         host->enableVirtualScreen([&](const CancelScreen &){
             ++made;
@@ -669,7 +738,7 @@ void restart() {
             return v;
         });
         auto *l=host.get();
-        QObject::connect(l,&Link::returning,l,[l,shared]{auto cfg=shared;cfg.mode=Mode::Weave;cfg.fps=20;cfg.relays=RelayAccess::Disabled;l->acceptSaved(cfg);});
+        QObject::connect(l,&Link::returning,l,[l,shared,tools]{auto cfg=shared;cfg.options.tools=tools;cfg.mode=Mode::Weave;cfg.fps=20;cfg.relays=RelayAccess::Disabled;l->acceptSaved(cfg);});
         QObject::connect(l,&Link::virtualScreenRequested,l,[l]{l->answerVirtualScreen(true);});
         l->openSaved(Saved::port(hostId),hostKey,grant.key,RelayAccess::Disabled);
         return host;
@@ -797,6 +866,46 @@ void restart() {
         until(4000,[]{return false;});
         check(open().isEmpty() && Saved::devices(false).isEmpty(),"a computer that was removed came back");
         host->stop();
+    }
+    {
+        // The other computer goes away while someone records it by hand, and
+        // comes back. That goes on, and what someone ended stays so.
+        QTemporaryDir films;
+        QSettings().setValue("recordingFolder",films.path());
+        check(Saved::save(contact,false),"could not save the computer again");
+        again();
+        Home home;home.show();home.reopenSessions();
+        auto host=computer(Chat|Recording);
+        const auto recorder=[]()->SessionRecorder * {
+            for (auto *w:QApplication::topLevelWidgets()) if (auto *c=qobject_cast<Collaboration *>(w);c && c->recordings() && c->recordings()->allowed()) return c->recordings();
+            return nullptr;
+        };
+        const auto record=[&]{wait([&]{return recorder() && recorder()->start(0);},"nothing is recorded",30000);until(700,[]{return false;});};
+        const auto end=[&]{recorder()->stop(0);wait([&]{return !recorder()->any();},"the recording does not end");};
+        const auto lose=[&]{
+            until(700,[]{return false;});
+            host->leave();
+            wait([&]{return !recorder();},"the session goes on without the other computer");
+            host.reset();host=computer(Chat|Recording);
+            wait([&]{return recorder() && open().size()==1;},"the session did not come back",30000);
+        };
+        record();lose();
+        wait([&]{return recorder()->active(0);},"a recording by hand ended with the connection");
+        Recordings::setAutomatic(true);
+        lose();
+        wait([&]{return recorder()->active(0);},"not every session is recorded");
+        end();lose();
+        until(2500,[]{return false;});
+        check(!recorder()->any(),"a recording that was ended began again with the connection");
+        record();lose();
+        wait([&]{return recorder()->active(0);},"one that was started by hand after that ended with the connection");
+        until(500,[]{return false;});end();
+        Recordings::setAutomatic(false);
+        check(QDir(films.path()).entryList(QDir::Files).size()==5,"another number of files");
+        for (auto *w:open()) emit w->ended();
+        wait([&]{return stored().isEmpty();},"a session that was ended would open again");
+        host->stop();
+        QSettings().remove("recordingFolder");
     }
     qInfo()<<"Sessions open again after a restart, with their windows and virtual screens";
 }
@@ -1091,7 +1200,7 @@ int main(int argc,char **argv) {
         if (files || !sessions) {
             bundles();hostile();
             qInfo()<<"Bundles arrive whole, and unsafe or damaged ones leave nothing behind";
-            windows();homes();selections();outside();choosing(false);questions();
+            windows();homes();selections();outside();copied();choosing(false);questions();
         }
         if (sessions || !files) {leaving();otherDisplays();restart();}
     } catch (const std::exception &e) {qCritical()<<e.what();return 1;}

@@ -2,12 +2,14 @@
 #include "mcptools.h"
 #include <QCoreApplication>
 #include <QFileInfo>
+#include <QHttp1Configuration>
 #include <QJsonDocument>
 #include <QNetworkAccessManager>
 #include <QNetworkProxy>
 #include <QNetworkReply>
 #include <QPointer>
 #include <QProcess>
+#include <QRandomGenerator>
 #include <QSet>
 #include <QSettings>
 #include <QTimer>
@@ -15,6 +17,7 @@
 #include <string>
 #include <thread>
 #ifdef Q_OS_WIN
+#include <QWinEventNotifier>
 #include <windows.h>
 #endif
 
@@ -24,6 +27,11 @@
 // call goes to the running app's server with the key from this account's
 // settings, and starts the app first if it isn't running. If AI agents are
 // turned off, calls say so. Nothing but MCP messages goes to stdout.
+// A call is never sent again once it may have arrived: a command that ran twice
+// is worse than one whose end nobody knows. So the app is asked first whether it
+// is there, and the call only counts for that start of it. The key goes along
+// only after the other end has shown that it knows it: while the app is closed,
+// another account of this computer could have its port.
 namespace flux {
 namespace {
 const char *const versionKey="io.modelcontextprotocol/protocolVersion";
@@ -84,7 +92,9 @@ public:
         if (!open) QCoreApplication::quit();
     }
 private:
+    QNetworkRequest request(const QString &version,const QByteArray &method) const;
     void forward(const QJsonObject &message,const QString &version,int attempt);
+    void send(const QJsonObject &message,const QString &version,const QByteArray &instance);
     void answer(const QJsonObject &message,const QString &version,QJsonObject result,bool list=false);
     void fail(const QJsonObject &message,const QString &version,const QString &why);
     void write(const QJsonObject &reply) {writeOut(QJsonDocument(reply).toJson(QJsonDocument::Compact)+'\n');}
@@ -158,6 +168,18 @@ void Bridge::received(const QByteArray &line) {
     ++open;
     forward(message,version,0);
 }
+QNetworkRequest Bridge::request(const QString &version,const QByteArray &method) const {
+    QNetworkRequest request(QUrl(McpServer::endpoint(McpServer::port())));
+    // A call can take most of a minute, and others must not wait for it.
+    QHttp1Configuration many;
+    many.setNumberOfConnectionsPerHost(24);
+    request.setHttp1Configuration(many);
+    request.setHeader(QNetworkRequest::ContentTypeHeader,"application/json");
+    request.setRawHeader("Accept","application/json, text/event-stream");
+    request.setRawHeader("MCP-Protocol-Version",version.toLatin1());
+    request.setRawHeader("Mcp-Method",method);
+    return request;
+}
 void Bridge::forward(const QJsonObject &message,const QString &version,int attempt) {
     QSettings settings;
     settings.sync();
@@ -167,28 +189,28 @@ void Bridge::forward(const QJsonObject &message,const QString &version,int attem
                              ", Settings, AI agents. Then try again.");
         return finished();
     }
-    const auto port=McpServer::port();
-    QNetworkRequest request(QUrl(McpServer::endpoint(port)));
-    request.setHeader(QNetworkRequest::ContentTypeHeader,"application/json");
-    request.setRawHeader("Accept","application/json, text/event-stream");
-    request.setRawHeader("Authorization","Bearer "+settings.value("agents/key").toString().toLatin1());
-    request.setRawHeader("MCP-Protocol-Version",version.toLatin1());
-    request.setRawHeader("Mcp-Method","tools/call");
-    request.setRawHeader("Mcp-Name",message.value("params").toObject().value("name").toString().toUtf8());
-    request.setTransferTimeout(150000);
-    auto *reply=network.post(request,QJsonDocument(message).toJson(QJsonDocument::Compact));
-    connect(reply,&QNetworkReply::finished,this,[this,reply,message,version,attempt,port,product]{
+    QByteArray question(32,0);
+    QRandomGenerator::system()->generate(reinterpret_cast<quint32 *>(question.data()),reinterpret_cast<quint32 *>(question.data())+8);
+    question=question.toHex();
+    auto ask=request(version,"ping");
+    ask.setRawHeader("Flux-Ask",question);
+    ask.setTransferTimeout(20000);
+    auto *reply=network.post(ask,QJsonDocument(QJsonObject{{"jsonrpc","2.0"},{"id",0},{"method","ping"}}).toJson(QJsonDocument::Compact));
+    connect(reply,&QNetworkReply::finished,this,[this,reply,message,version,attempt,product,question,port=McpServer::port(),secret=McpServer::key()]{
         reply->deleteLater();
         const int status=reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-        const auto body=reply->readAll();
         const auto key=idKey(message.value("id"));
         if (status) {
-            const auto document=QJsonDocument::fromJson(body);
+            // Without the key, so it says no. Only the proof counts.
+            const auto instance=reply->rawHeader("Flux-Instance");
+            if (instance.isEmpty() || reply->rawHeader("Flux-Proof")!=McpServer::proof(question,instance,secret)) {
+                fail(message,version,QString("Another program answers on port %1, so nothing was sent to it. Open %2, Settings, AI agents, and choose another port. "
+                                             "If %2 was just updated, start it again.").arg(port).arg(product));
+                return finished();
+            }
+            launched=false; // Should it be closed later, it is started again.
             if (cancelled.remove(key)) return finished();
-            if (status==401) fail(message,version,product+" turned the key away. Copy the setup command again from "+product+", Settings, AI agents.");
-            else if (document.isObject()) write(document.object());
-            else fail(message,version,QString("%1 answered with HTTP %2.").arg(product).arg(status));
-            return finished();
+            return send(message,version,instance);
         }
         // Nothing listens yet: start the app once, and keep asking for half a minute.
         const bool refused=reply->error()==QNetworkReply::ConnectionRefusedError || reply->error()==QNetworkReply::HostNotFoundError ||
@@ -203,8 +225,32 @@ void Bridge::forward(const QJsonObject &message,const QString &version,int attem
         finished();
     });
 }
+void Bridge::send(const QJsonObject &message,const QString &version,const QByteArray &instance) {
+    auto call=request(version,"tools/call");
+    call.setRawHeader("Authorization","Bearer "+McpServer::key().toLatin1());
+    call.setRawHeader("Mcp-Name",message.value("params").toObject().value("name").toString().toUtf8());
+    // Qt repeats a request by itself when the connection ends before an answer.
+    // Another start of the app turns that one away.
+    call.setRawHeader("Flux-Instance",instance);
+    call.setTransferTimeout(150000);
+    auto *reply=network.post(call,QJsonDocument(message).toJson(QJsonDocument::Compact));
+    connect(reply,&QNetworkReply::finished,this,[this,reply,message,version]{
+        reply->deleteLater();
+        const auto product=QCoreApplication::applicationName();
+        const int status=reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        const auto document=QJsonDocument::fromJson(reply->readAll());
+        if (cancelled.remove(idKey(message.value("id")))) return finished();
+        if (!status || status==409)
+            fail(message,version,product+" ended or restarted during this call, so it may have been carried out or not. Look at what it did before you try again.");
+        else if (status==401) fail(message,version,product+" turned the key away. Copy the setup command again from "+product+", Settings, AI agents.");
+        else if (document.isObject()) write(document.object());
+        else fail(message,version,QString("%1 answered with HTTP %2.").arg(product).arg(status));
+        finished();
+    });
+}
 void Bridge::launch() {
     launched=true;
+    if (qEnvironmentVariableIsSet("FLUXDESK_NO_LAUNCH")) return; // Tests stand in for the app themselves.
     const auto program=QCoreApplication::applicationFilePath();
 #ifdef Q_OS_MACOS
     // Through Launch Services, so that the app has its own permissions and not the agent's.
@@ -224,8 +270,33 @@ void Bridge::launch() {
 }
 }
 
+#ifdef Q_OS_WIN
+// Windows neither removes nor replaces a program that runs, and an agent can
+// keep its connector for days. All of them wait for this event.
+static HANDLE leaveEvent() {
+    const auto name="Local\\"+QCoreApplication::applicationName().remove(' ').remove('\\')+"-connectors-leave";
+    return CreateEventW(nullptr,TRUE,FALSE,reinterpret_cast<const wchar_t *>(name.utf16()));
+}
+#endif
+void endConnectors() {
+#ifdef Q_OS_WIN
+    const auto event=leaveEvent();
+    if (!event) return;
+    SetEvent(event);
+    Sleep(700);
+    CloseHandle(event);
+#endif
+}
 int runMcpBridge(int argc,char **argv) {
     QCoreApplication app(argc,argv);
+#ifdef Q_OS_WIN
+    QWinEventNotifier leave;
+    if (const auto event=leaveEvent()) {
+        leave.setHandle(event);
+        QObject::connect(&leave,&QWinEventNotifier::activated,&app,[]{QCoreApplication::exit(0);});
+        leave.setEnabled(true);
+    }
+#endif
     Bridge bridge;
     std::thread([&bridge]{
         std::string line;

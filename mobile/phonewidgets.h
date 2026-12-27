@@ -2,6 +2,8 @@
 #include "design.h"
 #include <QCheckBox>
 #include <QFrame>
+#include <QLayout>
+#include <QLineEdit>
 #include <QPushButton>
 #include <QRadioButton>
 #include <functional>
@@ -121,6 +123,49 @@ protected:
     void paintEvent(QPaintEvent *) override;
 private:
     QList<QRadioButton *> parts;
+};
+// Widgets one after the other, and on the next line where there is no room left.
+class WrapRow final : public QLayout {
+public:
+    explicit WrapRow(int gap) {setSpacing(gap);}
+    ~WrapRow() override {while (auto *item=takeAt(0)) delete item;}
+    void addItem(QLayoutItem *item) override {items.append(item);}
+    int count() const override {return int(items.size());}
+    QLayoutItem *itemAt(int i) const override {return items.value(i);}
+    QLayoutItem *takeAt(int i) override {return i>=0 && i<items.size()?items.takeAt(i):nullptr;}
+    Qt::Orientations expandingDirections() const override {return {};}
+    bool hasHeightForWidth() const override {return true;}
+    int heightForWidth(int width) const override {return arrange({0,0,width,0},false);}
+    QSize sizeHint() const override {return minimumSize();}
+    QSize minimumSize() const override;
+    void setGeometry(const QRect &area) override {QLayout::setGeometry(area);arrange(area,true);}
+private:
+    int arrange(const QRect &area,bool place) const; // Returns the height.
+    QList<QLayoutItem *> items;
+};
+// One of several words to turn on and off, such as the tags in a list.
+class Chip final : public QPushButton {
+    Q_OBJECT
+public:
+    explicit Chip(const QString &text,QWidget *parent=nullptr);
+    void setSymbol(ui::Icon icon) {symbol=int(icon);updateGeometry();}
+    QSize sizeHint() const override;
+    QSize minimumSizeHint() const override {return {48,40};}
+protected:
+    void paintEvent(QPaintEvent *) override;
+private:
+    int symbol=-1;
+};
+// A field that looks for what is typed, with a button that empties it.
+class Finder final : public QLineEdit {
+    Q_OBJECT
+public:
+    explicit Finder(const QString &hint,QWidget *parent=nullptr);
+protected:
+    void paintEvent(QPaintEvent *event) override;
+    void resizeEvent(QResizeEvent *event) override;
+private:
+    QPushButton *empty;
 };
 // The three places of the app, at the bottom where a thumb reaches them.
 class NavBar final : public QFrame {

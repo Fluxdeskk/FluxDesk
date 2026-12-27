@@ -1,9 +1,13 @@
 #include "home.h"
+#include "codewindow.h"
 #include "language.h"
 #include "parts.h"
+#include "sshwindow.h"
 #include "viewingsession.h"
 #include "workspace.h"
 #include "update.h"
+#include "circle.h"
+#include "marks.h"
 #include <QButtonGroup>
 #include <QKeyEvent>
 #include <QLabel>
@@ -122,9 +126,20 @@ void Home::quickFind() {
     search->guide=[this](QString text){showHelp(text);};
     search->filter=[this](Library::Section section,QString text){openLibrary(section,text);};
     const bool personal=!team->signedIn() && !team->managed();
-    if (personal) for (const auto &device:Saved::devices(false)+onTailscale) if (!device.key.isEmpty() || !device.place.isEmpty())
-        search->add(Icon::Monitor,tr("Connect to %1").arg(Saved::nameOf(device)),tr("saved recent computer reconnect %1").arg(device.name),
+    if (personal) for (const auto &device:Saved::devices(false)+circle->elsewhere()+onTailscale+onNetwork) if (!device.key.isEmpty() || !device.place.isEmpty())
+        search->add(Icon::Monitor,tr("Connect to %1").arg(Saved::nameOf(device)),tr("saved recent computer reconnect %1").arg(device.name)+' '+Mark::of(device.key).group+' '+Mark::of(device.key).tags.join(' '),
                     [this,device]{if (!busy()) {showPage(0);openComputer(device);}});
+    if (personal && !SshHosts::denied()) for (const auto &h:SshHosts::devices()) {
+        using First=SshWindow::First;
+        const auto open=[this,h](First first){return [this,h,first]{SshWindow::open(h,this,first);};};
+        const auto words=tr("ssh shell command console sftp tunnel port forwarding %1").arg(h.title());
+        if (!h.own) {search->add(Icon::Key,tr("SSH with an account on %1").arg(h.title()),words,open(First::Terminal));continue;}
+        search->add(Icon::Terminal,tr("Terminal on %1").arg(h.title()),words,open(First::Terminal));
+        search->add(Icon::Folder,tr("Files on %1").arg(h.title()),words,open(First::Files));
+        if (h.system<=1) search->add(Icon::Window,tr("Remote Desktop on %1").arg(h.title()),tr("rdp windows sign in"),[this,h]{openRdp(h);});
+        search->add(Icon::Link,tr("Ports of %1").arg(h.title()),words,open(First::Ports));
+    }
+    search->add(Icon::Code,tr("Shared code"),tr("write together pair programming editor text notes live documents view only"),[]{CodeWindow::openAll();});
     search->add(Icon::Connect,tr("Connect with a code"),tr("invitation join link remote paste access device type digits"),[this]{showPage(0);});
     for (auto *session:sessions) if (!session->fileAction().isEmpty()) {
         search->add(Icon::Folder,session->fileAction()+" · "+session->label(),tr("send files transfer folder receive"),
@@ -144,6 +159,7 @@ void Home::quickFind() {
         });
         search->addIndex(Library::Computers,Icon::MonitorPair);
     }
+    if (personal) search->add(Icon::MonitorPair,tr("Your other devices"),tr("sync same list computers address book laptop phone"),[this]{openCircle();});
     search->add(Icon::Terminal,"SSH",tr("terminal shell server console command sftp files tunnel port forwarding socks key"),[this]{openLibrary(Library::Ssh);});
     search->addIndex(Library::Ssh,Icon::Terminal);
     search->add(Icon::History,tr("Local history"),tr("activity events sessions export notes"),[this]{openLibrary(Library::History);});
@@ -184,9 +200,13 @@ void Home::quickFind() {
     topic(Icon::Motion,tr("Pictures per second"),tr("frame rate fps settings"),rates);
     topic(Icon::Stats,tr("Speed limit for each screen"),tr("bitrate pacing mbps settings bandwidth target"),mbps->isHidden()?modes->checkedButton():static_cast<QWidget *>(mbps));
     topic(Icon::Globe,tr("Connect over the internet"),tr("settings public relays private n0 network remote allow"),internetAccess);
+    if (relaysButton->isEnabled()) topic(Icon::Globe,tr("Relays"),tr("relay server own self-hosted public token import export internet settings"),relaysButton);
+    topic(Icon::Globe,tr("Proxy"),tr("http socks5 proxy server company network firewall settings"),proxyButton);
     search->add(Icon::Wifi,tr("Check my connection"),tr("test network internet problem firewall slow offline cannot connect"),[this]{checkConnection();});
     if (shareStatistics) topic(Icon::Stats,tr("Anonymous usage statistics"),tr("telemetry analytics privacy tracking settings share aptabase"),shareStatistics);
+    topic(Icon::Mouse,tr("Controls"),tr("wheel scroll speed direction reverse natural swap buttons left handed shortcuts keys settings"),inputSettings);
     topic(Icon::Camera,tr("Camera and microphone"),tr("webcam camera microphone video call virtual zoom teams meet settings"),mediaSettings);
+    topic(Icon::Recordings,tr("Recording"),tr("record video session movie film mp4 webm folder automatic settings"),recordSettings);
     topic(Icon::Settings,tr("Startup and sign-in"),tr("start login boot remote desktop windows password pin"),startup);
     if (personal) topic(Icon::Shield,tr("Allowed computers"),tr("allowed devices trusted always allow remove access approval anytime"),
                         accessList->findChild<QPushButton *>("changeAccess")?static_cast<QWidget *>(accessList->findChild<QPushButton *>("changeAccess")):startup);

@@ -1,7 +1,11 @@
+Meminta izin di %1
+Seseorang di sana harus mengizinkannya.
 Mencari %1
 Perlu beberapa detik.
 Tidak dapat tersambung ke %1
 Komputer ini tidak dapat disimpan. Periksa ruang kosong perangkat ini.
+Sekarang pilih Izinkan di komputer lain
+Di sana juga ditampilkan angka ini. Jika berbeda, pilih Batal.
 Menyambungkan ke %1
 Tailscale menjamin perangkat ini.
 Ketik kode yang ditampilkannya.
@@ -12,11 +16,17 @@ Ketik kata sandi permanennya. Seseorang mengaturnya di sana, di Pengaturan, Akse
 Kode
 Kata sandi atau kode
 Kata sandi
+Kode dari aplikasi autentikator
+Enam angka dari aplikasi autentikator
 Lain kali sambungkan tanpa kata sandi
 Komputer itu mengingat perangkat ini, bukan kata sandinya. Ia dapat mengakhirinya di pengaturannya.
 Sambungkan
+Tanya orang di sana
 Memeriksa kata sandi…
 Itu bukan kata sandinya. Huruf besar diperhitungkan.
+Kata sandinya benar, tetapi kodenya salah. Setiap kode berlaku sekali, selama sekitar 30 detik.
+Seseorang di %1 menolak.
+%1 tidak mau ditanya lagi secepat ini.
 Terlalu banyak kata sandi salah untuk %1.
 Coba lagi dalam satu menit.
 Coba lagi dalam %1 menit.
@@ -26,7 +36,7 @@ Tidak ditemukan komputer bernama %1. Periksa namanya, atau ketik alamatnya.
 %1 tidak menjawab. Komputernya harus menyala, dengan FluxDesk terbuka atau akses sebelum masuk diaktifkan. Di sana, Pengaturan, Akses, Sambungkan lewat alamat harus aktif, dan FluxDesk harus sebaru yang di sini.
 Sesuatu selain FluxDesk menjawab di %1.
 %1 tidak mengizinkan siapa pun masuk lewat alamatnya. Di sana, pilih Tampilkan kode, atau atur kata sandi di Pengaturan, Akses.
-Sudah ada yang tersambung ke %1.
+%1 tidak dapat menerima orang lain saat ini.
 %1 berhenti menjawab. Coba lagi.
 Coba lagi
 Anda: 
@@ -46,6 +56,7 @@ Pesan untuk komputer lain
 Pesan
 Kirim
 File sudah ada di komputer lain.
+Komputer lain tidak lagi mengizinkan perekaman.
 Transfer file
 Kirim file…
 Kirim file lagi
@@ -70,36 +81,79 @@ Gambar dari komputer lain ada di papan klip Anda.
 File yang disalin tetap di komputer lain. Kirim dari alat sesinya.
 Yang disalin di sana terlalu besar untuk papan klip bersama.
 Yang disalin di sana ditandai sebagai pribadi dan tetap di sana.
-Sambungkan ke 
-Perlu undangan baru
-Lainnya untuk %1
-Komputer Anda, di perangkat ini
-Sambungkan sekali dengan undangan dari sebuah komputer. Jika komputer itu mengizinkan perangkat ini selamanya, ia muncul di sini dan terbuka dengan satu ketukan.
-Sambungkan ke komputer
-Dapatkan %1 untuk komputer Anda
-Komputer
-Teams
-Pengaturan
-Sambungkan ke komputer lain
-Mencari cara terbaik untuk tersambung…
-Berhenti mencoba
-Batal
-Anda sudah masuk ke sebuah tim
-Komputer tim ada di bawah Teams. Komputer yang tersimpan di perangkat ini muncul kembali saat Anda keluar.
-%1 perlu undangan baru
-Orang di sana lalu dapat mengizinkan perangkat ini selamanya.
-Komputer lain
-Komputer lainnya
+Dari %1
 Terakhir digunakan: %1
+Bangunkan
+Permintaan bangun sudah dikirim ke %1. Mungkin perlu satu menit sampai ada jawaban.
+Ganti nama
+Hapus dari favorit
+Tambahkan ke favorit
+Grup
+Tag
 Lupakan komputer ini
-Bahasa
-Sama seperti perangkat ini
+Ganti nama %1
+Hanya Anda yang melihat nama ini.
+Hanya Anda yang melihat nama ini. Komputer itu menamai dirinya %1.
+Simpan
+Grup baru
+Setiap grup memiliki bagiannya sendiri di daftar. Hanya Anda yang melihatnya.
+Misalnya Kantor atau Keluarga
+Tanpa grup
+Tag baru
+Tag membantu menemukan komputer di daftar yang panjang. Pisahkan beberapa tag dengan koma.
+Misalnya linux atau build
+Satu komputer dapat memiliki hingga %1 tag.
 Lupakan %1?
 Anda memerlukan undangan baru untuk tersambung ke komputer itu lagi.
 Untuk menyambung lagi, ketik alamatnya.
 Lupakan
 Simpan
 Tidak dapat melupakannya. Periksa ruang kosong perangkat ini.
+Favorit
+Tag: %1
+Sambungkan ke 
+Perlu undangan baru
+Lainnya untuk %1
+Cari menurut nama, grup, atau tag
+Tidak ada komputer Anda yang cocok.
+Favorit
+Tampilkan hanya favorit
+Tampilkan hanya komputer dengan tag %1
+%1 lagi
+Tampilkan semua tag
+Tanpa grup
+Komputer lain
+Komputer lainnya
+Komputer Anda, di perangkat ini
+Sambungkan sekali dengan undangan dari sebuah komputer. Jika komputer itu mengizinkan perangkat ini selamanya, ia muncul di sini dan terbuka dengan satu ketukan.
+Sambungkan ke komputer
+Dapatkan %1 untuk komputer Anda
+Perangkat Anda yang lain
+Tutup
+Komputer
+Teams
+Pengaturan
+Sambungkan ke komputer lain
+Anda sudah masuk ke sebuah tim
+Komputer tim ada di bawah Teams. Komputer yang tersimpan di perangkat ini muncul kembali saat Anda keluar.
+Di jaringan ini
+Komputer di jaringan ini
+Komputer ini dapat ditemukan orang lain. Seseorang di sana memutuskan apakah Anda boleh masuk.
+%1 sekarang memiliki daftar komputer Anda. %2 yang mengizinkannya masuk.
+%1 keluar dari daftar perangkat Anda.
+%1 bukan lagi salah satu perangkat Anda. %2 yang mengeluarkannya.
+%1 tidak lagi berbagi daftarnya dengan perangkat ini.
+Perangkat ini sekarang dapat tersambung ke %1. %2 yang membawanya ke sana.
+Perangkat lain mengeluarkan perangkat ini dari daftar bersama. Perangkat ini tetap menyimpan komputernya sendiri.
+Mencari cara terbaik untuk tersambung…
+Berhenti mencoba
+Batal
+%1 perlu undangan baru
+Orang di sana lalu dapat mengizinkan perangkat ini selamanya.
+Ketik kode dari %1
+Tampilkan daftar komputer yang sama di semuanya
+Bahasa
+Sama seperti perangkat ini
 Otomatis
 Jaringan lokal
 Apakah angkanya cocok?
@@ -132,30 +186,179 @@ Minta undangan baru
 Perangkat ini kehilangan aksesnya ke %1. Lupakan komputer itu dan sambungkan dengan undangan.
 Koneksi baru
 Memeriksa akses tersimpan…
-Menyambungkan ulang
-Koneksi terputus. Kunjungan berlanjut otomatis segera setelah host merespons.
-Menyambungkan ulang ke %1
-Komputer itu sedang memulai ulang, atau ada yang sedang masuk atau keluar di sana. Sesi akan terbuka lagi secara otomatis.
-Koneksi terputus. Sesi terbuka lagi segera setelah komputer itu merespons.
 Koneksi berakhir
 Tidak dapat tersambung
 Undangan baru
 Terputus
+Menyambungkan ulang
+Koneksi terputus. Kunjungan berlanjut otomatis segera setelah host merespons.
+Membangunkan %1
+Komputer itu tidak menjawab, jadi perangkat ini membangunkannya lewat jaringan. Sesi terbuka segera setelah komputer siap, mungkin dalam satu atau dua menit.
+Menyambungkan ulang ke %1
+Komputer itu sedang memulai ulang, atau ada yang sedang masuk atau keluar di sana. Sesi akan terbuka lagi secara otomatis.
+Koneksi terputus. Sesi terbuka lagi segera setelah komputer itu merespons.
+%1 tidak bangun. Mungkin komputernya mati, atau kartu jaringannya tidak mendengarkan saat tidur.
 Tidak dapat menjangkau %1 lagi. Sambungkan saat sudah kembali.
 Masuk lagi ke ruang kerja untuk menyambung.
 Host tidak merespons tepat waktu. Minta undangan baru.
 %1 tidak lagi mengizinkan perangkat ini. Minta undangan baru.
+Bagikan ponsel ini
+Kode sudah tidak berlaku karena seseorang tersambung ke ponsel ini.
+Ponsel ini tidak lagi dibagikan karena Anda masuk ke sebuah tim.
+Ponsel ini sedang dibagikan
 Di komputer lain, buka %1 dan pilih Tampilkan kode.
 Ketik 12 angka di sini. Tautan undangan juga bisa, begitu pula alamat atau nama komputer di jaringan Anda atau di Tailscale.
 Pilih Izinkan di komputer lain.
 Kode, tautan undangan, atau alamat
 Bersihkan
 Tempel
+Orang di sana menyetujui koneksi, dan dapat mengizinkan perangkat ini selamanya. Ini menampilkan layar mereka di sini. Untuk menampilkan layar Anda, kembali dan pilih Bagikan ponsel ini.
 Orang di sana menyetujui koneksi, dan dapat mengizinkan perangkat ini selamanya. Aplikasi ini tidak pernah membagikan layar perangkat ini.
 Tidak ada yang bisa ditempel
 Salin undangan terlebih dahulu, misalnya dari pesan.
 Angka: %1
-Tutup
+Belum ada kabar darinya
+Sudah yang terbaru
+Kabar terakhir %1 menit lalu
+Kabar terakhir pukul %1
+Kabar terakhir tanggal %1
+Perangkat ini sekarang memiliki daftar dari %1.
+Perangkat lain menolak.
+Perangkat lain tidak menjawab. Pastikan perangkat itu menyala dan masih menampilkan kode, lalu coba lagi.
+%1 tidak menunggu lagi. Tampilkan kode baru untuk mencoba lagi.
+Kode sudah tidak berlaku. Tampilkan kode lain saat Anda siap.
+Perangkat ini sudah berbagi daftar. Untuk berbagi daftar milik perangkat lain, pilih dulu Berhenti berbagi di perangkat ini.
+Perangkat lain mengirim sesuatu yang tidak dapat dipakai versi ini. Perbarui keduanya dan coba lagi.
+Proses ini berhenti saat Anda meninggalkan aplikasi. Ketik kodenya lagi saat Anda siap.
+Ketik kode ini di perangkat lain
+Di sana, buka Komputer, lalu Perangkat Anda yang lain.
+Kode: %1
+Berlaku sekali, selama 10 menit. Anda memutuskan di sini sebelum perangkat lain mendapat daftarnya.
+Bagikan daftar dengan %1?
+Perangkat itu mendapat nama dan alamat komputer Anda, dan Anda melihat komputernya di sini. Itu tidak memberinya akses ke satu pun: setiap komputer tetap memutuskan sendiri.
+Bagikan
+Jangan bagikan
+%1 sekarang memiliki daftarnya.
+%1 tidak mendapat daftarnya. Perangkat itu pernah dikeluarkan, atau jumlah perangkat terlalu banyak.
+Bagikan daftar Anda dengan perangkat yang menampilkan kode ini?
+Lakukan ini hanya dengan perangkat Anda sendiri. Perangkat itu mendapat daftar komputer Anda dengan nama, alamat, grup, tag, dan favoritnya, dan Anda melihat komputernya di sini. Kode ini tidak pernah menampilkan layar siapa pun.
+Bagikan daftar saya
+Seseorang sedang tersambung ke ponsel ini. Berhenti membagikannya dulu.
+Mencari perangkat lain
+Menunggu perangkat lain
+Seseorang di sana harus memilih Bagikan.
+Jaga agar daftar komputer Anda sama di semua perangkat Anda, lengkap dengan nama, grup, tag, dan favoritnya. Perangkat saling memberi tahu secara langsung dan terenkripsi, dan tidak ada server yang menyimpan daftar itu.
+Perangkat lain memiliki daftarnya
+Di sana, buka Komputer, lalu Perangkat Anda yang lain, dan pilih Tampilkan kode.
+Kode perangkat lain
+Hanya untuk perangkat Anda sendiri, karena perangkat itu juga mendapat daftar Anda.
+Lanjutkan
+Perangkat ini memiliki daftarnya
+Tambahkan perangkat lain
+Tampilkan kode
+Tampilkan kode di sini dan ketik di perangkat lain.
+Berhenti berbagi di perangkat ini
+Berhenti berbagi?
+Perangkat ini menyimpan komputernya sendiri dan melupakan komputer dari perangkat lain. Perangkat lain melupakan komputer yang hanya dapat dijangkau perangkat ini.
+Berhenti membagikan daftar
+Hapus perangkat ini
+Setelah itu %1 tidak lagi mendapat kabar tentang daftar Anda. Yang sudah dimilikinya tetap di sana, begitu pula aksesnya ke komputer yang mengizinkannya masuk.
+Belum pernah terhubung dengan perangkat ini: %1. Perangkat itu tetap berbagi dengan %2, jadi buka FluxDesk di sana dulu, atau hapus juga di sana.
+Hapus %1?
+Hapus
+Hapus juga yang masuk lewat perangkat ini: %1
+Tidak dapat membuat kode. Periksa koneksi jaringan dan coba lagi.
+Kode terdiri dari %1 angka.
+Kode ini untuk sesi, bukan untuk daftar Anda. Kembali ke Komputer dan pilih + untuk mengetiknya di sana.
+Pastikan kode masih ada di layar perangkat lain, atau pilih Tampilkan kode di sana lagi.
+Seseorang ingin tersambung, tetapi ditolak karena Android tidak menghentikan apa yang dilakukan orang lain di ponsel ini. Coba lagi.
+Android tidak dapat membagikan layar. Coba lagi.
+Android mengakhiri berbagi. Ini terjadi saat ponsel dikunci, atau lewat notifikasi Android sendiri.
+Berbagi berakhir karena notifikasinya dinonaktifkan. Notifikasi itu harus tampil selama ponsel ini dibagikan.
+%1 orang lain tersambung. Tidak ada lagi yang dapat masuk sebelum salah satunya keluar.
+Android tidak memberikan gambar layar ini.
+Seseorang
+%1 ingin tersambung
+Buka FluxDesk dan cocokkan angkanya.
+Kunjungan ini diizinkan sekali. Aksesnya tidak dapat disimpan.
+Orang itu pergi sebelum Anda menjawab.
+Orang itu sudah keluar.
+%1 sudah keluar.
+Tidak dapat mengubah ini. Berhenti berbagi agar perangkat itu tidak dapat masuk.
+%1 orang lain tersambung
+%1 sedang memakai ponsel ini
+%1 sedang melihat layar ini
+Menunggu seseorang dengan kode
+Siap untuk %1
+Siap untuk %1 perangkat
+Berhenti berbagi
+Berbagi layar
+Permintaan untuk tersambung
+Orang di sana dapat
+Gunakan ponsel ini
+Dengar suaranya
+Dari aplikasi yang mengizinkannya. Untuk ini Android menanyakan mikrofon, tetapi mikrofon tetap mati.
+Bagikan teks yang disalin
+Yang disalin di sana dapat ditempel di sini. Yang Anda salin di sini baru sampai ke sana setelah Anda membuka %1, karena sebelum itu Android menyembunyikannya.
+Salin file dua arah
+File dari sana masuk ke Downloads > FluxDesk
+Tampilkan kode
+Salin kode
+Kirim tautan saja
+Kode disalin
+Izinkan perangkat ini kembali kapan saja
+Perangkat itu lalu tidak memerlukan kode maupun jawaban, tetapi hanya selama ponsel ini dibagikan.
+Izinkan
+Tolak
+Izinkan orang lain masuk
+Dapat masuk kapan saja
+Tanpa kode, selama ponsel ini dibagikan.
+Aktifkan notifikasi dulu
+Notifikasi tampil selama ponsel ini dibagikan, dan menghentikannya dengan satu ketukan. Tanpa notifikasi itu, %1 tidak membagikan layar.
+Buka setelan notifikasi
+melihat layar ini
+memakai ponsel ini
+mendengar suaranya
+berbagi teks yang disalin
+menyalin file
+Mereka dapat %1.
+Mereka dapat %1 dan %2.
+Ada yang ingin tersambung
+Ada yang tersambung
+%1 tersambung
+Ponsel ini sekarang dapat dijangkau
+Tampilkan layar ini kepada seseorang, dan biarkan ia membantu Anda
+Ketuk, gulir, dan ketik dari sana
+Perlu sakelar di setelan Android. Ketuk untuk melihat caranya.
+Tampilkan layar Anda kepada seseorang
+Layar lain juga menampilkan angka ini. Jika berbeda, pilih Tolak.
+Di sana, buka %1 dan sambungkan dengan kode ini. Anda memutuskan di sini siapa yang boleh masuk.
+Android menanyakan apakah layar akan dibagikan. Pilih seluruh layar.
+Anda mendapat kode untuk satu orang, lalu Anda sendiri yang mengizinkannya masuk. Notifikasi tampil selama ponsel ini dibagikan.
+Semua yang ada di layar dapat dilihat, termasuk notifikasi dan yang Anda ketik. Aplikasi yang melindungi diri tetap hitam.
+Saat ini kode tidak berfungsi
+Saat ini hanya tautan yang berfungsi
+Koneksi terputus. Koneksi dapat kembali dalam dua menit.
+Menyambungkan…
+Memakai ponsel ini
+Melihat layar
+Kode berlaku %1 menit lagi.
+Kode berlaku %1 detik lagi.
+%1 detik untuk menjawab.
+Setelah itu perangkat ini memerlukan kode dan jawaban Anda lagi.
+Cabut aksesnya
+Melihat layar dan memakai ponsel ini
+Melihat layar
+Papan klip dan file
+Ambil kembali kendali
+Putuskan
+Izinkan orang lain memakai ponsel ini
+Android memiliki sakelar untuk ini di Aksesibilitas. %1 memakainya hanya untuk mengetuk, menggulir, dan mengetik bagi orang yang Anda izinkan masuk. Untuk mengetik, aplikasi ini melihat kolom teks tempat Anda berada. Sakelar ini nonaktif sampai Anda mengaktifkannya.
+1. Buka setelan dan pilih %1 di bawah Aplikasi yang didownload.
+2. Aktifkan dan konfirmasi.
+Android menyatakan setelan itu terbatas? Itu terjadi pada aplikasi dari luar toko. Buka Info aplikasi, pilih tiga titik di bagian atas, lalu Izinkan setelan terbatas. Setelah itu, sakelarnya berfungsi.
+Buka pengaturan
+Buka Info aplikasi
 Baru saja
 %1 mnt lalu
 Hari ini %1
@@ -183,7 +386,7 @@ Urungkan
 Pilih semua
 Esc
 Enter
-Hapus
+Del
 Ganti aplikasi
 Keluar aplikasi
 Start
@@ -195,6 +398,20 @@ Teks diketik di posisi kursor pada komputer lain.
 Teks untuk diketik
 Ketik
 Maksimal %1 karakter sekali kirim. Teks ini berisi %2.
+Relai saya sendiri
+Di komputer yang memakainya, pilih Pengaturan, Koneksi, Relai, lalu Ekspor ke papan klip. Tempel di sini, atau ketik alamat satu relai.
+Sekarang: %1
+Relai
+Gunakan relai ini
+Tidak ada relai di dalamnya.
+Pengaturan tidak dapat disimpan.
+Bagaimana komputer saling menemukan?
+Lewat internet, komputer bertemu di sebuah relai. Relai hanya membawa data terenkripsi dan tidak dapat melihat apa yang Anda lakukan. %1 tidak memiliki relai sendiri.
+Untuk pemakaian sehari-hari. Dijalankan oleh Anda atau perusahaan Anda.
+Relai uji publik
+Gratis, untuk mencoba-coba. Proyek iroh menjalankannya, membatasi kecepatannya, dan tidak menjanjikan relai itu akan tetap ada.
+Hanya di jaringan yang sama
+Juga dengan Tailscale atau VPN lain. Tidak memerlukan relai.
 Sentuhan
 Satu jari
 Menggerakkan penunjuk
@@ -209,6 +426,7 @@ Salin di satu perangkat dan tempel di perangkat lain, jika komputer lain mengizi
 Jaga layar tetap menyala
 Gunakan relai jika perlu
 Terenkripsi, untuk jaringan yang tidak mengizinkan koneksi langsung. Tanpanya, sebagian komputer tidak dapat dijangkau.
+Diatur di perangkat ini
 Layar utama
 Tampilkan layar
 Gambar kecil layar tiap komputer seperti terakhir Anda lihat. Gambar tetap berada di perangkat ini.
@@ -273,7 +491,6 @@ Tampilan yang disetujui sebelumnya
 Saat ini tidak ada.
 Masukkan kode autentikator baru terlebih dahulu.
 Menunggu %1 menjawab…
-Menyambungkan…
 Undangan tim tidak valid.
 Perekaman
 Ruang kerja Anda menyimpan rekaman: setiap rekaman yang Anda simpan diunggah ke arsipnya (%1).
@@ -307,8 +524,11 @@ Layar utama memiliki bilah menu atau bilah tugas, dan jendela baru biasanya terb
 Terapkan
 Memindahkan layar di sana…
 Layar di sana berubah. Beginilah susunannya sekarang.
+%1 menjaga Mac ini tetap terjaga selama merekam
 %1 menjaga Mac ini tetap terjaga untuk komputer yang mungkin tersambung
+%1 menjaga PC ini tetap terjaga selama merekam
 %1 menjaga PC ini tetap terjaga untuk komputer yang mungkin tersambung
+Sebuah sesi sedang direkam
 Komputer lain dapat tersambung ke komputer ini
 Tamu menawarkan file yang tidak valid.
 Pilih folder untuk file dari tamu.
@@ -330,7 +550,6 @@ Kebijakan ruang kerja tidak mengizinkan hal ini.
 Sistem ini tidak dapat membagikan suaranya.
 Kirim file…
 Terima file
-Tolak
 Buat tautan browser
 Salin tautan pribadi
 Izinkan melihat
@@ -385,6 +604,7 @@ File tidak sampai sebagaimana mestinya.
 Penulisan file gagal.
 Tidak dapat menyimpan ke folder untuk file yang diterima.
 Tidak dapat menyimpan %1.
+Hampir selesai
 Komputer ini tidak dapat disimpan. Lihat log untuk mengetahui penyebabnya.
 Ini alamat komputer ini.
 Tailscale menjamin komputer ini.
@@ -413,10 +633,171 @@ Orang di sana menandai tampilan kamera Anda. Mematikan kamera akan menghapus sem
 Terlalu sedikit detail di situ untuk diikuti. Letakkan tanda di tepi atau sudut objek.
 Sebuah tanda kehilangan objeknya dan disembunyikan. Tanda muncul kembali jika objeknya muncul. Jika tidak, letakkan lagi.
 Sebuah tanda tidak sampai ke kamera lain. Letakkan lagi.
+Ketik kode ini di perangkat lain, di Komputer, Perangkat Anda yang lain.
+Mencari perangkat lain…
+Hapus %1
+Hapus perangkat
+Kode ini untuk sesi, bukan untuk daftar Anda. Ketik di halaman Beranda.
+Komputer ini tidak memiliki koneksi internet, dan tidak ada apa pun di jaringan ini yang menampilkan kode itu.
+Saat ini tidak ada komputer yang menampilkan kode itu. Pastikan kodenya masih ada di layar, atau pilih Tampilkan kode di sana lagi.
 Kode berisi %1 digit. Yang ini %2 digit.
+Kontras tinggi, terang
+Kontras tinggi, gelap
+Pasir
+Bara
+Hutan
+Samudra
+Layar hijau
+Hitam di atas putih
+Kode bersama
+Ulangi
+Beri atau hapus tanda komentar
+Baris dengan lebih dari %1 karakter terlalu panjang untuk jendela ini.
+Tab: %1
+Spasi: %1
+Baru
+Dibagikan
+%1 · dari %2
+Baru · %1
+Di dokumen ini: %1
+%1 (Anda)
+membuat dokumen ini
+hanya melihat
+Anda hanya dapat melihat dokumen ini.
+%1 membagikan “%2” kepada Anda.
+Buka
+Dokumen baru
+Buka file
+Cari nama dan teks
+Cari
+Dokumen di komputer ini
+Dokumen ini tidak dapat dibaca.
+Tampilkan atau sembunyikan daftar
+Nama dokumen
+Hanya lihat
+Tampilan dan default
+Lainnya
+Tulis kode bersama
+Semua orang dalam sesi melihat setiap huruf saat diketik, dan juga dapat ikut menulis. Dokumen tetap ada di komputer ini sampai Anda menghapusnya.
+Cari
+Bedakan huruf besar dan kecil
+Kata utuh
+Ekspresi reguler
+Sebelumnya
+Berikutnya
+Ganti dengan
+Ganti
+Ganti semua
+Ekspresi terlalu rumit
+%1 diganti
+Bahasa dokumen
+Cara baris diindentasi
+Akhir baris di file: LF di Mac dan Linux, CRLF di Windows
+Buka file…
+Simpan ke file
+Simpan ke file lain…
+Salin semua teks
+Semua teks ada di papan klip.
+Buat salinan
+Hapus…
+Cari…
+Ganti…
+Cari berikutnya
+Cari sebelumnya
+Pergi ke baris…
+Baris
+Tambah indentasi
+Kurangi indentasi
+Pindahkan ke atas
+Pindahkan ke bawah
+Salin ke atas
+Salin ke bawah
+Hapus baris
+Teks lebih besar
+Teks lebih kecil
+Teks normal
+Tampilan dan default…
+Tutup jendela
+%1 mengalihkan dokumen ini ke hanya lihat. Yang Anda tulis sementara itu ada di %2.
+%1 – Kode bersama
+Sedang menuju ke sini…
+Langsung bersama %1
+Berlanjut bersama %1 saat Anda tersambung lagi
+Sekarang tidak dibagikan. Orang lain mungkin punya salinannya.
+Hanya di komputer ini
+Selama ini aktif, hanya Anda yang dapat menulis. Orang lain melihat semuanya dan dapat menyalinnya.
+%1 membuat dokumen ini dan menentukan siapa yang dapat menulis.
+Baris %1, kolom %2
+%1 dipilih
+otomatis
+Disimpan di komputer ini
+Tidak dapat menyimpan ini.
+Ekspresi tidak valid
+Tidak ditemukan
+%1 dari %2
+%1 ditemukan
+%1 ingin melanjutkan dokumen ini. Yang Anda tulis sejak terakhir kali juga akan dikirim ke sana.
+Lanjutkan bersama
+%1 sudah punya dokumen ini. Seseorang di sana harus setuju sebelum Anda dapat melanjutkan bersama.
+%1 mengalihkan dokumen ini ke hanya lihat. Perubahan terakhir Anda datang terlambat.
+Hanya lihat. %1 menentukan siapa yang dapat menulis.
+%1 tidak dapat ikut. Ini memerlukan FluxDesk versi terkini di komputer, dan ruang kerja dapat menonaktifkannya. Dokumen ini tetap di komputer Anda.
+Pilih siapa yang mengerjakan dokumen ini bersama Anda
+%1 (tidak dapat ikut)
+Tidak ada yang tersambung. Sambungkan ke komputer lain, atau izinkan seseorang tersambung ke komputer ini.
+Berhenti menunggu %1
+Ubah nama Anda…
+Pergi ke posisinya
+Ikuti
+Dapat menulis
+Cari bahasa
+Bahasa
+Otomatis, menurut nama dan teks
+Teks polos
+Tab, selebar %1 spasi
+%1 spasi
+Hapus
+Hapus “%1” dari komputer ini?
+Orang yang Anda ajak berbagi tetap menyimpan salinannya.
+Pergi ke baris
+Nomor baris
+“%1” tidak dapat dibuka: %2
+“%1” bukan teks.
+“%1” lebih besar dari 100 MB, terlalu besar untuk jendela ini.
+Disimpan sebagai %1
+Program lain mengubah “%1” sejak dibuka di sini. Ganti file itu dengan teks ini?
+Anda
+Nama Anda
+Orang lain melihatnya di kursor Anda. Jika kosong, nama komputer ini yang dipakai.
+Tampilan di sini
+Seperti FluxDesk
+Warna
+Hanya untuk Anda. Orang lain punya warnanya sendiri.
+Font
+Ukuran teks
+Bungkus baris panjang
+Nomor baris
+Garis di setiap tingkat indentasi
+Tampilkan spasi dan tab
+Tutup kurung dan tanda kutip
+Tanda kedua muncul sendiri saat Anda mengetik yang pertama.
+Pengaturan awal dokumen baru
+Indentasi
+Akhir baris di file
+LF, untuk Mac dan Linux
+CRLF, untuk Windows
+Hanya lihat untuk orang lain
+Mereka dapat melihat dan menyalin sampai Anda mengizinkan mereka menulis.
+Selesai
+Sesi ini sedang direkam.
+Merekam…
+Merekam audio sistem…
 FluxDesk · Alat sesi
 Hanya tersedia selama koneksi ini.
 Cabut alat sesi
+Penampil
+Komputer lain
+%1 membagikan “%2” kepada Anda. Buka dengan Kode bersama.
 Simpan file…
 Selesaikan transfer yang sedang berjalan terlebih dahulu.
 Kamera
@@ -456,8 +837,10 @@ Gambar papan klip · %1%
 Gambar ditawarkan. Pilih Terima untuk melihat pratinjaunya.
 Gambar tidak valid.
 Gambar diterima. Pilih Salin gambar untuk menaruhnya di papan klip Anda.
+Penampil mendapat file yang disalin di sini.
 Menyiapkan pilihan...
 Tidak dapat mengirim %1. %2
+Ini tidak lagi diizinkan.
 1 tautan atau file yang tidak dapat dibaca tidak ikut disalin.
 %1 tautan atau file yang tidak dapat dibaca tidak ikut disalin.
 File menunggu. Selesaikan dialog yang terbuka, lalu pilih Simpan file di sesi ini.
@@ -471,7 +854,6 @@ Lanjutkan dari %1
 Pratinjau cetak
 Sudah ada di sana
 %1 sudah ada di sana.
-Ganti
 Pilih folder untuk %1 item (%2)
 Letakkan file atau folder di sini atau di jendela sesi. Gunakan Telusuri untuk menyeret file bersama antarsesi.
 Letakkan file di desktop jarak jauh atau folder yang terbuka untuk menyimpannya di sana. File lain disimpan di %1.
@@ -512,31 +894,28 @@ Gambar di sini dengan warna biru. Penampil juga dapat menandai layar yang Anda b
 Gambar di sini dengan warna biru. Untuk tanda langsung, gunakan Sesi → Tandai layar ini.
 Hapus untuk berdua
 Tangkap
-Anda mengizinkan penampil menyimpan tangkapan layar, klip dengan atau tanpa suara sistem yang dibagikan, dan audio. Cabut alat sesi untuk mengakhiri penangkapan di aplikasi.
-Simpan frame terbaru atau PNG animasi tanpa suara. Klip mengambil sampel hingga 1280 × 720 pada 5 fps selama maksimal 10 menit atau sekitar 512 MiB. Biarkan layar tetap terlihat. Host menerima pemberitahuan aktivitas.
+Anda mengizinkan penampil merekam yang dilihatnya dan menyimpan gambarnya, dengan suara sistem yang dibagikan.
+Jangan izinkan perekaman lagi
+Simpan yang Anda lihat sebagai gambar atau video. Komputer lain menampilkan bahwa Anda melakukannya.
+Layar
 Layar %1
+Rekam video
+Tunggu hingga layar yang dipilih dimulai.
 Simpan tangkapan layar
 Tidak dapat menyimpan tangkapan layar. Pastikan layar ini terlihat.
 Tangkapan layar disimpan.
-Rekam klip
-Tidak dapat memulai. Periksa layar dan tujuan.
-Hentikan dan simpan
-Merekam klip tanpa suara…
-Rekam video dengan suara stereo yang diterima pada 10 fps, atau simpan suaranya saja. AVI menyisipkan hening untuk bagian yang kosong. Keduanya tidak menyertakan mikrofon.
-Rekam video dengan suara
-Tunggu hingga layar yang dipilih dimulai.
-Hentikan dan simpan video
-Merekam video AVI dan suara sistem yang dibagikan…
+Tampilkan rekaman
+Tidak dapat membuka folder lokal.
+Rekam klip tanpa suara
+Gambar bergerak dengan lima gambar per detik, untuk obrolan dan dokumen.
 Rekam audio sistem
-Tidak dapat membuat file audio.
+Yang diputar komputer lain, tanpa gambar.
+Video berisi suara yang dibagikan komputer lain kepada Anda, tidak pernah dari mikrofon. Folder dan formatnya ada di Pengaturan, Perekaman.
+Penampil tidak dapat lagi merekam di sesi ini.
+Hentikan dan simpan video
+Hentikan dan simpan klip
 Hentikan dan simpan audio
-Merekam audio sistem…
-Video dan suara disimpan.
-Tidak dapat menyimpan film.
-Audio disimpan.
-Tidak ada audio yang diterima atau file tidak tersedia.
-Klip disimpan.
-Tidak dapat menyimpan klip.
+Komputer lain tidak lagi mengizinkan perekaman. Yang sudah direkam tersimpan.
 Penampil mulai merekam.
 Penampil berhenti merekam.
 Penampil menyimpan tangkapan layar.
@@ -551,49 +930,111 @@ Folder bersama siap. %1
 Alat sesi
 Beralih ke hanya lihat
 Hapus akses tersimpan
-Berhenti berbagi
 Cabut akses keyboard dan mouse selama sisa sesi ini.
 Perangkat ini perlu kode baru setelah kunjungan ini.
 Perangkat ini perlu persetujuan lain kali. Berhenti berbagi untuk mengakhiri kunjungan ini.
 Tidak dapat menonaktifkannya. Nonaktifkan akses sebelum masuk di FluxDesk.
 Tidak dapat menghapus akses tersimpan. Nonaktifkan akses sebelum masuk di FluxDesk.
 %1 tersambung - FluxDesk
-%1 tersambung
 Nonaktifkan bantuan tanpa pengawasan
 Mengakhiri kunjungan ini dan menolak yang baru sampai Anda mengizinkannya lagi di Teams, Tanpa pengawasan.
 Keyboard dan mouse
-Hanya lihat
 Berbagi file
 %1 gamepad
 1 gamepad
 Gamepad
 Mode privasi
 Mengakhiri kunjungan…
-Lainnya
 Tampilkan
 Masukkan kode baru
 Tampilkan %1
 Masukkan kode baru untuk %1
 Komputer Anda
+Komputer di %1
+Komputer lain tidak menerima file di sesi ini, jadi tidak ada yang ditempel.
+File yang disalin tidak sampai, jadi tidak ada yang bisa ditempel.
+Lebih dari %1 file dan folder tidak dapat dikirim sekaligus. Masukkan semuanya ke satu folder, lalu salin folder itu.
+File dari tempat ini tidak dapat ditempel di sesi. Salin dulu ke folder di disk komputer ini.
+Berhenti mengambil file yang disalin (%1%)
+Berhenti mengambil file yang disalin
+Ambil file yang disalin (%1)
+Ambil file yang disalin
+Ada file yang disalin di komputer lain. Untuk menempelnya di komputer ini, pilih Sesi → Ambil file yang disalin.
+File yang Anda salin di sana datang ke komputer ini saat Anda meninggalkan jendela sesi.
+File yang disalin sedang dalam perjalanan ke komputer ini. Sebuah pesan memberi tahu kapan Anda dapat menempelnya.
+Dihentikan. File yang disalin tetap di komputer lain.
+File yang disalin tidak sampai karena sesi berakhir atau tidak lagi membagikannya.
+File yang disalin sedang dalam perjalanan dari sesi lain.
+File yang disalin tidak sampai.
+%1 disalin di sana dan tidak datang secara otomatis. Pilih Sesi → Ambil file yang disalin.
+Tidak dapat membuat folder pribadi untuk file yang disalin.
+Lebih dari %1 file dan folder disalin di sana. Masukkan semuanya ke satu folder, lalu salin folder itu.
+Komputer lain tidak dapat membaca file yang disalin.
+File yang disalin sudah tidak ada di sana. Salin lagi.
+Dijeda
+Mengambil file yang disalin
+%1 dari komputer lain ada di papan klip Anda. Tempel di tempat yang Anda perlukan.
+%1 item dari komputer lain ada di papan klip Anda. Tempel di tempat yang Anda perlukan.
+1 file tidak dapat dibaca di komputer lain.
+%1 file tidak dapat dibaca di komputer lain.
+Komputer ini sedang dipakai dari perangkat lain.
+%1 sedang memakai komputer ini dari perangkat lain.
+Terus tahan. Sesi berakhir dalam %1 detik.
+Untuk mengakhiri sesi dan mengunci komputer ini, tahan Esc selama tiga detik.
+Terus tahan. Keyboard dan mouse berfungsi lagi dalam %1 detik.
+Keyboard dan mouse di sini diblokir. Tahan Esc selama tiga detik untuk memakainya lagi.
 Kereta gantung Alpen
 Tidak dibagikan
 Diletakkan di %1.
  %1 menampilkannya.
+Menunggu orang di sana mengizinkan akses administrator…
+Menunggu perintah Windows di sana. Seseorang di sana harus menyetujuinya sebagai administrator.
+Akses administrator aktif. Keyboard dan mouse Anda juga menjangkau program di sana yang berjalan sebagai administrator. Perintah Windows di sana tetap di luar jangkauan.
+Host tidak mengizinkan akses administrator.
+Host sedang menjawab permintaan lain. Coba lagi sebentar lagi.
+Akses administrator saat ini tidak tersedia di sana.
+Perintah Windows di sana dibatalkan. Akses administrator nonaktif.
+Akses administrator tidak dapat dimulai di sana.
+Host mengakhiri akses administrator.
+Akses administrator telah berakhir.
+Akses administrator di sana berakhir.
+Windows di sana memeriksa akun itu. Jika Windows bertanya sekali lagi, seseorang di sana harus memilih Ya.
+Nama atau kata sandi itu salah di sana. Setiap kesalahan membuat percobaan berikutnya menunggu lebih lama.
+Akun itu bukan administrator di komputer tersebut.
+Windows di sana saat ini tidak mengizinkan akun itu masuk. Mungkin akunnya tidak memiliki kata sandi, terkunci, atau dihalangi kebijakan.
+Layanan Windows untuk ini nonaktif di sana. Administrator dapat memulainya: Secondary Logon.
+Terlalu banyak nama atau kata sandi salah. Tunggu sebentar sebelum mencoba lagi.
+Ketik namanya seperti ini: nama, DOMAIN\nama, atau nama@domain.
+Ketik kata sandinya. Windows di sana tidak menerima akun tanpa kata sandi.
+Kata sandi itu lebih panjang daripada yang diizinkan Windows, atau berisi ganti baris.
+Akses administrator
+Keyboard dan mouse Anda lalu juga menjangkau program di sana yang berjalan sebagai administrator. Orang di sana memutuskan lebih dulu.
+Seseorang di sana punya kata sandinya
+Atau ketik akun administrator komputer itu. Orang di sana melihat namanya, bukan kata sandinya. Windows di sana memeriksanya, dan tidak ada pihak yang menyimpannya.
+Nama akun
+nama, DOMAIN\nama, atau nama@domain
+Minta dengan akun ini
+Siapa yang punya kata sandi administrator?
+Seseorang di sana
+Saya
+Windows di sana meminta kata sandi administrator, atau hanya persetujuan jika orang itu administrator.
+Ketik akun administrator komputer itu. Orang di sana melihat namanya, bukan kata sandinya. Windows di sana memeriksanya, dan tidak ada pihak yang menyimpannya.
+Minta
 Akhiri akses administrator
 Menunggu akses administrator…
 Minta akses administrator…
 Input Anda kembali berjalan seperti biasa, dan program di sana yang berjalan sebagai administrator berhenti menerimanya.
 Meminta izin kepada orang di sana. Setelah mereka mengizinkan dan menyetujui perintah Windows, keyboard dan mouse Anda juga menjangkau program di sana yang berjalan sebagai administrator. Perintah Windows tetap di luar jangkauan.
-Akses administrator
 Akses administrator aktif
 %1 juga dapat menggunakan program yang berjalan sebagai administrator di komputer ini. Perintah Windows tetap di luar jangkauan. Akses berakhir bersama sesi.
-Penampil
 penampil
 Seorang penampil meminta akses administrator. Akses tidak diizinkan selama penampil lain tersambung.
 Izinkan %1 menggunakan program yang berjalan sebagai administrator?
-Izinkan
 Jangan izinkan
-Selanjutnya Windows meminta administrator. Sampai Anda mengakhirinya, %1 juga dapat menggunakan program di sini yang berjalan sebagai administrator, seperti penginstal dan pengaturan sistem. Perintah Windows tetap di luar jangkauan. Akses berakhir bersama sesi.\n\nTanpa jawaban dalam 30 detik, akses tidak diizinkan.
+Setelah ini Windows meminta administrator.
+%1 mengetik kata sandi akun administrator ini: %2\nWindows mungkin bertanya sekali lagi kepada Anda. Pilih Ya di sana. Kata sandi Anda tidak diperlukan.
+Sampai Anda mengakhirinya, %1 juga dapat menggunakan program di sini yang berjalan sebagai administrator, seperti penginstal dan pengaturan sistem. Perintah Windows tetap di luar jangkauan. Akses berakhir bersama sesi.\n\nTanpa jawaban dalam 30 detik, akses tidak diizinkan.
+Windows memeriksa akun yang diketik %1. Jika Windows bertanya kepada Anda, pilih Ya.
 Setujui perintah Windows sebagai administrator untuk memberi %1 akses administrator.
 %1 memiliki akses administrator. Akhiri lewat pemberitahuan di bagian atas layar.
 Akses administrator tidak diizinkan.
@@ -601,11 +1042,22 @@ Perintah Windows dibatalkan. Akses administrator nonaktif.
 Akses administrator tidak dapat dimulai. Biarkan FluxScreen.exe berada di samping FluxDesk.
 %1 mengakhiri akses administrator.
 Akses administrator berakhir karena pembantunya berhenti.
-Akses administrator telah berakhir.
+Akun yang diketik %1 salah. Akses administrator nonaktif.
+Akun yang diketik %1 bukan administrator di sini. Akses administrator nonaktif.
+Windows tidak mengizinkan akun yang diketik %1 masuk di sini. Akses administrator nonaktif.
+Layanan Windows Secondary Logon nonaktif, jadi akun lain tidak dapat digunakan di sini. Akses administrator nonaktif.
+Terlalu banyak akun yang salah. Akses administrator nonaktif.
 Gunakan minimal %1 karakter.
 Gunakan maksimal %1 karakter.
 Jangan pakai spasi di awal dan akhir.
 Ini mudah ditebak. Gunakan beberapa kata yang tidak saling berkaitan.
+Kode dari aplikasi autentikator
+Pindai ini dengan aplikasi autentikator di ponsel Anda, misalnya yang Anda pakai untuk akun email. Lalu ketik enam angka yang ditampilkannya.
+Kode QR untuk aplikasi autentikator
+Atau ketik kunci ini di sana:
+Simpan kunci ini di tempat yang aman. Dengan kunci ini Anda dapat menyiapkan ponsel lain.
+Aktifkan
+Itu bukan kode saat ini. Tunggu kode berikutnya. Jika tetap salah, periksa waktu di kedua perangkat.
 Sambungkan lewat alamat
 Komputer ini sekarang tidak punya alamat di jaringan pribadi.
 Di komputer lain, ketik salah satu dari ini di Sambungkan ke komputer: %1
@@ -616,6 +1068,8 @@ Kata sandi baru
 Kosongkan untuk tetap memakai yang sekarang
 Minimal %1 karakter
 Sarankan satu
+Minta kode juga
+Dari aplikasi autentikator di ponsel Anda. Dengan begitu, kata sandi saja tidak cukup untuk masuk.
 Akun Tailscale tanpa kata sandi
 FluxDesk bertanya kepada Tailscale di komputer ini, milik siapa komputer yang menyambung.
 Akun
@@ -623,17 +1077,20 @@ Sebelum ada yang masuk ke Windows, Tailscale hanya tersambung jika “Run unatte
 Di jendela login hanya kata sandi yang berfungsi, karena aplikasi Tailscale tidak berjalan di sana.
 Yang masuk lewat cara ini dapat
 Gunakan mouse dan keyboard
-Salin file dua arah
 Ubah resolusi
 Mulai ulang dan matikan komputer ini
 Gunakan gamepad
 Gelapkan layar di sini selama tersambung
+Buka terminal, semua file, dan port jaringan
+Semua yang dapat dilakukan akun ini di komputer ini, tanpa kata sandi lain, juga saat layar terkunci.
+Rekam sesi
+Kunci komputer ini saat mereka keluar
 Akses sebelum masuk juga memakai ini, setelah Anda menyiapkan atau memperbaruinya di Mulai dan masuk.
 Selama Anda masuk ke suatu ruang kerja, hanya orang di ruang kerja itu yang dapat tersambung. Ini berlaku lagi setelah Anda memakai Pribadi.
-Simpan
 Bagus. Catat, karena tidak akan ditampilkan lagi.
 Yang baru akan mengeluarkan setiap komputer yang masuk dengan yang sekarang.
 Hanya yang diperlukan untuk memeriksanya yang tersimpan di komputer ini, tidak pernah kata sandinya.
+Desktop ini tidak dapat menggelapkan layar atau memblokir keyboard dan mouse.
 %1 bukan akun seseorang di Tailscale. Bentuknya seperti name@example.com.
 Pilih paling banyak %1 akun.
 Ketik akunnya, atau nonaktifkan ini.
@@ -643,7 +1100,6 @@ Kata sandi tidak dapat disimpan. Ini memerlukan memori kosong 64 MB.
 Pengaturan tidak dapat disimpan. Lihat log untuk mengetahui penyebabnya.
 Tidak ada yang dapat tersambung lewat alamat sampai administrator menyetujui perubahan untuk akses sebelum masuk.
 Siapa yang boleh tersambung tanpa bertanya telah berubah. Untuk akses sebelum masuk, administrator harus menyetujuinya.
-Buka pengaturan
 %1 tidak menerima file di sesi ini.
 %1 item
 Lepaskan untuk menyalin ke desktop komputer ini
@@ -679,6 +1135,26 @@ Pilih file yang dapat dibaca dengan total kurang dari 128 MiB.
 File berubah saat transfer disiapkan.
 Arsip melebihi batas 128 MiB.
 Folder yang dipilih tidak memiliki entri yang terlihat.
+Alamat yang boleh tersambung
+Ini berlaku sebagai tambahan untuk semua yang lain. Alamat saja tidak membuat siapa pun dapat masuk.
+Siapa yang boleh tersambung
+Semua orang
+Hanya ini
+Semua kecuali ini
+Alamat dan jaringan
+Tambahkan jaringan komputer ini
+Saat ini komputer ini tidak berada di jaringan privat mana pun.
+Tambahkan setidaknya satu alamat atau jaringan.
+Ini terlalu banyak. Paling banyak %1. Satu jaringan dihitung satu.
+“%1” bukan alamat maupun jaringan. Tulis seperti 192.168.1.7 atau 192.168.1.0/24.
+Satu alamat atau jaringan per baris. Relai menyembunyikan alamat, jadi siapa pun yang datang lewat relai baru bisa masuk setelah ada koneksi langsung.
+Perangkat Anda yang lain juga hanya berbagi daftar komputer dari sana.
+Satu alamat atau jaringan per baris. Relai menyembunyikan alamat, jadi alamat ini masih bisa masuk lewat relai jika memiliki kode atau akses tersimpan. Pilihan Hanya ini lebih aman.
+Hanya %n
+Tidak seorang pun
+Semua kecuali %n
+Pilih Perbarui akses sebelum masuk di Mulai dan masuk untuk memakai ini di layar masuk.
+Layanan akses sebelum masuk belum mengetahui hal ini. Sampai saat itu, layanan mengikuti alamat yang sebelumnya.
 Izinkan %1 di Mac ini
 Satu langkah sebelum berbagi
 macOS meminta Anda mengizinkan ini sekali. Aktifkan %1 di setiap jendela yang terbuka. Halaman ini mendeteksinya sendiri.
@@ -688,14 +1164,12 @@ Di Pengaturan Sistem, namanya Perekaman Layar.
 Di Pengaturan Sistem, namanya Aksesibilitas.
 Jika macOS menawarkan untuk keluar dan membuka ulang %1, pilih itu. Anda bisa langsung melanjutkan setelahnya.
 Hanya izinkan melihat
-Lanjutkan
 Diizinkan
 Semua sudah diizinkan. Pilih Lanjutkan.
 Diizinkan. Satu lagi.
 Pemeriksaan koneksi
 Memeriksa
 Periksa lagi
-Selesai
 Memeriksa koneksi Anda…
 Komputer ini berada di jaringan
 Internet berfungsi
@@ -822,20 +1296,25 @@ Desktop Anda akan bertanya di komputer ini. Pilih layar virtual.
 Menambahkan layar virtual.
 Layar %1
 Utama
+Desktop Anda mengingatnya
 Pilih layar setelah disetujui
-Pemilih sistem · Hanya lihat · Hingga 1080p
+Desktop tidak bertanya lagi
+Desktop Anda menanyakan yang mana
+Desktop Anda bertanya · Hanya lihat
+Tidak didukung
+Desktop Anda menanyakan layar mana yang akan dibagikan, dan apakah orang lain boleh memakainya.
+Desktop Anda menanyakan layar mana yang akan dibagikan. Orang lain hanya dapat melihat.
 LITE
 Beranda
-Bagikan
 Riwayat
 Rekaman
 Terminal, file, dan tunnel di komputer lain
+Tulis kode dan teks bersama semua orang dalam sesi
 Bagikan ruang kerja dengan orang lain
 Bantuan
 Bantuan dan pintasan keyboard    F1
 Komputer ini
 Cari cepat
-Cari
 Cari komputer, pengaturan, atau jawaban    %1
 Pembaruan
 Agen AI aktif
@@ -845,26 +1324,32 @@ Ruang kerja
 Buka ruang kerja atau gabung ke tim
 Tema terang
 Tema gelap
+Perangkat Anda yang lain…
+Jaga agar daftar ini sama di semuanya
 Tutup pesan
+Akses tersimpan tidak tersedia. %1
 Akses sebelum masuk memakai versi lain dari %1. Perbarui di Pengaturan, Akses.
 Agen AI tidak dapat tersambung: %1
 Mac ini sekarang dapat dibagikan.
-Tampilkan kode
 Opsi sesi · Kustom
 Opsi sesi
 Komputer ini hanya mengizinkan koneksi lokal.
 Komputer ini menggunakan layanan koneksi privat.
 Koneksi internet diaktifkan oleh pengaturan komputer ini.
 Nonaktifkan ini agar hanya tersambung di jaringan yang sama.
+Diatur oleh ruang kerja Anda
+Diatur di komputer ini
 Kedua mik
 Kirim mik
 Terima mik
 Mikrofon mati
 Gamepad · tidak tersedia di sini
-%1 lagi
+Layanan Windows yang menutupi layar tidak menjawab. Mulai ulang PC ini, atau siapkan lagi di Mulai dan masuk.
 Siapkan mode privasi di komputer ini?
 Siapkan
+Di desktop ini, hanya sistem itu sendiri yang dapat memblokir keyboard dan mouse. Ini menambahkan layanan kecil yang melakukannya selama penampil bekerja di sini. Administrator harus menyetujuinya sekali. Hapus lewat Pengaturan, Mulai dan masuk.
 Ini menambahkan layanan Windows kecil yang dapat menutupi setiap jendela saat penampil bekerja di sini. Windows meminta administrator sekali. Hapus lewat Pengaturan, Mulai dan masuk.
+Mode privasi tidak disiapkan. Setujui sebagai administrator.
 Mode privasi tidak disiapkan. Setujui perintah Windows sebagai administrator.
 Berfungsi di jaringan yang sama atau lewat internet. Tidak perlu pengaturan.
 Kedua komputer memerlukan akses internet. Tautan tidak menyertakan alamat lokal.
@@ -874,8 +1359,9 @@ Koneksi internet nonaktif. Kedua komputer harus berada di jaringan yang sama.
 Kedua komputer harus berada di jaringan yang sama. Tidak perlu internet.
 Sisa %1:%2
 Pilih lebih sedikit layar
-%1 dipilih
-Berbagi layar Wayland hanya untuk dilihat.
+Desktop ini mengizinkan orang lain melihat layarnya, tetapi tidak memakainya.
+Lain kali pilih layar lain
+Desktop Anda bertanya lagi. Perangkat dengan akses tersimpan menunggu sampai seseorang menjawab.
 Tidak ditemukan layar aktif. Sambungkan layar, lalu segarkan.
 Jaringan apa pun (disarankan)
 Hanya jaringan yang sama
@@ -914,7 +1400,10 @@ Biarkan kode tetap di layar saat Anda mengetiknya. Jika bukan itu masalahnya, pe
 Dalam sesi: buka menu
 Dalam sesi: layar penuh dan kembali
 Dalam sesi: kirim atau lihat file
-Dalam sesi: buka satu layar, atau susun semua
+Dalam sesi: pindah ke layar tertentu
+Dalam sesi: susun semua layar
+Dalam sesi: komputer berikutnya
+Dalam sesi: tab berikutnya
 Dalam sesi: bagaimana kondisi koneksi
 Perangkat lunak bebas yang boleh Anda bagikan berdasarkan AGPL 3.0, tanpa garansi. Lihat LICENSE dan NOTICE.
 %1 adalah versi modifikasi dari FluxDesk.
@@ -934,15 +1423,12 @@ Berhenti menunggu
 Ketik kode ini di komputer lain
 Membuat undangan
 Memeriksa jaringan ini…
-melihat layar ini
 melihat %1 layar
 memakai mouse dan keyboard
 mendengar suara
 mendengar mikrofon
 berbicara di sini
 memakai kamera dan mikrofonnya di sini
-menyalin file
-berbagi teks yang disalin
 mengobrol
 menggambar di layar
 merekam
@@ -950,14 +1436,16 @@ membagikan kamera
 memakai gamepad
 mengaktifkan mode privasi
 meminjamkan perangkat USB
-Mereka dapat %1.
-Mereka dapat %1 dan %2.
  Berakhir setelah %1 menit.
  Berakhir setelah %1 menit tanpa aktivitas.
  Gambar diberi tanda air.
 Tanda tangan tautan ini tidak cocok. Minta yang baru.
-Terminal di %1
-File di %1
+%1, dengan akun
+Terminal
+Desktop Jarak Jauh (RDP)
+Port…
+SSH dengan akun
+Lewat server SSH komputer itu, yang meminta kata sandi atau kunci
 Ketik kode dari komputer lain terlebih dahulu.
 Menyambungkan ke komputer lain
 Mencarinya di jaringan ini…
@@ -980,24 +1468,19 @@ Tidak dapat menyimpan komputer ini.
 Memeriksa otorisasi
 Memverifikasi kunjungan yang disetujui di muka…
 Mencocokkan orang itu dengan daftar komputer ini…
-Seseorang
 Ada yang bertanya
-%1 ingin tersambung
 Layar satunya juga menampilkan angka ini. Jika berbeda, pilih Tolak.
 Ia berada di %1 dan memiliki kode Anda. Izinkan hanya jika Anda tahu siapa itu.
 %1 diundang. %2
 Melanjutkan kunjungan…
-Sekarang pilih Izinkan di komputer lain
-Di sana juga ditampilkan angka ini. Jika berbeda, pilih Batal.
 Di sana akan ditanya apakah Anda boleh masuk. Anda punya waktu satu menit.
-Hampir selesai
 %1 · %2 · %3 · Layar: %4
 Izinkan penampil menambahkan layar virtual?
 Tambah layar
 Ini memperluas desktop Anda dan membagikan layar baru sampai sesi berakhir. Izin kontrol yang ada tetap sama.
 Penampil utama
 Alat sesi dicabut.
-Alat sesi dicabut. File dan clipboard juga nonaktif untuk kunjungan berikutnya.
+Alat sesi dicabut. File, papan klip, dan perekaman juga nonaktif untuk kunjungan berikutnya.
 Alat sesi dicabut untuk kunjungan ini. Tidak dapat menonaktifkannya untuk kunjungan berikutnya.
 Akses mikrofon dicabut
 Mengirim dan menerima
@@ -1009,18 +1492,20 @@ Program di sini memakai kameranya   ·   Hentikan
 Kameranya siap untuk program di sini   ·   Hentikan
 Penampil menawarkan kamera untuk program di sini. Setujui sekali sebagai administrator.
 Program di sini belum dapat memakai kamera penampil. Lihat Pengaturan, Kamera.
+Desktop Anda menanyakan layar mana yang akan dibagikan. Jawab di sana, dan izinkan kontrol jarak jauh jika mereka akan bekerja di sini.
+Kontrol jarak jauh tidak diizinkan saat desktop Anda bertanya, jadi mereka hanya dapat melihat.
+Tidak ada kartu grafis di sini yang membuat video untuk penampil ini, jadi prosesor yang melakukannya. Jika komputer ini menjadi lambat, pilih Seimbang di Pengaturan.
+Gambar dikirim seperti pada Seimbang, karena komputer ini tidak membuat video yang dapat ditampilkan penampil.
 + %1 layar lagi
 Hapus layar virtual
 Menghapus layar virtual...
 Layar virtual (%1)
-Hapus %1
 Peran tim ini hanya dapat melihat.
 Pilih layar, suara, file, dan lainnya
 Putuskan koneksi dari komputer lain sebelum membagikan komputer ini.
 %1 bergabung dengan kode yang sama. Kelola semua orang di bawah Penampil.
-Penampil (1)
-Kelola tiap penampil. Membuka panel ini menjeda input jarak jauh.
 Penampil (%1)
+Kelola tiap penampil. Membuka panel ini menjeda input jarak jauh.
 Hentikan semua berbagi
 Penampil pemimpin · %1
 Seseorang sedang menggunakan komputer ini
@@ -1032,22 +1517,24 @@ Atur semua layar…
 Tentukan letak layar semua komputer satu sama lain. Penunjuk berpindah dari satu ke yang lain mengikuti susunan itu.
 Susun semua sesi di sini
 Sebar semua sesi ke beberapa monitor
+Tampilkan semua sesi sebagai tab
 Cerminkan keyboard dan mouse ke %1 sesi
 Koneksi tertunda
 Permintaan koneksi atau persetujuan kedaluwarsa.
 %1 tidak kembali tepat waktu. Tampilkan kode baru untuk melanjutkan.
-Komputer lain
 Berbagi · Diserahkan
 Membagikan layar Anda
 Kelola izin di Penampil. Memutus penampil pemimpin mengakhiri berbagi untuk semua orang.
 Koneksi terputus, dan layar di sini telah berubah sejak itu. Tampilkan kode baru untuk melanjutkan.
+Tukar peran tidak berhasil. Coba lagi sebentar lagi.
 Tidak ada yang tersambung tepat waktu, sehingga kode tidak berlaku lagi.
 Tampilkan kode baru
-%1 - Tersedia untuk perangkat yang diizinkan
 Buka %1
 Periksa pembaruan…
 Kontrol tangan
 Keluar dari %1
+%1 - Tersedia untuk perangkat yang diizinkan
+%1 - Agen AI sedang bekerja di komputer lain
 Komputer tersimpan
 Sambungkan ke %1 dengan %2
 Tautan atau pintasan itu tidak berfungsi di sini. Ketik kode dari komputer lain saja.
@@ -1076,7 +1563,6 @@ Tautan undangan. Pilih Sambungkan.
 Hapus kode
 Belum ada yang disalin. Ketik kodenya saja.
 Yang Anda salin bukan kode, tautan undangan, atau alamat.
-Orang di sana dapat
 Opsi
 Opsi berbagi lainnya
 Gunakan komputer ini
@@ -1089,8 +1575,9 @@ Buka %1 di kedua komputer.
 Di komputer yang ingin Anda gunakan, pilih Tampilkan kode.
 Ketik kode itu di sini, pilih Sambungkan, lalu pilih Izinkan di sana.
 Salin alamat
-Jangan tampilkan komputer di Tailscale
+Jangan tampilkan komputer di jaringan ini
 Anda dapat menampilkannya lagi di Pengaturan, Koneksi.
+Jangan tampilkan komputer di Tailscale
 Langkah %1%2
 , selesai
 Tampilkan jendela
@@ -1107,21 +1594,20 @@ Pintasan ke %1 ada di desktop Anda.
 Ganti nama…
 Ganti nama komputer
 Nama di komputer ini
+Grup dan tag…
 Hapus dari daftar ini…
 Hapus komputer
 Hapus %1 dari daftar ini? Untuk tersambung lagi, Anda memerlukan kode baru darinya.
 Hapus %1 dari daftar ini? Untuk menyambung lagi, ketik alamatnya.
 Tidak dapat menghapus komputer ini.
 Komputer lain mengirim undangan yang tidak dapat dipakai versi ini. Perbarui %1 di kedua komputer.
-Komputer ini tidak memiliki koneksi internet, dan tidak ada apa pun di jaringan ini yang menampilkan kode itu.
 Tidak ada apa pun di jaringan ini yang menampilkan kode itu.
 Tidak ada apa pun di jaringan ini yang menampilkan kode itu. Untuk mencari lebih jauh, aktifkan koneksi internet di Pengaturan.
-Saat ini tidak ada komputer yang menampilkan kode itu. Pastikan kodenya masih ada di layar, atau pilih Tampilkan kode di sana lagi.
+Koneksi terputus. Kunjungan berlanjut otomatis jika komputer lain merespons tepat waktu.
 %1 sekarang menampilkan %2.
 %1 kembali ke resolusinya sendiri.
 Host tidak mengizinkan resolusi lain.
 Host tidak dapat mengubah layar %1.
-Host sedang menjawab permintaan lain. Coba lagi sebentar lagi.
 Host tidak menawarkan resolusi itu sekarang.
 Menunggu host mengizinkan %1…
 Layar sudah diatur.
@@ -1160,11 +1646,26 @@ Diubah untuk penampil: %1.
 %1 kembali setelah koneksi terputus. Kunjungan berlanjut sesuai persetujuan.
 Tanpa jawaban dalam 30 detik, tidak diizinkan.
 Permintaan penghentian
+%1 sekarang juga boleh tersambung. Perangkat ini dibawa oleh %2.
 Menunggu penampil kembali
 Menunggu %1 kembali
 Koneksi terputus. Kunjungan berlanjut sesuai persetujuan jika perangkat yang sama kembali tepat waktu. Orang lain tidak dapat memakainya.
 1 layar
 %1 layar
+Pintasan dalam sesi
+Tombol ini untuk aplikasi ini selama Anda memakai komputer lain. Semua yang lain yang Anda ketik dikirim ke sana. Klik kolom dan tekan tombolnya, atau kosongkan agar tombol itu diteruskan ke komputer lain.
+Pindah ke layar tertentu (1 sampai 9)
+Tidak ada
+Gunakan pintasan bawaan
+Kecepatan roda mouse
+Seberapa jauh roda atau dua jari menggulir di komputer lain.
+Balik arah roda
+Di komputer lain, memutar ke atas menggulir ke bawah. Di sini tidak ada yang berubah.
+Tukar tombol kiri dan kanan mouse
+Di komputer lain, tombol kanan memilih dan tombol kiri membuka menu.
+Ubah…
+Ubah pintasan dalam sesi
+Tombol mana yang membuka menu, pindah ke layar tertentu, dan lainnya. Semua tombol lain dikirim ke komputer lain.
 Terbuka lagi segera setelah komputer merespons: %1
 Jangan buka
 %1 tidak lagi mengizinkan komputer ini. Minta kode baru.
@@ -1180,18 +1681,21 @@ Pasangkan kedua komputer ini lagi dengan undangan baru.
 Komputer tersimpan tidak valid.
 Gabung ke jaringan yang sama atau minta undangan baru.
 Tidak dapat membuka koneksi perangkat tersimpan.
+Perangkat lain terputus.
 Tautan ini hanya berfungsi di jaringan yang sama. Gabung ke jaringan itu atau minta tautan Otomatis baru.
 Administrator Anda hanya mengizinkan koneksi di jaringan yang sama.
 Koneksi internet nonaktif. Aktifkan di Pengaturan atau gabung ke jaringan yang sama.
 Tidak dapat memulai koneksi. Periksa jaringan Anda dan coba lagi.
 Tidak dapat menerima penampil lain.
 Penampil lainnya pergi sebelum sesi dimulai.
+Komputer lain saat ini tidak dapat menerima siapa pun. Coba lagi sebentar lagi.
 Tidak dapat menjangkau komputer ini. Pastikan FluxDesk terbuka dan Anda masih memiliki akses.
 Undangan internet tidak valid.
 Aliran internet tidak valid.
 Koneksi gagal.
 Penampil ini berada di luar jaringan lokal yang dipilih.
-Perangkat lain terputus.
+Alamatnya tidak boleh tersambung di sini.
+Komputer lain menolak koneksi ini. Mungkin komputer itu hanya menerima koneksi dari alamat tertentu.
 Identitas host tidak cocok. Minta undangan baru.
 Perangkat lain berhenti merespons.
 Antrean jaringan penuh. Turunkan laju aliran dan sambungkan ulang.
@@ -1207,16 +1711,21 @@ Audio sistem tidak tersedia di perangkat ini.
 Frame terlalu besar. Turunkan resolusi berbagi.
 Waktu koneksi habis. Periksa jaringan Anda dan coba lagi.
 Waktu koneksi habis. Periksa undangan dan jaringan.
+Penampil berada di alamat yang tidak boleh tersambung di sini.
 Negosiasi layar virtual kedaluwarsa.
 Otorisasi tim kedaluwarsa.
 Batas durasi sesi tercapai.
 Sesi ditutup setelah tidak ada aktivitas.
 Koneksi terganggu. Menunggu jaringan...
+Komputer itu sedang mengontrol komputer ini. Jika keduanya saling mengontrol, penunjuk akan berputar-putar. Putuskan dulu koneksinya.
 %1 memerlukan plugin Qt OpenSSL dan OpenSSL 3 dengan TLS 1.3. Instal runtime yang sesuai untuk prosesor ini atau instal ulang %2.
 %1 sudah berjalan. Buka dari baki sistem atau bilah tugas.
+Grup dan tag
+Keduanya mengurutkan daftar Anda dan membantu menemukan %1 di dalamnya. Hanya Anda yang melihatnya.
+Pisahkan dengan koma
 Jalankan sekali di terminal.
 Claude Code
-%1 Sesi Claude Code baru tersambung sendiri. Di sesi yang sedang terbuka, gunakan /mcp.
+%1 Sesi Claude Code baru tersambung sendiri. Mulai ulang sesi yang sedang terbuka.
 %1 Codex menjalankan sendiri konektor %2 dan tidak memerlukan kunci.
 Gemini CLI
 Pilih Instal di VS Code, atau tambahkan ini ke mcp.json (MCP: Open User Configuration).
@@ -1244,6 +1753,7 @@ pukul %1
 %1 · Agen AI
 Izinkan agen AI
 Agen seperti Claude Code, Codex, Cursor, atau VS Code dapat mengoperasikan %1 di komputer ini lewat MCP: tersambung ke komputer, melihat dan mengontrol layarnya, membagikan komputer ini, dan mengubah pengaturan, seperti yang Anda bisa. Fitur ini tetap nonaktif sampai Anda mengaktifkannya, dan hanya program di komputer ini yang memiliki kunci yang dapat tersambung.
+Di komputer yang mengizinkan komputer ini memakai terminal, agen juga dapat menjalankan perintah, menyalin file dua arah, dan memberi tugas kepada Claude Code di sana.
 Sambungkan agen
 Agen
 Penyiapan untuk agen ini
@@ -1251,7 +1761,7 @@ Port
 Gunakan port ini
 Kunci baru
 Agen yang disiapkan sebelumnya tidak dapat tersambung sampai mendapat penyiapan baru.
-Kunci dalam penyiapan memungkinkan program mengoperasikan %1. Rahasiakan. Kunci baru menutup akses semua agen yang disiapkan sebelumnya.
+Kunci di dalam penyiapan memungkinkan program mengoperasikan %1. Jaga kerahasiaannya. Kunci baru menutup akses semua agen yang disiapkan dengan kunci lama.
 %1 tidak terbuka. Salin penyiapannya saja.
 %1 tersambung.
 %1 terakhir menggunakan alat %2.
@@ -1259,6 +1769,7 @@ Sebuah agen
 Nonaktif. Tidak ada agen yang dapat mengoperasikan %1.
 Aktif. Agen tersambung di %1.
 Aktif, tetapi agen tidak dapat tersambung: %1
+Claude Code di komputer ini sudah disiapkan. Sesi baru tersambung sendiri. Mulai ulang sesi yang sedang terbuka.
 Agen AI
 Agen AI tidak dapat tersambung
 %1 sedang bekerja
@@ -1279,7 +1790,6 @@ Tidak bisa di sini: %1.
 Siap untuk program yang menemukan kamera lewat PipeWire. Siapkan agar ada di semua program.
 Siapkan sekali. macOS lalu meminta Anda mengizinkannya di Pengaturan Sistem.
 Siapkan sekali. Akan meminta administrator.
-Hapus
 Siap. Pilih “%1” sebagai mikrofon di program di sini.
 Siapkan sekali. Akan meminta administrator, dan suara berhenti sebentar.
 Windows memerlukan kabel audio virtual untuk ini. VB-CABLE salah satunya, dan pembuatnya meminta donasi. Akan ditemukan sendiri setelah terpasang.
@@ -1303,6 +1813,16 @@ Mencari perangkat audio…
 Untuk aplikasi lain, sebagai “%1”
 Untuk aplikasi lain, instal %1 atau kabel audio virtual
 Untuk aplikasi lain, instal kabel audio virtual seperti VB-CABLE
+Komputer itu ada di %1 di jaringan ini. Layar lain juga menampilkan angka ini. Jika berbeda, pilih Tolak.
+Kode verifikasi
+Mereka dapat
+Selalu izinkan komputer ini masuk
+Setelah itu juga tanpa bertanya, dan saat tidak ada orang di sini. Anda dapat mengakhirinya di Pengaturan, Akses.
+Sistem Anda belum mengizinkan FluxDesk menampilkan atau mengontrol komputer ini. Pilih Tampilkan kode sekali untuk menyiapkannya.
+Komputer ini tidak dapat dibagikan saat ini. Lihat halaman Bagikan.
+Mengizinkan masuk
+Komputer lain sekarang tersambung.
+Komputer lain tidak lagi menunggu. Komputer itu dapat meminta lagi.
 Menyiapkan undangan…
 Salin undangan
 Izinkan kontrol
@@ -1319,6 +1839,7 @@ Datang lewat tautan undangan. Bergabung saat penampil pertama diizinkan masuk.
 Bergabung lewat tautan undangan…
 Cocokkan kode penampil sebelum menyetujui   ·   %1
 Konfirmasi penampil di %1 sebelum menyetujui.
+Lain kali ia harus bertanya lagi. Kunjungan ini berlanjut sampai Anda menghentikannya.
 Kontrol dicabut. Hanya melihat.
 Penampil pemimpin
 Diserahkan ke %1. Menghapus pemimpin menghentikan semua berbagi.
@@ -1326,8 +1847,9 @@ Tersambung · keyboard dan mouse
 Tersambung · hanya melihat
 gamepad
 Penampil terputus.
+Bergabung dengan akses tersimpan…
 Undang penampil lain
-Setiap penampil yang diundang di sini perlu persetujuan tersendiri. Hingga tiga orang lagi yang membuka tautan undangan Anda bergabung tanpa persetujuan dan juga tercantum di sini. Input jarak jauh dijeda selama panel ini terbuka atau ada undangan tertunda. Tutup panel untuk melanjutkan. Panel tertutup setelah 30 detik tanpa aktivitas di sini. Serahkan memutus penampil pertama dan mempertahankan izin penampil yang dipilih.
+Setiap penampil yang diundang di sini perlu persetujuan tersendiri. Semua orang yang membuka tautan undangan Anda setelah penampil pertama bergabung tanpa persetujuan dan juga tercantum di sini. Input jarak jauh dijeda selama panel ini terbuka atau ada undangan tertunda. Tutup panel untuk melanjutkan. Panel tertutup setelah 30 detik tanpa aktivitas di sini. Serahkan memutus penampil pertama dan mempertahankan izin penampil yang dipilih.
 Undang penampil
 Izinkan penampil ini mengontrol seluruh desktop
 Izinkan berbagi file dengan penampil ini
@@ -1366,6 +1888,13 @@ Enkode
 Dekode
 Menunggu video
 Diam
+Tidak ada yang menjawab saat lingkungan desktop komputer ini menanyakan layar mana yang akan dibagikan.
+Berbagi layar ditolak saat lingkungan desktop komputer ini menanyakannya.
+Lingkungan desktop komputer ini berhenti membagikan layar. Itu terjadi saat seseorang di sini mengakhirinya atau layar terkunci.
+Berbagi layar berhenti. Fitur ini memerlukan portal milik lingkungan desktop dan PipeWire agar berfungsi.
+Tidak ada yang menjawab di sana saat lingkungan desktop komputer itu menanyakan layar mana yang akan dibagikan. Seseorang harus memilihnya sekali di sana dan membiarkan desktop mengingatnya.
+Seseorang di komputer itu menolak membagikan layar.
+Lingkungan desktop komputer itu berhenti membagikan layarnya. Seseorang di sana mengakhirinya, atau layarnya terkunci.
 Memeriksa…
 Memeriksa apakah komputer ini dapat dijangkau.
 Siap disambungkan.
@@ -1374,6 +1903,7 @@ Tidak ada akses
 Komputer ini tidak lagi mengizinkan perangkat ini. Minta kode baru.
 Tersambung
 Anda memiliki sesi terbuka dengan komputer ini.
+Komputer ini belum mengizinkan perangkat ini masuk. Sambungkan sekali dengan kode dari komputer itu, atau dengan alamat dan kata sandinya.
 Perlu kode baru
 Komputer ini mengizinkan Anda masuk sekali untuk tiap kode.
 Siap disambungkan. Ia meminta kata sandinya kecuali sudah mengenal Anda.
@@ -1406,16 +1936,24 @@ Hasil
   ·  1 cocok
   ·  %1 cocok
 tersimpan terbaru komputer sambungkan ulang %1
+ssh shell perintah konsol sftp tunnel penerusan port %1
+SSH dengan akun di %1
+Terminal di %1
+File di %1
+Desktop Jarak Jauh di %1
+rdp windows masuk desktop jarak jauh
+Port di %1
+menulis bersama pemrograman berpasangan editor teks catatan langsung dokumen hanya lihat kode
 Sambungkan dengan kode
 undangan gabung tautan jarak jauh tempel akses perangkat ketik angka
 kirim file transfer folder terima
-Tampilkan kode
 bagikan komputer ini host undang seseorang masuk
 host layar buat undangan tautan opsi monitor
 Semua komputer
 perangkat grup gabung terverifikasi tepercaya id host tanda tangan wake lan rdp vnc
 Tambah komputer
 baru simpan perangkat alamat
+sinkronkan daftar sama komputer buku alamat laptop ponsel
 terminal shell server konsol perintah sftp file tunnel penerusan port socks kunci
 Riwayat lokal
 aktivitas peristiwa sesi ekspor catatan
@@ -1456,11 +1994,17 @@ Batas kecepatan untuk setiap layar
 bitrate laju mbps pengaturan bandwidth target
 Tersambung lewat internet
 pengaturan publik relai privat n0 jaringan jarak jauh izinkan
+relai relay server sendiri self-hosted publik token impor ekspor internet pengaturan
+Proksi
+http socks5 proksi proxy server perusahaan jaringan firewall pengaturan
 uji jaringan internet masalah firewall lambat offline tidak bisa tersambung
 Statistik penggunaan anonim
 telemetri analitik privasi pelacakan pengaturan bagikan aptabase
+Kontrol
+roda gulir kecepatan arah balik alami tukar tombol kidal pintasan pengaturan
 Kamera dan mikrofon
 webcam kamera mikrofon panggilan video virtual zoom teams meet pengaturan
+rekam video sesi film rekaman mp4 webm folder otomatis pengaturan
 Mulai dan masuk
 mulai login boot desktop jarak jauh windows kata sandi pin
 Komputer yang diizinkan
@@ -1509,7 +2053,6 @@ Ukuran asli
 Pada Sesuaikan dengan jendela, desktop jarak jauh mengikuti ukuran jendela bila komputernya mengizinkan.
 Ctrl+Alt+Del
 Lupakan sertifikat
-Putuskan
 Menyambungkan ke %1…
 Tersambung · %1 × %2 · %3
 Tersambung · %1 × %2
@@ -1519,7 +2062,6 @@ Sesuaikan dengan jendela
 Masuk ke %1
 Masukkan akun Windows komputer ini. Tidak ada yang disimpan.
 Masukkan akun Windows, atau kosongkan kata sandi untuk masuk di layar jarak jauh. Tidak ada yang disimpan.
-nama, DOMAIN\nama, atau nama@domain
 Akun
 Opsional
 Domain
@@ -1531,6 +2073,18 @@ Diterbitkan untuk: %1\nDiterbitkan oleh: %2\nBerlaku dari %3 sampai %4%5
 \nSertifikat ini sudah kedaluwarsa.
 \nSertifikat ini belum berlaku.
 Percayai dan sambungkan
+Izinkan terminal, file, dan port
+Izinkan perekaman
+Perangkat ini dapat menyimpan yang dilihat dan didengarnya sebagai video.
+Kunci komputer ini saat perangkat itu keluar
+Siapa pun yang duduk di sini lalu harus masuk lagi.
+Izinkan perangkat lain milik orang ini
+Perangkat yang berbagi daftar komputer dengannya lalu juga dapat tersambung, dengan izin yang sama. Perangkat itu muncul di sini dan ikut hilang saat perangkat ini dihapus.
+Izinkan sesi orang lain yang sedang masuk
+Perangkat ini dapat memilih di antara semua orang yang sedang masuk di PC ini. Ini memerlukan akses sebelum masuk.
+%1 masih dapat melakukannya sebelum masuk, karena layanan tidak menjawab. Nonaktifkan akses sebelum masuk di Mulai dan masuk.
+Tidak dapat menghapus akses sebelum masuk. Nonaktifkan di Mulai dan masuk.
+Layanan akses sebelum masuk tidak menjawab. Layanan ini mungkin masih mengizinkan perangkat dan kata sandi yang Anda hapus di sini. Mulai ulang PC ini, atau matikan di Mulai dan masuk.
 Akses sebelum masuk masih menerima kata sandi lama. Matikan di Mulai dan masuk.
 Perangkat yang diizinkan (%1)
 Akses tersimpan nonaktif · Diatur oleh ruang kerja Anda
@@ -1539,34 +2093,126 @@ Internet atau jaringan lokal
 Nonaktifkan untuk koneksi mendatang. Perlu kode baru untuk mengaktifkannya lagi.
 Tidak dapat menonaktifkan berbagi file yang tersimpan.
 Berbagi file nonaktif
-Teks dan gambar yang disalin di satu komputer dapat ditempel di komputer lain.
+Teks dan gambar yang disalin di satu komputer dapat ditempel di komputer lain. Perubahan berlaku mulai koneksi berikutnya.
 Tidak dapat mengubah izin ini.
-Pilih Perbarui akses sebelum masuk di Mulai dan masuk untuk memakai ini di layar masuk.
 Izinkan kontrol daya
 Izinkan perubahan layar
 Mulai ulang atau matikan komputer ini tanpa bertanya kepada siapa pun di sini.
 Ubah resolusi layar yang dibagikan tanpa bertanya kepada siapa pun di sini.
+Perangkat lain milik orang ini hanya diizinkan masuk selama akses sebelum masuk nonaktif.
 Juga sebelum masuk
 Belum disetujui untuk akses sebelum masuk
+Dibawa oleh %1
 Hapus akses
 Tidak dapat menghapus akses. Tutup FluxDesk dan periksa pengaturan Anda.
-Tidak dapat menghapus akses sebelum masuk. Nonaktifkan di Mulai dan masuk.
 SSH untuk perangkat dengan keyboard dan mouse
 Mereka dapat menjangkau server SSH komputer ini lewat %1. Server itu tetap meminta akun di sini.
 Keluar dari FluxDesk
 Koneksi terputus. Kunjungan berlanjut otomatis jika host merespons tepat waktu. Pilih Berhenti mencoba untuk mengakhirinya.
+Komputer itu tidak menjawab, jadi komputer ini membangunkannya lewat jaringan. Sesi terbuka segera setelah komputer siap, mungkin dalam satu atau dua menit.
+Mengganti layar
+%1 beralih ke layar yang Anda pilih. Sesi terbuka lagi secara otomatis.
 Host tidak merespons tepat waktu. Minta kode baru.
 Kunjungan ini diizinkan sekali. Aksesnya tidak dapat disimpan. Lihat Pengaturan, Akses.
 Komputer ini masih dapat tersambung tanpa bertanya, sesuai pilihan Anda sebelumnya.
 Tidak dapat mengubah ini. Tutup FluxDesk untuk berhenti menerima koneksi.
-Lain kali ia harus bertanya lagi. Kunjungan ini berlanjut sampai Anda menghentikannya.
 Akses tersimpan tidak tersedia. Pasangkan kedua komputer Anda lagi.
-Akses tersimpan tidak tersedia. %1
 Menyambungkan %1
 Perangkat ini memiliki akses tersimpan.
    ·   Berbagi file
    ·   Mode privasi
 Layar berubah. Tampilkan kode baru untuk perangkat ini.
+%1 sedang menggunakan komputer ini
+Komputer lain tersambung
+%1 komputer lain tersambung
+Kelola masing-masing di Penampil.
+Disk hampir penuh, jadi perekaman berakhir. Yang sudah direkam tersimpan.
+Disk tempat rekaman Anda mulai penuh. Tersisa %1 GB.
+Disk penuh, jadi perekaman berakhir.
+Perekaman berakhir karena tidak dapat ditulis lebih lanjut.
+Perekaman tidak dapat dimulai. Periksa folder rekaman di Pengaturan.
+Komputer ini tidak memiliki encoder untuk video H.264, jadi merekam WebM, bukan MP4.
+Komputer ini tidak memiliki encoder untuk video VP9 atau AV1, jadi merekam MP4, bukan WebM.
+Perekaman berakhir karena formatnya tidak dapat memuat lebih banyak lagi.
+Rekam setiap sesi
+Video tiap layar dimulai otomatis saat Anda tersambung ke komputer yang mengizinkannya. Orang di sana melihat bahwa Anda merekam.
+Ubah
+Ubah folder rekaman
+Folder rekaman
+Isinya tidak pernah dihapus secara otomatis.
+Buka folder rekaman
+Format
+MP4 dapat diputar di mana saja. WebM bebas paten dan perlu kerja lebih banyak untuk dibuat.
+Edisi ini merekam AVI, yang memerlukan banyak ruang saat ada yang bergerak. Edisi Full membuat file yang jauh lebih kecil.
+Tersisa %1 GB
+Folder ini sedang tidak tersedia.
+Pilih folder rekaman
+Cara menjalankan relai
+Alamat relai
+Token akses
+Token, jika perlu
+Tambahkan
+Uji
+Menyambung ke masing-masing sebentar
+Impor
+Dari file…
+Dari papan klip
+Ekspor
+Ke file…
+Ke papan klip
+Dengan token akses
+Siapa pun yang memilikinya dapat memakai relai ini. Komputer lain juga memerlukannya.
+Gunakan paling banyak %1 relai.
+Tanpa token akses
+Dengan token akses
+Impor relai
+Relai (*.json);;Semua file (*)
+File ini tidak dapat dibaca.
+Ekspor relai
+Relai (*.json)
+File tidak dapat ditulis.
+Lewat internet, dua komputer saling menemukan di sebuah relai. Jika tidak ada jalur langsung di antara keduanya, relai juga meneruskan gambarnya. Relai tidak dapat melihat apa yang Anda lakukan, karena semuanya terenkripsi dari ujung ke ujung. Relai dapat melihat alamat IP, waktu, dan jumlah data yang mengalir.
+Kedua komputer memerlukan setidaknya satu relai yang sama. Ekspor relai Anda di sini dan impor di sana.
+Tambahkan alamat relai, atau pilih yang publik.
+Beberapa jaringan hanya mencapai internet lewat proksi. Relai, pembaruan, dan ruang kerja lalu melewatinya. Koneksi langsung antara dua komputer tidak pernah melewatinya.
+Jenis proksi
+Tanpa proksi
+Milik sistem ini
+Jenis
+Alamat proksi
+Nama pengguna
+Nama pengguna, jika diminta
+Komputer ini menentukan proksinya di FLUXDESK_PROXY, yang didahulukan dari pengaturan ini.
+Jalur ke relai terbuka.
+Proksi menjawab, tetapi tidak dapat menjangkau relai.
+Sistem ini saat ini tidak memiliki proksi.
+%1 tidak memiliki server sendiri. Di jaringan yang sama, dan dengan Tailscale atau VPN lain, server tidak diperlukan. Lewat internet, komputer bertemu di sebuah relai. Relai hanya membawa data terenkripsi dan tidak dapat melihat apa yang Anda lakukan.
+Anda dapat mengubahnya kapan saja di Pengaturan, Koneksi.
+Ketik alamat relai, misalnya relay.example.org.
+Alamat relai dimulai dengan https://.
+Ini bukan alamat relai. Alamat relai terdiri dari nama dan mungkin port, tanpa apa pun setelahnya.
+Token akses berisi karakter yang tidak diterima relai mana pun. Salin lagi.
+Ketik alamat proksi.
+Ketik port proksi.
+Nama pengguna atau kata sandi proksi terlalu panjang.
+Nama pengguna proksi HTTP tidak boleh berisi titik dua.
+Ketik juga nama pengguna untuk proksi.
+Ini bukan alamat proksi. Ketik hanya nama atau alamat IP-nya.
+Seperti sistem ini
+Tidak dapat dibaca
+Milik aplikasi ini
+Belum dipilih
+%1 milik saya
+Ini bukan daftar relai dari %1.
+Daftar ini berasal dari versi yang lebih baru. Perbarui %1 dulu.
+Daftar ini berisi lebih dari %1 relai.
+Berfungsi · %1 ms
+Tidak ada jawaban
+Meminta token akses lain
+Proksi tidak menjawab
+Proksi meminta nama pengguna atau kata sandi lain
+Proksi tidak mengizinkan alamat ini
+Sesuatu yang lain menjawab di sana, atau sertifikatnya tidak valid
 Dokumen
 Sesi FluxDesk
 Tidak ada port lokal yang bebas untuk printer.
@@ -1650,6 +2296,20 @@ Diketik ke %1. Kembalikan kredensial setelah selesai.
 Kontrol sesi (%1)
 Sembunyikan tombol
 Pulihkan kontrol dengan %1
+Koneksi terputus sebentar. Perekaman berlanjut di file lain.
+Sebuah perekaman berakhir bersama koneksi. Yang sudah direkam sampai saat itu tersimpan.
+Disimpan sebagai %1.
+Tidak ada yang direkam.
+Layar siapa yang ingin Anda lihat?
+Beberapa orang sedang masuk di %1.
+Layar masuk
+Beberapa orang sedang masuk di %1. Anda dapat menemukan ini lagi di Sesi Windows pada menu sesi.
+Membuka layar masuk di sana. Orang yang sedang memakai komputer itu tidak dapat melanjutkan sampai ia masuk lagi, dan programnya tetap berjalan.
+Buka layar masuk di sana?
+Buka
+Layar itu menggantikan %1, yang harus masuk lagi dan menemukan semua programnya seperti semula. Anda lalu memilih %2 di sana dan mengetik kata sandi %2.
+Sesi Windows
+Sesi ditutup dan terbuka lagi secara otomatis dengan layar itu.
 Mesin video: %1
 Kembalikan default
 Kembalikan pengaturan gambar dan koneksi
@@ -1674,6 +2334,8 @@ Buka lagi sesi terakhir
 Sesi yang sebelumnya terbuka akan dibuka lagi saat %1 dimulai, beserta jendela dan layar virtualnya.
 Buka jendela di
 Layar tempat komputer lain muncul.
+Buka komputer sebagai tab dalam satu jendela
+Setiap layar komputer lain mendapat tab, bukan jendela. Nanti layar mana pun dapat memiliki jendelanya sendiri.
 Tidak dapat mengubah aplikasi yang membuka tautan undangan.
 Buka tautan undangan di sini
 Tautan yang diawali flux:// terbuka di %1, sudah terisi. Anda tetap memilih Sambungkan.
@@ -1693,9 +2355,13 @@ Tanpa batas
 Kurangi batas kecepatan
 Tambah batas kecepatan
 Batas maksimum yang boleh dipakai gambar. Di bawah itu, gambar menyesuaikan sendiri.
+Penampil boleh memilih gambar
+Yang paling penting, ukurannya, dan kecepatannya, tetapi tidak pernah melebihi yang diatur di sini.
 Berfungsi dari jaringan mana pun. Nonaktifkan agar hanya tersambung di jaringan yang sama.
-Semuanya terenkripsi ujung ke ujung. Layanan koneksi membantu komputer saling menemukan dan dapat melihat alamat IP, waktu, dan pemakaian data.
-Kedua komputer harus berada di jaringan yang sama. %1 tidak akan memakai layanan koneksi.
+Semuanya terenkripsi dari ujung ke ujung. Relai membantu komputer saling menemukan dan dapat melihat alamat IP, waktu, dan pemakaian data.
+Kedua komputer harus berada di jaringan yang sama. %1 tidak akan memakai relai.
+Tempat komputer saling menemukan lewat internet: milik Anda sendiri, atau yang publik untuk mencoba-coba.
+Untuk jaringan yang hanya mencapai internet lewat proksi.
 Periksa sekarang
 Apakah koneksi saya siap?
 Memeriksa apakah komputer lain dapat menjangkau komputer ini, dan apa penghalangnya jika tidak.
@@ -1706,17 +2372,20 @@ Setelah koneksi terputus
 Orang yang Anda izinkan masuk dapat kembali tanpa kode baru. Tidak pernah setelah Anda mengakhiri sesi.
 Komputer saya di Tailscale
 Menampilkannya di Beranda jika Tailscale terpasang di sini.
+Mencari komputer yang dapat ditemukan orang lain, dan menampilkannya di Beranda.
 Komputer yang dapat tersambung kapan saja
 Perangkat yang diizinkan
 Siapkan…
 Dengan kata sandi permanen, atau dari komputer Anda di Tailscale. Untuk saat tidak ada orang di sini.
+Orang lain di jaringan ini dapat menemukan komputer ini
+Komputer ini muncul di halaman Beranda mereka dengan namanya. Siapa pun yang memilihnya bertanya dulu kepada Anda, dan Anda mencocokkan sebuah angka.
+Juga diperlukan selain kode, kata sandi, atau akses tersimpan. Misalnya hanya jaringan Anda sendiri.
 SSH untuk komputer ini
 Komputer yang boleh menggunakan mouse dan keyboard juga dapat menjangkau server SSH di sini. Server tetap meminta akun.
 Jaga komputer ini tetap terjaga untuk mereka
 Komputer tidak dapat dijangkau saat tidur. Hanya saat tersambung ke daya. Layar tetap bisa mati.
 Izinkan mereka masuk setelah mulai ulang, juga sebelum ada yang masuk.
 Izinkan asisten seperti Claude Code atau Codex mengoperasikan %1 lewat MCP.
-Ukuran teks
 Normal
 Besar
 Lebih besar
@@ -1731,7 +2400,7 @@ VoiceOver membacakan setiap tombol, kolom, dan pesan di sini.
 Narator, NVDA, dan pembaca layar lainnya membacakan setiap tombol, kolom, dan pesan di sini.
 Orca membacakan setiap tombol, kolom, dan pesan di sini.
 Pengaturan gambar dan koneksi kembali ke default.
-Untuk video dan game yang mulus. Beralih ke Seimbang jika komputer Anda memerlukannya.
+Untuk video dan game yang mulus. Tanpa kartu grafis yang membuat video, prosesor yang melakukannya, atau mode beralih ke Seimbang.
 Menjaga detail kecil tetap jelas saat bergerak. Beralih ke Seimbang di komputer yang tidak didukung.
 Menjaga warna tetap persis. Gambar bergerak dapat memakai banyak data.
 Menjaga teks tetap tajam dan menghemat data dengan hanya mengirim bagian layar yang berubah.
@@ -1743,8 +2412,11 @@ tanpa clipboard
 masuk lewat alamat
 jaringan yang sama
 jaringan apa pun
-Ubah
 Ubah akses untuk %1
+Tanpa judul
+Tanpa judul %1
+Salinan %1
+%1 penampil komputer ini
 Penampil lain
 Cari layar dan jaringan lagi
 Pilih apa yang didapat orang di sana. Anda tetap menentukan siapa yang masuk.
@@ -1754,7 +2426,7 @@ Izin mikrofon
 Izin lainnya
 Game di sini melihat gamepad penampil. Berfungsi tanpa izin keyboard dan mouse.
 Penampil dapat menggelapkan layar di sini dan memblokir keyboard dan mouse ini. Perlu izin keyboard dan mouse.
-Tidak tersedia di Linux. Berbagi X11 juga akan menampilkan layar gelap kepada penampil.
+Penampil dapat memblokir keyboard dan mouse ini. Desktop ini tidak memiliki cara yang aman untuk menggelapkan layar.
 Perangkat USB · tidak tersedia di sini
 Penampil dapat meminjamkan kunci keamanan, pembaca kartu pintar, pemindai, dan perangkat USB lainnya. Anda menyetujui satu per satu.
 Memerlukan komputer Linux atau Windows dengan klien USB/IP.
@@ -1770,9 +2442,6 @@ Cara mereka tersambung
 Pengaturan internet
 Setujui di muka satu kunjungan hanya lihat
 Penampil harus memakai autentikator. Tanpa input jarak jauh atau alat. Maksimal 15 menit.
-Salin kode
-Kode disalin
-Kode verifikasi
 Buka %1 di komputer lain.
 Ketik kode ini di bawah Sambungkan ke komputer.
 Kembali ke sini dan pilih Izinkan.
@@ -1780,76 +2449,151 @@ Undangan pribadi Anda
 Tampilkan undangan
 Sembunyikan undangan
 Tidak di tempat yang sama? Kirim tautan saja.
-Mereka dapat
 Mereka memakai mouse dan keyboard, serta apa pun yang Anda bagikan.
-Selalu izinkan komputer ini masuk
 Tanyakan sebelum ia tersambung lagi
 Hapus akses tersimpannya. Lain kali Anda memutuskan lagi.
 Beralih ke hanya melihat
 Pulihkan layar
 Kembalikan resolusi layar Anda seperti sebelum diubah penampil.
+Tukar peran…
+Minta melihat layar orang di sana sebagai gantinya.
 Obrolan dan alat
 Mereka tetap melihat layar, tanpa mouse dan keyboard, sampai mereka pergi.
 Cabut akses mikrofon
+Penampil (1)
 Kode Anda
+Buka menu
+Layar penuh dan kembali
+Kirim atau lihat file
+Bagaimana kondisi koneksi
+Tahan atau lepaskan mouse
+Pindah ke layar tertentu
+Susun semua layar
+Komputer berikutnya
+Komputer sebelumnya
+Tab berikutnya
+Tab sebelumnya
+Menu memerlukan pintasan karena tombolnya dapat disembunyikan.
+Tekan satu tombol lagi bersama tombol lainnya.
+Tombol Windows dikirim ke komputer lain. Gunakan Ctrl, Alt, atau Shift.
+Jika ditekan sendiri, tombol ini untuk mengetik. Gunakan bersama %1.
+Command, Option, atau Control
+Ctrl atau Alt
+Komputer lain memerlukan tombol ini.
+Tekan angka dari 1 sampai 9 bersama tombol lainnya.
+Tombol ini sudah dipakai untuk “%1”.
+Tampilkan komputer ini kepada %1 sebagai gantinya?
+Orang di sana meminta untuk melihat komputer ini. Jika Anda setuju, sesi ini berakhir, dan sebagai gantinya mereka melihat layar Anda.
+Orang di sana harus setuju. Setelah itu sesi ini berakhir, dan sebagai gantinya mereka melihat layar Anda.
+Di jendela %1 Anda melihat siapa yang ada di sini, dan dapat mengakhirinya kapan saja.
+Tukar peran
+Anda sedang membuka sesi lain, yang akan terlihat oleh %1. Tutup dulu sesi itu.
+Seseorang tersambung ke komputer ini atau akan segera tersambung. Akhiri itu dulu.
+Sistem Anda belum mengizinkan %1 menampilkan atau mengontrol komputer ini. Pilih Tampilkan kode sekali untuk menyiapkannya.
+%1 tidak setuju untuk bertukar peran.
+Menunggu %1 menyetujui…
+Komputer lain tidak dapat bertanya saat ini. Coba lagi sebentar lagi.
+Menukar peran
+%1 tersambung sebentar lagi.
+%1 menawarkan untuk bertukar peran. Itu memerlukan sesi dengan satu orang saja.
+Tukar peran dengan %1?
+Anda lalu melihat layar mereka di sini dan dapat memakai komputer mereka. Mereka tidak lagi melihat layar Anda.
+Anda lalu melihat layar mereka di sini. Mereka tidak lagi melihat layar Anda.
+Bertukar peran memerlukan sesi dengan satu orang saja.
+%1 diminta menampilkan layarnya sebagai gantinya.
+Layar masuk di sana terbuka sebentar lagi. Pilih %1 dan ketik kata sandinya.
+Komputer itu beralih ke layar lain. Ini perlu waktu sebentar.
+Anda sudah melihat layar masuk. Pilih %1 di sana dan ketik kata sandinya.
+Anda sudah melihat layar ini.
+Orang lain juga tersambung ke komputer itu dan akan ikut berpindah bersama Anda. Coba lagi saat hanya Anda yang ada di sana.
+Orang itu tidak lagi masuk di sana.
+Komputer itu tidak lagi mengizinkan komputer ini memilih di antara orang yang sedang masuk.
+Komputer itu tidak dapat beralih ke layar lain.
+%1 · tidak di layar mana pun, meminta kata sandi %1
+%1 · di komputer itu
+%1 · lewat Desktop Jarak Jauh
+Saat ini tidak di layar mana pun. Layar masuk terbuka dan meminta kata sandi orang ini.
+Di komputer itu
+Lewat Desktop Jarak Jauh
+Membuka Desktop Jarak Jauh di %1…
+%1 tidak menjawab Desktop Jarak Jauh. Aktifkan di sana di Pengaturan, Sistem, Desktop Jarak Jauh. Windows Home tidak memilikinya.
+Desktop Jarak Jauh di %1 terbuka. Komputer ini menjangkaunya di 127.0.0.1:%2.
+Koneksi Desktop Jarak Jauh tidak dapat dimulai di PC ini. Klien RDP lain dapat menjangkaunya di %1 selama sepuluh menit ke depan.
+Instal Windows App dari Microsoft lewat App Store. Klien RDP lain dapat menjangkaunya di %1 selama sepuluh menit ke depan.
+Instal FreeRDP atau Remmina dengan manajer paket Anda. Klien RDP lain dapat menjangkaunya di %1 selama sepuluh menit ke depan.
+Desktop Jarak Jauh tidak dapat dibuka.
 Buka folder di atas
 Buka folder rumah Anda di sana
+Buka folder rumah Anda
+Folder di sana
+Folder di sini
+Filter
+Filter file
+File tersembunyi
+File di sana
+File di sini
 Nama
 Ukuran
 Diubah
 Izin
 Pemilik
-Salin yang dipilih ke folder Downloads Anda, atau folder yang terakhir Anda pilih
-Unggah…
-Salin file ke folder ini. Anda juga dapat meletakkannya di sini.
+Salin ke komputer lain
+Salin yang dipilih ke folder komputer ini (F5)
+Salin yang dipilih ke folder di sana (F5)
 Folder baru
-Buat folder di sini
-File tersembunyi
-Filter
-Filter file
-Hentikan penyalinan
-Tampilkan di folder
-Buka folder berisi file yang diunduh
-Unggah file
-%1 %2 · %3 dari %4
-Mengunggah
-Mengunduh
-Membuka…
-1 file diunggah, %2.
-%1 file diunggah, %2.
-1 file diunduh, %2.
-%1 file diunduh, %2.
- %1 dilewati.
-Beberapa item dilewati
-%1 item tidak dapat disalin.
+Buat folder di sini (F7)
+Unggah…
+Pilih file komputer ini untuk disalin ke folder ini
 Tidak ada file di sini yang cocok dengan "%1".
-Folder ini kosong.\nLetakkan file di sini untuk mengunggahnya.
+Folder ini kosong.\nLetakkan file di sini untuk menyalinnya.
 Hanya ada file tersembunyi di sini.
 1 item
  · %1 tidak ditampilkan
-Pilih dulu yang akan diunduh.
-Unduh ke
-Mengunduh…
-Mengunggah…
+Salin ke folder lain…
+Salin jalur
+Izin…
+Folder baru…
+Sisi yang ditampilkan
+Yang lain
+Penyalinan
+Kemajuan
+Status
+Hentikan penyalinan yang dipilih. Nanti dapat dilanjutkan dari tempat berhentinya.
+Ulangi
+Salin yang dipilih sekali lagi, atau lanjutkan dari tempat berhentinya
+Bersihkan daftar
+Keluarkan yang selesai atau berhenti dari daftar ini
+Membuka…
+Folder itu tidak ada di komputer ini.
+Komputer ini tidak mengizinkan FluxDesk melihat isi folder ini.
+Dihentikan. Dapat dilanjutkan dari sini.
+1 file, %1
+%1 file, %2
+%1 dilewati: %2
+%1 ke komputer lain, ke dalam %2
+%1 ke komputer ini, ke dalam %2
+Berlanjut setelah koneksi kembali
+%1 per detik
+Menyelesaikan file ini…
+Nama tidak boleh berisi garis miring.
 Hapus %1?
 Hapus %1 item ini?
  Semua isi folder juga ikut terhapus.
 Komputer lain tidak memiliki tempat sampah untuk ini, jadi tidak dapat diurungkan.
+Semuanya masuk ke tempat sampah jika komputer ini memilikinya.
 Menghapus…
-Ganti nama
+Ini tidak dapat dipindahkan ke tempat sampah: %1
+Pilih dulu yang akan disalin.
+Unggah file
+Salin ke
+Pilih satu item untuk mengganti namanya.
 Nama baru
-Nama tidak boleh berisi garis miring.
 Mengganti nama…
+Komputer ini tidak mengizinkannya.
 Membuat folder…
 Izin dalam angka, seperti 644 untuk file atau 755 untuk folder atau program
 Masukkan tiga atau empat digit dari 0 sampai 7.
 Mengubah izin…
-Buka
-Unduh ke…
-Salin jalur
-Izin…
-Hapus…
-Folder baru…
 Cocokkan %1
 Masukkan nama atau alamat komputer.
 Masukkan port dari 1 sampai 65535.
@@ -1857,6 +2601,7 @@ Masukkan nama akun Anda di sana.
 Masukkan setiap komputer di sepanjang jalur sebagai user@host atau user@host:port.
 Konfigurasi OpenSSH Anda menjangkau komputer ini dengan ProxyCommand, yang tidak dijalankan FluxDesk. Pilih Edit untuk menyimpannya di sini, dan masukkan komputer di sepanjang jalur di bawah Melalui.
 Masukkan setiap variabel sebagai NAME=value.
+%1 tidak menyediakan terminal, file, dan port untuk komputer ini. Seseorang di sana dapat mengizinkannya di Pengaturan, Akses. Lalu sambungkan ke desktopnya sekali.
 Sambungkan ke desktop %1 sekali, dengan keyboard dan mouse. Setelah itu SSH berfungsi sendiri.
 Minta undangan baru untuk memasangkan komputer ini lagi.
 %1 hanya dapat dijangkau di jaringannya sendiri. Gabung ke jaringan itu.
@@ -1896,7 +2641,6 @@ Pilih…
 Kunci baru…
 Pilih kunci privat
 Pengaturan lainnya
-Grup
 Melalui
 me@gateway.example.org, next:2222
 Perintah
@@ -1920,32 +2664,25 @@ Tidak ada file kunci di %1.
 Tidak dapat menyimpan koneksi ini.
 Koneksi ini tidak dapat dibuka.
 SSH · %1
-Terminal
 Buka terminal lain di koneksi ini
 Lihat file di sana dan salin
+Port
 Jangkau layanan melalui koneksi ini
 Cari, font, kunci, dan detail
 Ubah pengaturan…
 Sambungkan lagi
 Cari di terminal ini
-Cari
-Sebelumnya
 Ke arah keluaran yang lebih lama
-Berikutnya
 Ke arah keluaran yang lebih baru
 Terminal baru
 Tutup terminal
 Terminal berikutnya
 Terminal sebelumnya
-Cari…
 Simpan keluaran…
 Simpan keluaran
 Teks (*.txt)
 Reset terminal
 Saat terlihat macet atau menampilkan karakter aneh. Program di sana tetap berjalan.
-Teks lebih besar
-Teks lebih kecil
-Font
 Gunakan Option sebagai tombol Meta
 Program boleh menyalin ke papan klip saya
 Untuk program di sana yang menyalin sendiri, seperti tmux dan vim. Program itu tidak pernah bisa membacanya.
@@ -1996,7 +2733,7 @@ Ingat di komputer ini
 Disimpan di %1.
 Buka kunci
 Tanpa kunci ini
-Ganti, atau simpan keduanya?
+Sudah ada di sana: %1\nAkan disalin: %2
 Simpan keduanya
 Lewati
 Lakukan yang sama untuk sisanya
@@ -2013,6 +2750,7 @@ Kunci ditambahkan.
 Komputer: %1
 %1, melalui FluxDesk
 Akun: %1
+Akun: %1, tanpa kata sandi, seperti yang diizinkan seseorang di sana
 Melalui: %1
 Kunci komputer: %1
 Pertukaran kunci: %1
@@ -2025,35 +2763,45 @@ Kata sandi sudah dilupakan.
 Tulis ke %1?
 Buka %1 di browser Anda?
 Buka tautan
+Sebuah file di komputer lain sedang diganti. Jika ini berakhir sekarang, hanya separuhnya yang ada di sana.
 File masih disalin.
-Tunnelnya juga ditutup.
+Port koneksi ini juga ditutup.
 %1 terminal terbuka.
 Tutup koneksi ini
 %1 Tutup koneksi?
-Jangkau layanan di jaringan lain dari sini, atau biarkan server menjangkau salah satu layanan Anda.
-Tunnel
-Status
-Tambah…
-Tutup tunnel
+Jangkau layanan di komputer lain dan jaringannya dari sini, atau izinkan komputer itu menjangkau salah satu layanan Anda.
+Buka port…
+Tutup port
 Buka di browser
 Menunggu koneksi
 Terbuka · %1 dipakai
-Tambah tunnel
-Jenis
+Buka port
 Jangkau layanan di sana dari komputer ini
-Biarkan server menjangkau layanan di sini
+Izinkan komputer lain menjangkau layanan di sini
 Proksi SOCKS: menjelajah dari sana
 Port bebas mana saja
+Layanan
+Lainnya
+Situs web, terenkripsi
+Situs web dari program, 8080
+Situs web dari program, 3000
+Berbagi Layar (VNC)
+Berbagi file Windows (SMB)
+Printer
 Juga untuk komputer lain di jaringan ini
 Tanpa ini, hanya program di komputer ini yang dapat memakainya.
-Dengarkan di port
-Menuju ke
-Portnya
+Port di komputer itu
+Atau di komputer yang dapat dijangkaunya
+Port di sini
+Komputer yang dapat dijangkaunya
+Port komputer ini
+Atau port komputer yang dapat dijangkau komputer ini
+Port di sana
 Juga untuk komputer lain di jaringan itu
 Atur program agar memakai proksi SOCKS5 127.0.0.1 dengan port ini. Koneksinya lalu dimulai dari server.
-Port terbuka di server. Koneksi ke port itu tiba di alamat yang Anda masukkan di sini.
-127.0.0.1 berarti server itu sendiri. Komputer lain yang dapat dijangkaunya juga bisa.
-Buka tunnel
+Port dibuka di komputer lain. Koneksi ke port itu sampai ke alamat yang Anda masukkan di sini.
+127.0.0.1 berarti komputer itu sendiri. Nama atau alamat komputer lain yang dapat dijangkaunya juga bisa.
+Buka port
 Masukkan nama atau alamat, tanpa URL.
 Nonaktifkan
 Tidak dapat menyiapkannya. Gunakan folder FluxDesk yang lengkap dan setujui perintah Windows sebagai administrator.
@@ -2065,9 +2813,13 @@ perangkat Anda yang diizinkan
 siapa pun yang boleh tersambung lewat alamat
 orang yang Anda pilih di %1
 Siapkan akses sebelum masuk
+Akses sebelum masuk sudah disiapkan di PC ini, tetapi layanannya tidak menjawab. Layanan ini mungkin masih mengizinkan perangkat dan kata sandi yang sudah dihapus. Matikan atau siapkan lagi.
+Akses sebelum masuk sudah disiapkan di PC ini, tetapi layanannya tidak berjalan. Begitu berjalan, layanan mengikuti daftar terakhirnya. Matikan atau siapkan lagi.
+Siapkan lagi
 Akses sebelum masuk aktif untuk %1. PC ini dapat dijangkau setelah mulai ulang, di layar masuk, dan saat terkunci. Windows tetap meminta kata sandi di sana.
 Akses sebelum masuk aktif untuk %1. Mac ini dapat dijangkau selama jendela login tampil, misalnya setelah Anda log out. macOS tetap meminta kata sandi di sana.
 Akses sebelum masuk aktif untuk %1. Komputer ini dapat dijangkau setelah mulai ulang dan di layar masuk, yang tetap meminta kata sandi.
+Administrator menyiapkan akses sebelum masuk untuk seluruh komputer ini. Siapa pun yang punya kata sandi pilihannya dapat tersambung kapan saja, dan Anda melihatnya saat itu terjadi.
 Akun atau edisi FluxDesk lain di komputer ini sudah disiapkan untuk akses sebelum masuk. Hanya satu yang bisa.
 Gunakan akun ini saja
 Untuk menjangkau komputer ini sebelum ada yang masuk, izinkan dulu seseorang tersambung tanpa bertanya: izinkan sebuah perangkat, atur kata sandi permanen di Pengaturan, Akses, atau aktifkan bantuan tanpa pengawasan di Teams.
@@ -2078,7 +2830,7 @@ Siapa yang boleh tersambung tanpa bertanya telah berubah. Perbarui akses sebelum
 Siapa pun yang boleh tersambung tanpa bertanya juga dapat menjangkau PC ini setelah mulai ulang, di layar masuk, dan saat terkunci. Mereka melihat semua layar. Windows meminta administrator satu kali.
 Siapa pun yang boleh tersambung tanpa bertanya juga dapat menjangkau Mac ini selama jendela login tampil, misalnya setelah Anda log out atau setelah mulai ulang tanpa FileVault. Mereka melihat semua layar. macOS meminta administrator satu kali.
 Siapa pun yang boleh tersambung tanpa bertanya juga dapat menjangkau komputer ini setelah mulai ulang dan di layar masuk. Mereka melihat semua layar. Ini meminta administrator satu kali.
-Di desktop Wayland ini ia juga menjawab saat Anda sedang masuk, ketika FluxDesk sendiri harus meminta seseorang memilih layar. Ia memiliki layar, mouse, dan keyboard, tetapi tanpa clipboard dan tanpa file.
+Di desktop Wayland ini ia juga menjawab saat Anda sedang masuk, tanpa meminta siapa pun memilih layar. Ia memiliki layar, mouse, dan keyboard, tetapi tanpa papan klip dan tanpa file.
 Mode privasi sudah disiapkan. 
 Sedang diproses. Sistem mungkin meminta administrator.
 Tidak ada yang berubah. Perintah administrator dibatalkan.
@@ -2114,6 +2866,20 @@ Tidak pernah dikirim: nama, ID perangkat, atau apa pun tentang sesi Anda. Negara
 Anda dapat mengubahnya di Pengaturan.
 Bagikan statistik
 Tidak, terima kasih
+Tutup tab
+Komputer yang terbuka
+Sesi telah berakhir
+Tidak menjawab
+Mikrofon Anda aktif di sana
+Kamera Anda aktif di sana
+Ada yang baru di sini
+Tutup %1
+Tutup semua tab?
+Ini mengakhiri sesi dengan komputer berikut: %1
+Tutup semua
+Tutup tab lainnya
+Tampilkan di jendela tersendiri
+Koneksi terputus.
 Periksa alamat HTTPS ruang kerja terkelola dengan administrator Anda.
 Masukkan origin server HTTPS dan kunci ruang kerja yang valid.
 Sertifikat perangkat memerlukan HTTPS.
@@ -2154,7 +2920,7 @@ Bantuan tanpa pengawasan dinonaktifkan di komputer ini.
 Komputer ini tidak lagi mengizinkan kunjungan ini.
 Diakhiri di komputer ini.
 %1 tidak lagi mengenal komputer ini. Untuk bantuan tanpa pengawasan, masuk lagi ke sana di sini.
-Wayland meminta seseorang memilih layar.
+Desktop di sana meminta seseorang memilih layar.
 Tidak ada layar yang dapat dibagikan.
 Tim mengharuskan jaringan lokal.
 Izin tidak ada.
@@ -2178,13 +2944,14 @@ Kebijakan tim hanya mengizinkan melihat.
 Kebijakan tim tidak mengizinkan ini.
 Perbarui server Teams untuk memakai ini.
 Bagikan clipboard dengan mereka
+Izinkan mereka merekam yang mereka lihat
 Izinkan saya tersambung dari komputer saya yang lain dengan akun ini
-Di desktop Wayland ini akses sebelum masuk yang menjawab, yang menampilkan layar serta menerima mouse dan keyboard, tetapi tanpa clipboard dan tanpa file.
+Di desktop Wayland ini akses sebelum masuk yang menjawab, yang menampilkan layar serta menerima mouse dan keyboard, tetapi tanpa papan klip dan tanpa file.
 Selama FluxDesk terbuka di sini, orang yang Anda pilih dapat tersambung tanpa bertanya, juga saat tidak ada yang masuk ke ruang kerja. Orang yang dipilih menurut nama juga harus ada di grup yang dipilih. Sebuah pemberitahuan menyebutkan siapa yang tersambung dan dapat mengakhiri kunjungan. Menonaktifkan ini langsung mengakhiri kunjungan yang sedang berlangsung.
 Beri nama komputer ini, lalu pilih grup atau komputer Anda sendiri.
-Bantuan tanpa pengawasan memerlukan X11. Pemilih layar Wayland meminta seseorang setiap kali.
+Desktop ini setiap kali menanyakan kepada seseorang layar mana yang akan dibagikan. Bagikan komputer ini sekali dan biarkan desktop mengingat pilihan Anda.
 Disimpan. Akses sebelum masuk masih mengikuti daftar sebelumnya. Perbarui di Mulai dan masuk.
-Disimpan. Di desktop Wayland ini, siapkan juga akses sebelum masuk. Ia menjawab tanpa perlu seseorang memilih layar.
+Disimpan. Desktop ini masih menanyakan kepada seseorang layar mana yang akan dibagikan. Siapkan akses sebelum masuk, atau bagikan komputer ini sekali dan biarkan desktop mengingat pilihan Anda.
 Aktif. Ruang kerja mencantumkan komputer ini selama FluxDesk terbuka.
 Siapa yang boleh tersambung ke sini telah berubah sejak akses sebelum masuk disiapkan. Perbarui, atau komputer ini tidak dapat dijangkau setelah mulai ulang sampai seseorang masuk.
 Untuk menjangkau komputer ini setelah mulai ulang, sebelum ada yang masuk, simpan ini dulu lalu siapkan akses sebelum masuk.
@@ -2236,7 +3003,6 @@ Tidak dapat menyiapkan file parsial.
 Koneksi berakhir.
 Di luar batas ukuran pratinjau.
 Transfer dibatalkan.
-Dijeda
 Menerima
 Mengirim
 %1 dan %2 lainnya
@@ -2251,8 +3017,6 @@ Diterima dan diverifikasi.
 File disimpan dan diverifikasi.
 Disimpan
 %1 item di %2
-1 file tidak dapat dibaca di komputer lain.
-%1 file tidak dapat dibaca di komputer lain.
 Tidak dapat menyimpan ke tujuan baru.
 Tidak dapat menyimpan file.
 Pembaruan sebelumnya terganggu, dan file-filenya tidak dapat dikembalikan: %1
@@ -2262,6 +3026,7 @@ Paket ini tidak tampak seperti paket %1.
 Salinan ini tidak diinstal dari paket rilis, jadi tidak dapat mengganti dirinya sendiri.
 Windows mengelola salinan ini sebagai paket aplikasi.
 Pindahkan dulu %1 ke folder Aplikasi. Aplikasi lain memakai namanya di sana.
+Salinan ini berada di folder yang hanya dapat diubah administrator.
 Paket sistem ini atau administrator yang mengelola salinan ini.
 GitHub tidak memberi tahu versi mana yang terbaru. Coba lagi nanti.
 Tidak dapat menjangkau GitHub. Periksa koneksi internet dan coba lagi.
@@ -2305,6 +3070,7 @@ Mencocokkannya dengan checksum rilis.
 Menyiapkan versi baru
 Membongkarnya dan mencoba apakah dapat dijalankan di komputer ini.
 Unduhan berlanjut sendiri dari tempat berhentinya.
+Mengunduh
 %1 dari %2 MB
 %1 MB
  · %1 MB/s
@@ -2437,6 +3203,7 @@ Komputer ini tidak dapat memakainya selama dipinjamkan.
 Pinjamkan
 Menunggu frame pertama…
 Sesi %1
+Ponsel
 Layar
 Papan klip, file, dan pesan
 Layar virtual tidak tersedia
@@ -2461,6 +3228,16 @@ FluxDesk  /  Sesi %1  /  %2  ·  %3 × %4  ·  %5
   ·  Input ke %1 sesi
   ·  Mik aktif
   ·  Kamera aktif
+Gambar  ·  %1
+Ukuran penuh
+%1 Mbps
+Tombol kanan mouse
+Tombol tengah mouse
+Aplikasi terbaru
+Notifikasi
+Keraskan suara
+Kecilkan suara
+Kunci ponsel
 Layar virtual baru sesuai dengan monitor Anda
 Jika tidak, ukurannya 1920 × 1080 piksel, yang lebih ringan bagi komputer lambat.
 Hapus layar virtual ini
@@ -2470,8 +3247,14 @@ Tentukan posisi layar komputer lain satu terhadap yang lain, dan mana layar utam
 Pindahkan jendela ini ke
 Tampilkan atau sembunyikan layar
 Fokus ke %1
+Ikuti di sana
+Saat hanya satu layar terlihat, beralih ke layar tempat sesuatu terjadi.
+Tidak ada
+Penunjuk
+Jendela aktif
 Susun di layar ini	%1
 Sebar ke beberapa monitor
+Tampilkan sebagai tab dalam satu jendela
 Resolusi
 Samakan dengan jendela ini
 Meminta host resolusi yang mengisi jendela ini tanpa penskalaan.
@@ -2479,11 +3262,14 @@ Pulihkan yang asli
 Komputer tersambung
 Sesi %1  /  %2  ·  %3
 Monitor %1%2   ·   %3   ·   %4 × %5
+Tampilkan sebagai tab
+Beberapa layar dapat berbagi satu jendela, masing-masing dalam satu tab.
 Buka layar baru di
 Monitor yang masih lapang
 Monitor dengan jendela FluxDesk paling sedikit. Jendela yang terbuka tetap di tempatnya.
 %1 jendela
 1 jendela
+Ruang kerja Anda menonaktifkan kode bersama.
 Host dapat mengaktifkan Berbagi file di Bagikan sebelum tersambung.
 Buka File untuk sesi ini (%1)
 Input × %1  ·  Hentikan
@@ -2498,6 +3284,7 @@ Kamera aktif
 Komputer lain tidak menjawab. Gambar ini tidak langsung.
  Tekan Esc untuk keluar dari layar penuh.
 Host mengalihkan sesi ini ke hanya lihat.
+VP9, dibuat oleh prosesor di sana
 Komputer lain memegang mouse Anda. Tekan %1 untuk mengambilnya kembali.
 Seret untuk menandai layar jarak jauh. Tekan Escape untuk kembali.
 Gunakan gamepad saya di sana
@@ -2527,11 +3314,20 @@ Control Windows / Mac
 Buka keamanan Windows di komputer lain? Berbagi layar mungkin berhenti sampai desktop dibuka kuncinya.
 Keamanan Windows
 Sebagian warna tetap apa adanya. Komputer lain tidak melaporkan profil warna untuk setiap layar.
+Keyboard dan mouse di sana diblokir. Orang di sana tetap melihat layar.
+Keyboard dan mouse di sana tidak dapat diblokir. Mac tersebut harus mengizinkan FluxDesk di Aksesibilitas dan Perekaman Layar.
+Keyboard dan mouse di sana tidak dapat diblokir. Log di komputer itu menjelaskan alasannya.
+Keyboard dan mouse di sana tidak dapat diblokir. Siapkan lagi di Pengaturan, Mulai dan masuk di komputer itu.
+Seseorang di sana mengambil kembali keyboard dan mouse.
+Keyboard dan mouse di sana berfungsi lagi.
+Desktop di sana menanyakan kepada seseorang layar mana yang akan dibagikan. Gambar muncul setelah dijawab.
 Mode privasi aktif. Layar di sana gelap, serta keyboard dan mouse di sana diblokir.
 Mode privasi tidak berjalan. Orang di sana dapat melihat layar. Mac tersebut harus mengizinkan FluxDesk di Aksesibilitas dan Perekaman Layar.
+Mode privasi tidak berjalan. Orang di sana dapat melihat layar. Log di komputer itu menjelaskan alasannya.
 Mode privasi tidak berjalan. Orang di sana dapat melihat layar. Siapkan lagi di Pengaturan, Mulai dan masuk di komputer itu.
 Mode privasi telah berakhir. Orang di sana dapat melihat layar.
 Mode privasi nonaktif. Orang di sana dapat melihat layar.
+Anda hanya dapat melihat ponsel ini. Agar Anda dapat memakainya, pemiliknya perlu mengaktifkan kontrol di FluxDesk di sana.
 Matikan komputer lain?
 Mulai ulang komputer lain dalam mode aman dengan jaringan?
 Mulai ulang komputer lain?
@@ -2547,6 +3343,8 @@ Tandai layar ini
 Penunjuk laser
 Pena memudar
 Menggelapkan layar di sana dan memblokir keyboard dan mouse di sana. Komputer terkunci saat sesi ini berakhir.
+Blokir keyboard dan mouse di sana
+Orang di sana tetap melihat layar. Mereka dapat mengambil kembali keyboard dan mouse dengan menahan Esc selama tiga detik.
 Warna HDR
 Layar yang menampilkan HDR di sana dikirim dengan warna 10-bit. Komputer ini menampilkannya sebagai HDR jika bisa.
 Samakan warna host
@@ -2555,6 +3353,7 @@ Daya
 Mulai ulang…
 Matikan…
 Mulai ulang dalam Mode Aman dengan Jaringan…
+Tampilkan komputer ini kepada orang di sana sebagai gantinya.
 %1 menambahkan mikrofon untuk program lain di Mac ini.
 %1 menghapus mikrofonnya untuk program lain dari Mac ini.
 Komputer tidak menyelesaikan handshake VNC dalam %1 detik.
@@ -2685,6 +3484,8 @@ Disalin. FluxDesk mengosongkan papan klip dalam 30 detik.
 Kolaborasi
 Pilih yang diizinkan untuk berbagi berikutnya. File disimpan di tempat diletakkan, atau di Downloads > FluxDesk. Gambar harus diterima dulu. Teks dan gambar yang disalin diteruskan ke dua arah selama papan klip aktif.
 Bantuan kamera · tiap orang menyalakan kameranya sendiri
+Kunci komputer ini saat sesi berakhir
+Siapa pun yang duduk di sini lalu harus masuk lagi. Jika koneksi terputus, komputer terkunci setelah 20 detik.
  mnt
 Tanpa batas lokal
 Teks terlihat opsional
@@ -2794,7 +3595,6 @@ Terdaftar. Pelaporan aktif untuk proses masuk ini.
  Inventaris perangkat sedang dikumpulkan.
 Hentikan pelaporan
 Hapus entri
-Hapus perangkat
 Akhiri pelaporan dan hapus entri yang dipilih?
 Dukungan · %1
 %1 · %2 · %3\nTarget balasan pertama %4   ·   Janji temu %5
@@ -2895,6 +3695,7 @@ Tidak ada persetujuan selama periode ini.
 Detik diukur antara persetujuan dan pemeriksaan otorisasi terakhir yang berhasil.
 Muat log audit
 Melalui FluxDesk
+Melalui FluxDesk, dengan akun
 Konfigurasi OpenSSH
 Disimpan di sini
 Dilindungi
@@ -2914,14 +3715,12 @@ Hapus semua aktivitas dan catatan lokal?
 Tidak dapat membersihkan riwayat.
 Indeks 500 rekaman baru terakhir di perangkat ini
 Lupakan menghapus entri lokal dan mempertahankan filenya. Tinjau pembersihan melewati file yang dilindungi, hilang, atau berubah.
-Format
 File lokal
 Retensi
 Rekaman baru akan muncul di sini saat pengindeksan aktif.
 Filter menurut tanggal, file, format, atau perlindungan
 Tampilkan folder
 Rekaman dipindahkan, berubah, atau tidak tersedia.
-Tidak dapat membuka folder lokal.
 Rekaman berubah. Pilih filenya lagi.
 Tidak dapat memperbarui indeks rekaman.
 Lindungi
@@ -2952,7 +3751,7 @@ Pindahkan ke tempat sampah
 Rekaman berubah. Tinjau pembersihan lagi.
 %1 dipindahkan ke tempat sampah. %2 dilewati.
 Tidak dapat memperbarui indeks.
-Terminal, file, dan tunnel di komputer apa pun yang memiliki server SSH. Komputer FluxDesk tersimpan tidak memerlukan alamat.
+Terminal, file, dan port di komputer mana pun yang memiliki server SSH. Komputer FluxDesk tersimpan tidak memerlukan alamat, dan juga tidak memerlukan server atau akun jika itu sudah diizinkan.
 Alamat
 ssh me@server.example.org
 Alamat atau perintah SSH

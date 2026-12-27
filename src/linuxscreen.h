@@ -1,4 +1,5 @@
 #pragma once
+#include "linuxkeys.h"
 #include "model.h"
 #include <memory>
 #include <optional>
@@ -19,14 +20,11 @@ int nativeKey(int code);
 std::optional<char32_t> keyMakes(int code,bool shift);
 // Turns the screen on, as a touch of the mouse does. Says whether one is on then.
 bool wake(int timeoutMs);
-// The keyboard layout in front of the screen, in the words of XKB. Empty for that of the system.
-struct Layout {
-    QString layout,variant;
-    bool operator==(const Layout &) const=default;
-};
+// The keyboard layout in front of the screen. Empty for that of the system.
+using Layout=Keyboard::Layout;
 void useLayout(const Layout &layout);
 void newDesktop(); // Someone else is at the screen, who may have the monitors arranged in another way.
 // Where the parts of a character are on that keyboard, for tests.
-struct Stroke {int key=0;bool shift=false,third=false;};
+using Stroke=Keyboard::Stroke;
 QList<Stroke> strokes(char32_t letter);
 }

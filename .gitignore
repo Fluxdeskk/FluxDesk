@@ -3,6 +3,7 @@
 /dist/
 /net/target/
 /third_party/ffmpeg*
+/third_party/appimage/
 /third_party/release.json
 /CMakeCache.txt
 /CMakeFiles/

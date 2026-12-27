@@ -1,18 +1,25 @@
 // AI agents over MCP, as an agent sees them: the server's guards, both protocol
 // revisions, the tools on the window, and a whole remote session with a
 // synthetic host on this computer. Offscreen, with settings of its own.
+#include "agentsetup.h"
 #include "home.h"
+#include "tabwindow.h"
 #include "mcp.h"
+#include "mcptools.h"
 #include <QApplication>
 #include <QCheckBox>
+#include <QComboBox>
 #include <QDialog>
 #include <QElapsedTimer>
 #include <QEventLoop>
+#include <QHash>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QLineEdit>
 #include <QPlainTextEdit>
+#include <QProcess>
 #include <QPushButton>
+#include <QRegularExpression>
 #include <QSettings>
 #include <QStackedWidget>
 #include <QStandardPaths>
@@ -20,6 +27,7 @@
 #include <QTcpSocket>
 #include <QTemporaryDir>
 #include <QTimer>
+#include <memory>
 #include <stdexcept>
 
 using namespace flux;
@@ -109,7 +117,200 @@ struct Pattern final : Capture {
 std::unique_ptr<Capture> pattern(const flux::Display &d,int,Sound) {return std::make_unique<Pattern>(d);}
 }
 
+// Claude Code on this computer follows the switch. A stand-in changes a file of
+// this test, as nobody's real settings may change here.
+void setup(const QString &folder) {
+#ifndef Q_OS_WIN
+    const auto told=folder+"/told.txt",file=folder+"/claude.json",broken=folder+"/broken",name=AgentSetup::name();
+    const auto way=AgentSetup::connector();
+    auto text=[](const QString &path){QFile f(path);return f.open(QIODevice::ReadOnly)?QString::fromUtf8(f.readAll()):QString();};
+    auto put=[](const QString &path,const QString &value){QFile f(path);check(f.open(QIODevice::WriteOnly|QIODevice::Truncate),"no file");f.write(value.toUtf8());};
+    put(folder+"/claude","#!/bin/sh\nprintf '%s|' \"$@\" >> '"+told+"'\necho >> '"+told+"'\n[ -e '"+broken+"' ] && exit 1\n"
+        "if [ \"$2\" = add ]; then printf '{\"projects\":{},\"mcpServers\":{\"%s\":{\"type\":\"stdio\",\"command\":\"%s\",\"args\":[\"%s\"]}}}' \"$5\" \"$7\" \"$8\" > '"+file+"'\n"
+        "else echo '{\"projects\":{},\"mcpServers\":{}}' > '"+file+"'; fi\n");
+    QFile::setPermissions(folder+"/claude",QFile::ReadOwner|QFile::WriteOwner|QFile::ExeOwner);
+    const auto gone="mcp|remove|--scope|user|"+name+"|\n",added="mcp|add|--scope|user|"+name+"|--|"+way.join('|')+"|\n";
+    AgentSetup agent;
+    // What it is told, once that is done.
+    const auto settle=[&](bool on,bool asked){
+        agent.settle(on,asked);
+        QElapsedTimer clock;clock.start();
+        while (agent.working() && clock.elapsed()<30000) QCoreApplication::processEvents(QEventLoop::AllEvents,20);
+        const auto all=text(told);
+        QFile::remove(told);
+        return all;
+    };
+    AgentSetup::program=folder+"/claude";AgentSetup::settings=file;
+    check(way.last()=="--mcp" && settle(true,true).isEmpty() && !AgentSetup::known(),"a test changed the settings of another program");
+    AgentSetup::allowed=true;
+    check(settle(true,true)==added && AgentSetup::known(),"Claude Code does not hear of the server");
+    check(!added.contains("fdk_") && !added.contains("Bearer"),"the key is on a command line, where others can read it");
+    check(settle(true,true).isEmpty() && settle(true,false).isEmpty(),"it hears the same again");
+    // Whoever takes it out of Claude Code keeps it out until the switch is used again.
+    put(file,"{\"mcpServers\":{}}");
+    check(!AgentSetup::known() && settle(true,false).isEmpty(),"an entry that somebody removed comes back by itself");
+    check(settle(true,true)==added,"turning AI agents on again does not bring it back");
+    check(settle(false,false)==gone && !AgentSetup::known(),"it keeps an entry after AI agents were turned off");
+    check(settle(false,false).isEmpty(),"it is told twice to forget");
+    // What failed is tried again, and is not taken for done.
+    settle(true,true);put(broken,{});
+    check(settle(false,false)==gone && AgentSetup::known(),"the stand-in is not broken");
+    QFile::remove(broken);
+    check(settle(false,false)==gone && !AgentSetup::known(),"an entry that could not be removed stays for good");
+    put(broken,{});settle(true,true);check(!AgentSetup::known(),"a setup that failed counts as done");
+    QFile::remove(broken);
+    check(settle(true,false)==added && AgentSetup::known(),"it is not tried again");
+    // One that was made by hand is as good, and is not this app's to remove.
+    settle(false,false);
+    QSettings().setValue("agents/key","fdk_now");
+    const auto http=[&](const QString &title,const QString &key){
+        put(file,"{\"mcpServers\":{\""+title+"\":{\"type\":\"http\",\"url\":\""+McpServer::endpoint(McpServer::port())+
+                 "\",\"headers\":{\"Authorization\":\"Bearer "+key+"\"}}}}");
+    };
+    http("mine","fdk_now");
+    check(AgentSetup::known() && settle(true,true).isEmpty() && settle(false,false).isEmpty(),"an entry made by hand is not left alone");
+    // With an old key it leads nowhere, so it does not count, and one of this name is replaced.
+    http(name,"fdk_old");
+    check(!AgentSetup::known() && settle(true,false)==gone+added && AgentSetup::known(),"an entry with an old key counts as set up");
+    settle(false,false);
+    // Something else of this name is the person's own: not replaced, and not removed.
+    const auto own="{\"mcpServers\":{\""+name+"\":{\"command\":\"ssh\",\"args\":[\"office\",\"FluxDesk\",\"--mcp\"]}}}";
+    put(file,own);
+    check(settle(true,true).isEmpty() && settle(false,false).isEmpty() && text(file)==own,"the person's own entry was changed");
+    put(file,"{}");check(settle(true,true)==added,"no entry although there is room");
+    put(file,own);check(settle(false,false).isEmpty() && text(file)==own,"the person's own entry was removed when AI agents were turned off");
+    // Claude Code can have its settings elsewhere.
+    AgentSetup::settings.clear();qputenv("CLAUDE_CONFIG_DIR",folder.toUtf8());
+    put(folder+"/.claude.json","{\"mcpServers\":{\"x\":{\"command\":\""+way.first()+"\",\"args\":[\"--mcp\"]}}}");
+    check(AgentSetup::known(),"the settings of Claude Code are looked for in the wrong place");
+    qunsetenv("CLAUDE_CONFIG_DIR");AgentSetup::settings=file;
+    QSettings().remove("agents/key");
+    // An old one of this name leads to another port, so it is replaced.
+    put(file,"{\"mcpServers\":{\""+name+"\":{\"type\":\"http\",\"url\":\"http://127.0.0.1:1/mcp\"}}}");
+    check(settle(true,true)==gone+added && AgentSetup::known(),"an entry that leads nowhere stays");
+    settle(false,false);
+    AgentSetup::allowed=false;AgentSetup::program.clear();AgentSetup::settings.clear();
+    qInfo()<<"Claude Code here follows the switch";
+#else
+    Q_UNUSED(folder);
+#endif
+}
+
+// `FluxDesk --mcp` between an agent and the app: whatever happens to the app in
+// the middle of a call, the call is carried out once or not at all.
+void bridge(const QString &folder) {
+    // A stand-in for the app: it notes calls and ends the connection when told.
+    struct App {
+        QTcpServer server;
+        QByteArray instance="first";
+        QString key="fdk_test";     // What it knows. Someone else's program does not.
+        int calls=0,strangers=0,leaks=0;
+        bool dies=false;
+    } app;
+    check(app.server.listen(QHostAddress::LocalHost,0),"no free port");
+    QObject::connect(&app.server,&QTcpServer::newConnection,&app.server,[&app]{
+        while (auto *socket=app.server.nextPendingConnection()) {
+            auto text=std::make_shared<QByteArray>();
+            QObject::connect(socket,&QTcpSocket::disconnected,socket,&QObject::deleteLater);
+            QObject::connect(socket,&QTcpSocket::readyRead,socket,[&app,socket,text]{
+                *text+=socket->readAll();
+                const auto end=text->indexOf("\r\n\r\n");
+                if (end<0) return;
+                const auto head=text->left(end).toLower();
+                const auto question=QRegularExpression("flux-ask: ([0-9a-f]+)").match(QString::fromLatin1(head)).captured(1).toLatin1();
+                const auto size=QRegularExpression("content-length: (\\d+)").match(QString::fromLatin1(head)).captured(1).toInt();
+                if (text->size()<end+4+size) return;
+                const auto body=QJsonDocument::fromJson(text->mid(end+4,size)).object();
+                text->clear();
+                QJsonObject reply{{"jsonrpc","2.0"},{"id",body["id"]},{"result",QJsonObject{}}};
+                int status=200,late=0;
+                QByteArray more;
+                if (body["method"]=="ping") {
+                    if (head.contains("fdk_test")) ++app.leaks;
+                    status=401;
+                    more="Flux-Instance: "+app.instance+"\r\nFlux-Proof: "+McpServer::proof(question,app.instance,app.key)+"\r\n";
+                } else {
+                    late=body["params"].toObject()["arguments"].toObject()["late"].toInt();
+                    if (!head.contains("flux-instance: "+app.instance)) {++app.strangers;status=409;}
+                    else {
+                        ++app.calls;
+                        if (app.dies) {app.instance="second";socket->abort();return;} // And another start of it answers.
+                        reply["result"]=McpTools::text("done");
+                    }
+                }
+                const auto bytes=QJsonDocument(reply).toJson(QJsonDocument::Compact);
+                QTimer::singleShot(late,socket,[socket,bytes,more,status]{
+                    socket->write("HTTP/1.1 "+QByteArray::number(status)+" X\r\nContent-Type: application/json\r\n"+more+
+                                  "Content-Length: "+QByteArray::number(bytes.size())+"\r\n\r\n"+bytes);
+                });
+            });
+        }
+    });
+    {
+        QSettings mine(QSettings::IniFormat,QSettings::UserScope,"FluxDesk","AgentsBridge");
+        mine.setValue("agents/enabled",true);mine.setValue("agents/key","fdk_test");mine.setValue("agents/port",app.server.serverPort());
+    }
+    QProcess agent;
+    auto place=QProcessEnvironment::systemEnvironment();
+    place.insert("FLUXDESK_NO_LAUNCH","1"); // Or it would start this test as if it were the app.
+    agent.setProcessEnvironment(place);
+    agent.start(QCoreApplication::applicationFilePath(),{"--mcp",folder});
+    check(agent.waitForStarted(10000),"the connector does not start");
+    QByteArray heard;
+    QHash<int,QJsonObject> replies; // Those of several calls at once come in any order.
+    const auto ask=[&](int id,int late=0){
+        agent.write(QJsonDocument(QJsonObject{{"jsonrpc","2.0"},{"id",id},{"method","tools/call"},{"params",QJsonObject{{"name","run_command"},
+            {"arguments",QJsonObject{{"command","x"},{"late",late}}}}}}).toJson(QJsonDocument::Compact)+'\n');
+    };
+    const auto call=[&](int id,bool asked=false){
+        if (!asked) ask(id);
+        QElapsedTimer clock;clock.start();
+        while (!replies.contains(id) && clock.elapsed()<20000) {
+            QCoreApplication::processEvents(QEventLoop::AllEvents,20);
+            heard+=agent.readAllStandardOutput();
+            while (heard.contains('\n')) {
+                const auto line=heard.left(heard.indexOf('\n'));heard.remove(0,line.size()+1);
+                const auto reply=QJsonDocument::fromJson(line).object();
+                replies[reply["id"].toInt()]=reply["result"].toObject();
+            }
+        }
+        check(replies.contains(id),"the connector gives no answer");
+        return replies.take(id);
+    };
+    const auto words=[](const QJsonObject &result){return result["content"].toArray().at(0).toObject()["text"].toString();};
+    check(words(call(1))=="done" && app.calls==1,"a call does not arrive");
+    app.dies=true;
+    const auto lost=call(2);
+    check(lost["isError"].toBool() && words(lost).contains("may have been carried out or not"),"the agent does not hear that nobody knows");
+    check(app.calls==2 && app.strangers<=1,"a call was carried out twice");
+    app.dies=false;
+    check(words(call(3))=="done" && app.calls==3,"the next start of the app is not used");
+    // Many that take long do not hold up another one, such as the one that stops them.
+    for (int id=10;id<20;++id) ask(id,2500);
+    QElapsedTimer clock;clock.start();
+    ask(20);
+    check(words(call(20,true))=="done" && clock.elapsed()<2000,"a call waits for ten others");
+    for (int id=10;id<20;++id) check(words(call(id,true))=="done","a call that took long is lost");
+    // Someone else's program has the port: it gets neither the call nor the key.
+    app.key="unknown";
+    const int before=app.calls;
+    const auto wrong=call(30);
+    check(wrong["isError"].toBool() && words(wrong).contains("Another program answers on port") && app.calls==before && !app.leaks,"another program on this port got the key");
+    app.key="fdk_test";
+    agent.closeWriteChannel();
+    check(agent.waitForFinished(5000),"the connector stays after its agent has gone");
+    qInfo()<<"The connector carries out a call once";
+}
+
 int main(int argc,char **argv) {
+    // The connector as an agent starts it, with the settings of bridge().
+    if (argc==3 && !qstrcmp(argv[1],"--mcp")) {
+        QCoreApplication::setOrganizationName("FluxDesk");QCoreApplication::setApplicationName("AgentsBridge");
+        QSettings::setDefaultFormat(QSettings::IniFormat);
+        QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,QString::fromLocal8Bit(argv[2]));
+        return runMcpBridge(argc,argv);
+    }
+    if (qEnvironmentVariableIsSet("FLUXDESK_NO_LAUNCH")) return 0; // Started as if it were the app.
     QApplication app(argc,argv);
     // Never the real settings, clipboard or screen.
     if (app.platformName()!="offscreen") return 2;
@@ -127,6 +328,7 @@ int main(int argc,char **argv) {
     try {
         {QTcpServer probe;check(probe.listen(QHostAddress::LocalHost,0),"no free port");port=probe.serverPort();}
         QSettings().setValue("agents/port",port);
+        setup(temp.path());bridge(temp.path());
         Home home;home.show();
         auto *server=home.findChild<McpServer *>();
         auto *badge=home.findChild<QPushButton *>("agents");
@@ -145,8 +347,12 @@ int main(int argc,char **argv) {
         check(key.startsWith("fdk_") && key.size()>=47,"the key is too short");
         check(badge->isVisible(),"the toolbar does not show that AI agents are on");
         const auto setup=panel->findChild<QPlainTextEdit *>("agentSetup")->toPlainText();
-        check(setup.contains("claude mcp add --transport http") && setup.contains(QString::number(port)) && setup.contains(key),
-              "the setup command lacks the address or key");
+        check(setup.contains("claude mcp add --scope user") && setup.endsWith("--mcp") && !setup.contains(key),"the setup command for Claude Code is not the connector");
+        auto *choice=panel->findChild<QComboBox *>();
+        choice->setCurrentIndex(int(choice->findText("Gemini CLI")));
+        const auto other=panel->findChild<QPlainTextEdit *>("agentSetup")->toPlainText();
+        check(other.contains(QString::number(port)) && other.contains(key),"the setup command lacks the address or key");
+        choice->setCurrentIndex(0);
         panel->close();
         qInfo()<<"Listening on port"<<port;
 
@@ -174,13 +380,19 @@ int main(int argc,char **argv) {
         const auto tools=rpc("tools/list").value("result").toObject().value("tools").toArray();
         QStringList names;
         for (const auto &tool:tools) names<<tool.toObject().value("name").toString();
-        check(tools.size()==22 && names.contains("screenshot") && names.contains("ui_act") && names.contains("wait_for"),"tools are missing");
+        check(tools.size()==27 && names.contains("screenshot") && names.contains("ui_act") && names.contains("wait_for"),"tools are missing");
+        // Claude Code gives up on a request after a minute, and the answer would be lost.
+        for (const auto &tool:tools) {
+            const auto asked=tool.toObject().value("inputSchema").toObject().value("properties").toObject();
+            for (const char *wait:{"wait_seconds","seconds"})
+                check(!asked.contains(wait) || asked.value(wait).toObject().value("maximum").toInt(1000)<=50,"a tool may wait too long");
+        }
 
         // 2026-07-28: stateless, and headers must say what the body says.
         const QByteArray meta=R"("_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"stateless-agent","version":"2"}})";
         const auto listed=exchange(post(R"({"jsonrpc":"2.0","id":"a","method":"tools/list","params":{)"+meta+"}}",
                                         {"MCP-Protocol-Version: 2026-07-28","Mcp-Method: tools/list"})).json().value("result").toObject();
-        check(listed.value("resultType")=="complete" && listed.value("ttlMs").toInt()>0 && listed.value("tools").toArray().size()==22,
+        check(listed.value("resultType")=="complete" && listed.value("ttlMs").toInt()>0 && listed.value("tools").toArray().size()==27,
               "a 2026-07-28 tool list is incomplete");
         const auto mismatch=exchange(post(R"({"jsonrpc":"2.0","id":"b","method":"tools/list","params":{)"+meta+"}}",
                                           {"MCP-Protocol-Version: 2025-06-18","Mcp-Method: tools/list"}));
@@ -254,6 +466,20 @@ int main(int argc,char **argv) {
         check(received[0].action==Action::KeyDown && received[0].code==control && received[1].code==Qt::Key_C,"ctrl+c arrived as other keys");
         check(call("mouse",{{"action","click"},{"x",5000},{"y",5}}).value("isError").toBool(),"a click outside the picture was sent");
         check(words(call("get_status")).contains("Session 1"),"the status lacks the session");
+        // The same as a tab of the window that sessions share.
+        check(words(call("session_control",{{"action","as_tab"}})).contains("is a tab") && TabWindow::here() && TabWindow::here()->count()==1,"the display did not become a tab");
+        check(words(call("get_status")).contains("(tab in front)"),"the status does not know the tab");
+        const auto withTabs=words(call("ui_snapshot"));
+        check(withTabs.contains("Window with sessions in tabs") && withTabs.contains("tabs: ") && withTabs.contains("session 1, display 1"),"the window with the tabs reads like something else");
+        received.clear();
+        check(words(call("mouse",{{"action","click"},{"x",10},{"y",10}}))=="Clicked.","a click in a tab failed");
+        check(until(4000,[&]{return std::count_if(received.begin(),received.end(),[](const Input &e){return e.action==Action::Up;})>=1;}),"a click in a tab did not arrive");
+        check(!call("screenshot").value("isError").toBool(),"no screenshot of a tab");
+        call("session_control",{{"action","full_screen"}});
+        check(until(3000,[]{return TabWindow::here()->isFullScreen();}),"the window with the tabs has no full screen");
+        call("session_control",{{"action","window"}});
+        check(words(call("session_control",{{"action","own_window"}})).contains("window of its own") && until(3000,[]{return !TabWindow::here();}),"the tab did not become a window");
+        check(!words(call("get_status")).contains("(tab"),"the status still calls it a tab");
         check(words(call("disconnect")).startsWith("Ended 1 session"),"disconnect failed");
         check(until(8000,[&]{return words(call("get_status")).contains("Remote sessions: none.");}),"the session stayed");
         host.stop();

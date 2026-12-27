@@ -5,12 +5,17 @@
 // every way a device can leave, the session tools window, and the real tool
 // channel over TLS and QUIC with its size limits. No real device is touched.
 // FLUXDESK_USB_REAL=1 only lists the devices of this computer, read-only, and
-// CTest never sets it.
+// on Linux FLUXDESK_USB_REAL=attach lends one to the kernel for real. CTest
+// never sets it.
 #include "usbshare.h"
 #include "collaboration.h"
 #include "link.h"
 #include <QApplication>
+#include <QDir>
 #include <QElapsedTimer>
+#include <QFile>
+#include <QFileInfo>
+#include <QProcess>
 #include <QTcpServer>
 #include <QtConcurrentRun>
 #include <QPushButton>
@@ -33,6 +38,9 @@
 #include <stdexcept>
 #include <thread>
 #include <tuple>
+#ifdef Q_OS_LINUX
+#include <unistd.h>
+#endif
 
 using namespace flux;
 namespace {
@@ -108,10 +116,12 @@ struct FakeDevice {
     QSet<int> drivers;      // Interfaces a driver of this computer holds.
     bool detachable=true;
     std::deque<std::pair<UsbPort::Status,QByteArray>> script; // Answers to report reads, before `reports`.
+    std::function<void()> taken; // Runs when a driver of this computer gets it back.
 };
 // A device behind a port, like libusb's: transfers end on another thread.
 // Endpoints: 0x02 bulk OUT into a pipe, 0x81 bulk IN out of it, 0x83 an
 // interrupt that waits for a touch, 0x84 isochronous IN, 0x86 always stalls.
+// The control request 0x77 never ends by itself.
 class FakePort final : public UsbPort {
 public:
     FakePort(FakeDevice device,std::shared_ptr<Journal> journal):dev(std::move(device)),journal(std::move(journal)) {
@@ -130,7 +140,7 @@ public:
     bool driverActive(int n) override {return dev.drivers.contains(n);}
     bool canDetach() override {return dev.detachable;}
     int detach(int n) override {journal->note(QString("detach %1").arg(n));dev.drivers.remove(n);return 0;}
-    int attach(int n) override {journal->note(QString("attach %1").arg(n));dev.drivers.insert(n);return 0;}
+    int attach(int n) override {if (dev.taken) dev.taken();journal->note(QString("attach %1").arg(n));dev.drivers.insert(n);return 0;}
     int claim(int n) override {journal->note(QString("claim %1").arg(n));return 0;}
     int release(int n) override {journal->note(QString("release %1").arg(n));return 0;}
     int setConfiguration(int value) override {journal->note(QString("configure %1").arg(value));dev.active=value;return 0;}
@@ -149,10 +159,11 @@ public:
             else if (type==0x80 && request==6 && value>>8==3) answer=text(value&0xff);
             else if (type==0x81 && request==6 && value>>8==0x22 && !dev.script.empty()) {
                 std::tie(r.status,answer)=dev.script.front();dev.script.pop_front();
-            } else if (type==0x81 && request==6 && value>>8==0x22) answer=dev.reports.value(index);
+            } else if (type==0x81 && request==6 && value>>8==0x22 && dev.active) answer=dev.reports.value(index);
             else if (type==0x40 && request==1) {echo=t.buffer.mid(8);r.actual=int(echo.size());}
             else if (type==0xc0 && request==1) answer=echo;
             else if (type==0xc0 && request==0x99) r.status=Gone;
+            else if (type==0xc0 && request==0x77) {parked.emplace(t.id,std::move(done));return 0;}
             else r.status=Stall;
             if (type&0x80) {r.data=answer.left(length);r.actual=int(r.data.size());}
         } else if (t.endpoint==0x02) {
@@ -319,7 +330,10 @@ struct Client {
     QHash<quint32,usbip::Reply> got;
     bool open(quint16 port) {
         socket.connectToHost(QHostAddress::LocalHost,port);
-        return until([&]{return socket.state()==QAbstractSocket::ConnectedState;});
+        if (!until([&]{return socket.state()==QAbstractSocket::ConnectedState;})) return false;
+        // Like usbip. Otherwise Linux holds a second request back until the first is acknowledged.
+        socket.setSocketOption(QAbstractSocket::LowDelayOption,1);
+        return true;
     }
     void write(const QByteArray &b) {socket.write(b);socket.flush();}
     void write(const usbip::Request &q) {sent.insert(q.seqnum,q);write(usbip::encode(q));}
@@ -588,7 +602,27 @@ void server() {
         UsbServer s(std::make_unique<FakePort>(d,journal));
         check(s.open().contains("driver"),"a device held by a driver here was opened");
         s.close();
-        check(!journal->has("claim 0") && !journal->has("detach 0"),"a held device was claimed");
+        check(until([&]{return journal->has("closed");}) && !journal->has("claim 0") && !journal->has("detach 0"),"a held device was claimed");
+    }
+    // Nobody asked it for anything, so there is nothing to put right.
+    {
+        auto journal=std::make_shared<Journal>();
+        UsbServer s(std::make_unique<FakePort>(scanner(),journal));
+        check(s.open().isEmpty(),"the device did not open");
+        s.close();
+        check(until([&]{return journal->has("closed");}) && journal->has("attach 0") && !journal->has("reset"),"a device that nobody used was reset");
+    }
+    // A driver here may wait for a device that another computer lends to this
+    // one, and so for this very thread. Linux does with two security keys.
+    {
+        auto journal=std::make_shared<Journal>();
+        std::atomic<bool> answered{false};
+        auto d=scanner();d.taken=[&]{while (!answered) QThread::msleep(1);};
+        UsbServer s(std::make_unique<FakePort>(d,journal));
+        check(s.open().isEmpty(),"the device did not open");
+        s.close();
+        answered=true;
+        check(until([&]{return journal->has("closed");}) && journal->has("attach 0"),"the driver never got its device back");
     }
     auto journal=std::make_shared<Journal>();
     auto server=std::make_unique<UsbServer>(std::make_unique<FakePort>(scanner(),journal));
@@ -660,8 +694,8 @@ void server() {
     settle();
     replies.clear();
     server->close();
-    check(journal->before("stop","release 0") && journal->before("release 0","attach 0") && journal->has("closed"),
-          "the device did not go back to its driver in order");
+    check(until([&]{return journal->has("closed");}) && journal->before("stop","release 0") && journal->before("release 0","reset") &&
+          journal->before("reset","attach 0"),"the device did not go back to its driver in order");
     settle(60);
     check(replies.isEmpty(),"a closed device still answered");
     server.reset();
@@ -796,12 +830,13 @@ void tunnel() {
     r=ask(iso);
     check(!r.status && r.actual==552 && r.iso.size()==3 && r.iso[2]==usbip::IsoPacket{384,192,176,0},"isochronous packets did not cross");
     check(ask(transfer(15,devid,5,true,64)).status==usbip::Invalid,"an unknown endpoint was used");
-    // The viewer stops sharing while a request waits. The client hears about
-    // it, then sees the device leave, and the device goes back to its driver.
-    client.write(transfer(16,devid,3,true,8));
+    // The viewer stops sharing while a control request waits. The client hears
+    // about it, then sees the device leave, and it goes back to its driver.
+    const auto q=control(16,devid,0xc0,0x77,0,0,4);
+    client.write(q);
     settle(30);
     w.viewer.remove(w.viewer.items().first().id);
-    r=client.reply(transfer(16,devid,3,true,8));
+    r=client.reply(q);
     check(r.status==usbip::Shutdown && client.closed(),"the client was not told that the device left");
     check(until([&]{return source->journal->has("closed");}) && source->journal->before("stop","release 0") &&
           source->journal->before("release 0","attach 0"),"the viewer did not give the device back");
@@ -1014,6 +1049,34 @@ void flood() {
     qInfo("Answers without credit passed");
 }
 
+// A fast device with small answers, and a host that takes them at once. A
+// session ends when one side brings more than 65536 messages in a second.
+void hurry() {
+    UsbShare viewer(false);
+    viewer.setSource(std::make_shared<FloodSource>());
+    QVector<qint64> sent;
+    QElapsedTimer clock;clock.start();
+    int answers=0,taken=0;
+    QObject::connect(&viewer,&UsbShare::send,&viewer,[&](QByteArray m){sent.append(clock.nsecsElapsed()/1000);answers+=m[0]==usb::Urb;});
+    UsbCandidate c;c.key="8-1";c.offer.name="Dongle";c.offer.device.speed=usbip::High;
+    usb::addInterface(c.offer,usb::VendorClass,0,0,usb::Category::Vendor);
+    check(viewer.offer(c).isEmpty(),"the offer was refused");
+    viewer.receive(QByteArray("A\1",2));
+    for (int asked=0;clock.elapsed()<1600;) {
+        if (asked-answers<100) viewer.receive(QByteArray("U\1\0",3)+usbip::encode(transfer(quint32(++asked),0,1,true,8)));
+        else QCoreApplication::processEvents(QEventLoop::AllEvents,1);
+        if (const int n=answers-taken) {taken=answers;viewer.receive(QByteArray("K\0",2)+char(n));}
+    }
+    int most=0;
+    for (int from=0,to=0;to<sent.size();++to) {
+        while (sent[to]-sent[from]>=1000000) ++from;
+        most=qMax(most,to-from+1);
+    }
+    check(viewer.items().size()==1 && most<=65536,QString("%1 messages went out in one second").arg(most));
+    check(most>30000,QString("only %1 messages went out in one second").arg(most));
+    qInfo("At most %d messages in one second passed",most);
+}
+
 // Every other way a device leaves: the host removes it, its client detaches,
 // it is unplugged, the session ends, the link is lost.
 void cleanup() {
@@ -1021,18 +1084,29 @@ void cleanup() {
         source->list.append({candidate("3-1","Reader",scanner()),scanner()});
         const auto devid=attach(w,source,source->list.first().first,client);
         client.write(transfer(1,devid,3,true,8));
+        client.write(control(2,devid,0xc0,0x77,0,0,4));
         settle(30);
         return devid;
     };
+    // Every open request is answered before the connection closes. Linux 7.0
+    // can hang for good with one that is not.
+    auto told=[](Client &client,quint32 devid){
+        return client.reply(control(2,devid,0xc0,0x77,0,0,4)).status==usbip::Shutdown &&
+               client.reply(transfer(1,devid,3,true,8)).status==usbip::Shutdown && client.closed();
+    };
     auto returned=[](const std::shared_ptr<FakeSource> &source){
         return until([&]{return source->journal->has("closed");}) && source->journal->before("stop","release 0") &&
-               source->journal->before("release 0","attach 0");
+               source->journal->before("release 0","reset") && source->journal->before("reset","attach 0");
     };
     {
         Wire w;auto source=std::make_shared<FakeSource>();Client client;
         const auto devid=setup(w,source,client);
         w.host.remove(w.id());
-        check(client.reply(transfer(1,devid,3,true,8)).status==usbip::Shutdown && client.closed(),"removing on the host left the client waiting");
+        // What the client asked before it knew is answered as well.
+        const auto late=control(3,devid,0xc0,0x99,0,0,4);
+        client.write(late);
+        check(client.reply(late).status==usbip::Shutdown,"a request that came as the device left got no answer");
+        check(told(client,devid),"removing on the host left the client waiting");
         check(returned(source) && until([&]{return w.viewer.items().isEmpty();}) && w.atViewer.last().contains("removed"),
               "removing on the host kept the device on the viewer");
     }
@@ -1044,12 +1118,27 @@ void cleanup() {
               "a detached device stayed lent");
     }
     {
+        // usbip leaves before its first request when its driver is not loaded. The next try works.
+        Wire w;auto source=std::make_shared<FakeSource>();
+        source->list.append({candidate("3-1","Reader",scanner()),scanner()});
+        Client early,client;
+        attach(w,source,source->list.first().first,early);
+        early.socket.abort();
+        check(until([&]{return w.stage()==UsbShare::Stage::Ready;}) && w.viewer.items().size()==1,"a client that left at once took the device along");
+        const auto item=w.host.items().first();
+        check(client.open(item.port) && client.import(item.busid).busid==item.busid.toLatin1() && until([&]{return w.stage()==UsbShare::Stage::Attached;}),
+              "the next client got no device");
+        const auto q=control(1,1u<<16|quint32(item.id),0x80,6,0x0100,0,18);
+        client.write(q);
+        check(client.reply(q).data==scanner().device,"the device does not answer the next client");
+    }
+    {
         Wire w;auto source=std::make_shared<FakeSource>();Client client;
         const auto devid=setup(w,source,client);
-        const auto q=control(2,devid,0xc0,0x99,0,0,4);
+        const auto q=control(3,devid,0xc0,0x99,0,0,4);
         client.write(q);
         check(client.reply(q).status==usbip::Shutdown,"an unplugged device answered");
-        check(client.reply(transfer(1,devid,3,true,8)).status==usbip::Shutdown && client.closed() && returned(source),
+        check(told(client,devid) && returned(source),
               "an unplugged device stayed attached");
     }
     {
@@ -1057,7 +1146,7 @@ void cleanup() {
         Wire w;auto source=std::make_shared<FakeSource>();Client client;
         const auto devid=setup(w,source,client);
         w.host.close();w.viewer.close();
-        check(client.reply(transfer(1,devid,3,true,8)).status==usbip::Shutdown && client.closed() && returned(source),
+        check(told(client,devid) && returned(source),
               "the end of the session left the device attached");
         w.viewer.receive(QByteArray("A\1",2));
         check(w.viewer.items().isEmpty(),"a closed session took messages");
@@ -1083,12 +1172,13 @@ void cleanup() {
         QObject::connect(&w.host,&UsbShare::send,&w.context,[&](QByteArray m){if (m[0]==usb::Urb) ++towardViewer;});
         for (quint32 i=0;i<300;++i) client.write(transfer(100+i,devid,3,true,8));
         settle(400);
-        check(towardViewer==usb::maxPending-1,QString("the host passed on %1 waiting requests").arg(towardViewer));
+        check(towardViewer==usb::maxPending-2,QString("the host passed on %1 waiting requests").arg(towardViewer));
         w.viewer.remove(w.viewer.items().first().id);
-        check(client.closed() && returned(source),"an overloaded device did not go back");
-        int failed=0;
+        check(told(client,devid) && returned(source),"an overloaded device did not go back");
+        // Also the requests that waited in the socket.
+        int failed=2;
         for (const auto &r:std::as_const(client.got)) failed+=r.status==usbip::Shutdown;
-        check(failed==usb::maxPending,QString("%1 waiting requests were told the device left").arg(failed));
+        check(failed==302,QString("%1 waiting requests were told the device left").arg(failed));
     }
     {
         // A host that ignores its own limit: the viewer answers what is too much with an error.
@@ -1129,7 +1219,7 @@ public:
     FakeDevice device=scanner();
     std::shared_ptr<Journal> journal=std::make_shared<Journal>();
     std::atomic<int> imports{0};
-    std::atomic<bool> lie{false};
+    std::atomic<bool> lie{false},late{false};
     quint16 port=0;
     void start() {
         auto *server=new QTcpServer(this);
@@ -1138,10 +1228,17 @@ public:
         connect(server,&QTcpServer::newConnection,this,[this,server]{while (auto *s=server->nextPendingConnection()) serve(s);});
     }
 private:
+    // As usbipd reads it. Linux takes the configuration from a device that gets
+    // bound, and with it every interface.
     usbip::Device record() const {
         usbip::Device d;
-        d.path="/sys/devices/fake";d.busid="2-7";d.busnum=2;d.devnum=7;d.speed=usbip::High;d.vendor=0x1234;d.product=0x5678;
-        d.configuration=1;d.configurations=1;d.interfaces=2;d.classes={{0xff,0,0},{0xff,1,0}};
+        d.path="/sys/devices/fake";d.busid="2-7";d.busnum=2;d.devnum=7;d.speed=usbip::High;d.configurations=1;
+        d.vendor=qFromLittleEndian<quint16>(device.device.constData()+8);d.product=qFromLittleEndian<quint16>(device.device.constData()+10);
+        usb::Configuration c;
+        if (device.active && usb::parseConfiguration(device.configurations[0],c)) {
+            d.configuration=c.value;d.interfaces=c.count;
+            for (const auto &i:c.interfaces) if (!i.alternate) d.classes.append({i.cls,i.subclass,i.protocol});
+        }
         return d;
     }
     void serve(QTcpSocket *s) {
@@ -1177,24 +1274,51 @@ private:
                 if (n<=0) return;
                 peer->in.remove(0,n);
                 if (lie) {usbip::Reply odd;odd.seqnum=9999;s->write(usbip::encode(odd));}
-                if (q.command==usbip::CmdUnlink) peer->usb->unlink(q);
+                // Linux, when the device was done just then: how it ended, and no other answer.
+                if (q.command==usbip::CmdUnlink && late) s->write(usbip::encode(usbip::unlinked(q.seqnum,usbip::Ok)));
+                else if (q.command==usbip::CmdUnlink) peer->usb->unlink(q);
                 else peer->usb->submit(std::move(q));
             }
         });
     }
     bool busy=false;
 };
-void usbipd() {
+// The service at work, until this goes.
+struct Service {
     QThread thread;
-    auto *service=new FakeService;
-    service->moveToThread(&thread);
-    thread.start();
-    QMetaObject::invokeMethod(service,[service]{service->start();},Qt::BlockingQueuedConnection);
-    const auto stop=qScopeGuard([&]{QMetaObject::invokeMethod(service,&QObject::deleteLater);thread.quit();thread.wait();});
-    const auto source=usbipdSource(service->port);
-    auto listing=QtConcurrent::run([source]{return source->devices();});
-    check(until([&]{return listing.isFinished();}),"the service was not listed");
-    const auto list=listing.result();
+    FakeService *service=new FakeService;
+    std::shared_ptr<UsbSource> source;
+    explicit Service(FakeDevice device) {
+        service->device=std::move(device);service->moveToThread(&thread);
+        thread.start();
+        QMetaObject::invokeMethod(service,[this]{service->start();},Qt::BlockingQueuedConnection);
+        source=usbipdSource(service->port);
+    }
+    ~Service() {QMetaObject::invokeMethod(service,&QObject::deleteLater);thread.quit();thread.wait();}
+};
+// Looking for devices takes a while, so it happens elsewhere, as in the app.
+QVector<UsbCandidate> look(const std::shared_ptr<UsbSource> &source,int ms=8000) {
+    auto job=QtConcurrent::run([source]{return source->devices();});
+    check(until([&]{return job.isFinished();},ms),"the devices were not listed");
+    return job.result();
+}
+// A device of an earlier viewer. It never answers, and passes on what a Linux
+// service says of a request that was done just as it was taken back.
+struct Late final : UsbDevice {
+    QString open() override {return {};}
+    void submit(usbip::Request) override {}
+    void unlink(const usbip::Request &q) override {emit reply(usbip::unlinked(q.seqnum,usbip::Ok));}
+    void close() override {}
+};
+struct LateSource final : UsbSource {
+    QVector<UsbCandidate> devices() override {return {};}
+    std::unique_ptr<UsbDevice> device(const QString &) override {return std::make_unique<Late>();}
+};
+void usbipd() {
+    Service own(scanner());
+    auto *service=own.service;
+    const auto source=own.source;
+    const auto list=look(source);
     check(list.size()==1 && list[0].key=="usbipd:2-7" && list[0].offer.name=="Acme Scanner" && list[0].unavailable.isEmpty() &&
           usb::categoryOf(list[0].offer)==usb::Category::Vendor && list[0].offer.interfaces.size()==2,"the service's device was misread");
     check(service->imports==1 && until([&]{return service->journal->has("closed");}),"looking at the device kept it");
@@ -1212,11 +1336,43 @@ void usbipd() {
     const auto r=ask(unlink(5,devid,4));
     check(r.command==usbip::RetUnlink && r.status==usbip::Unlinked,"an unlink did not pass the service");
     check(ask(control(6,devid,0xc0,1,0,0,0)).status==0 && !client.got.contains(4),"an unlinked request was answered");
+    service->late=true;
+    client.write(transfer(7,devid,3,true,8));
+    settle(50);
+    const auto raced=ask(unlink(8,devid,7));
+    check(raced.command==usbip::RetUnlink && raced.status==usbip::Unlinked,"an unlink that came too late was misreported");
+    service->late=false;
+    check(ask(control(9,devid,0xc0,1,0,0,0)).status==0 && !client.got.contains(7),"an unlink that came too late broke the device");
     // A service that answers what nobody asked loses the device.
     service->lie=true;
-    client.write(control(7,devid,0x80,6,0x0100,0,18));
+    client.write(control(10,devid,0x80,6,0x0100,0,18));
     check(client.closed() && until([&]{return w.host.items().isEmpty() && w.viewer.items().isEmpty();}),"a lying service kept the device");
     check(w.atViewer.last().contains("sent something invalid"),"a lying service went unnoticed");
+    {
+        // A security key that was just bound tells what it is only in a configuration.
+        FakeDevice key;key.device=deviceDescriptor(0x1050,0x2);key.active=0;
+        key.configurations={configDescriptor(1,{{0,0,usb::HidClass,0,0,{{0x81,3,64},{0x01,3,64}},quint16(fido.size())}})};
+        key.reports={{0,fido}};
+        Service bound(key);
+        const auto found=look(bound.source);
+        check(found.size()==1 && !found[0].offer.device.configuration && usb::categoryOf(found[0].offer)==usb::Category::SecurityKey,
+              "a security key without a configuration counted as a keyboard");
+    }
+    {
+        Wire earlier;
+        Client other;
+        const auto id=attach(earlier,std::make_shared<LateSource>(),candidate("5-1","Scanner",scanner()),other);
+        other.write(transfer(1,id,1,true,8));
+        other.write(unlink(2,id,1));
+        check(other.reply(2).status==usbip::Unlinked && !other.got.contains(1) && earlier.stage()==UsbShare::Stage::Attached,
+              "an earlier viewer's unlink that came too late broke the device");
+    }
+    {
+        // The service and libusb may both know a device. It is lent once.
+        UsbShare viewer(false);
+        check(viewer.offer(candidate("usbipd:5-1","Scanner",scanner())).isEmpty() && !viewer.offer(candidate("5-1","Scanner",scanner())).isEmpty() &&
+              viewer.offer(candidate("5-1.1","Scanner",scanner())).isEmpty(),"one device was lent twice, or another one not at all");
+    }
     qInfo("Devices of the system's USB/IP service passed");
 }
 
@@ -1268,31 +1424,43 @@ struct Plain final : Capture {
     QImage pixels() override {return image;}
     void release() override {}
 };
-void links(bool quic,bool oldViewer) {
-    Link host([](const flux::Display &,int,Sound)->std::unique_ptr<Capture>{return std::make_unique<Plain>();},{},[](const flux::Display &,Input){});
+struct Session {
+    Link host{[](const flux::Display &,int,Sound)->std::unique_ptr<Capture>{return std::make_unique<Plain>();},{},[](const flux::Display &,Input){}};
     Link viewer;
-    // An earlier version states no USB devices.
-    if (oldViewer) viewer.limitAbilities(0);
     int hostTools=-1,viewerTools=-1;
     bool ended=false;
-    UsbShare hostShare(true),viewerShare(false);
+    quint16 port=0;    // Of the host, over TLS.
+    UsbShare hostShare{true},viewerShare{false};
     QObject context;
-    QObject::connect(&host,&Link::pending,&host,&Link::approve);
-    QObject::connect(&host,&Link::invitation,&viewer,&Link::join);
-    QObject::connect(&host,&Link::toolsChanged,&context,[&](int m){hostTools=m;});
-    QObject::connect(&viewer,&Link::toolsChanged,&context,[&](int m){viewerTools=m;});
-    QObject::connect(&viewer,&Link::finished,&context,[&]{ended=true;});
-    QObject::connect(&host,&Link::finished,&context,[&]{ended=true;});
-    QObject::connect(&hostShare,&UsbShare::send,&context,[&](QByteArray m){host.sendTool(char(Usb)+m);});
-    QObject::connect(&viewerShare,&UsbShare::send,&context,[&](QByteArray m){viewer.sendTool(char(Usb)+m);});
-    QObject::connect(&host,&Link::toolReceived,&context,[&](QByteArray m){host.toolConsumed();if (quint8(m[0])==Usb) hostShare.receive(m.mid(1));});
-    QObject::connect(&viewer,&Link::toolReceived,&context,[&](QByteArray m){viewer.toolConsumed();if (quint8(m[0])==Usb) viewerShare.receive(m.mid(1));});
-    Config cfg;cfg.mode=Mode::Weave;cfg.fps=30;
-    cfg.screens.append({"a","A",{0,0,320,180},{320,180}});
-    cfg.options.tools=Usb;
-    if (quic) {cfg.relays=RelayAccess::Disabled;host.hostInternet(cfg);}
-    else host.host(cfg,QHostAddress::LocalHost,0);
-    check(until([&]{return viewerTools>=0 && hostTools>=0;},quic?20000:8000),"the session tools were never agreed");
+    void start(bool quic) {
+        QObject::connect(&host,&Link::pending,&host,&Link::approve);
+        QObject::connect(&host,&Link::invitation,&context,[this](const QString &text){port=Invite::parse(text).port;});
+        QObject::connect(&host,&Link::invitation,&viewer,&Link::join);
+        QObject::connect(&host,&Link::toolsChanged,&context,[this](int m){hostTools=m;});
+        QObject::connect(&viewer,&Link::toolsChanged,&context,[this](int m){viewerTools=m;});
+        QObject::connect(&viewer,&Link::finished,&context,[this]{ended=true;});
+        QObject::connect(&host,&Link::finished,&context,[this]{ended=true;});
+        QObject::connect(&hostShare,&UsbShare::send,&context,[this](QByteArray m){host.sendTool(char(Usb)+m);});
+        QObject::connect(&viewerShare,&UsbShare::send,&context,[this](QByteArray m){viewer.sendTool(char(Usb)+m);});
+        QObject::connect(&host,&Link::toolReceived,&context,[this](QByteArray m){host.toolConsumed();if (quint8(m[0])==Usb) hostShare.receive(m.mid(1));});
+        QObject::connect(&viewer,&Link::toolReceived,&context,[this](QByteArray m){viewer.toolConsumed();if (quint8(m[0])==Usb) viewerShare.receive(m.mid(1));});
+        Config cfg;cfg.mode=Mode::Weave;cfg.fps=30;
+        cfg.screens.append({"a","A",{0,0,320,180},{320,180}});
+        cfg.options.tools=Usb;
+        if (quic) {cfg.relays=RelayAccess::Disabled;host.hostInternet(cfg);}
+        else host.host(cfg,QHostAddress::LocalHost,0);
+        check(until([this]{return viewerTools>=0 && hostTools>=0;},quic?20000:8000),"the session tools were never agreed");
+    }
+};
+void links(bool quic,bool oldViewer) {
+    Session session;
+    auto &host=session.host,&viewer=session.viewer;
+    auto &hostShare=session.hostShare,&viewerShare=session.viewerShare;
+    const auto &hostTools=session.hostTools,&viewerTools=session.viewerTools;
+    const bool &ended=session.ended;
+    // An earlier version states no USB devices.
+    if (oldViewer) viewer.limitAbilities(0);
+    session.start(quic);
     if (oldViewer) {
         settle(300);
         check(!viewerTools && !hostTools && !ended,"an earlier viewer was offered USB devices or the session failed");
@@ -1304,7 +1472,7 @@ void links(bool quic,bool oldViewer) {
     source->list.append({candidate("5-1","Scanner",scanner()),scanner()});
     viewerShare.setSource(source);
     int offered=0;
-    QObject::connect(&hostShare,&UsbShare::offered,&context,[&](int id){offered=id;});
+    QObject::connect(&hostShare,&UsbShare::offered,&session.context,[&](int id){offered=id;});
     check(viewerShare.offer(source->list.first().first).isEmpty(),"the offer was refused");
     check(until([&]{return offered;},10000),"the offer did not cross the session");
     hostShare.accept(offered);
@@ -1331,6 +1499,143 @@ void links(bool quic,bool oldViewer) {
     qInfo("USB devices over the session tool channel passed%s",quic?" over QUIC":" over TLS");
 }
 
+#ifdef Q_OS_LINUX
+// An event loop of its own, so a drive is as fast as in the app. until() naps between two looks.
+bool meanwhile(const std::function<bool()> &done,int ms) {
+    QEventLoop loop;QTimer look;
+    QObject::connect(&look,&QTimer::timeout,&loop,[&]{if (done()) loop.quit();});
+    QTimer::singleShot(ms,&loop,&QEventLoop::quit);
+    look.start(10);
+    if (!done()) loop.exec();
+    return done();
+}
+// Only with FLUXDESK_USB_REAL=attach: a device of this computer goes through a
+// whole session back to this computer, where the kernel's own USB/IP client
+// attaches it, so it is plugged in twice. KEY is what FLUXDESK_USB_REAL=1
+// lists, and ENDING how the device leaves while data flows: stop, remove,
+// session, cut or unplug, or "denied" for a pkexec that says no. After HELPER,
+// "typed" runs the command that people copy, in place of Attach now. HELPER is
+// a program that uses the device and judges what arrived. It is called with
+//   stranger PORT BUSID   another user asks for the device, and must not get it
+//   use FOLDER            the attached device, by its folder in sysfs
+//   flow FOLDER           keeps data flowing until the device has left
+//   cut tls PORT, cut quic, mend, unplug, plug
+//   back                  the device works on this side again
+// and says with its exit code whether that went well. It needs root, or a
+// pkexec that does not ask.
+int attached(const QStringList &words) {
+    check(words.size()>=4,"FluxUsbCheck KEY tls|quic ENDING HELPER [typed]");
+    const auto key=words[0],ending=words[2],helper=words[3];
+    const bool quic=words[1]=="quic";
+    const QString devices="/sys/bus/usb/devices/";
+    auto begin=[&](const QStringList &arguments){
+        auto p=std::make_unique<QProcess>();
+        p->setProcessChannelMode(QProcess::ForwardedChannels);p->start(helper,arguments);
+        return p;
+    };
+    auto run=[&](const QStringList &arguments){
+        const auto p=begin(arguments);
+        const bool ended=meanwhile([&]{return p->state()==QProcess::NotRunning;},60000);
+        check(p->error()!=QProcess::FailedToStart,helper+": "+p->errorString());
+        check(ended && p->exitStatus()==QProcess::NormalExit && !p->exitCode(),QString("“%1” failed").arg(arguments.join(' ')));
+    };
+    auto said=[](const QString &program,const QStringList &arguments){
+        QProcess p;p.start(program,arguments);
+        meanwhile([&]{return p.state()==QProcess::NotRunning;},10000);
+        return QString::fromLocal8Bit(p.readAllStandardOutput());
+    };
+    auto read=[](const QString &file){QFile f(file);return f.open(QIODevice::ReadOnly)?QString::fromLatin1(f.readAll()).trimmed():QString();};
+    auto plugged=[&]{const auto names=QDir(devices).entryList(QDir::Dirs|QDir::NoDotAndDotDot);return QSet<QString>(names.begin(),names.end());};
+    const auto source=usbSource();
+    auto find=[&]()->std::optional<UsbCandidate>{for (const auto &c:look(source,30000)) if (c.key==key) return c;return std::nullopt;};
+    const auto candidate=find();
+    check(candidate && candidate->unavailable.isEmpty(),candidate?candidate->unavailable:key+" is not among the devices of this computer");
+    qInfo().noquote()<<key<<"is"<<candidate->offer.name<<"("+usb::describe(usb::categoryOf(candidate->offer))+") over"<<words[1];
+    // Looking at a device of the service resets it. A person takes longer to choose one.
+    meanwhile([]{return false;},1000);
+
+    Session session;
+    auto &host=session.hostShare,&viewer=session.viewerShare;
+    QStringList atHost,atViewer;
+    QObject::connect(&host,&UsbShare::notice,&session.context,[&](QString n){atHost.append(n);});
+    QObject::connect(&viewer,&UsbShare::notice,&session.context,[&](QString n){atViewer.append(n);});
+    // As the session tools do when a session ends.
+    QObject::connect(&session.host,&Link::finished,&session.context,[&]{host.close();});
+    QObject::connect(&session.viewer,&Link::finished,&session.context,[&]{viewer.close();});
+    int offered=0;
+    QObject::connect(&host,&UsbShare::offered,&session.context,[&](int id){offered=id;});
+    auto stage=[&]{const auto i=host.items();return i.isEmpty()?UsbShare::Stage::Offered:i.first().stage;};
+    const auto notices=[&]{return " Host: "+atHost.join(" / ")+" Viewer: "+atViewer.join(" / ");};
+    session.start(quic);
+    viewer.setSource(source);
+    const auto refused=viewer.offer(*candidate);
+    check(refused.isEmpty(),refused);
+    check(meanwhile([&]{return offered;},10000),"the offer did not cross the session");
+    host.accept(offered);
+    check(meanwhile([&]{return stage()==UsbShare::Stage::Ready;},10000),"the device did not open."+notices());
+    const auto item=host.items().first();
+    run({"stranger",QString::number(item.port),item.busid});
+    check(stage()==UsbShare::Stage::Ready,"another user got the device, or it left."+notices());
+
+    const auto before=plugged();
+    QProcess typed;typed.setProcessChannelMode(QProcess::ForwardedChannels);
+    if (words.value(4)=="typed") typed.start("/bin/sh",{"-c",UsbShare::attachCommand(item.port,item.busid)});
+    else check(host.attach(item.id),"usbip or pkexec is missing");
+    if (ending=="denied") {
+        check(meanwhile([&]{return atHost.last().contains("attach command");},30000) && stage()==UsbShare::Stage::Ready,"a refused attach command went unnoticed."+notices());
+        qInfo().noquote()<<"Told:"<<atHost.last();
+        return 0;
+    }
+    QElapsedTimer clock;clock.start();
+    check(meanwhile([&]{return stage()==UsbShare::Stage::Attached;},20000),"the device was not attached."+notices());
+    const auto vendor=QString("%1").arg(candidate->offer.device.vendor,4,16,QChar('0')),product=QString("%1").arg(candidate->offer.device.product,4,16,QChar('0'));
+    QString folder;
+    // Its configuration would wait for the kernel, which waits for the answers of
+    // this process. The folder of an interface shows that one was chosen.
+    auto arrived=[&]{
+        const auto fresh=plugged()-before;
+        for (const auto &name:fresh) if (!name.contains(':') && QFileInfo(devices+name).canonicalFilePath().contains("/vhci_hcd") &&
+            read(devices+name+"/idVendor")==vendor && read(devices+name+"/idProduct")==product &&
+            std::any_of(fresh.begin(),fresh.end(),[&](const QString &i){return i.startsWith(name+":");})) folder=devices+name;
+        return !folder.isEmpty();
+    };
+    check(meanwhile(arrived,15000),"the kernel does not list the device."+notices());
+    qInfo("The kernel lists it as %s, %s Mbit/s, %lld ms after the attach command",qPrintable(QFileInfo(folder).fileName()),qPrintable(read(folder+"/speed")),clock.elapsed());
+    const auto line=QString("Bus %1 Device %2: ID %3:%4").arg(read(folder+"/busnum").toInt(),3,10,QChar('0')).arg(read(folder+"/devnum").toInt(),3,10,QChar('0')).arg(vendor,product);
+    check(said("lsusb",{}).contains(line),"lsusb does not list "+line);
+    const auto ports=said(UsbShare::attachTool(),{"port"});
+    check(ports.contains("Port in Use") && (::geteuid() || ports.contains(item.busid)),"usbip port does not list it:\n"+ports);
+    run({"use",folder});
+    check(stage()==UsbShare::Stage::Attached && !session.ended,"the device left while it was used."+notices());
+
+    const auto flow=begin({"flow",folder});
+    meanwhile([]{return false;},1500);
+    check(flow->state()==QProcess::Running && stage()==UsbShare::Stage::Attached,"no data flows."+notices());
+    clock.restart();
+    if (ending=="stop") viewer.remove(viewer.items().first().id);
+    else if (ending=="remove") host.remove(item.id);
+    else if (ending=="session") session.viewer.stop();
+    else if (ending=="cut") run(quic?QStringList{"cut","quic"}:QStringList{"cut","tls",QString::number(session.port)});
+    else if (ending=="unplug") run({"unplug"});
+    else check(false,"unknown ending");
+    check(meanwhile([&]{return !QFileInfo::exists(folder);},ending=="cut"?40000:10000),"the kernel still lists the device."+notices());
+    qInfo("The kernel saw it unplugged after %lld ms",clock.elapsed());
+    check(meanwhile([&]{return flow->state()==QProcess::NotRunning;},60000),"a program still waits for the device");
+    check(host.items().isEmpty() && viewer.items().isEmpty(),"one side still has the device."+notices());
+    check(!said(UsbShare::attachTool(),{"port"}).contains(item.busid),"usbip port still lists it");
+    check(session.ended==(ending=="session" || ending=="cut"),session.ended?"the session ended too."+notices():"the session goes on");
+    if (ending=="cut") run({"mend"});
+    if (ending=="unplug") run({"plug"});
+    std::optional<UsbCandidate> again;
+    for (clock.restart();!(again && again->unavailable.isEmpty()) && clock.elapsed()<15000;) {again=find();meanwhile([]{return false;},50);}
+    check(again && again->unavailable.isEmpty(),again?again->unavailable:QString("the device is not back here"));
+    qInfo("It can be lent again, %lld ms later",clock.elapsed());
+    meanwhile([]{return false;},1000);
+    run({"back"});
+    qInfo().noquote()<<"Told:"<<notices().trimmed();
+    return 0;
+}
+#endif
 // Only with FLUXDESK_USB_REAL=1: what this computer could lend, without opening anything for use.
 int real() {
     auto source=usbSource();
@@ -1345,8 +1650,11 @@ int main(int argc,char **argv) {
     QApplication app(argc,argv);
     try {
         if (qEnvironmentVariable("FLUXDESK_USB_REAL")=="1") return real();
+#ifdef Q_OS_LINUX
+        if (qEnvironmentVariable("FLUXDESK_USB_REAL")=="attach") return attached(app.arguments().mid(1));
+#endif
         qputenv("FLUXDESK_USB_INPUT","0");
-        codec();policy();offers();server();tunnel();firewall();retries();owners();flood();cleanup();usbipd();window();
+        codec();policy();offers();server();tunnel();firewall();retries();owners();flood();hurry();cleanup();usbipd();window();
         links(false,false);links(false,true);links(true,false);links(true,true);
     } catch (const std::exception &e) {
         std::fprintf(stderr,"FAILED: %s\n",e.what());

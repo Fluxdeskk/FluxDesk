@@ -1,4 +1,5 @@
 #include "stream.h"
+#include "rhythm.h"
 #include "workload.h"
 #include "language.h"
 #include "scale.h"
@@ -204,7 +205,7 @@ struct Pacer {
             }
         }
 #endif
-        wake.wait_until(lock,next,[&]{return stop || !rate;});
+        waitPrecisely(wake,lock,next,[&]{return stop || !rate;});
     }
 };
 std::unique_ptr<Capture> markedCapture(std::unique_ptr<Capture> source,QString text) {
@@ -247,14 +248,30 @@ Report Sender::ack(quint32 seq,int viewerUs) {
     if (upgraded) report.mbps=int(std::clamp<std::int64_t>((measure().rate+62500)/125000,1,500));
     return report;
 }
+bool Sender::release(const Config &agreed) {
+    std::lock_guard lock(mutex);
+    if (broken) return false;
+    cfg.compactStart=agreed.compactStart;cfg.compactUpdates=agreed.compactUpdates;
+    held=false;
+    wake.notify_one();
+    return true;
+}
+bool Sender::failed() {
+    std::lock_guard lock(mutex);
+    return broken;
+}
+void Sender::fail(const QString &why) {
+    {std::lock_guard lock(mutex);broken=true;}
+    emit failure(translated(why));
+}
 void Sender::upgrade() {
     std::lock_guard lock(mutex);
     upgraded=true;
     wake.notify_one();
 }
-void Sender::deepen(bool on,bool full,bool newer) {
+void Sender::deepen(bool on,bool full,bool newer,Encoder::Shows shows) {
     std::lock_guard lock(mutex);
-    deep=on;hevc444=full;finer=newer;deepKnown=true;
+    deep=on;hevc444=full;finer=newer;shown=shows;deepKnown=true;
     wake.notify_one();
 }
 // Called with the lock held.
@@ -285,11 +302,19 @@ void Sender::work() {
     const Prompt prompt;
     try {
         auto d=cfg.screens.at(index);
+        d.control=cfg.control;
         const QSize size=cfg.streamSize(index);
 #ifdef __APPLE__
         // ScreenCaptureKit can produce the requested dimensions directly.
         if (source==&capture) d.pixels=size;
 #endif
+        if (cfg.otherVideo) {
+            // It has no H.264, so its answer decides between Motion as something
+            // else and Weave. Every version since 1.0 answers right away.
+            std::unique_lock lock(mutex);
+            wake.wait_for(lock,std::chrono::seconds(1),[&]{return stopping || deepKnown;});
+            if (shown.vp9 || shown.av1) cfg.mode=Mode::Motion;
+        }
         const bool exact=cfg.mode==Mode::Weave || cfg.mode==Mode::Exact;
         // The memory of the screen takes a few milliseconds to set up. That can
         // happen while the capture starts.
@@ -301,23 +326,32 @@ void Sender::work() {
         if (!cfg.options.watermark.isEmpty())
             src=markedCapture(std::move(src),cfg.options.watermark);
         Pacer pacer;
+        {
+            std::unique_lock lock(mutex);
+            wake.wait(lock,[&]{return stopping || !held;});
+            if (stopping) return;
+        }
         if (exact) {
             // A viewer that understands Weave 2 says so right after it
             // accepts. Its first picture is worth this short wait.
             std::unique_lock lock(mutex);
             // What else it understands follows at once.
             wake.wait_for(lock,std::chrono::milliseconds(60),[&]{return stopping || (upgraded && deepKnown);});
-        } else if (src->white()>0 || (cfg.mode==Mode::Studio && Encoder::supportsHevc444())) {
-            // The same for HDR, and for Studio, which may need H.265 4:4:4.
+        } else if (src->white()>0 || (cfg.mode==Mode::Studio && Encoder::supportsHevc444()) ||
+                   (cfg.mode==Mode::Motion && (Encoder::supportsAv1() || Encoder::supportsVp9()))) {
+            // The same for HDR, for Studio, which may need H.265 4:4:4, and for
+            // Motion, which may be AV1 or VP9.
             // Changing over later costs a second full picture.
             std::unique_lock lock(mutex);
             wake.wait_for(lock,std::chrono::milliseconds(150),[&]{return stopping || deepKnown;});
         }
         Encoder encoder(size,cfg);
-        auto next = Clock::now();
+        Rhythm rhythm;
+        auto next = rhythm.due;
         for (;;) {
             int target=cfg.mbps*1000,hz=0;
             bool wide=false,full=false;
+            Encoder::Shows shows;
             {
                 std::unique_lock lock(mutex);
                 if (exact && upgraded) {
@@ -337,19 +371,28 @@ void Sender::work() {
                 pacer.wait(next,lock,wake,stopping,frameRate);
                 if (stopping) return;
                 if (!frameRate) continue;
-                hz=frameRate;wide=deep;full=hevc444;
+                hz=frameRate;wide=deep;full=hevc444;shows=shown;
                 if (internet) target=delay.kbps();
             }
             encoder.setTargetKbps(target);
             encoder.allowDeep(wide);
             encoder.allowHevc444(full);
+            encoder.allowVideo(shows);
             src->showPointer(pointerDrawn);
-            if (!src->acquire(45)) continue;
+            // A coarse picture gets sharp while nothing moves.
+            const auto asked=Clock::now();
+            const bool coarse=encoder.coarse(),moved=src->acquire(coarse?25:45);
+            if (!moved && !coarse) continue;
             const auto acquired=micros();
             const auto start=Clock::now();
-            next = start+std::chrono::nanoseconds(1000000000/hz);
-            auto packetData = encoder.encode(*src);
-            src->release();
+            const std::chrono::nanoseconds step(1000000000/hz);
+            if (moved) rhythm.took(asked,start,step);
+            else rhythm.due=start+step;
+            next=rhythm.due;
+            auto packetData = moved ? encoder.encode(*src) : encoder.refine();
+            if (moved) src->release();
+            // The processor needs time for other things too.
+            if (const auto rest=encoder.spacingUs()) next=std::max(next,start+std::chrono::microseconds(rest));
             if (packetData.data.isEmpty()) continue;
             {
                 std::lock_guard lock(mutex);
@@ -368,14 +411,16 @@ void Sender::work() {
             }
             emit packet(std::move(packetData),encoder.name());
         }
-    } catch (const std::exception &e) { emit failure(translated(QString::fromUtf8(e.what()))); }
-    catch (...) { emit failure(translated("The picture ended with an error of the system.")); } // Such as an exception of macOS.
+    } catch (const std::exception &e) { fail(QString::fromUtf8(e.what())); }
+    catch (...) { fail("The picture ended with an error of the system."); } // Such as an exception of macOS.
 }
 // Weave 2. Wait until the connection wants more, then look at the display,
 // then encode what matters most at that moment. Nothing that leaves is older
 // than one turn of this loop, however slow the connection is.
 void Sender::live(Capture &src,weave::HostScreen &screen,QSize size,Pacer &pacer) {
-    auto due=Clock::now(),myTurn=due;    // `myTurn` only counts beside someone's work.
+    Rhythm rhythm;
+    const auto &due=rhythm.due;
+    auto myTurn=due;    // Only counts beside someone's work.
     qint64 acquired=0,polishAfter=0,filmAfter=0;
     quint32 inputs=0;
     bool opened=false,resting=false,aside=false;
@@ -440,8 +485,9 @@ void Sender::live(Capture &src,weave::HostScreen &screen,QSize size,Pacer &pacer
             // From the first look after the last picture. Later ones only follow
             // because this one waits in short steps.
             if (!askedAt) askedAt=micros();
+            const auto asked=Clock::now();
             if (src.acquire(!behind ? 45 : resting ? int(turn>0 ? qMin<qint64>(turn,12) : 12) : 0)) {
-                due=Clock::now()+std::chrono::nanoseconds(1000000000/hz);
+                rhythm.took(asked,Clock::now(),std::chrono::nanoseconds(1000000000/hz));
                 acquired=micros();
                 // Letters beside a film take nothing worth counting.
                 if (cost>0 && (aside || filmed)) {
@@ -568,10 +614,13 @@ bool Receiver::push(Packet pkt) {
     wake.notify_one();
     return true;
 }
+// Where the viewer said that it decodes this, and the host has another way.
+static bool replaceable(Codec c) {return c==Codec::VP9 || c==Codec::AV1 || c==Codec::Deep || c==Codec::HEVC444;}
 void Receiver::run() {
     const Prompt prompt;
     try {
         Decoder dec(size);
+        int beyond=0; // What it cannot decode, by the number of the codec.
         // Setting up takes longer than drawing. Do it before the first picture
         // arrives.
         if (weave) dec.prepare();
@@ -596,10 +645,23 @@ void Receiver::run() {
                 pkt = std::move(queue.front());
                 queue.pop_front();
             }
-            auto image=dec.decode(pkt);
-            if (pkt.codec==Codec::Weave2) {
+            const int bit=1<<int(pkt.codec);
+            Picture image;
+            if (!(beyond&bit)) try {image=dec.decode(pkt);}
+            catch (...) {
+                if (!replaceable(pkt.codec)) throw;
+                beyond|=bit;
+                emit unable(pkt.codec);
+            }
+            if (beyond&bit) {
+                image.sequence=pkt.sequence;image.codec=pkt.codec;image.missing=true;
+                emit picture(std::move(image));
+                continue;
+            }
+            if (pkt.codec==Codec::Weave2 && !image.small) {
                 // One picture may take several packets. Show it when it is
-                // complete, or after a moment if the rest is slow to come.
+                // complete, or after a moment if the rest is slow to come. A
+                // letter beside a film is shown at once and leaves its rhythm alone.
                 std::unique_lock lock(mutex);
                 const auto since=Clock::now()-shown;
                 if (!pkt.whole && queue.empty() && since<std::chrono::milliseconds(40))

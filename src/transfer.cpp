@@ -535,6 +535,7 @@ void Transfer::finish(const QByteArray &digest) {
     if (output && !output->commit()) return reset(tr("Could not save file."),true,fileError(*output));
     qCInfo(lcFiles).noquote()<<QString("Received \"%1\" (%2) %3, SHA-256 verified.").arg(filename,Log::size(total),pace(total-offset,started));
     if (forwarding) emit verifiedCopy(offerNumber,std::move(forwarding));
+    if (sink && sink->damaged) emit damaged(sink->damaged);
     auto bytes=std::move(buffer);
     emit send('F'+id);
     clear(message);
@@ -570,6 +571,7 @@ Transfer *FileTransfer::start() {
     connect(w,&Transfer::yielded,this,&FileTransfer::yielded);
     connect(w,&Transfer::receivedBytes,this,&FileTransfer::receivedBytes);
     connect(w,&Transfer::verifiedCopy,this,&FileTransfer::verifiedCopy);
+    connect(w,&Transfer::damaged,this,&FileTransfer::damaged);
     w->moveToThread(thread);
     connect(thread,&QThread::finished,w,&QObject::deleteLater);
     connect(thread,&QThread::finished,thread,&QObject::deleteLater);
@@ -656,6 +658,9 @@ void FileTransfer::pause(bool enabled) {
 }
 void FileTransfer::cancel() {
     if (worker) QMetaObject::invokeMethod(worker,&Transfer::cancel);
+}
+void FileTransfer::decline(quint64 ticket) {
+    if (worker) QMetaObject::invokeMethod(worker,[w=worker,ticket]{if (w->ticket()==ticket && (w->pending() || w->canPause())) w->cancel();});
 }
 void FileTransfer::interrupt() {
     if (worker) QMetaObject::invokeMethod(worker,&Transfer::interrupt);

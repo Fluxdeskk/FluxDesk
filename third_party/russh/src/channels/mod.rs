@@ -1,4 +1,5 @@
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use bytes::Bytes;
 use tokio::io::{AsyncRead, AsyncWrite};
@@ -117,6 +118,8 @@ pub enum ChannelMsg {
 pub(crate) struct WindowSizeRef {
     value: Arc<Mutex<u32>>,
     notifier: Arc<Notify>,
+    /// FluxDesk: the channel or its session is gone, so no window comes anymore.
+    closed: Arc<AtomicBool>,
 }
 
 impl WindowSizeRef {
@@ -125,7 +128,15 @@ impl WindowSizeRef {
         Self {
             value: Arc::new(Mutex::new(initial)),
             notifier,
+            closed: Arc::new(AtomicBool::new(false)),
         }
+    }
+
+    /// FluxDesk: whoever waits for a window hears that none will come. Before,
+    /// a writer waited for good, with the file or socket it copies from.
+    pub(crate) fn close(&self) {
+        self.closed.store(true, Ordering::Release);
+        self.notifier.notify_waiters();
     }
 
     pub(crate) async fn grow(&self, amount: u32) {
@@ -366,6 +377,8 @@ impl<S: From<(ChannelId, ChannelMsg)> + Send + Sync + 'static> ChannelWriteHalf<
             return Err(Error::Inconsistent);
         }
         loop {
+            // FluxDesk: made first, as from here on it also hears of `close`.
+            let notified = self.window_size.notifier.notified();
             let mut window_size = self.window_size.value.lock().await;
             let writable = (self.max_packet_size as usize)
                 .min(*window_size as usize)
@@ -377,8 +390,10 @@ impl<S: From<(ChannelId, ChannelMsg)> + Send + Sync + 'static> ChannelWriteHalf<
                 }
                 return Ok(writable);
             }
-            let notified = self.window_size.notifier.notified();
             drop(window_size);
+            if self.window_size.closed.load(Ordering::Acquire) {
+                return Err(std::io::Error::from(std::io::ErrorKind::BrokenPipe).into());
+            }
             notified.await;
         }
     }
@@ -438,6 +453,7 @@ impl<S: From<(ChannelId, ChannelMsg)> + Send + Sync + 'static> ChannelWriteHalf<
             self.id,
             self.window_size.value.clone(),
             self.window_size.subscribe(),
+            self.window_size.closed.clone(),
             self.max_packet_size,
             ext,
         )
@@ -486,6 +502,7 @@ impl<S: From<(ChannelId, ChannelMsg)> + Send + Sync + 'static> Channel<S> {
             ChannelRef {
                 sender: tx,
                 window_size,
+                own_window: None,
             },
         )
     }
@@ -667,6 +684,7 @@ impl<S: From<(ChannelId, ChannelMsg)> + Send + Sync + 'static> Channel<S> {
                 self.write_half.id,
                 self.write_half.window_size.value.clone(),
                 self.write_half.window_size.subscribe(),
+                self.write_half.window_size.closed.clone(),
                 self.write_half.max_packet_size,
                 None,
             ),

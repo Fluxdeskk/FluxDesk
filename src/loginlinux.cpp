@@ -1,5 +1,9 @@
 #include "loginwindow.h"
 #include "brandinfo.h"
+#include "endlock.h"
+#include "evdevhold.h"
+#include "holdservice.h"
+#include "linuxseat.h"
 #include "linuxscreen.h"
 #include "log.h"
 #include <QCoreApplication>
@@ -239,6 +243,19 @@ int agentMain(int argc,char **argv) {
     Kernel::serve();
     Agent agent(Places::system(),0,&flux::capture,&inject);
     agent.tellVersion();
+    // This is no test, although it runs without a window. See endlock.cpp.
+    EndLock::lock=&EndLock::lockScreen;
+    // Privacy mode in the app of the person who set this up, while they are at the screen.
+    HoldService holds(holdSocket(),[owner=std::optional<uid_t>(),read=qint64(0)](uid_t person) mutable {
+        const auto now=Seat::now();
+        if (!now.signedIn() || now.person!=person) return false;
+        if (!read || micros()-read>30000000) {
+            read=micros();
+            const auto store=load(Places::system(),0);
+            owner=store?std::optional(store->uid):std::nullopt;
+        }
+        return owner==person;
+    },&evdevHold);
     QSocketNotifier notice(signalPipe[0],QSocketNotifier::Read);
     QObject::connect(&notice,&QSocketNotifier::activated,&agent,[&agent]{
         char c;[[maybe_unused]] auto n=::read(signalPipe[0],&c,1);
@@ -248,7 +265,7 @@ int agentMain(int argc,char **argv) {
     // A package update puts another program in this one's place. systemd starts that when this one ends.
     QTimer replaced;
     QObject::connect(&replaced,&QTimer::timeout,app.get(),[&]{
-        if (agent.visiting() || !QFile::symLinkTarget("/proc/self/exe").endsWith(" (deleted)")) return;
+        if (agent.visiting() || holds.busy() || !QFile::symLinkTarget("/proc/self/exe").endsWith(" (deleted)")) return;
         qCInfo(lcAccess)<<"The program was updated, so the new one takes over.";
         agent.leave();
     });

@@ -21,7 +21,7 @@ else:
 LABEL = re.compile(r"[\w .@()+-]{1,48}")
 VERSION = re.compile(r"[0-9a-f]{64}")
 SWITCHES = ("allowInternet", "savedAccess", "fileSharing", "clipboardSync", "history", "recordingIndex",
-            "archiveRecordings", "personal", "fleetReports")
+            "archiveRecordings", "recordSessions", "personal", "fleetReports")
 JOBS = ("off", "diagnostics", "maintenance")
 KEYS = {*SWITCHES, "relays", "invitationMinutes", "watermark", "jobs", "locked"}
 

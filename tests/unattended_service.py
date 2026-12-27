@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-from team.service import Workspace, DEFAULT, Error, BOARD, CHAT, CLIPBOARD, CONTROL, FILES, totp
+from team.service import Workspace, DEFAULT, Error, BOARD, CHAT, CLIPBOARD, CONTROL, FILES, RECORD, totp
 
 PLACE = "ab" * 16
 ROUTES = {"FLUX_GROUP_ROUTES": '[["Desk","IT"],["Desk","Sales"],["Desk","Support"]]',
@@ -79,7 +79,8 @@ class Unattended(unittest.TestCase):
         computer = self.own()
         second = dict(id=self.hana["id"], session=self.ws.call(self.hana["key"], "login", {})["session"])
         listed = self.call(second, "directory")["features"]["unattended"]["computers"]
-        self.assertEqual(listed, [dict(id=computer, name="Studio PC", owner=self.hana["id"], online=True, control=True, clipboard=True, files=True)])
+        self.assertEqual(listed, [dict(id=computer, name="Studio PC", owner=self.hana["id"], online=True, control=True, clipboard=True, files=True,
+                                       recording=False)])
         # Nobody else is on its list, and an owner who did not say so is no exception.
         self.assertEqual(self.call(self.tess, "directory")["features"]["unattended"]["computers"], [])
         self.denied(403, self.tess, "unattended-connect", computer=computer, control=False)
@@ -106,6 +107,41 @@ class Unattended(unittest.TestCase):
         self.own(own=False, groups=["IT"], control=False)
         row = self.ws.db.execute("SELECT * FROM unattended_hosts").fetchone()
         self.assertEqual((row["clipboard"], row["files"]), (0, 0))
+
+    def test_recording_only_where_the_computer_agreed(self):
+        self.policy()
+        rules = self.permit(self.ALL | RECORD)
+        computer = self.own(own=False, groups=["IT"])
+        seen = lambda: self.call(self.tess, "directory")["features"]["unattended"]["computers"][0]["recording"]
+        # A policy that allows it is no consent, and a computer from before says nothing about it.
+        self.assertFalse(seen())
+        rid = self.ask(computer=computer)
+        self.denied(403, self.hana, "publish", viewer=self.tess["id"], link=self.invite, flags=CHAT | RECORD, ttl=60, displays=1, policy=rules, unattended=rid)
+        self.call(self.tess, "unattended-cancel", id=rid)
+        self.denied(400, self.hana, "unattended-report", installation=PLACE, enabled=True, name="Studio PC", groups=["IT"], members=[],
+                    control=False, recording="yes")
+        # Also for someone who only looks.
+        self.own(own=False, groups=["IT"], control=False, recording=True)
+        self.assertTrue(seen())
+        self.now += 61
+        self.call(self.hana, "unattended-poll", installation=PLACE)
+        rid = self.ask(computer=computer)
+        sid = self.answer(rid, flags=CHAT | RECORD, policy=rules)
+        self.call(self.tess, "claim", id=sid)
+        self.call(self.hana, "approve", id=sid)
+        # The computer takes it back within the visit, which goes on.
+        self.own(own=False, groups=["IT"], control=False)
+        self.assertIn(sid, self.ws.active)
+        self.assertFalse(seen())
+        self.call(self.hana, "end", id=sid)
+        # The policy can only take it away.
+        self.own(own=False, groups=["IT"], recording=True)
+        rules = self.permit(self.ALL)
+        self.assertFalse(seen())
+        self.now += 61
+        self.call(self.hana, "unattended-poll", installation=PLACE)
+        rid = self.ask(computer=computer)
+        self.denied(403, self.hana, "publish", viewer=self.tess["id"], link=self.invite, flags=CHAT | RECORD, ttl=60, displays=1, policy=rules, unattended=rid)
 
     def test_enrolled_computer_answers_after_a_restart(self):
         self.policy()
@@ -168,7 +204,7 @@ class Unattended(unittest.TestCase):
         computer = self.opt_in(control=True)
         listed = self.call(self.tess, "directory")["features"]["unattended"]
         self.assertEqual(listed["computers"], [dict(id=computer, name="Front desk", owner=self.hana["id"],
-                                                    online=True, control=False, clipboard=False, files=False)])
+                                                    online=True, control=False, clipboard=False, files=False, recording=False)])
         self.denied(403, self.tess, "unattended-connect", computer=computer, control=True)
         rules = dict(DEFAULT, allow=CHAT | CONTROL)
         self.call(self.owner, "policy", **rules)
@@ -212,7 +248,7 @@ class Unattended(unittest.TestCase):
 
     def test_policy_off_denied(self):
         self.assertEqual(self.call(self.tess, "directory")["features"]["unattended"],
-                         dict(enabled=False, mfa=False, version=2))
+                         dict(enabled=False, mfa=False, version=3))
         self.denied(404, self.hana, "unattended-report", installation=PLACE, enabled=True, name="Front desk",
                     groups=["IT"], members=[], control=False)
         self.denied(404, self.tess, "unattended-connect", computer=1, control=False)

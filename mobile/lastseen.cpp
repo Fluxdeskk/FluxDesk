@@ -4,6 +4,7 @@
 #include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDir>
+#include <QFileInfo>
 #include <QLocale>
 #include <QSaveFile>
 #include <QSettings>
@@ -30,12 +31,16 @@ void setWanted(bool on) {
     worker().waitForDone();
     QDir(folder()).removeRecursively();
 }
-Entry of(const QByteArray &key) {
+Entry of(const QByteArray &key,bool picture) {
     if (key.isEmpty()) return {};
     QSettings s;s.beginGroup("lastSeen/"+name(key));
     Entry e{s.value("used").toDateTime(),s.value("system").toString(),{}};
-    if (wanted()) e.picture.load(file(key));
+    if (picture && wanted()) e.picture.load(file(key));
     return e;
+}
+qint64 stamp(const QByteArray &key) {
+    const QFileInfo picture(key.isEmpty() || !wanted()?QString():file(key));
+    return picture.isFile()?picture.lastModified().toMSecsSinceEpoch():0;
 }
 void used(const QByteArray &key,KeyboardHost host) {
     if (key.isEmpty()) return;

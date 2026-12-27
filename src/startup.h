@@ -18,6 +18,15 @@ bool turnedOffInSystem();
 // The person's choice in Startup and sign-in. On until they turn it off.
 bool wanted();
 void setWanted(bool on);
+// Both at once, as someone who chooses it. False if the entry could not change.
+bool choose(bool on);
+#ifdef Q_OS_WIN
+// An installer's entry that opens it for everyone who signs in. It ends at once
+// for those who turned that off, so nobody needs an administrator for it.
+inline constexpr char everyone[]="--for-everyone";
+bool forEveryone();
+bool setForEveryone(bool on);
+#endif
 // Adds the entry quietly when it is wanted and missing, also after the app
 // moved. An entry the person removed since stays removed.
 void applyDefault();

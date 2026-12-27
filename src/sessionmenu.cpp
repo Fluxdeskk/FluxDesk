@@ -20,7 +20,6 @@ public:
     explicit Handle(QWidget *parent) : QAbstractButton(parent) {
         setObjectName("sessionHandle");setAccessibleName(tr("Session controls"));
         setAccessibleDescription(tr("Open session controls or drag to either side of the display"));
-        setToolTip(tr("Session controls (%1)").arg(SessionMenu::shortcut(Qt::Key_M)));
         setFocusPolicy(Qt::NoFocus);setCursor(Qt::PointingHandCursor);
         setAttribute(Qt::WA_NoMousePropagation);
         setFixedSize(28,28);move(8,8);
@@ -29,9 +28,10 @@ public:
         static const auto tile=ui::appTile(96);
         QPainter p(this);p.setRenderHint(QPainter::SmoothPixmapTransform);
         p.setRenderHint(QPainter::Antialiasing);
-        p.setOpacity(underMouse() || isDown() || isChecked() ? 1. : .52);
+        p.setOpacity(underMouse() || isDown() || isChecked() || property("news").toBool() ? 1. : .52);
         p.fillRect(rect(),ui::colors().surface);
         p.drawImage(rect().adjusted(2,2,-2,-2),tile);
+        if (property("news").toBool()) {p.fillRect(QRect(width()-11,0,11,11),Qt::white);p.fillRect(QRect(width()-9,1,8,8),QColor("#12a150"));}
     }
 };
 }
@@ -39,6 +39,8 @@ public:
 class SessionMenu::Row final : public QPushButton {
 public:
     QString hint;
+    bool news=false;
+    std::optional<Shortcuts::Action> keys; // The hint, when it is one of them.
     QMenu *submenu=nullptr;
     std::function<void(QMenu *)> prepare;
     bool selected=false;
@@ -61,17 +63,21 @@ public:
         if (submenu) {
             static const auto arrow=ui::glyph(ui::Icon::Arrow);
             arrow.paint(&p,QRect(width()-25,(height()-15)/2,15,15),Qt::AlignCenter,QIcon::Normal,active?QIcon::On:QIcon::Off);
-        } else if (isEnabled()) p.drawText(rect().adjusted(0,0,-10,0),Qt::AlignVCenter|Qt::AlignRight,hint);
+        } else if (isEnabled()) p.drawText(rect().adjusted(0,0,-10,0),Qt::AlignVCenter|Qt::AlignRight,news?tr("New"):hint);
     }
 };
 
-QString SessionMenu::shortcut(Qt::Key key) {
-    return QKeySequence(Qt::CTRL|Qt::ALT|key).toString(QKeySequence::NativeText);
+void SessionMenu::nameKeys() {
+    handle->setToolTip(tr("Session controls (%1)").arg(Shortcuts::text(Shortcuts::Menu)));
+    for (auto *row:rows) if (row->keys) {
+        row->hint=Shortcuts::text(*row->keys);row->setAccessibleDescription(row->hint);row->update();
+    }
 }
 SessionMenu::SessionMenu(QWidget *viewer,QWidget *surface)
     : QFrame(viewer),canvas(surface),handle(new Handle(viewer)) {
     setObjectName("sessionMenu");setAccessibleName(tr("Session controls"));
     setAttribute(Qt::WA_NoMousePropagation);hide();
+    nameKeys();connect(&Shortcuts::here(),&Shortcuts::changed,this,&SessionMenu::nameKeys);
     column=new QVBoxLayout(this);column->setSpacing(0);column->setContentsMargins(5,5,5,5);
     column->setSizeConstraint(QLayout::SetNoConstraint);
     heading=new QLabel(this);heading->setObjectName("sessionHeading");heading->setFixedHeight(24);
@@ -93,13 +99,13 @@ SessionMenu::SessionMenu(QWidget *viewer,QWidget *surface)
     handle->installEventFilter(this);installEventFilter(this);canvas->installEventFilter(this);
 }
 
-QPushButton *SessionMenu::addButton(QString name,QString text,ui::Icon icon,QString hint) {
+QPushButton *SessionMenu::addButton(QString name,QString text,ui::Icon icon,std::optional<Shortcuts::Action> keys) {
     if (name=="disconnect") {
         auto *rule=new QFrame(this);rule->setObjectName("rule");rule->setFixedHeight(1);column->insertWidget(column->indexOf(maker),rule);
     }
-    auto *row=new Row(this);row->setObjectName(name);row->setText(text);row->hint=hint;
+    auto *row=new Row(this);row->setObjectName(name);row->setText(text);row->keys=keys;if (keys) row->hint=Shortcuts::text(*keys);
     row->setIcon(name=="disconnect" ? ui::glyph(icon,ui::Tone::Danger,ui::Tone::Danger) : ui::glyph(icon));
-    row->setAccessibleDescription(hint);
+    row->setAccessibleDescription(row->hint);
     rows.append(row);column->insertWidget(column->indexOf(maker),row,1);row->installEventFilter(this);
     connect(row,&QPushButton::clicked,this,[this,row]{
         if (row->prepare) row->prepare(row->submenu);
@@ -108,11 +114,16 @@ QPushButton *SessionMenu::addButton(QString name,QString text,ui::Icon icon,QStr
     });
     return row;
 }
+void SessionMenu::setNews(const QString &name,bool on) {
+    for (auto *row:std::as_const(rows)) if (row->objectName()==name) {row->news=on;row->setAccessibleDescription(on?tr("New"):row->hint);row->update();}
+    handle->setProperty("news",std::any_of(rows.begin(),rows.end(),[](const Row *r){return r->news;}));
+    handle->update();
+}
 void SessionMenu::addHideButton() {
-    auto *button=addButton("hideHandle",tr("Hide button"),ui::Icon::Hide,shortcut(Qt::Key_M));
+    auto *button=addButton("hideHandle",tr("Hide button"),ui::Icon::Hide,Shortcuts::Menu);
     connect(button,&QPushButton::clicked,this,[this]{
         handle->hide();
-        QToolTip::showText(handle->mapToGlobal(QPoint(0,28)),tr("Restore controls with %1").arg(shortcut(Qt::Key_M)),parentWidget(),{},3000);
+        QToolTip::showText(handle->mapToGlobal(QPoint(0,28)),tr("Restore controls with %1").arg(Shortcuts::text(Shortcuts::Menu)),parentWidget(),{},3000);
     });
 }
 QMenu *SessionMenu::addMenu(QString name,QString text,ui::Icon icon,std::function<void(QMenu *)> prepare) {
@@ -217,7 +228,7 @@ void SessionMenu::select(int index) {
 }
 bool SessionMenu::handleKey(QKeyEvent *event,bool down) {
     const int k=event->key();
-    if (k==Qt::Key_M && event->modifiers()==(Qt::ControlModifier|Qt::AltModifier)) {
+    if (Shortcuts::match(event)==Shortcuts::Menu) {
         if (down && !event->isAutoRepeat()) {if (isVisible()) dismiss();else open(true);}
         return true;
     }

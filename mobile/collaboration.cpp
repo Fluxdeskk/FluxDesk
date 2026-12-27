@@ -172,6 +172,9 @@ void Collaboration::open(int permissions) {
     const int now=permissions&understood,fresh=now&~flags;
     const bool was=flags;
     flags=now;
+    // A phone records nothing. But a host that ends recording would take all
+    // tools away from a viewer that does not say it understands the end of one.
+    if (const bool may=permissions&Recording;std::exchange(recording,may)!=may && may) channel->sendTool(QByteArray(1,char(Recording))+"2");
     chatPart->setVisible(flags&Chat);speech->setVisible(flags&Chat);filePart->setVisible(flags&Files);clipPart->setVisible(flags&Clipboard);
     if (!flags) {
         queue.clear();files.cancel();
@@ -193,8 +196,12 @@ void Collaboration::open(int permissions) {
 void Collaboration::deliver(const QByteArray &data) {
     if (data.size()<2) return;
     const int kind=uchar(data[0]);
-    if (!(flags&kind)) return;
     const auto body=data.mid(1);
+    if (kind==Recording) {
+        if (body=="X" && std::exchange(recording,false)) tell(tr("The other computer no longer allows recording."));
+        return;
+    }
+    if (!(flags&kind)) return;
     if (kind==Clipboard) {
         if (body[0]=='\0' && body.size()>2 && (body[1]=='\1' || body[1]=='\2')) {
             if (syncing()) (body[1]=='\1'?clipIn:clipOut).receive(body.mid(2));

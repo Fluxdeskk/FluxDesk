@@ -13,6 +13,7 @@
 #include <QScrollBar>
 #include <QSettings>
 #include <QStyleHints>
+#include <cstring>
 
 namespace flux {
 namespace {
@@ -146,7 +147,7 @@ QSize TerminalView::cells() const {
 }
 void TerminalView::fit() {
     if (link && shell) link->resizeShell(shell,cells(),cell);
-    refresh();
+    refresh(true);
 }
 void TerminalView::setZoom(int pixels) {
     pixels=qBound(8,pixels,40);
@@ -155,9 +156,19 @@ void TerminalView::setZoom(int pixels) {
     measure();fit();
     emit zoomed(size);
 }
-void TerminalView::refresh() {
+void TerminalView::refresh(bool whole) {
     stale=false;
-    if (!link || !shell || !link->picture(shell,shown)) return;
+    if (link && shell && link->picture(shell,next)) present(whole);
+    else if (whole) viewport()->update();
+}
+void TerminalView::present(const TermPicture &picture) {next=picture;present(false);}
+// Only rows that differ from what is on the screen are painted again, unless
+// everything looks different now, as after a new size or with the focus gone.
+void TerminalView::present(bool whole) {
+    std::swap(shown,next);
+    const auto &old=next.info,&now=shown.info;
+    whole=whole || old.columns!=now.columns || old.lines!=now.lines || next.cells.size()!=shown.cells.size() || next.marks!=shown.marks;
+    const bool moved=old.cursorColumn!=now.cursorColumn || old.cursorLine!=now.cursorLine || old.cursorShape!=now.cursorShape;
     auto *bar=verticalScrollBar();
     following=true;
     const int history=int(shown.info.history);
@@ -168,9 +179,34 @@ void TerminalView::refresh() {
     if (blinks!=blinker.isActive()) {
         if (blinks) blinker.start(QApplication::cursorFlashTime()>0?QApplication::cursorFlashTime()/2:530,this);
         else {blinker.stop();blink=true;}
+        whole=true;
     }
-    viewport()->update();
-    if (hasFocus()) updateMicroFocus();
+    if (whole) viewport()->update();
+    else {
+        const auto columns=qsizetype(now.columns);
+        QRegion changed;
+        for (int y=0;y<int(now.lines);++y)
+            if ((moved && (y==old.cursorLine || y==now.cursorLine)) ||
+                memcmp(shown.cells.constData()+y*columns,next.cells.constData()+y*columns,size_t(columns)*sizeof(TermPicture::Cell)))
+                changed+=reach(y);
+        if (!changed.isEmpty()) viewport()->update(changed);
+    }
+    if (hasFocus() && (whole || moved)) updateMicroFocus();
+}
+// The cell under the cursor with those around it, as its letter may be larger.
+QRect TerminalView::aroundCursor() const {
+    const auto box=cursorBox();
+    return box.isEmpty()?box:box.adjusted(-cell.width(),-cell.height(),cell.width(),cell.height());
+}
+// A row with the ones beside it, as accents and tall letters go beyond their own.
+QRect TerminalView::reach(int row) const {
+    return {0,margin+(row-1)*cell.height(),viewport()->width(),3*cell.height()};
+}
+QRect TerminalView::cursorBox() const {
+    const int x=shown.info.cursorColumn,y=shown.info.cursorLine;
+    const auto at=qsizetype(y)*shown.info.columns+x;
+    if (x<0 || y<0 || x>=int(shown.info.columns) || y>=int(shown.info.lines) || at>=shown.cells.size()) return {};
+    return {margin+x*cell.width(),margin+y*cell.height(),cell.width()*(shown.cells[at].flags&Wide?2:1),cell.height()};
 }
 QRgb TerminalView::color(quint32 code) const {
     if (code>>24==2) return code|0xff000000u;
@@ -198,8 +234,9 @@ void TerminalView::block(QPainter &p,const QRect &b,quint32 ch,QColor ink) const
         if (bits&8) p.fillRect(b.x()+x,b.y()+y,w-x,h-y,ink);
     }
 }
-void TerminalView::paintEvent(QPaintEvent *) {
+void TerminalView::paintEvent(QPaintEvent *e) {
     QPainter p(viewport());
+    const auto due=e->region();
     const auto paper=QColor::fromRgb(colors[257]);
     p.fillRect(viewport()->rect(),paper);
     const int columns=int(shown.info.columns),lines=int(shown.info.lines);
@@ -219,6 +256,7 @@ void TerminalView::paintEvent(QPaintEvent *) {
     QString text;
     qsizetype mark=0;
     for (int y=0;y<lines;++y) {
+        if (!due.intersects(reach(y))) continue;
         const auto *row=shown.cells.constData()+qsizetype(y)*columns;
         const int top=margin+y*cell.height();
         // Backgrounds first, so that a wide or slanted glyph is not cut off.
@@ -271,10 +309,8 @@ void TerminalView::paintEvent(QPaintEvent *) {
             x=wide?x+1:end;
         }
     }
-    const int cx=shown.info.cursorColumn,cy=shown.info.cursorLine;
-    if (cx>=0 && cy>=0 && cx<columns && cy<lines && open) {
-        const auto &c=shown.cells[qsizetype(cy)*columns+cx];
-        const QRect box(margin+cx*cell.width(),margin+cy*cell.height(),cell.width()*(c.flags&Wide?2:1),cell.height());
+    if (const auto box=cursorBox();!box.isEmpty() && open) {
+        const auto &c=shown.cells[qsizetype(shown.info.cursorLine)*columns+shown.info.cursorColumn];
         const auto ink=QColor::fromRgb(colors[258]);
         if (!composing.isEmpty()) {
             // Text an input method has not finished yet.
@@ -367,7 +403,7 @@ void TerminalView::send(const QByteArray &bytes) {
     if (!open) {emit typedAfterEnd();return;}
     if (shown.info.offset) link->act(shell,SshSession::ScrollTo,0);
     link->type(shell,bytes);
-    blink=true;
+    if (!blink) {blink=true;viewport()->update(aroundCursor());}
     if (blinker.isActive()) blinker.start(530,this);
     if (shown.info.offset) refresh();
 }
@@ -601,12 +637,12 @@ void TerminalView::focusInEvent(QFocusEvent *e) {
     QAbstractScrollArea::focusInEvent(e);
     blink=true;
     if (link && open && shown.info.mode&FocusReports) link->type(shell,"\x1b[I");
-    refresh();
+    refresh(true);
 }
 void TerminalView::focusOutEvent(QFocusEvent *e) {
     QAbstractScrollArea::focusOutEvent(e);
     if (link && open && shown.info.mode&FocusReports) link->type(shell,"\x1b[O");
-    refresh();
+    refresh(true);
 }
 void TerminalView::changeEvent(QEvent *e) {
     QAbstractScrollArea::changeEvent(e);
@@ -620,7 +656,7 @@ void TerminalView::changeEvent(QEvent *e) {
     }
 }
 void TerminalView::timerEvent(QTimerEvent *e) {
-    if (e->timerId()==blinker.timerId()) {blink=!blink;viewport()->update();}
+    if (e->timerId()==blinker.timerId()) {blink=!blink;viewport()->update(aroundCursor());}
     else if (e->timerId()==frame.timerId()) {
         if (stale) refresh();
         else frame.stop();

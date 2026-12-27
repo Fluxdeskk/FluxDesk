@@ -226,7 +226,7 @@ void reveal(QWidget *parent,QString title,QString secret,qint64 until,Team *team
     text->clear();secret.fill(QChar(0));
 }
 }
-void configureShare(QWidget *parent,ShareOptions &options,int allowed) {
+void configureShare(QWidget *parent,ShareOptions &options,int allowed,bool *lock) {
     QDialog dialog(parent);dialog.setWindowTitle(tr("Session options"));dialog.setMinimumWidth(470);
     auto *v=new QVBoxLayout(&dialog);v->setContentsMargins(24,22,24,22);v->setSpacing(15);
     v->addWidget(caption(tr("Collaboration"),"heading"));
@@ -238,6 +238,9 @@ void configureShare(QWidget *parent,ShareOptions &options,int allowed) {
     auto *camera=new QCheckBox(tr("Camera assistance · each person starts their own camera"));
     camera->setEnabled(allowed&256);camera->setChecked((allowed&256) && (options.tools&Camera));
     v->addWidget(camera);
+    auto *locks=new QCheckBox(tr("Lock this computer when the session ends"));locks->setObjectName("lockAfterShare");
+    locks->setToolTip(tr("Whoever sits here then has to sign in again. If the connection breaks, it locks after 20 seconds."));
+    locks->setChecked(lock && *lock);locks->setVisible(lock);v->addWidget(locks);
     auto *form=new QFormLayout;v->addLayout(form);
     auto *ttl=number(options.invitationSeconds/60,1,10,tr(" min"));
     auto *duration=number(options.durationSeconds/60,0,1440,tr(" min"));
@@ -251,6 +254,7 @@ void configureShare(QWidget *parent,ShareOptions &options,int allowed) {
     v->addWidget(caption(tr("Idle time counts from the last remote input or collaboration action. Viewing alone counts as idle. Team limits and required watermarks take precedence.")));
     finishButtons(v,&dialog);
     if (dialog.exec()!=QDialog::Accepted) return;
+    if (lock) *lock=locks->isChecked();
     options.tools=bits(boxes)|(camera->isChecked()?Camera:0);options.watermark=mark->text().trimmed();
     options.invitationSeconds=ttl->value()*60;options.durationSeconds=duration->value()*60;options.idleSeconds=idle->value()*60;
     Managed::enforce(options);
@@ -947,7 +951,7 @@ static QList<SshHost> sshHosts() {
 }
 static QStringList sshColumns(const SshHost &h) {
     return {h.title(),h.device.isEmpty()?h.address():h.user,h.source==SshHost::Source::Saved?h.group:QString(),
-            h.source==SshHost::Source::Device?tr("Through FluxDesk"):h.source==SshHost::Source::Config?tr("OpenSSH configuration"):tr("Saved here")};
+            h.own?tr("Through FluxDesk"):h.source==SshHost::Source::Device?tr("Through FluxDesk, with an account"):h.source==SshHost::Source::Config?tr("OpenSSH configuration"):tr("Saved here")};
 }
 static QStringList columns(Library::Section section,const QJsonObject &entry) {
     switch (section) {
@@ -1176,7 +1180,7 @@ bool Workspace::validTarget(QString value) {
     return true;
 }
 void Library::shells(QVBoxLayout *v) {
-    v->addWidget(caption(tr("Terminals, files and tunnels on any computer with an SSH server. Saved FluxDesk computers need no address.")));
+    v->addWidget(caption(tr("Terminals, files and ports on any computer with an SSH server. Saved FluxDesk computers need no address, and no server or account where that was allowed.")));
     QString why;
     if (SshHosts::denied(&why)) {
         v->addWidget(caption(why,"warning"));
@@ -1214,7 +1218,7 @@ void Library::shells(QVBoxLayout *v) {
         if (SshHosts::edit(this,h)) render();
     })->setIcon(ui::glyph(ui::Icon::Plus));
     const auto open=[this,t,hosts](bool files){
-        if (selected(t).isValid()) SshWindow::open(hosts.at(selected(t).toInt()),this,files);
+        if (selected(t).isValid()) SshWindow::open(hosts.at(selected(t).toInt()),this,files?SshWindow::First::Files:SshWindow::First::Terminal);
     };
     const auto change=[this,t,hosts]{
         if (!selected(t).isValid()) return;

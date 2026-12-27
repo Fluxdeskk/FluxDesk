@@ -13,7 +13,7 @@ namespace flux {
 // The visible part of a remote terminal. See net/src/ssh/screen.rs.
 struct TermPicture {
     struct Cell {quint32 ch=0,fg=0,bg=0,flags=0;};
-    struct Mark {quint32 cell=0,ch=0;}; // Sits on the character of that cell.
+    struct Mark {quint32 cell=0,ch=0;bool operator==(const Mark &) const=default;}; // Sits on the character of that cell.
     struct Info {
         quint32 columns=0,lines=0;
         qint32 cursorColumn=-1,cursorLine=-1;
@@ -52,6 +52,10 @@ public:
     void endTunnel(quint32 id);
     quint32 files(QJsonObject request);
     void stopFiles(quint32 id);
+    // One command without a terminal, with the text it is given to read.
+    // ran() tells what it prints and how it ended. See net/src/ssh/run.rs.
+    quint32 run(const QString &command,const QString &input={});
+    void stopRun(quint32 id);
     // A new Ed25519 key pair: {"public"} or {"error"}. Any thread.
     static QJsonObject createKey(const QString &path,const QString &passphrase,const QString &comment);
 signals:
@@ -68,6 +72,9 @@ signals:
     void tunnelChanged(quint32 id,QJsonObject what);
     void filesDone(quint32 id,QJsonObject reply);
     void filesProgress(quint32 id,QJsonObject progress);
+    // {"state":"running"|"ended","out","err"}, at the end with "status",
+    // "signal" or "error".
+    void ran(quint32 id,QJsonObject news);
 private:
     bool order(const QJsonObject &order) const;
     void hear(const QJsonObject &event);

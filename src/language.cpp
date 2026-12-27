@@ -35,7 +35,8 @@ public:
         const auto found=words.constFind(key);
         if (found==words.cend()) return {};
         auto result=QString::fromUtf8(*found);
-        if (result.contains('\\')) result.replace("\\n","\n");
+        // Only where the English has a line break: a backslash is also in DOMAIN\name.
+        if (!lines.isEmpty()) result.replace("\\n","\n");
         return result;
     }
 private:

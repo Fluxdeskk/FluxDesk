@@ -11,8 +11,9 @@
   <description>
     <p>Help someone on another computer, transfer files or walk through a task together.
       Personal sessions can run on a local network without an account or internet access.</p>
-    <p>Start in view-only mode and approve each invitation. On X11 you can also allow
-      keyboard and mouse control. On Wayland, choose a screen in the system picker.</p>
+    <p>Start in view-only mode and approve each invitation. You can also allow keyboard
+      and mouse control and share the sound. On Wayland, your desktop asks which screen
+      to share and whether others may use it.</p>
   </description>
   <launchable type="desktop-id">@app_id@.desktop</launchable>
   <url type="homepage">https://fluxdeskk.github.io/</url>

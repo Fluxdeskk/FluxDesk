@@ -3,13 +3,20 @@
 // with a made-up helper. Nothing here runs anything as an administrator or
 // injects input into this computer.
 #include "elevation.h"
+#include "parts.h"
 #include "viewingsession.h"
 #include "../packaging/screeninput.h"
 #include <QAction>
 #include <QApplication>
 #include <QCryptographicHash>
+#include <QDialog>
+#include <QDialogButtonBox>
 #include <QElapsedTimer>
+#include <QLabel>
+#include <QLineEdit>
 #include <QMenu>
+#include <QPointer>
+#include <QPushButton>
 #include <QRandomGenerator>
 #include <QSettings>
 #include <QSslKey>
@@ -176,16 +183,94 @@ void records() {
     qInfo()<<"Input records: every kind FluxDesk sends, exact bytes, malformed fields, sizes, random bytes and releases passed";
 }
 
+// The account of an administrator that the viewer types: which names are one, what Windows says about it, how long
+// someone who guesses waits, and what the first of two steps tells about the second.
+void accounts() {
+    const QString nothing;
+    struct {QString name,user,domain;} const good[]{
+        {"admin","admin","."},{"Anna Müller","Anna Müller","."},{"OFFICE\\admin","admin","OFFICE"},{".\\admin","admin","."},
+        {"admin@office.example","admin@office.example",nothing},{"MicrosoftAccount\\anna+pc@example.com","anna+pc@example.com","MicrosoftAccount"},
+        {"AzureAD\\anna@example.com","anna@example.com","AzureAD"},{QString(256,'a'),QString(256,'a'),"."}};
+    for (const auto &g:good) {
+        QString user="?",domain="?";
+        check(AdminAccount::split(g.name,user,domain) && user==g.user && domain==g.domain,"the name of an account was read wrong");
+    }
+    for (const auto &bad:QStringList{"", " ", " admin","admin ","\\admin","OFFICE\\","A\\B\\C","@office","admin@","ad/min","ad:min","ad\"min","ad*min","ad?min","a|b","a<b",
+                                     "ad\nmin",QString("ad")+QChar(0)+"min",QString("ad")+QChar(0x202e)+"min","ad\tmin",QString(257,'a')}) {
+        QString user,domain;
+        if (AdminAccount::split(bad,user,domain)) qWarning()<<"read"<<bad;
+        check(!AdminAccount::split(bad,user,domain) && !AdminAccount(bad,"x").valid() && W::askAs(AdminAccount(bad,"x")).isEmpty(),"something else was taken for the name of an account");
+    }
+    check(AdminAccount("admin","").valid() && AdminAccount("admin",QString(256,'p')).valid(),"a password was refused");
+    for (const auto &bad:{QString(257,'p'),QString("a")+QChar(0)+"b",QString("a\nb"),QString("a\rb")}) check(!AdminAccount("admin",bad).valid(),"no password has this");
+    QByteArray secret("secret");
+    QString words("secret");
+    const auto kept=words;
+    wipe(secret);wipe(words);
+    check(kept=="secret","wiping a text changed one that someone else has");
+    check(secret.isEmpty() && words.isEmpty(),"a wiped text is not empty");
+    for (const auto code:{1326u,1317u,1332u,1355u}) check(signin::why(code)==signin::No::Wrong && refusal(signin::why(code))==Elevation::Wrong,"a wrong password");
+    for (const auto code:{1311u,1327u,1328u,1329u,1330u,1331u,1385u,1793u,1907u,1909u}) check(refusal(signin::why(code))==Elevation::Refused,"an account that may not sign in");
+    for (const auto code:{1058u,1060u,1062u,1722u,1753u}) check(refusal(signin::why(code))==Elevation::ServiceOff,"a service that is off");
+    for (const auto code:{0u,2u,5u,87u,740u,1223u}) check(refusal(signin::why(code))==Elevation::Failed,"another failure");
+    signin::Tries tries;
+    check(!tries.wait(0) && !tries.wait(5000),"the first try waits");
+    uint64_t now=1000;
+    for (const uint64_t expected:{3000,6000,12000,24000,48000,96000,180000,180000,180000}) {
+        tries.failed(now);
+        check(tries.wait(now)==expected && tries.wait(now+expected-1)==1 && !tries.wait(now+expected),"the wait after a wrong account");
+        now+=expected;
+    }
+    tries.worked();
+    check(!tries.wait(now),"a right one still waits");
+    tries.failed(now);
+    check(tries.wait(now)==3000,"it does not start over after a right one");
+    // The first of two steps.
+    uint8_t bytes[S::toldBytes];
+    S::Told told;
+    for (const auto &t:{S::Told{S::Step::Serves,0x01020304},S::Told{S::Step::NoAdministrator,0},S::Told{S::Step::Cancelled,0},S::Told{S::Step::Failed,0}}) {
+        S::pack(t,bytes);
+        check(S::unpack(bytes,told) && told.step==t.step && told.process==t.process,"what the first step tells does not read back");
+    }
+    S::pack({S::Step::Serves,0x01020304},bytes);
+    const uint8_t expected[S::toldBytes]{1,0,0,0,4,3,2,1};
+    check(!memcmp(bytes,expected,sizeof(bytes)),"the bytes of the first step changed");
+    for (const auto &t:{S::Told{S::Step::Serves,0},S::Told{S::Step::Cancelled,4},S::Told{S::Step(0),0},S::Told{S::Step(5),0},S::Told{S::Step(257),8}}) {
+        S::pack(t,bytes);
+        check(!S::unpack(bytes,told),"the first step told something it never would");
+    }
+    qInfo()<<"Accounts: names, limits, answers of Windows, longer waits and the first of two steps passed";
+}
+
 void wire() {
+    // An account: exactly this form, and nothing but text that Windows could take.
+    {
+        const auto message=W::askAs(AdminAccount(QString::fromUtf8("OFFICE\\Jürgen"),QString::fromUtf8("pä ss\\\"wörd€𝄞")));
+        const auto name=QString::fromUtf8("OFFICE\\Jürgen").toUtf8();
+        check(message.startsWith("FXEI\x03") && message[5]==0 && message[6]==char(name.size()) && message.mid(7,name.size())==name,"the message with an account changed");
+        const auto m=W::read(message);
+        check(m && m->op==W::AskAs && m->account && m->account->name==QString::fromUtf8("OFFICE\\Jürgen") && m->account->password==QString::fromUtf8("pä ss\\\"wörd€𝄞"),"an account does not read back");
+        const auto whole=W::askAs(AdminAccount(QString(256,QChar(0x20ac)),QString(256,QChar(0x20ac))));
+        check(whole.size()==W::longest && W::read(whole)->account->password.size()==256,"the longest account does not read back");
+        const auto none=W::read(W::askAs(AdminAccount("a","")));
+        check(none && none->account->password.isEmpty(),"an empty password is for Windows to refuse");
+        const auto raw=[](int size,const QByteArray &rest){QByteArray b("FXEI\x03");b.append(char(size>>8)).append(char(size));return b+rest;};
+        check(W::read(raw(5,"adminpassword")).has_value(),"a made-up message is not like a real one");
+        for (const auto &b:{QByteArray("FXEI\x03"),raw(0,"password"),raw(0,{}),raw(6,"admin"),raw(65535,"adminpassword"),raw(256,"admin"),raw(5,"ad\nminpassword"),raw(5,QByteArray("ad\0inpassword",13)),
+                            raw(5,QByteArray("adminpass\0word",14)),raw(5,"adminpass\nword"),raw(5,"admi\xc3password"),raw(5,"adminpass\xff"),raw(5,"adminpass\xe2\x82"),raw(6," adminpassword"),
+                            raw(6,"a\\b\\c!password"),raw(5,"admin"+QByteArray(257,'p')),raw(257,QByteArray(257,'a')+"password"),raw(5,"admin"+QByteArray(W::longest,'p')),
+                            raw(8,"ad\xe2\x80\xaeminpassword")})
+            check(!W::read(b),"a malformed account was read");
+    }
     check(W::ask()=="FXEI\x01" && W::end()=="FXEI\x02" && W::state(W::On)==QByteArray("FXEI\x10\x03",6),"the messages changed");
     check(W::read(W::ask())->op==W::Ask && W::read(W::end())->op==W::End,"a request does not read back");
-    for (int a=W::Off;a<=W::Lost;++a) {
+    for (int a=W::Off;a<=W::Later;++a) {
         const auto m=W::read(W::state(W::Answer(a)));
         check(m && m->op==W::State && m->answer==a,"an answer does not read back");
         check(a==W::Off || !W::viewerText(W::Answer(a)).isEmpty(),"an answer has no text for the viewer");
     }
-    for (const auto &b:{QByteArray(),QByteArray("FXEI"),QByteArray("FXEJ\x01"),QByteArray("FXEI\x03"),QByteArray("FXEI\x01\x00",6),
-                        QByteArray("FXEI\x02\x00",6),QByteArray("FXEI\x10"),QByteArray("FXEI\x10\x0c",6),QByteArray("FXEI\x10\x03\x00",7),
+    for (const auto &b:{QByteArray(),QByteArray("FXEI"),QByteArray("FXEJ\x01"),QByteArray("FXEI\x04"),QByteArray("FXEI\x01\x00",6),
+                        QByteArray("FXEI\x02\x00",6),QByteArray("FXEI\x10"),QByteArray("FXEI\x10\x12",6),QByteArray("FXEI\x10\x03\x00",7),
                         QByteArray("FXEI\x00",5),QByteArray(128,'F')})
         check(!W::read(b),"a malformed message was read");
     check(W::state(W::Lost).size()<=128,"a message is over the 128 bytes of the control lane");
@@ -206,14 +291,15 @@ struct Helpers {
     int started=0,live=0;
     bool refuse=false;
     std::function<void(Elevation::Event)> tell;
+    AdminAccountPtr account; // The one it was started with.
     struct One final : Elevation {
         Helpers &all;
         explicit One(Helpers &h):all(h) {++all.live;}
         ~One() override {--all.live;}
     };
     ElevationFactory factory() {
-        return [this](std::function<void(Elevation::Event)> t)->std::unique_ptr<Elevation> {
-            ++started;
+        return [this](std::function<void(Elevation::Event)> t,AdminAccountPtr a)->std::unique_ptr<Elevation> {
+            ++started;account=std::move(a);
             if (refuse) return {};
             tell=std::move(t);
             return std::make_unique<One>(*this);
@@ -227,6 +313,7 @@ struct Pair {
     ViewingSession session{&viewer,"Local",nullptr};
     QList<int> hostSaid,viewerHeard;
     int asked=0,settled=0,frames=0;
+    QStringList named; // Which account the person at the host reads.
     quint32 abilities=0;
     bool ended=false,hostEnded=false;
     void connectAll(bool quic,bool control=true) {
@@ -234,7 +321,7 @@ struct Pair {
         QObject::connect(&host,&Link::pending,&host,&Link::approve);
         QObject::connect(&host,&Link::invitation,&viewer,&Link::join);
         QObject::connect(&host,&Link::finished,&session,[this]{hostEnded=true;});
-        QObject::connect(&host,&Link::elevationRequested,&session,[this]{++asked;});
+        QObject::connect(&host,&Link::elevationRequested,&session,[this](const QString &account){++asked;named.append(account);});
         QObject::connect(&host,&Link::elevationSettled,&session,[this]{++settled;});
         QObject::connect(&host,&Link::elevationChanged,&session,[this](int a){hostSaid.append(a);});
         QObject::connect(&viewer,&Link::elevationChanged,&session,[this](int a){viewerHeard.append(a);});
@@ -463,6 +550,141 @@ void consent(bool quic) {
         pause(300);
         check(!(watching.abilities&ElevatedInput) && !watching.asked,"a view-only share offered it");
     }
+    {
+        // The viewer types an account. The person at the host reads its name, and only a yes starts the helper with it.
+        Helpers helpers;
+        Pair pair;
+        pair.host.enableElevation(helpers.factory(),true);
+        pair.connectAll(quic);
+        wait(pair,[&]{return pair.abilities&AdminSignIn;},"an account was not offered");
+        const auto own=[](const char *password="right"){return std::make_shared<const AdminAccount>("OFFICE\\admin",password);};
+        pair.viewer.requestElevationAs(own());
+        wait(pair,[&]{return pair.asked==1 && pair.heard()==W::Asking && pair.named.last()=="OFFICE\\admin";},"the host did not read which account it is");
+        check(!helpers.started,"the helper started before anyone allowed it");
+        auto inputs=pair.input.size();
+        pair.viewer.input(0,{Action::Move,5,5});
+        pause(200);
+        for (auto i=inputs;i<pair.input.size();++i) check(pair.input[i].action==Action::Release,"the viewer could click the question");
+        pair.host.answerElevation(false);
+        wait(pair,[&]{return pair.heard()==W::Declined;},"the viewer did not hear no");
+        check(!helpers.started,"a refused account started the helper");
+        pause(3100);
+        const auto ask=[&](Elevation::Event event,W::Answer answer,const char *password="wrong") {
+            const auto asked=pair.asked,started=helpers.started;
+            pair.viewer.requestElevationAs(own(password));
+            wait(pair,[&]{return pair.asked==asked+1;},"the question about an account did not come");
+            pair.host.answerElevation(true);
+            wait(pair,[&]{return pair.heard()==W::Checking && helpers.live==1 && helpers.started==started+1;},"the helper was not started with the account");
+            check(helpers.account && helpers.account->name=="OFFICE\\admin" && helpers.account->password==password,"the helper got another account");
+            helpers.account.reset();
+            helpers.tell(event);
+            wait(pair,[&]{return pair.heard()==answer && pair.hostSaid.last()==answer;},"the viewer did not hear what became of the account");
+            check(helpers.live==(answer==W::On),"the helper of a wrong account stayed");
+        };
+        // What is no fault of the account costs no time.
+        ask(Elevation::ServiceOff,W::ServiceOff);
+        ask(Elevation::Cancelled,W::Cancelled);
+        ask(Elevation::Failed,W::Failed);
+        ask(Elevation::Wrong,W::Wrong);
+        const auto asked=pair.asked;
+        for (int i=0;i<3;++i) {
+            pair.viewerHeard.append(W::Off);
+            pair.viewer.requestElevationAs(own());
+            wait(pair,[&]{return pair.heard()==W::Later;},"a try right after a wrong one was taken");
+        }
+        check(pair.asked==asked,"the person here was asked about another account right away");
+        // Windows' own prompt is no guess. It may be asked for meanwhile.
+        pair.viewer.requestElevation();
+        wait(pair,[&]{return pair.asked==asked+1 && pair.named.last().isEmpty() && pair.heard()==W::Asking;},"the ordinary way waits too");
+        pair.viewer.endElevation();
+        wait(pair,[&]{return pair.heard()==W::Released;},"the question stayed");
+        pause(3100);
+        ask(Elevation::Up,W::On,"right");
+        // While it is on, another account changes nothing.
+        pair.viewer.requestElevationAs(own("other"));
+        pause(300);
+        check(helpers.live==1 && pair.asked==asked+2,"an account was asked about although access is on");
+        pair.viewer.endElevation();
+        wait(pair,[&]{return pair.heard()==W::Released && !helpers.live;},"the viewer could not end it");
+        // A right one makes the next start over.
+        ask(Elevation::NoAdministrator,W::NoAdministrator);
+        pair.viewerHeard.append(W::Off);
+        pair.viewer.requestElevationAs(own());
+        wait(pair,[&]{return pair.heard()==W::Later;},"guessing at accounts costs no time");
+        // A question that is taken back takes its account along.
+        pause(3100);
+        const auto started=helpers.started;
+        pair.viewer.requestElevationAs(own());
+        wait(pair,[&]{return pair.heard()==W::Asking;},"the last question did not come");
+        pair.viewer.endElevation();
+        wait(pair,[&]{return pair.heard()==W::Released;},"the last question stayed");
+        pair.host.answerElevation(true);
+        pause(300);
+        check(helpers.started==started,"an account that was taken back started the helper");
+    }
+    {
+        // The menu asks who has the password. It says what is wrong with an account before it sends one.
+        Helpers helpers;
+        Pair pair;
+        pair.host.enableElevation(helpers.factory(),true);
+        pair.connectAll(quic);
+        wait(pair,[&]{return pair.abilities&AdminSignIn;},"an account was not offered");
+        QMenu menu;
+        const auto dialog=[]()->QDialog * {
+            for (auto *w:QApplication::topLevelWidgets()) if (w->objectName()=="administratorDialog" && w->isVisible()) return qobject_cast<QDialog *>(w);
+            for (auto *w:QApplication::topLevelWidgets()) if (auto *d=w->findChild<QDialog *>("administratorDialog");d && d->isVisible()) return d;
+            return nullptr;
+        };
+        const auto press=[](QDialog *d){d->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Save)->click();};
+        pair.item(menu)->trigger();
+        wait(pair,[&]{return dialog();},"the menu does not ask who has the password");
+        press(dialog());
+        wait(pair,[&]{return pair.asked==1 && pair.named.last().isEmpty();},"someone there with the password was not asked");
+        pair.host.answerElevation(false);
+        wait(pair,[&]{return pair.heard()==W::Declined && !dialog();},"the viewer did not hear no");
+        pause(3100);
+        pair.item(menu)->trigger();
+        wait(pair,[&]{return dialog();},"the menu does not ask again");
+        auto *d=dialog();
+        d->findChild<QFrame *>("administratorWay")->findChildren<QAbstractButton *>().value(1)->click();
+        auto *name=d->findChild<QLineEdit *>("administratorName"),*password=d->findChild<QLineEdit *>("administratorPassword");
+        auto *wrong=d->findChild<QLabel *>("error");
+        check(name && password && wrong && name->isVisible() && password->echoMode()==QLineEdit::Password && !wrong->isVisible(),"there is no place for the account");
+        for (const auto &[n,p]:{std::pair{"a\\b\\c","x"},std::pair{"admin",""},std::pair{"","x"}}) {
+            name->setText(n);password->setText(p);press(d);
+            check(d->isVisible() && wrong->isVisible(),"an account that can't be one was sent");
+        }
+        name->setText(" OFFICE\\admin ");password->setText("right");
+        const QPointer<QLineEdit> field=password;
+        press(d);
+        wait(pair,[&]{return pair.asked==2 && pair.named.last()=="OFFICE\\admin";},"the account was not sent");
+        check(!field || field->text().isEmpty(),"the password stayed in its field");
+        pair.host.answerElevation(true);
+        wait(pair,[&]{return helpers.account && helpers.account->password=="right";},"the password changed on its way");
+        helpers.tell(Elevation::Refused);
+        wait(pair,[&]{return pair.heard()==W::Refused;},"the viewer did not hear that the account may not sign in");
+        pair.item(menu)->trigger();
+        wait(pair,[&]{return dialog();},"the menu does not ask a third time");
+        d=dialog();
+        check(d->findChild<QLineEdit *>("administratorName")->text()=="OFFICE\\admin" && d->findChild<QLineEdit *>("administratorPassword")->text().isEmpty(),
+              "the next try does not begin with the last name, or keeps the password");
+        d->reject();
+    }
+    {
+        // A host that takes no accounts, and an earlier viewer, stay with the ordinary way.
+        Helpers helpers;
+        Pair plain;
+        plain.host.enableElevation(helpers.factory());
+        plain.connectAll(quic);
+        wait(plain,[&]{return plain.abilities&ElevatedInput;},"administrator access was not offered");
+        check(!(plain.abilities&AdminSignIn),"a host that takes no accounts offers it");
+        plain.viewer.requestElevationAs(std::make_shared<const AdminAccount>("admin","x"));
+        pause(300);
+        check(!plain.asked && !plain.ended,"an account was sent to a host that takes none");
+        QMenu menu;
+        plain.item(menu)->trigger();
+        wait(plain,[&]{return plain.asked==1;},"the menu does not ask at once");
+    }
     qInfo()<<"Consent: refused, unanswered, cancelled by Windows, failed, on, ended by each side, lost, revoked, ended with"
            <<"the session, withdrawn, earlier viewers and view-only shares passed"<<(quic?"over QUIC":"");
 }
@@ -502,11 +724,16 @@ void hostileViewer() {
         {W::ask()+'\0',true},{W::state(W::On),true},{QByteArray("FXEI\x63"),true},{QByteArray("FXEI"),true},
         {W::end()+W::end(),true},{W::ask(),true,FreePointer},
         {W::end(),false},{W::ask(),false,ElevatedInput|FreePointer,true},
+        // An account, from someone who never said that it knows such a thing, damaged, and as it should be.
+        {W::askAs(AdminAccount("admin","password")),true},{W::askAs(AdminAccount("admin","password")).left(9),true,ElevatedInput|AdminSignIn},
+        {QByteArray("FXEI\x03\x00\x00password",15),true,ElevatedInput|AdminSignIn},{QByteArray("FXEI\x03\x00\x05" "ad\x00inpassword",20),true,ElevatedInput|AdminSignIn},
+        {W::askAs(AdminAccount("admin",QString(256,'p')))+'p',true,ElevatedInput|AdminSignIn},
+        {W::askAs(AdminAccount("admin",QString(256,'p'))),false,ElevatedInput|AdminSignIn,true},
     };
     for (const auto &item:cases) {
         Helpers helpers;
         Link host(&pattern,{},[](const flux::Display &,Input){});
-        host.enableElevation(helpers.factory());
+        host.enableElevation(helpers.factory(),true);
         QString ended,text;bool done=false;int asked=0;
         QObject::connect(&host,&Link::finished,&host,[&](QString why){done=true;ended=why;});
         QObject::connect(&host,&Link::pending,&host,&Link::approve);
@@ -612,7 +839,7 @@ int main(int argc,char **argv) {
     QSslSocket::setActiveBackend("openssl");
     const bool quic=app.arguments().contains("--quic");
     try {
-        if (!quic) {records();wire();hostileViewer();hostileHost();}
+        if (!quic) {records();accounts();wire();hostileViewer();hostileHost();}
         consent(quic);
     } catch (const std::exception &e) {qCritical()<<e.what();return 1;}
     return 0;

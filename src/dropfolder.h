@@ -9,7 +9,9 @@ namespace flux {
 // or if this system cannot tell. May wait on the file manager, so call it from
 // a worker thread.
 QString folderAt(QPoint desktop);
-// Files that were dropped or copied here, or nothing if one of them is elsewhere.
+// Files that were dropped or copied here, or nothing if one of them is elsewhere
+// or if they are more than go at once.
+constexpr int mostPaths=96;
 QStringList localPaths(const QMimeData *data);
 // Where the pointer is, in the coordinates folderAt() takes. `global` is the
 // same place as Qt has it.

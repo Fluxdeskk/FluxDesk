@@ -1,5 +1,5 @@
 {
-  "about": "The packages of every release and their file names. {version} is the version without a v. The first name that exists counts. The app (src/update.cpp) and the website offer these files by name, so change a name only together with them. The installers hold the same files as the package of their name. The app updates itself from the packages only. release-check.py enforces the list before a release is made.",
+  "about": "The packages of every release and their file names. {version} is the version without a v. The first name that exists counts. The app (src/update.cpp) and the website offer these files by name, so change a name only together with them. The installers hold the same files as the package of their name. Each installer has one key, with its kind at the end where a package has several. The app updates itself from the packages, and a copy that came from an MSI or an AppImage from another one of those. release-check.py enforces the list before a release is made.",
   "packages": {
     "windows-x64-full": ["FluxDesk-win64.zip"],
     "windows-x64-lite": ["FluxDesk-Lite-win64.zip"],
@@ -20,7 +20,21 @@
     "windows-x64-full": "FluxDesk-Setup-win64.exe",
     "windows-x64-lite": "FluxDesk-Lite-Setup-win64.exe",
     "windows-arm64-full": "FluxDesk-Setup-win-arm64.exe",
-    "windows-arm64-lite": "FluxDesk-Lite-Setup-win-arm64.exe"
+    "windows-arm64-lite": "FluxDesk-Lite-Setup-win-arm64.exe",
+    "windows-x64-full-msi": "FluxDesk-win64.msi",
+    "windows-x64-lite-msi": "FluxDesk-Lite-win64.msi",
+    "linux-x64-full-deb": "FluxDesk-{version}-full-linux-x86_64.deb",
+    "linux-x64-lite-deb": "FluxDesk-{version}-lite-linux-x86_64.deb",
+    "linux-x64-full-rpm": "FluxDesk-{version}-full-linux-x86_64.rpm",
+    "linux-x64-lite-rpm": "FluxDesk-{version}-lite-linux-x86_64.rpm",
+    "linux-x64-full-appimage": "FluxDesk-{version}-linux-x86_64.AppImage",
+    "windows-arm64-full-msi": "FluxDesk-win-arm64.msi",
+    "windows-arm64-lite-msi": "FluxDesk-Lite-win-arm64.msi",
+    "linux-arm64-full-deb": "FluxDesk-{version}-full-linux-aarch64.deb",
+    "linux-arm64-lite-deb": "FluxDesk-{version}-lite-linux-aarch64.deb",
+    "linux-arm64-full-rpm": "FluxDesk-{version}-full-linux-aarch64.rpm",
+    "linux-arm64-lite-rpm": "FluxDesk-{version}-lite-linux-aarch64.rpm",
+    "linux-arm64-full-appimage": "FluxDesk-{version}-linux-aarch64.AppImage"
   },
   "others": [
     "SHA256SUMS.txt", "SHA256SUMS.txt.asc", "FluxDesk-source-{version}.zip", "FluxDesk-team-server-{version}.zip",

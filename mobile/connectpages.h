@@ -12,11 +12,13 @@ public:
     explicit JoinPage(QWidget *parent=nullptr);
     QString text() const;
     void setText(const QString &text);
-    // Why this one does not work, below the field.
-    void explain(const QString &title,const QString &text);
+    // Why this one does not work, below the field. `calm` for what it takes, which is no mistake.
+    void explain(const QString &title,const QString &text,bool calm=false);
 signals:
     void join(QString invitation);
     void closed();
+protected:
+    bool eventFilter(QObject *object,QEvent *event) override;
 private:
     void settle();
     void shape();

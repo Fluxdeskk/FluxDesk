@@ -260,6 +260,9 @@ class Desktop final : public Capture {
                 // An encoder uses it from threads of its own.
                 ComPtr<ID3D10Multithread> threads;
                 if (SUCCEEDED(device.As(&threads))) threads->SetMultithreadProtected(TRUE);
+                // Copying the screen is short, and must not wait behind a game that fills the card.
+                ComPtr<IDXGIDevice> shared;
+                if (SUCCEEDED(device.As(&shared))) shared->SetGPUThreadPriority(7);
                 // What was made with the device of an earlier attempt goes with it.
                 pass.reset();flat.Reset();
                 original=std::move(out);
@@ -799,6 +802,12 @@ PointerState stateHere();
 }
 void joinInputDesktop() {if (following) enterInputDesktop();}
 void followInputDesktop(std::function<void()> security) {askSecurity=std::move(security);following=true;}
+QRect activeWindow() {
+    const HWND window=GetForegroundWindow();
+    RECT r{};
+    if (!window || IsIconic(window) || !GetWindowRect(window,&r)) return {};
+    return QRect(QPoint(r.left,r.top),QPoint(r.right-1,r.bottom-1));
+}
 QPoint cursorPosition() {return following ? stage().ask([]{return cursorHere();}) : cursorHere();}
 PointerShape pointerShape(quint64 known) {return following ? stage().ask([known]{return shapeHere(known);}) : shapeHere(known);}
 void releaseInput() {if (following) stage().post([]{releaseHere();}); else releaseHere();}

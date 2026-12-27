@@ -3,6 +3,7 @@
 #include "mcp.h"
 #include "home.h"
 #include "code.h"
+#include "tabwindow.h"
 #include "viewingsession.h"
 #include "collaboration.h"
 #include "participants.h"
@@ -11,6 +12,9 @@
 #include "managed.h"
 #include "brandinfo.h"
 #include "log.h"
+#include "circle.h"
+#include "errands.h"
+#include "marks.h"
 #include <QApplication>
 #include <QBuffer>
 #include <QButtonGroup>
@@ -99,7 +103,9 @@ bool usKey(char32_t c,int &code,bool &shift) {
 Input key(Action action,int code) {return {action,0,0,code};}
 }
 
-McpTools::McpTools(Home *home):home(home) {}
+McpTools::McpTools(Home *home):home(home),errands(std::make_unique<Errands>()) {
+    connect(errands.get(),&Errands::rested,this,&McpTools::jobsOver);
+}
 McpTools::~McpTools()=default;
 
 QJsonObject McpTools::text(const QString &text,bool error) {
@@ -122,6 +128,8 @@ QString McpTools::instructions() {
     return product+" is a remote desktop app. These tools operate it as its user would, on this computer. "
         "Start with get_status. To work on another computer: connect (a code, an invitation link or a recent computer), then screenshot, "
         "mouse, type_text and press_keys; mouse coordinates are pixels of the latest screenshot of that display. "
+        "Computers that let this one use a terminal need no session: run_command runs commands there, copy_files moves files both ways, "
+        "list_folder looks around, and ask_agent gives a task to Claude Code there; list_computers says which ones. Prefer these to the mouse. "
         "To let someone see this computer: share_screen returns a code to type and a private invitation link, wait_for viewer_request, then "
         "approve_connection, but only after the person you expect confirms the verification code. Codes and links grant access: "
         "give them only to the intended person. Everything else in "+product+", including Teams, history, recordings, chat, "
@@ -148,8 +156,9 @@ QJsonArray McpTools::definitions() {
         "needed, or until it fails.",
         schema({{"invitation",field("string","The 12 digit code, an invitation link beginning with flux://, or an address such as 100.101.102.103 or office-pc")},
                 {"password",field("string","The permanent password of the computer at that address")},
+                {"authenticator_code",field("string","Six digits from the authenticator app, if that computer asks for them beside the password")},
                 {"computer",field("string","Name or ID of a recent computer from list_computers")},
-                {"wait_seconds",QJsonObject{{"type","integer"},{"minimum",0},{"maximum",120},{"description","How long to wait. Default 30."}}}}),
+                {"wait_seconds",QJsonObject{{"type","integer"},{"minimum",0},{"maximum",longestWait},{"description","How long to wait. Default 30."}}}}),
         hints(false,false,false,true)));
     list.append(tool("share_screen","Share this computer",
         "Let someone see this computer: chooses displays and permissions, then returns a code and a private invitation link. "
@@ -166,7 +175,7 @@ QJsonArray McpTools::definitions() {
                 {"usb_devices",field("boolean","Let the viewer lend USB devices, each approved here.")},
                 {"camera_and_microphone",field("boolean","Let the viewer use their own camera and microphone in programs here. Needs control.")},
                 {"connection",field("string","automatic (default), local for the same network only, internet, or a local IPv4 address")},
-                {"wait_seconds",QJsonObject{{"type","integer"},{"minimum",0},{"maximum",60},{"description","How long to wait for the link. Default 20."}}}}),
+                {"wait_seconds",QJsonObject{{"type","integer"},{"minimum",0},{"maximum",longestWait},{"description","How long to wait for the link. Default 20."}}}}),
         hints(false,false,false,true)));
     list.append(tool("approve_connection","Approve or decline a viewer",
         "Answer the viewer who waits to see this computer. Allow only after the person you expect confirms the verification code "
@@ -222,19 +231,56 @@ QJsonArray McpTools::definitions() {
         schema({{"paths",QJsonObject{{"type","array"},{"items",QJsonObject{{"type","string"}}},{"description","Absolute paths of files or folders here."}}},
                 {"session",field("integer","Session number from get_status. Default: the session in front, or the viewer of this share.")}},{"paths"}),
         hints(false,false,false,true)));
+    // On other computers without a window. They need no session.
+    const auto computer=field("string","Full name or ID of a saved computer that lets this one use a terminal, as list_computers says. Default: the only one.");
+    const auto waits=[](int usual){return QJsonObject{{"type","integer"},{"minimum",0},{"maximum",longestWait},
+        {"description",QString("How long to wait for the end, %1 s by default. After that it goes on as a job with a number.").arg(usual)}};};
+    const auto strings=[](const QString &what){return QJsonObject{{"type","array"},{"items",QJsonObject{{"type","string"}}},{"description",what}};};
+    list.append(tool("run_command","Run a command on another computer",
+        "Run a command on another computer of this person and get what it prints, its errors and its exit code. It needs no session and no window. "
+        "It runs in the shell of the account there (on Windows cmd, where it is one line), in its home folder, without a terminal, so use commands that ask nothing.",
+        schema({{"computer",computer},{"command",field("string","The command, as typed into a shell there.")},
+                {"folder",field("string","Folder there to run it in. ~ is the home folder.")},
+                {"input",field("string","Text the command reads from its standard input.")},{"wait_seconds",waits(30)}},{"command"}),
+        hints(false,true,false,true)));
+    list.append(tool("job","Follow or stop a job",
+        "Wait for something that still runs on another computer and get what it printed since the last call, or stop it. Without a number: list all jobs.",
+        schema({{"number",field("integer","The number of the job.")},{"wait_seconds",waits(30)},{"stop",field("boolean","End it.")}}),
+        hints(false,true,true,true)));
+    list.append(tool("copy_files","Copy files to or from another computer",
+        "Copy files or folders between this computer and another one of this person, in either direction and to any folder. It needs no session.",
+        schema({{"computer",computer},{"direction",choice({"to","from"},"to: from here to that computer. from: from there to here.")},
+                {"paths",strings("Files or folders where they are now. Absolute paths; there, a path can also begin in the home folder.")},
+                {"folder",field("string","Where they go. Default: Downloads there, or Downloads, FluxDesk here.")},
+                {"existing",choice({"keep","replace","skip"},"What to do if a name is taken: keep both (default), replace it or skip it.")},{"wait_seconds",waits(longestWait)}},
+               {"direction","paths"}),hints(false,true,false,true)));
+    list.append(tool("list_folder","List a folder on another computer",
+        "Names, sizes and times in a folder on another computer of this person. It needs no session.",
+        schema({{"computer",computer},{"folder",field("string","Folder there. Default: the home folder.")}}),hints(true,false,true,true)));
+    list.append(tool("ask_agent","Give a task to the agent on another computer",
+        "Give a task to Claude Code on another computer of this person and get its answer. It knows that computer: its files, programs and projects. "
+        "It has to be installed and signed in there. It works on its own without anyone to ask, so what it may do is what its settings there allow, "
+        "and what you add here. Write the task so that it stands alone. Tasks often take minutes, so follow them with job.",
+        schema({{"computer",computer},{"task",field("string","The task, with everything it needs to know.")},
+                {"folder",field("string","Folder there to work in, such as a project. Default: the home folder.")},
+                {"may_edit_files",field("boolean","Let it change files in that folder without asking.")},
+                {"trust_folder",field("boolean","Use the folder's own CLAUDE.md, settings, hooks and MCP servers. They can run programs, so only for a project this person trusts.")},
+                {"allowed_tools",strings("What else it may use without asking, in the words of Claude Code, such as \"Bash(git *)\" or \"WebFetch\".")},
+                {"conversation",field("string","Go on with an earlier task: the conversation from its answer.")},{"wait_seconds",waits(longestWait)}},{"task"}),
+        hints(false,true,false,true)));
     list.append(tool("clipboard","Read or write the clipboard",
         "This computer's clipboard. In a remote session FluxDesk keeps text in sync both ways: write here and paste there with "
         "ctrl+v or cmd+v, or copy there and read it here.",
         schema({{"action",choice({"read","write"},"read or write")},{"text",field("string","Text to write.")}},{"action"}),
         hints(false,false,true,false)));
     QJsonObject control{{"action",choice({"add_virtual_screen","remove_virtual_screen","privacy_on","privacy_off","full_screen","window",
-                             "focus_display","tile_displays","mute","unmute","set_resolution","ctrl_alt_delete","restart_computer",
+                             "focus_display","tile_displays","as_tab","own_window","mute","unmute","set_resolution","ctrl_alt_delete","restart_computer",
                              "shut_down_computer","restart_safe_mode","open_tools","browse_files","bring_to_front"},"What to do.")},
                         {"value",field("string","For set_resolution: a size such as 1920x1080, match_window or restore.")}};
     sessionOptions(control,false);
     list.append(tool("session_control","Control a remote session",
         "Session features: add or remove a virtual screen, privacy mode (dark displays there), full screen, focus or tile "
-        "displays, sound, resolution of a display there, Ctrl+Alt+Delete, restart or shut down that computer, session tools "
+        "displays, show a display as a tab of the window that sessions share or in a window of its own, sound, resolution of a display there, Ctrl+Alt+Delete, restart or shut down that computer, session tools "
         "(chat, whiteboard, files, recording) and shared files. The other computer may have to allow some.",
         schema(control,{"action"}),hints(false,true,false,true)));
     list.append(tool("settings","Read or change settings",
@@ -283,7 +329,7 @@ QJsonArray McpTools::definitions() {
     QJsonObject wait{{"event",choice({"viewer_request","invitation_ready","sharing","sharing_ended","connected","session_ended",
                           "idle","prompt","text","screen_change"},"What to wait for.")},
                      {"text",field("string","For text: words that should appear in a FluxDesk window.")},
-                     {"seconds",QJsonObject{{"type","integer"},{"minimum",1},{"maximum",120},{"description","Default 30."}}}};
+                     {"seconds",QJsonObject{{"type","integer"},{"minimum",1},{"maximum",longestWait},{"description","Default 30."}}}};
     sessionOptions(wait,false);
     list.append(tool("wait_for","Wait for something",
         "Wait until a viewer asks to connect, the invitation is ready, sharing starts or ends, a connection opens, a session "
@@ -305,7 +351,7 @@ void McpTools::call(const QString &name,const QJsonObject &args,Reply reply) {
     auto once=std::make_shared<bool>(false);
     Reply answer=[once,reply](QJsonObject result){if (!std::exchange(*once,true)) reply(std::move(result));};
     static const QSet<QString> changes{"connect","share_screen","approve_connection","stop_sharing","disconnect","send_files",
-                                       "session_control","allowed_devices"};
+                                       "session_control","allowed_devices","run_command","copy_files","ask_agent"};
     if (changes.contains(name)) qCInfo(lcApp).noquote()<<"An AI agent used"<<name;
     else qCDebug(lcApp).noquote()<<"An AI agent used"<<name;
     if (name=="get_status") return answer(status());
@@ -327,6 +373,11 @@ void McpTools::call(const QString &name,const QJsonObject &args,Reply reply) {
     if (name=="type_text") return typeText(args,answer);
     if (name=="press_keys") return pressKeys(args,answer);
     if (name=="send_files") return answer(sendFiles(args));
+    if (name=="run_command") return runCommand(args,answer);
+    if (name=="job") return jobs(args,answer);
+    if (name=="copy_files") return copyFiles(args,answer);
+    if (name=="list_folder") return listFolder(args,answer);
+    if (name=="ask_agent") return askAgent(args,answer);
     if (name=="clipboard") return answer(clipboard(args));
     if (name=="session_control") return sessionControl(args,answer);
     if (name=="settings") return answer(settings(args));
@@ -395,7 +446,8 @@ QString McpTools::sessionLine(ViewingSession *s) const {
     for (int i=0;i<s->views.size();++i) if (const auto v=s->views[i]) {
         const auto size=sourceSize(s,i);
         shown<<QString("display %1 = %2 %3×%4%5").arg(i+1).arg(s->config.displayName(i)).arg(size.width()).arg(size.height())
-                   .arg(v->isHidden()?" (hidden)":v->isFullScreen()?" (full screen)":v->isMinimized()?" (minimized)":"");
+                   .arg(!v->isOpen()?" (hidden)":TabWindow::of(v)?v->isVisible()?" (tab in front)":" (tab)":
+                        v->isFullScreen()?" (full screen)":v->isMinimized()?" (minimized)":"");
     }
     QStringList extras{s->canControl()?"keyboard and mouse":"view only"};
     if (!s->fileAction().isEmpty()) extras<<"file sharing";
@@ -442,19 +494,22 @@ QJsonObject McpTools::computers(const QJsonObject &args,Reply reply) {
         return text("This computer uses a team workspace, which lists its computers in Teams. Use ui_snapshot and ui_act.",true);
     auto list=[this]{
         QStringList out;
-        const auto devices=Saved::devices(false)+home->onTailscale;
+        const auto devices=Saved::devices(false)+home->circle->elsewhere()+home->onTailscale+home->onNetwork;
         if (devices.isEmpty()) return text("No recent computers yet. Connect once with a code or an invitation link.");
         for (const auto &device:devices) {
-            const bool stranger=device.key.isEmpty() && device.place.isEmpty();
+            const bool stranger=(device.key.isEmpty() || !device.via.isEmpty()) && device.place.isEmpty();
             const auto words=Presence::labelOf(device,stranger?Presence::Removed:home->presenceOf(device)).text;
-            out<<QString("%1 · ID %2 · %3%4").arg(device.name,device.key.isEmpty()?QString("none"):deviceId(device.key),
-                stranger?QString("needs a new invitation"):device.key.isEmpty()?"asks for its password, connect with invitation "+device.place:QString("saved access, connect by name"),
-                words.isEmpty()?QString():" · "+words);
+            const auto mark=Mark::of(device.key);
+            out<<QString("%1 · ID %2 · %3%4%5%6%7").arg(Saved::nameOf(device),device.key.isEmpty()?QString("none"):deviceId(device.key),
+                stranger?QString("needs a new invitation"):device.key.isEmpty() || !device.via.isEmpty()?"asks for its password, connect with invitation "+device.place:QString("saved access, connect by name"),
+                words.isEmpty()?QString():" · "+words,mark.group.isEmpty()?QString():" · group "+mark.group,
+                mark.tags.isEmpty()?QString():" · tags "+mark.tags.join(", "),mark.favorite?QString(" · favorite"):QString())+
+                (device.terminal && device.shell.size()==32?" · run_command, copy_files and ask_agent work there without a session":"");
         }
         return text(out.join('\n'));
     };
     if (!args.value("check_online").toBool()) return list();
-    auto devices=Saved::devices(false)+h->onTailscale;
+    auto devices=Saved::devices(false)+h->onTailscale+h->onNetwork;
     devices.removeIf([this](const Saved::Device &d){return (d.key.isEmpty() && d.place.isEmpty()) || home->presenceOf(d)==Presence::Connected;});
     if (devices.isEmpty() || h->busy()) return list();
     h->presence->check(devices,h->relayAccess());
@@ -483,7 +538,7 @@ ViewingSession *McpTools::choose(const QJsonObject &args,QString &error) const {
         error=QString("There is no session %1. Open sessions: %2.").arg(wanted).arg(numbers.join(", "));
         return nullptr;
     }
-    for (auto *s:list) for (auto *w:s->windows()) if (w->isActiveWindow() && !s->ending()) return s;
+    for (auto *s:list) for (auto *w:s->windows()) if (w->inFront() && !s->ending()) return s;
     for (auto it=list.crbegin();it!=list.crend();++it) if (!(*it)->ending()) return *it;
     error="The only session is ending.";
     return nullptr;
@@ -495,7 +550,7 @@ Viewer *McpTools::display(ViewingSession *s,const QJsonObject &args,int &index,Q
         error=QString("Session %1 has no display %2.").arg(s->number).arg(index+1);
         return nullptr;
     }
-    if (s->active && !s->active->isHidden()) {index=s->active->displayIndex();return s->active.data();}
+    if (s->active && s->active->isOpen()) {index=s->active->displayIndex();return s->active.data();}
     for (int i=0;i<s->views.size();++i) if (s->views[i] && !s->views[i]->isHidden()) {index=i;return s->views[i].data();}
     for (int i=0;i<s->views.size();++i) if (s->views[i]) {index=i;return s->views[i].data();}
     error=QString("Session %1 shows no display.").arg(s->number);
@@ -568,6 +623,8 @@ void McpTools::settle(const QJsonObject &args,ViewingSession *s,int index,const 
     });
 }
 
+// Which relays to use is the person's choice.
+static constexpr char relaysFirst[]="FluxDesk asks how computers should find each other over the internet. The person here has to choose relays first, in the window that is open now or under Settings, Connection.";
 void McpTools::connectTo(const QJsonObject &args,Reply reply) {
     auto *h=home;
     const auto invitation=args.value("invitation").toString().trimmed();
@@ -580,23 +637,25 @@ void McpTools::connectTo(const QJsonObject &args,Reply reply) {
     h->showPage(0);
     if (!invitation.isEmpty()) {
         h->field->setText(invitation);
-        h->givenPassword=args.value("password").toString();
+        h->givenPassword=args.value("password").toString();h->givenCode=args.value("authenticator_code").toString().remove(' ');
         h->join();
+        if (h->relayQuestion) return reply(text(relaysFirst,true));
         if (!h->link && !h->search && !h->knock) return reply(text(h->error->text().isEmpty()?"The code or link was not accepted.":h->error->text(),true));
     } else {
-        const auto devices=Saved::devices(false)+h->onTailscale;
+        const auto devices=Saved::devices(false)+h->circle->elsewhere()+h->onTailscale+h->onNetwork;
         const Saved::Device *found=nullptr;
         for (const auto &device:devices) if (matches(device,name)) {found=&device;break;}
-        if (!found) for (const auto &device:devices) if (device.name.contains(name,Qt::CaseInsensitive)) {found=&device;break;}
+        if (!found) for (const auto &device:devices) if (Saved::nameOf(device).contains(name,Qt::CaseInsensitive) || device.name.contains(name,Qt::CaseInsensitive)) {found=&device;break;}
         QStringList names;
-        for (const auto &device:devices) names<<device.name;
+        for (const auto &device:devices) names<<Saved::nameOf(device);
         if (!found) return reply(text("No recent computer is called "+name+(names.isEmpty()?QString(". There are none yet."):". Recent: "+names.join(", ")),true));
-        if (found->key.size()!=32 && found->place.isEmpty()) return reply(text(found->name+" needs a new code from that computer.",true));
-        h->givenPassword=args.value("password").toString();
+        if ((found->key.size()!=32 || !found->via.isEmpty()) && found->place.isEmpty()) return reply(text(found->name+" needs a new code from that computer.",true));
+        h->givenPassword=args.value("password").toString();h->givenCode=args.value("authenticator_code").toString().remove(' ');
         h->openComputer(*found);
+        if (h->relayQuestion) return reply(text(relaysFirst,true));
         if (!h->link && !h->knock) return reply(text(h->notice->text().isEmpty()?"Could not start connecting to "+found->name+".":h->notice->text(),true));
     }
-    const int seconds=qBound(0,args.value("wait_seconds").toInt(30),120);
+    const int seconds=qBound(0,args.value("wait_seconds").toInt(30),longestWait);
     const int counter=sessionsBefore;
     auto fresh=[this,counter]()->ViewingSession *{
         for (auto *s:home->sessions) if (s->number>counter && !s->ending()) return s;
@@ -677,8 +736,9 @@ void McpTools::share(const QJsonObject &args,Reply reply) {
     if (!h->share->isEnabled())
         return reply(text("Can't create an invitation: "+h->selected->text()+". "+h->networkHint->text(),true));
     h->share->click();
+    if (h->relayQuestion) return reply(text(relaysFirst,true));
     if (!h->link) return reply(text(h->notice->text().isEmpty()?"Sharing did not start.":h->notice->text(),true));
-    const int seconds=qBound(0,args.value("wait_seconds").toInt(20),60);
+    const int seconds=qBound(0,args.value("wait_seconds").toInt(20),longestWait);
     poll(seconds*1000,[h]{return !h->link || !h->invite->text().isEmpty() || h->allow->isVisible() || h->sharing;},
          [this,h,reply,notes](bool){
         const auto extra=notes.isEmpty()?QString():"\nNote: "+notes.join(" ");
@@ -861,7 +921,13 @@ void McpTools::typeText(const QJsonObject &args,Reply reply) {
         if (usKey(c,code,shift)) press(code,shift);
         else ++skipped;
     }
-    send(s,index,events,0,[this,args,guard=QPointer(s),index,skipped,unicode,reply]{
+    // A Linux desktop with X11 types what its keyboard lacks on spare keys, some thirty each second, and
+    // leaves out the rest. Versions before 1.0.2 do that with every character.
+    const bool all=!(s->abilities&Introduces);
+    const auto rare=s->config.keyboardHost!=KeyboardHost::X11?0:
+        std::count_if(events.begin(),events.end(),[all](const Input &e){return e.action==Action::Text && (all || e.code>126);});
+    if (rare>1000) return reply(text("The other computer types such text slowly. Type it in parts of up to 1,000 characters, or write it to the clipboard and paste it there.",true));
+    send(s,index,events,rare>20?40:0,[this,args,guard=QPointer(s),index,skipped,unicode,reply]{
         if (!guard) return reply(text("The session ended.",true));
         QString said="Typed.";
         if (skipped) said+=QString(" %1 character%2 could not be typed: the other computer takes only the keys of a US keyboard.")
@@ -982,11 +1048,17 @@ void McpTools::sessionControl(const QJsonObject &args,Reply reply) {
                                          :"Privacy mode is ending. People there can see the screen again.");
     }
     if (action=="full_screen" || action=="window") {
-        if (v->isFullScreen()!=(action=="full_screen")) v->toggle();
+        if (v->window()->isFullScreen()!=(action=="full_screen")) v->toggle();
         return done(action=="full_screen"?"The window is full screen.":"The window is no longer full screen.");
     }
     if (action=="focus_display") {emit v->layoutRequested(Viewer::Focus,index);return done(QString("Display %1 is in front.").arg(index+1));}
     if (action=="tile_displays") {emit v->layoutRequested(Viewer::Tile,0);return done("The displays are tiled.");}
+    if (action=="as_tab") {TabWindow::add(v,TabWindow::Front);v->comeForward();return done(QString("Display %1 is a tab of the window that sessions share.").arg(index+1));}
+    if (action=="own_window") {
+        if (auto *tabs=TabWindow::of(v)) tabs->takeOut(v);
+        else {TabWindow::release(v);v->comeForward();} // Its tab may be closed.
+        return done(QString("Display %1 has a window of its own.").arg(index+1));
+    }
     if (action=="bring_to_front") {s->focus();return done(QString("Session %1 is in front.").arg(s->number));}
     if (action=="mute" || action=="unmute") {
         if (!v->sound) return reply(text("This session has no sound.",true));
@@ -1119,6 +1191,10 @@ QJsonObject McpTools::allowedDevices(const QJsonObject &args) {
         if (d.privacy) can<<"privacy mode";
         if (d.displayChanges) can<<"display changes without asking";
         if (d.powerControls) can<<"restart and shut down without asking";
+        if (d.terminal) can<<"terminal, files and ports";
+        if (d.recording) can<<"recording";
+        if (d.lockAfter) can<<"locks this computer when it leaves";
+        if (d.everySession) can<<"sessions of other signed-in people";
         return d.name+" · ID "+deviceId(d.key)+" · "+can.join(", ");
     };
     if (action=="list") {
@@ -1189,7 +1265,7 @@ QJsonObject McpTools::log(const QJsonObject &args) {
 void McpTools::waitFor(const QJsonObject &args,Reply reply) {
     auto *h=home;
     const auto event=args.value("event").toString();
-    const int seconds=qBound(1,args.value("seconds").toInt(30),120);
+    const int seconds=qBound(1,args.value("seconds").toInt(30),longestWait);
     std::function<bool()> ready;
     if (event=="viewer_request") ready=[h]{return h->link && h->hosting && h->allow->isVisible();};
     else if (event=="invitation_ready") ready=[h]{return !h->invite->text().isEmpty();};

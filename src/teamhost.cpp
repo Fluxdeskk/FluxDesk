@@ -3,7 +3,7 @@
 
 namespace flux {
 TeamHost::TeamHost(const TeamUnattended::Enrolled &computer,const Unattended::Settings &stream,QObject *parent)
-    : QObject(parent),station(new Team(this)),answers(new TeamUnattended(station)),settings(stream),mark(computer.mark()) {
+    : QObject(parent),station(new Team(this)),answers(new TeamUnattended(station)),settings(stream),mine(computer),mark(computer.mark()) {
     connect(answers,&TeamUnattended::requested,this,&TeamHost::answer);
     connect(answers,&TeamUnattended::enrolled,this,[this](bool on){if (!on) emit gone();});
     answers->answerAs(computer);
@@ -12,6 +12,11 @@ TeamHost::~TeamHost()=default;
 const QByteArray &TeamHost::visitorKey() {
     static const QByteArray nobody(32,0);
     return nobody;
+}
+std::optional<TeamUnattended::Enrolled> TeamHost::endRecording() {
+    if (!std::exchange(mine.consent.recording,false)) return {};
+    answers->endRecording();mark=mine.mark();
+    return mine;
 }
 void TeamHost::answer(const UnattendedRequest &request) {
     const auto list=answers->consent();
@@ -39,7 +44,7 @@ void TeamHost::host(Link *link,const UnattendedRequest &request,const QVector<Di
     const int allowed=station->permissions(request.viewer);
     const bool internet=!rules["lan"].toBool();
     Config cfg;
-    cfg.mode=settings.mode;cfg.fps=settings.fps;cfg.mbps=settings.mbps;cfg.resolution=settings.resolution;
+    cfg.mode=settings.mode;cfg.fps=settings.fps;cfg.mbps=settings.mbps;cfg.resolution=settings.resolution;cfg.pictureChoice=settings.picture;
 #ifdef FLUX_LITE
     if (cfg.mode<Mode::Exact) cfg.mode=Mode::Weave;
 #endif
@@ -52,8 +57,8 @@ void TeamHost::host(Link *link,const UnattendedRequest &request,const QVector<Di
     else if (cfg.screens.isEmpty() || !cfg.supportedDisplays()) why="there is no display to show";
     else {
         cfg.control=request.control && list->control && (allowed&32);
-        // Chat and the board let someone who is there talk to the visitor. The rest is what was agreed to.
-        cfg.options.tools=Team::tools(allowed)&tools&(Chat|Board|(cfg.control && list->clipboard?Clipboard:0)|(cfg.control && list->files?Files:0));
+        // Chat and the board let someone who is there talk to the visitor. The rest is what was agreed to here.
+        cfg.options.tools=Team::tools(allowed)&tools&(Chat|Board|(list->recording?Recording:0)|(cfg.control && list->clipboard?Clipboard:0)|(cfg.control && list->files?Files:0));
         cfg.options.invitationSeconds=120;
         why=station->apply(cfg,request.viewer,internet,list->own && request.viewer==list->owner);
     }

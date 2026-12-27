@@ -18,39 +18,58 @@ public:
     explicit FileWindow(bool wide=false):wide(wide),blocks(wide?8:4) {}
     int bytes() const {return blocks*chunk;}
     void sent(std::int64_t end,std::int64_t now) {
-        times[size_t(((end-1)/chunk)%wideMaximum)]=now;
+        const auto i=size_t(((end-1)/chunk)%wideMaximum);
+        times[i]=now;
+        // After a pause there is nothing to measure from but this.
+        before[i]=seen;beforeAt[i]=sentTo<=seen?now:seenAt;
+        sentTo=end;
     }
     // Another file begins on the same connection.
     void restart() {
-        adjustAfter=seen=0;
+        adjustAfter=seen=sentTo=roundEnd=0;
         if (resume) blocks=std::max(blocks,std::exchange(resume,0));
     }
     void acknowledged(std::int64_t end,std::int64_t sentEnd,std::int64_t now) {
         // Measure the newest block in the cumulative ACK. The oldest would
         // include the sender's own pacing and the receiver's ACK batching.
-        const auto delay=now-times[size_t(((end-1)/chunk)%wideMaximum)];
-        if (wide) return follow(delay,end,sentEnd,now);
-        if (delay>=1500000) {
-            blocks=2;floor=unknown;adjustAfter=sentEnd;
-            return;
-        }
-        // Refresh the minimum periodically so a change from Wi-Fi to a
-        // higher-latency route does not leave the window permanently small.
-        if (now-refresh>=3000000) {
-            floor=delay;
-            refresh=now;
-        } else floor=std::min(floor,delay);
-        if (end<=adjustAfter) return;
-        const auto slack=std::max<std::int64_t>(12000,floor/4);
-        if (delay>floor+2*slack) {
-            blocks=std::max(2,blocks/2);
-            // Ignore remaining samples from before this cut.
-            adjustAfter=sentEnd;
-        } else if (delay<=floor+slack) {
-            blocks=std::min(maximum,blocks+2);
-        }
+        const auto i=size_t(((end-1)/chunk)%wideMaximum);
+        if (wide) return follow(now-times[i],end,sentEnd,now);
+        share(now-times[i],double(end-before[i])/double(std::max<std::int64_t>(1,now-beforeAt[i])),end,sentEnd,now);
     }
 private:
+    // Files that share one stream with keys and pictures, which wait behind
+    // every block that is on its way. So no more of them are than the line
+    // carries until the first is confirmed, and a little to keep it busy.
+    // `came` is how much got through while the block was on its way.
+    void share(std::int64_t delay,double came,std::int64_t end,std::int64_t sentEnd,std::int64_t now) {
+        const int fresh=int((end-seen+chunk-1)/chunk);
+        const bool full=sentEnd-seen>=std::int64_t(blocks)*chunk*3/4;
+        seen=end;seenAt=now;
+        if (!refresh) refresh=now;
+        // The shortest delay of the last ten seconds is the way without a
+        // queue. Half as much for one round trip shows how long that is now.
+        if (now-refresh>=5000000) {
+            refresh=now;
+            floor=lately;lately=delay;
+            if (!opening && blocks>1) {blocks/=2;adjustAfter=sentEnd;return;}
+        } else lately=std::min(lately,delay);
+        const auto shortest=std::min(floor,lately);
+        // The most of late is what the line can do. Less only counts if it had enough to do.
+        if (came>=rate || (full && now-rateAt>1000000+4*shortest)) {rate=came;rateAt=now;}
+        if (end<=adjustAfter) return;
+        const auto spare=std::max<std::int64_t>(25000,shortest/4);
+        // Twice as much with every round trip at first, until it queues up.
+        if (opening && delay<=shortest+spare) {
+            if (full) blocks=std::min(maximum,blocks+fresh);
+            return;
+        }
+        opening=false;
+        const int fits=std::clamp(int(rate*double(shortest+spare)/chunk+.5),1,maximum);
+        // Whether the line could do more only shows with more on its way, so
+        // every eighth round trip has some.
+        if (end>=roundEnd) {roundEnd=sentEnd;probing=++rounds%8==0;}
+        blocks=std::min(maximum,fits+(probing?std::max(1,fits/4):0));
+    }
     void follow(std::int64_t delay,std::int64_t end,std::int64_t sentEnd,std::int64_t now) {
         const int came=int(std::max<std::int64_t>(1,(end-seen+chunk-1)/chunk));
         const bool full=sentEnd-seen>=std::int64_t(blocks)*chunk*3/4;
@@ -84,9 +103,11 @@ private:
         }
     }
     static constexpr std::int64_t unknown=1500000;
-    std::array<std::int64_t,wideMaximum> times{};
-    std::int64_t floor=unknown,lately=unknown,adjustAfter=0,refresh=0,seen=0;
-    bool wide=false,opening=true;
+    std::array<std::int64_t,wideMaximum> times{},before{},beforeAt{};
+    std::int64_t floor=unknown,lately=unknown,adjustAfter=0,refresh=0,seen=0,seenAt=0,sentTo=0,rateAt=0,roundEnd=0;
+    double rate=0; // Bytes in a microsecond.
+    int rounds=0;
+    bool wide=false,opening=true,probing=false;
     int blocks=4,resume=0,credit=0;
 };
 }

@@ -1,5 +1,6 @@
 #pragma once
 #include "phonewidgets.h"
+#include "../src/shortcuts.h"
 #include <QPointer>
 #include <functional>
 
@@ -19,7 +20,7 @@ class SessionMenu final : public QFrame {
     Q_OBJECT
 public:
     explicit SessionMenu(QWidget *viewer,QWidget *canvas);
-    QPushButton *addButton(QString name,QString text,ui::Icon icon,QString hint={});
+    QPushButton *addButton(QString name,QString text,ui::Icon icon,std::optional<Shortcuts::Action> keys={});
     // What people use most, as larger squares in the first line.
     QPushButton *addTile(const QString &name,const QString &text,const Drawing &draw);
     void addPanel(QWidget *panel); // Below that line.
@@ -32,7 +33,6 @@ public:
     bool back();
     bool handleKey(QKeyEvent *event,bool down);
     bool isOpen() const {return isVisible();}
-    static QString shortcut(Qt::Key key);
 signals:
     void opened();
     void toggled(); // After it became visible or went away.

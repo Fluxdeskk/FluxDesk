@@ -41,6 +41,13 @@ int latin(const QKeyEvent *e) {
 #endif
     return key;
 }
+bool written(const QKeyEvent *e,bool windows) {
+    constexpr quint32 rightAlt=0x40;
+    if (!windows || !(e->nativeModifiers()&rightAlt)) return false;
+    // Where the key writes nothing with AltGr, Qt names the letter that it has without, and that can be a shortcut.
+    const auto text=e->text();
+    return text.size()==1 && text[0].unicode()>=0x80 && text[0].toUpper().unicode()==e->key();
+}
 #if defined(Q_OS_WIN)
 namespace {
 QPointer<QWidget> target;

@@ -1,4 +1,6 @@
 #include "reception.h"
+#include "guard.h"
+#include "totp.h"
 #include "log.h"
 #include "tailscale.h"
 #include <QDateTime>
@@ -14,6 +16,16 @@
 namespace flux {
 namespace {
 constexpr int mostGuests=16,mostFromOne=4,patience=20000;
+constexpr int freeQuestions=2,freeExchanges=2; // After the third there is a wait.
+}
+int Reception::Memory::Limit::wait(qint64 now) const {return now<last?0:int(std::clamp<qint64>(until-now,0,3600));}
+void Reception::Memory::Limit::count(qint64 now,int free) {
+    if (now<last || now-qMax(until,last)>3600) times=0;
+    last=now;until=++times>free?now+qMin(3600,60<<qMin(times-free-1,6)):0;
+}
+void Reception::Memory::Limit::takeBack(int free) {
+    times=qMax(0,times-1);
+    if (times<=free) until=0;
 }
 struct Reception::Guest {
     QTcpSocket *socket=nullptr;
@@ -21,9 +33,16 @@ struct Reception::Guest {
     QString account;    // Whose computer it is, if that is one we let in.
     Front::Way way=Front::ByPassword;
     std::unique_ptr<Pake::Verifier> verifier;
-    enum class Step { Hello, Asking, Share, Proof, Card, Done } step=Step::Hello;
+    enum class Step { Hello, Asking, Share, Proof, Deciding, Card, Done } step=Step::Hello;
+    bool needsCode=false,coded=false; // Of the authenticator app.
+    QTimer *limit=nullptr;
+    // Who asks the person here.
+    std::unique_ptr<Asking> asking;
+    QByteArray promise;
+    quint64 question=0;
+    int opened=0; // Sealed messages of theirs so far.
 };
-Reception::Reception(QObject *parent):QObject(parent),clock([]{return QDateTime::currentSecsSinceEpoch();}) {
+Reception::Reception(QObject *parent,std::shared_ptr<Memory> with):QObject(parent),memory(with?std::move(with):std::make_shared<Memory>()),clock([]{return QDateTime::currentSecsSinceEpoch();}) {
     whois=[this](QObject *context,const QHostAddress &from,quint16 port,const QHostAddress &here,std::function<void(QString)> then) {
         // Only a connection that arrived through Tailscale says whose it is.
         // One from this very computer is of any of its accounts and programs,
@@ -69,11 +88,12 @@ void Reception::arrive() {
         const auto from=socket->peerAddress();
         // Not even a computer with a public address answers the internet.
         const bool near=from.isLoopback() || Places::direct(from) || Places::reach(from)==Places::Reach::Yes;
+        const bool admitted=Guard::admits(from);
         const auto same=std::count_if(guests.begin(),guests.end(),[place=Entrance::Tries::place(from)](const Guest *g){
             return Entrance::Tries::place(g->socket->peerAddress())==place;
         });
-        if (!near || guests.size()>=mostGuests || same>=mostFromOne) {
-            qCInfo(lcAccess).noquote()<<"Turned away"<<from.toString()<<(near?"because too many are asking at once.":"because it is not on a private network.");
+        if (!near || !admitted || guests.size()>=mostGuests || same>=mostFromOne) {
+            qCInfo(lcAccess).noquote()<<"Turned away"<<from.toString()<<(!near?"because it is not on a private network.":!admitted?"because its address may not connect here.":"because too many are asking at once.");
             socket->abort();socket->deleteLater();
             continue;
         }
@@ -84,7 +104,9 @@ void Reception::arrive() {
         connect(socket,&QTcpSocket::readyRead,this,[this,guest]{read(guest);});
         connect(socket,&QTcpSocket::disconnected,this,[this,guest]{leave(guest);});
         // Nobody holds a place without saying anything.
-        QTimer::singleShot(patience,socket,[this,guest]{leave(guest);});
+        guest->limit=new QTimer(socket);guest->limit->setSingleShot(true);
+        connect(guest->limit,&QTimer::timeout,this,[this,guest]{leave(guest);});
+        guest->limit->start(patience);
         read(guest);
     }
 }
@@ -92,6 +114,9 @@ void Reception::leave(Guest *guest) {
     if (!guests.remove(guest)) return;
     // Our proof already tells whoever asks that the password is wrong, so they hang up here.
     if (guest->step==Guest::Step::Proof && guest->way==Front::ByPassword) refuse(guest);
+    // Asking and leaving, again and again, keeps the person here busy as well.
+    // The first time may be a mistake.
+    if (guest->step==Guest::Step::Deciding) {unwelcome(guest->socket->peerAddress(),1);emit withdrawn(guest->question);}
     guest->socket->disconnect(this);
     guest->socket->abort();
     guest->socket->deleteLater();
@@ -120,19 +145,21 @@ void Reception::read(Guest *guest) {
     }
 }
 void Reception::greet(Guest *guest) {
-    const auto wait=tries.wait(guest->socket->peerAddress(),clock());
+    const auto wait=memory->tries.wait(guest->socket->peerAddress(),clock());
     quint8 flags=0;
     if (house.rules.password.valid()) flags|=Front::Password;
     if (house.code) flags|=Front::ShowsCode;
     if (!guest->account.isEmpty()) flags|=Front::Account;
     if (house.busy) flags|=Front::Busy;
+    if (house.rules.password.valid() && !house.rules.second.isEmpty()) flags|=Front::Second;
+    if (house.asks) flags|=Front::Asks;
     const auto random=guest->hello.right(16);
     QByteArray nothing(16,0);
     RAND_bytes(reinterpret_cast<uchar *>(nothing.data()),16);
     char pause[2];
     qToBigEndian(quint16(wait),pause);
     guest->greeting=Front::name+char(Front::version)+char(flags)+Front::mark(house.local,random)+
-        (house.internet.size()==32?Front::mark(house.internet,random):nothing)+
+        Front::farMark(house.internet,house.local,random)+
         (house.rules.password.valid()?house.rules.password.salt:nothing)+QByteArray(pause,2);
     guest->step=Guest::Step::Share;
     guest->socket->write(Front::message('G',guest->greeting));
@@ -167,6 +194,43 @@ bool Reception::handle(Guest *guest,char kind,const QByteArray &content) {
         });
         return true;
     }
+    if (kind=='S' && guest->step==Step::Share && content.size()==1+Asking::promiseSize && quint8(content[0])==Front::ByAsking) {
+        guest->way=Front::ByAsking;
+        if (!house.asks) {decline(guest,Front::Closed);return true;}
+        // One question at a time is enough for a person.
+        if (house.busy || std::any_of(guests.begin(),guests.end(),[guest](const Guest *g){return g!=guest && g->way==Front::ByAsking && g->step!=Step::Done && g->step!=Step::Hello;})) {
+            decline(guest,Front::InUse);
+            return true;
+        }
+        if (const int wait=pause(from)) {decline(guest,Front::Wait,wait);return true;}
+        guest->asking=std::make_unique<Asking>();
+        if (!guest->asking->valid()) return false;
+        guest->promise=content.mid(1);
+        guest->step=Step::Proof;
+        // Until a question comes of it.
+        memory->exchanges.count(clock(),freeExchanges);
+        guest->socket->write(Front::message('A',guest->asking->share()));
+        return true;
+    }
+    if (kind=='P' && guest->step==Step::Proof && guest->way==Front::ByAsking) {
+        const int head=Asking::shareSize+Asking::openingSize;
+        const auto share=content.left(Asking::shareSize);
+        // Another share than the one it promised would come from someone in between.
+        if (content.size()<=head || !Asking::keeps(guest->promise,share,content.mid(Asking::shareSize,Asking::openingSize))) return false;
+        const auto result=guest->asking->finish(guest->asking->share(),share,guest->promise,guest->hello+guest->greeting);
+        QByteArray name;
+        if (!result) return false;
+        guest->sending=Pake::direction(result->key,"FluxDesk address host");
+        guest->receiving=Pake::direction(result->key,"FluxDesk address viewer");
+        if (!Pake::open(guest->receiving,guest->opened++,content.mid(head),name) || name.isEmpty() || name.size()>64) return false;
+        guest->asking.reset();
+        memory->exchanges.takeBack(freeExchanges);
+        guest->step=Step::Deciding;guest->question=++questions;
+        guest->limit->start(Front::patience*1000);
+        qCInfo(lcAccess).noquote()<<Saved::cleaned(QString::fromUtf8(name))<<"at"<<from.toString()<<"asks to be let in.";
+        emit asked({guest->question,Saved::cleaned(QString::fromUtf8(name)),from.toString(),result->digits});
+        return true;
+    }
     if (kind=='S' && guest->step==Step::Share) {
         if (content.size()!=1+Pake::shareSize || quint8(content[0])>Front::ByAccount) return false;
         guest->way=Front::Way(content[0]);
@@ -174,9 +238,9 @@ bool Reception::handle(Guest *guest,char kind,const QByteArray &content) {
         if (password?!house.rules.password.valid():guest->account.isEmpty()) {decline(guest,Front::Closed);return true;}
         if (house.busy) {decline(guest,Front::InUse);return true;}
         if (password) {
-            if (const int wait=tries.wait(from,clock())) {decline(guest,Front::Wait,wait);return true;}
+            if (const int wait=memory->tries.wait(from,clock())) {decline(guest,Front::Wait,wait);return true;}
             // Our proof tells whether the guess was right, so it counts now.
-            tries.begin(from,clock());
+            memory->tries.begin(from,clock());
         }
         guest->verifier=std::make_unique<Pake::Verifier>(password?house.rules.password:Pake::record(Front::vouched(),QByteArray(Pake::saltSize,0)),
                                                          Front::context(guest->way,guest->hello,guest->greeting));
@@ -192,7 +256,9 @@ bool Reception::handle(Guest *guest,char kind,const QByteArray &content) {
             decline(guest,Front::Wrong);
             return true;
         }
-        if (guest->way==Front::ByPassword) tries.right(from);
+        // With a code beside it, the password alone is not right yet.
+        guest->needsCode=guest->way==Front::ByPassword && !house.rules.second.isEmpty();
+        if (guest->way==Front::ByPassword && !guest->needsCode) memory->tries.right(from);
         guest->sending=Pake::direction(guest->verifier->key(),"FluxDesk address host");
         guest->receiving=Pake::direction(guest->verifier->key(),"FluxDesk address viewer");
         guest->verifier.reset();
@@ -203,9 +269,25 @@ bool Reception::handle(Guest *guest,char kind,const QByteArray &content) {
         guest->socket->write(Front::message('K',Pake::seal(guest->sending,0,Saved::hostInfo(house.local,true,own))));
         return true;
     }
+    if (kind=='C' && guest->step==Step::Card && guest->needsCode && !guest->coded) {
+        QByteArray code;
+        if (!Pake::open(guest->receiving,guest->opened++,content,code) || code.size()!=6) return false;
+        const auto step=Totp::check(house.rules.second,QString::fromLatin1(code),clock(),memory->lastCode);
+        if (!step) {
+            qCWarning(lcAccess).noquote()<<"Someone at"<<from.toString()<<"has the password of this computer, but not the code of the authenticator app.";
+            emit refused(from.toString());
+            decline(guest,Front::Code);
+            return true;
+        }
+        memory->lastCode=*step;guest->coded=true;
+        memory->tries.right(from);
+        return true;
+    }
     if (kind=='V' && guest->step==Step::Card) {
+        // An earlier version knows no codes, and hears that this way is closed.
+        if (guest->needsCode && !guest->coded) {decline(guest,Front::Closed);return true;}
         QByteArray card;
-        if (!Pake::open(guest->receiving,0,content,card) || card.size()<34 || card.size()>33+64) return false;
+        if (!Pake::open(guest->receiving,guest->opened++,content,card) || card.size()<34 || card.size()>33+64) return false;
         auto device=house.rules.device();
         device.key=card.left(32);
         device.name=Saved::cleaned(QString::fromUtf8(card.mid(33)));
@@ -224,6 +306,41 @@ bool Reception::handle(Guest *guest,char kind,const QByteArray &content) {
         qToBigEndian(seconds,until);
         guest->step=Step::Done;
         guest->socket->write(Front::message('O',Pake::seal(guest->sending,1,QByteArray(until,8))));
+        guest->socket->disconnectFromHost();
+        return true;
+    }
+    return false;
+}
+int Reception::pause(const QHostAddress &from) const {
+    const auto now=clock();
+    return std::max({memory->turned.value(Entrance::Tries::place(from)).wait(now),memory->questions.wait(now),memory->exchanges.wait(now)});
+}
+void Reception::unwelcome(const QHostAddress &from,int free) {
+    if (memory->turned.size()>=256) memory->turned.clear();
+    memory->turned[Entrance::Tries::place(from)].count(clock(),free);
+    memory->questions.count(clock(),freeQuestions);
+}
+void Reception::decline(quint64 id) {
+    for (auto *guest:QSet<Guest *>(guests)) if (guest->step==Guest::Step::Deciding && guest->question==id) {
+        unwelcome(guest->socket->peerAddress());
+        qCInfo(lcAccess).noquote()<<"The person here turned"<<guest->socket->peerAddress().toString()<<"down.";
+        return decline(guest,Front::Declined);
+    }
+}
+void Reception::later(quint64 id) {
+    for (auto *guest:QSet<Guest *>(guests)) if (guest->step==Guest::Step::Deciding && guest->question==id) {
+        // Nobody saw a number, so it can't be tried like that either.
+        memory->exchanges.count(clock(),freeExchanges);
+        return decline(guest,Front::InUse);
+    }
+}
+bool Reception::give(quint64 id,const QString &invitation) {
+    for (auto *guest:QSet<Guest *>(guests)) if (guest->step==Guest::Step::Deciding && guest->question==id) {
+        memory->turned.remove(Entrance::Tries::place(guest->socket->peerAddress()));memory->questions={};
+        const auto message=Front::message('I',Pake::seal(guest->sending,0,invitation.toUtf8()));
+        if (message.size()>Front::longest) {decline(guest,Front::Failed);return false;}
+        guest->step=Guest::Step::Done;
+        guest->socket->write(message);
         guest->socket->disconnectFromHost();
         return true;
     }

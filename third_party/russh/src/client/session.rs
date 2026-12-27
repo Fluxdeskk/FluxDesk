@@ -10,16 +10,19 @@ impl Session {
     fn channel_open_generic<F>(
         &mut self,
         kind: &[u8],
+        own_window: Option<u32>,
         write_suffix: F,
     ) -> Result<ChannelId, crate::Error>
     where
         F: FnOnce(&mut Vec<u8>) -> Result<(), crate::Error>,
     {
+        // FluxDesk: see `channel_open_session_with_window` in client/mod.rs.
+        let window_size = own_window.unwrap_or(self.common.config.window_size);
         let result = if let Some(ref mut enc) = self.common.encrypted {
             match enc.state {
                 EncryptedState::Authenticated => {
                     let sender_channel = enc.new_channel(
-                        self.common.config.window_size,
+                        window_size,
                         self.common.config.maximum_packet_size,
                     );
                     push_packet!(enc.write, {
@@ -30,11 +33,7 @@ impl Session {
                         sender_channel.encode(&mut enc.write)?;
 
                         // window.
-                        self.common
-                            .config
-                            .as_ref()
-                            .window_size
-                            .encode(&mut enc.write)?;
+                        window_size.encode(&mut enc.write)?;
 
                         // max packet size.
                         self.common
@@ -56,7 +55,12 @@ impl Session {
     }
 
     pub fn channel_open_session(&mut self) -> Result<ChannelId, crate::Error> {
-        self.channel_open_generic(b"session", |_| Ok(()))
+        self.channel_open_generic(b"session", None, |_| Ok(()))
+    }
+
+    /// FluxDesk: see `channel_open_session_with_window` in client/mod.rs.
+    pub(crate) fn channel_open_session_with(&mut self, own_window: Option<u32>) -> Result<ChannelId, crate::Error> {
+        self.channel_open_generic(b"session", own_window, |_| Ok(()))
     }
 
     pub fn channel_open_x11(
@@ -64,7 +68,7 @@ impl Session {
         originator_address: &str,
         originator_port: u32,
     ) -> Result<ChannelId, crate::Error> {
-        self.channel_open_generic(b"x11", |write| {
+        self.channel_open_generic(b"x11", None, |write| {
             map_err!(originator_address.encode(write))?;
             map_err!(originator_port.encode(write))?; // sender channel id.
             Ok(())
@@ -78,7 +82,7 @@ impl Session {
         originator_address: &str,
         originator_port: u32,
     ) -> Result<ChannelId, crate::Error> {
-        self.channel_open_generic(b"direct-tcpip", |write| {
+        self.channel_open_generic(b"direct-tcpip", None, |write| {
             host_to_connect.encode(write)?;
             port_to_connect.encode(write)?; // sender channel id.
             originator_address.encode(write)?;
@@ -91,7 +95,7 @@ impl Session {
         &mut self,
         socket_path: &str,
     ) -> Result<ChannelId, crate::Error> {
-        self.channel_open_generic(b"direct-streamlocal@openssh.com", |write| {
+        self.channel_open_generic(b"direct-streamlocal@openssh.com", None, |write| {
             socket_path.encode(write)?;
             "".encode(write)?; // reserved
             0u32.encode(write)?; // reserved
@@ -542,6 +546,8 @@ impl Session {
     }
 
     pub fn close(&mut self, channel: ChannelId) -> Result<(), crate::Error> {
+        // FluxDesk: as in server/session.rs, where the reason is told.
+        self.channels.remove(&channel);
         if let Some(ref mut enc) = self.common.encrypted {
             enc.close(channel)
         } else {

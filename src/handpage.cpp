@@ -5,6 +5,7 @@
 #include "handmodel.h"
 #include "language.h"
 #include "parts.h"
+#include "whenshown.h"
 #include <QComboBox>
 #include <QProgressBar>
 #include <QSignalBlocker>
@@ -89,8 +90,11 @@ HandPage::HandPage(HandControl *hands,QVBoxLayout *c) : QObject(hands),hands(han
     cameras->setSizePolicy(QSizePolicy::Fixed,QSizePolicy::Fixed);ui::fix(cameras,210,0);
     c->addWidget(option(tr("Camera"),tr("Best above or below the screen, about an arm away."),cameras));
     connect(cameras,&QComboBox::activated,this,[this,change]{const auto id=cameras->currentData().toByteArray();change([id](auto &a){a.camera=id;});});
-    connect(&CameraFeed::shared(),&CameraFeed::camerasChanged,this,&HandPage::fillCameras);
-    fillCameras();
+    // Looking for cameras starts parts of the system that nothing else here needs.
+    new WhenShown(cameras,this,[this]{
+        connect(&CameraFeed::shared(),&CameraFeed::camerasChanged,this,&HandPage::fillCameras);
+        fillCameras();
+    });
     const auto add=[&](const QString &name,const QString &hint,const char *id,bool on,bool HandControl::Choices::*what){
         auto *s=toggle(name,id,on);
         c->addWidget(option(name,hint,s));

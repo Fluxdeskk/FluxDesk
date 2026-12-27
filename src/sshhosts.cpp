@@ -4,6 +4,7 @@
 #include "home.h"
 #include "link.h"
 #include "managed.h"
+#include "relays.h"
 #include "ssh.h"
 #include "team.h"
 #include "workspace.h"
@@ -24,6 +25,7 @@
 #include <QJsonDocument>
 #include <QLabel>
 #include <QLineEdit>
+#include <QLocale>
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
@@ -237,6 +239,7 @@ QJsonObject SshHost::json() const {
         {"onlyKeys",onlyKeys},{"agent",agent},{"forwardAgent",forwardAgent},{"x11",x11},{"compress",compress},{"keepalive",keepalive},
         {"jumps",jumps},{"command",command},{"environment",QJsonArray::fromStringList(environment)},{"tunnels",tunnels},{"agentSocket",agentSocket}};
     if (!device.isEmpty()) o["device"]=QString::fromLatin1(device.toHex());
+    if (own) o["own"]=true;
     return o;
 }
 SshHost SshHost::from(const QJsonObject &o) {
@@ -247,27 +250,29 @@ SshHost SshHost::from(const QJsonObject &o) {
     h.forwardAgent=o["forwardAgent"].toBool();h.x11=o["x11"].toBool();h.compress=o["compress"].toBool();h.keepalive=o["keepalive"].toInt(15);
     h.jumps=o["jumps"].toString();h.command=o["command"].toString();h.environment=list("environment");h.tunnels=o["tunnels"].toArray();
     h.agentSocket=o["agentSocket"].toString();h.device=QByteArray::fromHex(o["device"].toString().toLatin1());
+    h.own=o["own"].toBool();
     return h;
 }
 // As Home::relayAccess decides for its desktop.
 static RelayAccess relays() {
-    const bool own=qEnvironmentVariableIsSet("FLUXDESK_RELAY_URL"),custom=own && !Managed::profileRelays();
+    const bool own=Relays::fixed(),custom=own && !Managed::profileRelays();
     const auto wish=qgetenv("FLUXDESK_PUBLIC_RELAYS");
     if (Link::directOnly() || (!custom && wish=="0")) return RelayAccess::Disabled;
     if (!custom && wish!="1" && !QSettings().value("publicRelays",true).toBool()) return RelayAccess::Disabled;
-    return own?RelayAccess::Configured:RelayAccess::Automatic;
+    return Relays::access(true);
 }
 // The way to a saved computer's door, or why there is none.
-static QJsonObject doorTo(const QByteArray &key,QString *why) {
+static QJsonObject doorTo(const QByteArray &key,bool own,QString *why) {
     const auto no=[&](const QString &text){if (why) *why=text;return QJsonObject();};
     for (const auto &d:Saved::devices(false)) {
         if (d.key!=key) continue;
-        if (d.shell.size()!=32) return no(tr("Connect to the desktop of %1 once, with keyboard and mouse. After that SSH works on its own.").arg(d.name));
+        if (own && !d.terminal) return no(tr("%1 does not offer a terminal, files and ports to this computer. Someone there can allow it under Settings, Access. Then connect to its desktop once.").arg(d.name));
+        if (d.shell.size()!=32 || (!own && !d.sshServer)) return no(tr("Connect to the desktop of %1 once, with keyboard and mouse. After that SSH works on its own.").arg(d.name));
         const auto secret=Saved::viewerSecret(Saved::seed(Saved::Identity::Viewer),d.key);
         if (secret.size()!=32) return no(tr("Ask for a new invitation to pair these computers again."));
         const auto way=Link::doorRoute(d.shell,d.routes,d.local?RelayAccess::Disabled:relays(),d.place);
         if (way.peer.isEmpty()) return no(tr("%1 can only be reached on its own network. Join that network.").arg(d.name));
-        return {{"seed",QString::fromLatin1(secret.toHex())},{"peer",QString::fromLatin1(way.peer.toHex())},{"options",way.options},{"name",d.name}};
+        return {{"seed",QString::fromLatin1(secret.toHex())},{"peer",QString::fromLatin1(way.peer.toHex())},{"options",way.options},{"name",d.name},{"own",own}};
     }
     return no(tr("This computer is no longer saved. Ask for a new invitation."));
 }
@@ -301,8 +306,13 @@ QJsonObject SshHost::settings(QString *why) const {
     }
     QJsonObject variables;
     for (const auto &one:environment) variables[one.section('=',0,0).trimmed()]=one.section('=',1);
-    if (!variables.contains("LANG"))
-        if (const auto lang=qEnvironmentVariable("LANG");!lang.isEmpty()) variables["LANG"]=lang;
+    if (!variables.contains("LANG")) {
+        // FluxDesk there takes it only if that computer knows the language.
+        auto lang=qEnvironmentVariable("LANG");
+        if (lang.isEmpty() && own) lang=QLocale::system().name()+".UTF-8";
+        if (!lang.isEmpty()) variables["LANG"]=lang;
+    }
+    if (own) variables["COLORTERM"]="truecolor";
     QJsonObject o{{"host",device.isEmpty()?host:name.isEmpty()?QString("FluxDesk"):name},{"port",port},{"user",user},{"keys",files(keys)},{"only",onlyKeys},
         {"jumps",way},{"forwardAgent",forwardAgent},{"x11",x11},{"compress",compress},{"keepalive",keepalive},{"environment",variables},
         {"trusted",SshHosts::trustedPath()},
@@ -314,7 +324,7 @@ QJsonObject SshHost::settings(QString *why) const {
 #endif
     if (agent) o["agent"]=agentSocket;
     if (!device.isEmpty()) {
-        const auto door=doorTo(device,why);
+        const auto door=doorTo(device,own,why);
         if (door.isEmpty()) return {};
         o["door"]=door;
     }
@@ -400,20 +410,34 @@ QList<SshHost> devices() {
     QList<SshHost> list;
     for (const auto &d:Saved::devices(false)) {
         if (d.shell.size()!=32) continue;
+        if (d.terminal) {
+            SshHost h;
+            h.source=SshHost::Source::Device;h.device=d.key;h.name=Saved::nameOf(d);h.host="FluxDesk";h.own=true;h.system=d.system;
+            h.id="own:"+QString::fromLatin1(d.key.toHex());h.user=d.account.isEmpty()?userName():d.account;
+            h.agent=false;h.onlyKeys=true;
+            if (!validUser(h.user)) h.user="fluxdesk"; // It is only for show.
+            list.append(h);
+        }
+        if (!d.sshServer) continue;
         SshHost h;
-        h.source=SshHost::Source::Device;h.device=d.key;h.name=d.name;h.host="FluxDesk";
+        h.system=d.system;
+        h.source=SshHost::Source::Device;h.device=d.key;h.name=Saved::nameOf(d);h.host="FluxDesk";
         h.id="device:"+QString::fromLatin1(d.key.toHex());
         h.user=d.account.isEmpty()?userName():d.account;
         // What was changed for it here, such as another account.
         const auto kept=QSettings().value("sshDevices").toMap().value(h.id).toString();
         if (!kept.isEmpty()) {
             auto own=SshHost::from(QJsonDocument::fromJson(kept.toUtf8()).object());
-            own.source=h.source;own.device=h.device;own.name=h.name;own.host=h.host;own.id=h.id;own.port=22;
+            own.source=h.source;own.device=h.device;own.name=h.name;own.host=h.host;own.id=h.id;own.port=22;own.system=h.system;
             if (own.valid()) h=own;
         }
         list.append(h);
     }
     return list;
+}
+std::optional<SshHost> device(const QByteArray &key,bool own) {
+    for (const auto &h:devices()) if (h.device==key && h.own==own) return h;
+    return {};
 }
 bool keepDevice(const SshHost &h) {
     QSettings prefs;
@@ -535,24 +559,28 @@ std::optional<SshHost> typed(QString text,QString *why,const QString &path) {
 QString configBlock(const SshHost &h) {
     auto name=h.title().toLower();
     name.replace(QRegularExpression("[^a-z0-9._-]+"),"-");
-    auto text="Host "+name+"\n    HostName "+(h.device.isEmpty()?h.host:"fluxdesk-"+Launch::savedId(h.device))+"\n    User "+h.user+"\n";
+    // Each way has a key of its own, so each has a name of its own.
+    auto text="Host "+name+"\n    HostName "+(h.device.isEmpty()?h.host:"fluxdesk-"+Launch::savedId(h.device)+(h.own?"-shell":""))+"\n    User "+h.user+"\n";
     if (h.port!=22) text+="    Port "+QString::number(h.port)+"\n";
     for (const auto &key:h.keys) text+="    IdentityFile \""+shown(key)+"\"\n";
     if (!h.jumps.isEmpty()) text+="    ProxyJump "+h.jumps+"\n";
     if (!h.device.isEmpty()) {
         const auto app=QDir::toNativeSeparators(QCoreApplication::applicationFilePath());
-        text+="    ProxyCommand \""+app+"\" --ssh-proxy "+Launch::savedId(h.device)+"\n";
+        text+="    ProxyCommand \""+app+"\" --ssh-proxy "+Launch::savedId(h.device)+(h.own?" shell":"")+"\n";
     }
     return text;
 }
 int proxy(int argc,char **argv) {
+    Relays::apply();
     QCoreApplication app(argc,argv);
     const auto fail=[](const QString &why){std::fprintf(stderr,"%s\n",qPrintable(why));return 1;};
     QString why;
     if (denied(&why)) return fail(why);
     for (const auto &d:Saved::devices(false)) {
         if (d.key.isEmpty() || Launch::savedId(d.key)!=app.arguments().value(2)) continue;
-        const auto door=doorTo(d.key,&why);
+        // Without a word for it, to the SSH server as ever, if there is one.
+        const bool own=app.arguments().value(3)=="shell" || (d.terminal && !d.sshServer);
+        const auto door=doorTo(d.key,own,&why);
         if (door.isEmpty()) return fail(why);
         const auto data=QJsonDocument(door).toJson(QJsonDocument::Compact);
         return fx_door_pipe(reinterpret_cast<const uint8_t *>(data.constData()),size_t(data.size()));
@@ -606,8 +634,9 @@ static QString quoted(const QStringList &list) {
 }
 QString plainTip(const QString &text) {return text.isEmpty()?QString():"<span>"+text.toHtmlEscaped()+"</span>";}
 void warn(QWidget *parent,const QString &title,const QString &text) {
-    QMessageBox box(QMessageBox::Warning,title,text,QMessageBox::Ok,parent);
-    box.setTextFormat(Qt::PlainText);box.exec();
+    auto *box=new QMessageBox(QMessageBox::Warning,title,text,QMessageBox::Ok,parent);
+    box->setAttribute(Qt::WA_DeleteOnClose);box->setTextFormat(Qt::PlainText);
+    box->open();
 }
 bool edit(QWidget *parent,SshHost &h) {
     const bool through=!h.device.isEmpty(),fresh=h.id.isEmpty() || h.source!=SshHost::Source::Saved;

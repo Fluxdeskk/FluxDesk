@@ -43,6 +43,9 @@ void fix(QWidget *widget,int width,int height);
 void fitHeight(QWidget *window,int least=0);
 void fixIcon(QAbstractButton *button,int size,int width=0); // Wider for room beside it.
 QFont font(int pixels,QFont::Weight weight=QFont::Normal);
+// For a tooltip with text from elsewhere, such as a name another computer sent.
+// Qt takes some of that for HTML, and would even load the pictures in it.
+QString plainTip(const QString &text);
 // Every letter has the same width: keys, commands and the terminal.
 QFont monoFont(int pixels=0,QFont::Weight weight=QFont::Normal);
 // The same font with figures of one width, so that codes do not jump.
@@ -72,7 +75,8 @@ enum class Icon { Monitor, Connect, Share, Settings, Help, Shield, Link, Clipboa
     Refresh, Audio, Mouse, MonitorPair, Motion, Weave, Studio, Lossless, Check, Close, Fit, Full, Stats,
     Exit, Globe, Down, Copy, Minus, Plus, Clock, Keyboard, Lock, Muted, Alert, Reset, Window, Pan, Eye, Hide, Microphone,
     Sun, Moon, History, Recordings, Search, User, Users, Chevron, Inbox, Folder, Gamepad, Terminal, File, ArrowUp,
-    Home, More, Key, Wifi, Accessibility, Sliders, Trash, Pencil, Bolt, Phone, Hand, Camera };
+    Home, More, Key, Wifi, Accessibility, Sliders, Trash, Pencil, Bolt, Phone, Hand, Camera, Code,
+    Star, Starred, Tag };
 QIcon glyph(Icon id,Tone normal=Tone::Muted,Tone active=Tone::OnTint);
 QIcon trailing(Icon id,Tone tone); // Behind the text, with room before it.
 QPixmap symbol(Icon id,int size,QColor color);
@@ -90,7 +94,7 @@ protected:
 class Switch final : public QCheckBox {
 public:
     explicit Switch(const QString &name);
-    QSize sizeHint() const override {return {fontMetrics().horizontalAdvance(text())+dp(58),dp(30)};}
+    QSize sizeHint() const override {return {text().isEmpty()?dp(44):fontMetrics().horizontalAdvance(text())+dp(58),dp(30)};}
     QSize minimumSizeHint() const override {return {dp(text().isEmpty()?44:110),dp(30)};} // Its name ends in dots.
 protected:
     bool hitButton(const QPoint &p) const override {return rect().contains(p);}

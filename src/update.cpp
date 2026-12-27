@@ -165,6 +165,14 @@ Step unpackPackage(const QString &package,const QByteArray &sum,const Update::Pl
         QFile::remove(stage+"/package");
         return fail(tr("The download does not match the checksum of the release."));
     }
+    if (place.way==Update::Way::Image) {
+        const auto to=stage+"/new/"+QFileInfo(place.root).fileName();
+        step.ok=QDir().mkpath(stage+"/new") && QFile::rename(stage+"/package",to) &&
+            QFile::setPermissions(to,QFile::permissions(place.root)|QFile::ExeOwner|QFile::ReadOwner|QFile::WriteOwner);
+        if (!step.ok) step.why="Could not prepare the new version in "+stage+".";
+        UpdateFiles::removeTree(unpacked);
+        return step;
+    }
 #if defined(Q_OS_WIN)
     wchar_t system[MAX_PATH]{};
     GetSystemDirectoryW(system,MAX_PATH);
@@ -193,6 +201,24 @@ Step unpackPackage(const QString &package,const QByteArray &sum,const Update::Pl
     step.ok=UpdateFiles::moveTo(unpacked+"/"+top[0],stage+"/new"+(place.way==Update::Way::App?"/"+QFileInfo(place.root).fileName():QString()),&step.why);
     UpdateFiles::removeTree(unpacked);
     return step;
+}
+// Hands a package to Windows Installer, from the program's own folder, where only administrators can
+// change it after it was checked. The installer goes on when this program and its caller are gone.
+bool runInstaller(const QString &package,const QByteArray &sum,const QString &stage,QString *why) {
+#ifdef Q_OS_WIN
+    const auto file=stage+"/update.msi";
+    UpdateFiles::clear(stage);
+    if (!QDir().mkpath(stage) || !QFile::copy(package,file)) {*why="Could not copy the installer to "+QDir::toNativeSeparators(stage)+".";return false;}
+    if (sum.isEmpty() || hashFile(file)!=sum) {QFile::remove(file);*why="The download does not match the checksum of the release.";return false;}
+    wchar_t system[MAX_PATH]{};
+    GetSystemDirectoryW(system,MAX_PATH);
+    if (QProcess::startDetached(QString::fromWCharArray(system)+"\\msiexec.exe",{"/i",QDir::toNativeSeparators(file),"/qn","/norestart"},QString::fromWCharArray(system))) return true;
+    *why="Could not start Windows Installer.";
+#else
+    Q_UNUSED(package)Q_UNUSED(sum)Q_UNUSED(stage)
+    *why="Only Windows has installers.";
+#endif
+    return false;
 }
 QNetworkRequest request(const QString &url,bool follow=true) {
     QNetworkRequest request{QUrl(url)};
@@ -237,8 +263,18 @@ Update::Source Update::Source::built() {
 }
 QString Update::Place::stage() const {
     if (way==Way::Flatpak || !writable) return folder()+"/stage";
-    if (way==Way::App) return QFileInfo(root).path()+"/."+QFileInfo(root).completeBaseName()+"-update";
+    if (whole()) return QFileInfo(root).path()+"/."+QFileInfo(root).completeBaseName()+"-update";
     return root+"/.fluxdesk-update";
+}
+QString Update::Place::kind() const {
+    switch (way) {
+    case Way::Files: return "folder";
+    case Way::App: return "app";
+    case Way::Image: return "AppImage";
+    case Way::Flatpak: return "Flatpak";
+    case Way::Installer: return "installer";
+    default: return package.isEmpty()?QStringLiteral("other"):package;
+    }
 }
 Update::Place Update::Place::find() {
     Place p;
@@ -246,7 +282,12 @@ Update::Place Update::Place::find() {
     const QString built=tr("This copy was not installed from a release package, so it can't replace itself.");
 #if defined(Q_OS_WIN)
     UINT32 name=0;
-    if (GetCurrentPackageFullName(&name,nullptr)!=APPMODEL_ERROR_NO_PACKAGE) p.why=tr("Windows manages this copy as an app package.");
+    // Written by packaging/windows.wxs. A copy of that folder somewhere else is not the installed one.
+    const auto installed=QSettings("HKEY_LOCAL_MACHINE\\SOFTWARE\\FluxDesk\\Installed",QSettings::Registry64Format).value(QCoreApplication::applicationName()).toString();
+    if (GetCurrentPackageFullName(&name,nullptr)!=APPMODEL_ERROR_NO_PACKAGE) {p.why=tr("Windows manages this copy as an app package.");p.package="msix";}
+    else if (!installed.isEmpty() && QFileInfo(installed+"/"+exe.fileName())==exe) {
+        p.way=Way::Installer;p.root=exe.path();p.program=exe.fileName();p.writable=false;
+    }
     else if (!QFileInfo::exists(exe.path()+"/licenses") || !QFileInfo::exists(exe.path()+"/qt.conf")) p.why=built;
     else {
         p.way=Way::Files;p.root=exe.path();p.program=exe.fileName();
@@ -281,8 +322,17 @@ Update::Place Update::Place::find() {
     p.writable=canChange(QFileInfo(p.root).path()) && (!QFileInfo::exists(p.root) || canChange(p.root));
 #else
     const auto root=QFileInfo(exe.path()).path();
+    // The program runs from inside the image, which nobody can change. The file around it is what an update replaces.
+    if (const QFileInfo image(qEnvironmentVariable("APPIMAGE"));image.isAbsolute() && image.isFile() && !root.isEmpty() && root.startsWith(qEnvironmentVariable("APPDIR")+"/")) {
+        p.way=Way::Image;p.root=image.canonicalFilePath();
+        if (!canChange(QFileInfo(p.root).path())) {
+            p.way=Way::ByHand;p.package="AppImage";
+            p.why=tr("This copy is in a folder that only an administrator can change.");
+        }
+        return p;
+    }
     if (QFileInfo::exists("/.flatpak-info")) p.way=Way::Flatpak;
-    else if (root=="/usr" || root=="/usr/local" || root=="/") p.why=tr("This system's packages or an administrator manage this copy.");
+    else if (root=="/usr" || root=="/usr/local" || root=="/") {p.why=tr("This system's packages or an administrator manage this copy.");p.package="package";}
     else if (QFileInfo(exe.path()).fileName()!="bin" || !QFileInfo::exists(root+"/share/licenses/"+QString::fromUtf8(brand::id))) p.why=built;
     else {
         p.way=Way::Files;p.root=root;p.program="bin/"+exe.fileName();
@@ -304,6 +354,8 @@ Update::Build Update::Build::current(Way way) {
     b.system="linux";
 #endif
     if (way==Way::Flatpak) b.system="flatpak";
+    if (way==Way::Installer) b.system="installer";
+    if (way==Way::Image) b.system="appimage";
 #ifdef FLUX_LITE
     b.lite=true;
 #endif
@@ -312,7 +364,7 @@ Update::Build Update::Build::current(Way way) {
 #endif
     return b;
 }
-// As packaging/windows.ps1, mac.sh, linux.sh and flatpak.sh name them.
+// As packaging/windows.ps1, msi.ps1, mac.sh, linux.sh, flatpak.sh and appimage.sh name them.
 QStringList Update::Build::packages(const QString &version) const {
     const bool arm=arch=="arm64";
     if (!arm && arch!="x86_64") return {};
@@ -322,7 +374,9 @@ QStringList Update::Build::packages(const QString &version) const {
     }
     if (rdp) return {};
     if (system=="windows") return {program+(lite?"-Lite":"")+(arm?"-win-arm64.zip":"-win64.zip")};
+    if (system=="installer") return {program+(lite?"-Lite":"")+(arm?"-win-arm64.msi":"-win64.msi")};
     const QString processor=arm?"aarch64":"x86_64";
+    if (system=="appimage") return {program+"-"+version+(lite?"-lite":"")+"-linux-"+processor+".AppImage"};
     if (system=="flatpak") return {program+"-"+version+"-linux-"+processor+".flatpak"};
     return {program+"-"+version+(lite?"-lite":"-full")+"-linux-"+processor+".tar.gz"};
 }
@@ -650,7 +704,8 @@ void Update::verify() {
 // ---------------------------------------------------------- the new version
 void Update::unpack() {
     set(State::Preparing);
-    if (place.way==Way::Flatpak) return ready();
+    // The administrator's step for an installer looks at the package itself.
+    if (place.way==Way::Flatpak || place.way==Way::Installer) return ready();
     inBackground(this,[package=packageFile(),sum=expected,p=place]{return unpackPackage(package,sum,p);},[this,id=job](const Step &step){
         if (id!=job) return;
         if (!step.ok) return fail(step.why);
@@ -659,9 +714,9 @@ void Update::unpack() {
 }
 // A version that can't run on this computer must not replace one that does.
 void Update::tryNew() {
-    const auto fresh=place.stage()+"/new"+(place.way==Way::App?"/"+QFileInfo(place.root).fileName():QString());
+    const auto fresh=place.stage()+"/new"+(place.whole()?"/"+QFileInfo(place.root).fileName():QString());
     const auto wanted=QCoreApplication::applicationName()+" "+latest.version+" ";
-    inBackground(this,[fresh,program=fresh+"/"+place.program,wanted,trial=tryOut]{
+    inBackground(this,[fresh,program=place.program.isEmpty()?fresh:fresh+"/"+place.program,wanted,trial=tryOut]{
         Step step;
 #ifdef Q_OS_MACOS
         if (fresh.endsWith(".app") && !MacUpdate::sameIdentity(fresh,&step.why)) return step;
@@ -697,7 +752,7 @@ void Update::apply() {
         Step step;
         // The step checks and unpacks the package itself. What this account prepared proves nothing there.
         if (!p.writable) return elevated(p.path(),{"--update-apply",package,version},product()+" needs an administrator to update the copy in "+p.root+".");
-        step.ok=p.way==Way::App?UpdateFiles::replaceWhole(p.stage(),p.root,&step.why):UpdateFiles::replace(p.stage(),p.root,p.program,&step.why);
+        step.ok=p.whole()?UpdateFiles::replaceWhole(p.stage(),p.root,&step.why):UpdateFiles::replace(p.stage(),p.root,p.program,&step.why);
         return step;
     },[this](const Step &step){
         if (step.declined) {
@@ -706,6 +761,12 @@ void Update::apply() {
         }
         if (!step.ok) return fail(step.why+(step.why.endsWith('.')?"":".")+(place.way==Way::Files && UpdateFiles::interrupted(place.owned().stage())?
             " Some files are still the new ones. They go back when "+product()+" starts again.":" The version you have keeps working."));
+        // It closes this app, puts the new version in its place and opens it again. See packaging/windows.wxs.
+        if (place.way==Way::Installer) {
+            QSettings().setValue(fromKey,QCoreApplication::applicationVersion());
+            QTimer::singleShot(10*60*1000,this,[this,id=job]{if (id==job) fail("Windows Installer did not finish. Its log says more, or install the new version from the release page.");});
+            return set(State::Restarting);
+        }
         placed=true;calm=0;
         // The question may have taken a while, and someone may have connected meanwhile.
         if (forced || place.writable || !idle || idle()) leave();
@@ -885,7 +946,7 @@ Handover::~Handover() {
         // administrator's step put it. It asks from there. See Place::held.
         const auto old=p.place.owned().stage()+"/old";
         auto held=p.place;
-        held.root=held.way==Update::Way::App?old+"/"+QFileInfo(p.place.root).fileName():old;
+        held.root=held.whole()?old+"/"+QFileInfo(p.place.root).fileName():old;
         Start(held,held.root,p.arguments);
         return;
     }
@@ -897,7 +958,7 @@ Handover::~Handover() {
             return;
         }
         const auto stage=p.place.stage();
-        if (!(p.place.way==Update::Way::App?UpdateFiles::restoreWhole(stage,p.place.root,&why):UpdateFiles::restore(stage,p.place.root,&why)))
+        if (!(p.place.whole()?UpdateFiles::restoreWhole(stage,p.place.root,&why):UpdateFiles::restore(stage,p.place.root,&why)))
             qCCritical(lcApp).noquote()<<why;
     }
     // A copy that was to move to Applications still is where it was.
@@ -949,8 +1010,8 @@ int Handover::run(int argc,char **argv) {
     // Only this copy itself, wherever it is. Never a folder that someone names.
     const auto place=Update::Place::find().owned();
     const auto stage=place.stage();
-    const bool whole=place.way==Update::Way::App;
-    if (place.way!=Update::Way::Files && !whole) why=place.why.isEmpty()?why:place.why;
+    const bool whole=place.whole(),installer=place.way==Update::Way::Installer;
+    if (place.way!=Update::Way::Files && !whole && !(installer && step=="--update-apply")) why=place.why.isEmpty()?why:place.why;
     else if (step=="--update-restore" && given.size()==2)
         ok=whole?UpdateFiles::restoreWhole(stage,place.root,&why):UpdateFiles::restore(stage,place.root,&why);
     else if (step=="--update-apply" && given.size()==4) {
@@ -962,7 +1023,8 @@ int Handover::run(int argc,char **argv) {
         else {
             QSslSocket::setActiveBackend("openssl");
             const auto sums=fetchNow(Update::Source::built().web+"/releases/download/v"+version+"/SHA256SUMS.txt",&why);
-            if (!sums.isEmpty()) {
+            if (!sums.isEmpty() && installer) ok=runInstaller(given[2],Update::listed(sums,name),stage,&why);
+            else if (!sums.isEmpty()) {
                 const auto unpacked=unpackPackage(given[2],Update::listed(sums,name),place);
                 ok=unpacked.ok;
                 if (!ok) why=unpacked.why;

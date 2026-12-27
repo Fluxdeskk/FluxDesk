@@ -7,6 +7,7 @@ import android.content.ClipboardManager;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
 import android.net.wifi.WifiManager;
@@ -16,6 +17,7 @@ import android.provider.MediaStore;
 import android.provider.OpenableColumns;
 import android.provider.Settings;
 import android.view.HapticFeedbackConstants;
+import android.view.InputDevice;
 import android.view.Window;
 import android.view.WindowManager;
 import android.webkit.MimeTypeMap;
@@ -34,6 +36,8 @@ import java.util.Locale;
 // calls these. None of them throws, and those that touch the window go to its thread.
 public final class Phone {
     private static WifiManager.WifiLock wifi;
+    private static WifiManager.MulticastLock calls;
+    private static boolean viewing, waits; // Only on the thread of the window.
     private static long clipSeen;
 
     private Phone() {}
@@ -44,8 +48,11 @@ public final class Phone {
         if (context instanceof Activity) {
             final Activity activity = (Activity) context;
             activity.runOnUiThread(() -> {
-                if (lit) activity.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                else activity.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                viewing = lit;
+                light(activity);
+                // Fingers steer another computer now. Android would hold them back for the next picture.
+                if (Build.VERSION.SDK_INT >= 30)
+                    activity.getWindow().getDecorView().requestUnbufferedDispatch(on ? InputDevice.SOURCE_CLASS_POINTER : InputDevice.SOURCE_CLASS_NONE);
             });
         }
         try {
@@ -60,6 +67,36 @@ public final class Phone {
             else if (wifi.isHeld()) wifi.release();
         } catch (RuntimeException e) {
             wifi = null; // The session works without it.
+        }
+    }
+
+    private static void light(final Activity activity) {
+        if (viewing || waits) activity.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        else activity.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    }
+
+    // The app waits for another device. A screen that goes off would end that,
+    // and many phones let calls to everyone on the network through only for
+    // those who ask for them.
+    public static void waiting(final Context context, final boolean on) {
+        if (context instanceof Activity) {
+            final Activity activity = (Activity) context;
+            activity.runOnUiThread(() -> {
+                waits = on;
+                light(activity);
+            });
+        }
+        try {
+            if (calls == null) {
+                final WifiManager manager = (WifiManager) context.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+                if (manager == null) return;
+                calls = manager.createMulticastLock("FluxDesk:waiting");
+                calls.setReferenceCounted(false);
+            }
+            if (on) calls.acquire();
+            else if (calls.isHeld()) calls.release();
+        } catch (RuntimeException e) {
+            calls = null; // Others then find this phone over the internet.
         }
     }
 
@@ -80,6 +117,25 @@ public final class Phone {
 
     public static void toBackground(final Context context) {
         if (context instanceof Activity) ((Activity) context).runOnUiThread(() -> ((Activity) context).moveTaskToBack(true));
+    }
+
+    // Whoever sees this screen from elsewhere finds the window of this app black.
+    public static void conceal(final Context context, final boolean on) {
+        if (!(context instanceof Activity)) return;
+        final Activity activity = (Activity) context;
+        activity.runOnUiThread(() -> {
+            if (on) activity.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            else activity.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        });
+    }
+
+    public static void send(final Context context, final String text) {
+        try {
+            final Intent letter = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
+            context.startActivity(Intent.createChooser(letter, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (RuntimeException e) {
+            // No app takes text.
+        }
     }
 
     // The bars of the system take the color of the app. Their symbols are dark

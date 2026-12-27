@@ -3,11 +3,11 @@
 //! A session owns a single Tokio thread. Only the Qt transport thread owns its
 //! FFI handle. Callbacks copy their data and never re-enter this library.
 use iroh::{
-    Endpoint, EndpointAddr, EndpointId, RelayMode, RelayUrl, SecretKey,
+    Endpoint, EndpointAddr, EndpointId, RelayConfig, RelayMode, RelayUrl, SecretKey,
     defaults::prod,
     endpoint::{
-        AckFrequencyConfig, BindOpts, Connection, ConnectionError, Incoming, NetReportConfig,
-        PortmapperConfig, QuicTransportConfig, RecvStream, SendStream, ServerConfig, presets,
+        AckFrequencyConfig, BindOpts, Builder, ConnectError, ConnectOptions, ConnectingError, Connection, ConnectionError, Incoming, NetReportConfig,
+        PortmapperConfig, QuicTransportConfig, RecvStream, SendStream, ServerConfig, TransportErrorCode, presets,
     },
 };
 use pilot::{Gauge, Pilots, State};
@@ -18,7 +18,7 @@ use std::{
     env, fmt, slice,
     sync::{
         Arc, Mutex, OnceLock,
-        atomic::{AtomicU8, AtomicU64, AtomicUsize, Ordering::Relaxed},
+        atomic::{AtomicBool, AtomicU8, AtomicU64, AtomicUsize, Ordering::Relaxed},
     },
     thread,
     time::Duration,
@@ -29,9 +29,12 @@ use tokio::{
     task::JoinSet,
     time::{Instant, interval, sleep_until, timeout},
 };
+use url::Url;
 
 mod check;
+mod circle;
 mod code;
+mod guard;
 #[cfg(feature = "emulate")]
 mod emulate;
 mod pilot;
@@ -41,6 +44,8 @@ mod routes;
 #[cfg(feature = "ssh")]
 pub mod ssh;
 mod tide;
+mod warm;
+mod ways;
 
 const ALPN: &[u8] = b"fluxdesk/live/1";
 const SAVED: &[u8] = b"fluxdesk/paired/1";
@@ -49,6 +54,17 @@ const AUTHENTICATED_PEER: u32 = 6;
 // whether a saved computer is there, so keep them the same across versions.
 const NOT_PAIRED: &[u8] = b"not paired";
 const WRONG_TOKEN: &[u8] = b"invalid invitation";
+/// Shown instead of an invitation, to ask whether this viewer would be let in.
+/// Older hosts turn it away with the reason above. Newer ones answer with a byte
+/// for each question and keep the connection, so that a session can start on it.
+const WAITING: &[u8; 16] = b"fluxdesk/waiting";
+/// How long such a viewer may stay without another question, and how many may.
+/// The list of saved computers asks every 20 seconds.
+const REST: Duration = Duration::from_secs(if cfg!(test) { 3 } else { 35 });
+const RESTING: usize = 8;
+/// The answer to a question, and the one to a session on such a connection.
+const HERE: u8 = 1;
+const COME: u8 = 2;
 // How a session ends. After the second the host is about to return, for
 // example because it restarts, and a viewer can connect again by itself.
 const ENDED: &[u8] = b"session ended";
@@ -58,10 +74,27 @@ const FULL: &[u8] = b"session full";
 const FULL_TEXT: &str = "This session already has as many viewers as it allows. Try again later.";
 // Someone else was let in with the same invitation at that very moment.
 const BUSY: &[u8] = b"busy";
+const ELSEWHERE_TEXT: &str = "That computer only takes connections from certain addresses, and the one of this computer is not among them.";
+const HIDDEN_TEXT: &str = "That computer only takes connections from certain addresses, and a relay hides the one of this computer. Connect from the same network or over a VPN.";
 const BUSY_TEXT: &str =
     "Someone else joined with this link at the same moment. Open the link again.";
 /// Who may come in. The application changes it while a host listens.
-type Allowed = Arc<Mutex<Vec<EndpointId>>>;
+type Allowed = Arc<Gate>;
+/// Whom a saved host lets in. While it is shut they hear that the host is busy,
+/// as the answer for strangers would mean that their access is gone.
+#[derive(Default)]
+struct Gate {
+    keys: Mutex<Vec<EndpointId>>,
+    shut: AtomicBool,
+}
+impl Gate {
+    fn new(keys: Vec<EndpointId>) -> Allowed {
+        Arc::new(Self {
+            keys: Mutex::new(keys),
+            shut: AtomicBool::new(false),
+        })
+    }
+}
 struct Pairing {
     identity: SecretKey,
     allowed: Allowed,
@@ -82,6 +115,8 @@ const BULK: usize = DISPLAYS + 3;
 const CAMERA: usize = BULK + 1;
 const LANES: usize = CAMERA + 1;
 const LOCAL_ONLY: u8 = 255;
+/// From here on, relays are those of a list that someone configured.
+const PRIVATE: u8 = 128;
 const NO_RELAY: &str = "These computers use different connection settings. Check Internet settings on both computers or join the same network.";
 const TICKET: usize = 49;
 const MAX_TICKET: usize = TICKET + places::ROUTES * places::ROUTE;
@@ -101,7 +136,7 @@ const GUEST: u32 = 8;
 /// session lasts. Each of them becomes a session of its own.
 const GROUP: i32 = 8;
 // Viewers who wait to be adopted, and how long they may wait.
-const WAITING_GUESTS: usize = 8;
+const WAITING_GUESTS: usize = 64;
 const GUEST_WAIT: Duration = Duration::from_secs(60);
 type Result<T> = std::result::Result<T, &'static str>;
 type Callback = extern "C" fn(usize, u32, *const u8, usize) -> i32;
@@ -176,6 +211,8 @@ impl Events {
 pub struct Net {
     cancel: oneshot::Sender<bool>, // Whether this side will return.
     thread: thread::JoinHandle<()>,
+    /// Closed once the thread no longer calls back.
+    ended: std::sync::mpsc::Receiver<()>,
     queue: [Sender; LANES],
     gauge: Arc<Gauge>,
     allowed: Option<Allowed>, // Of a host that listens for saved devices.
@@ -183,15 +220,18 @@ pub struct Net {
 
 // The invitation selects a locally configured relay by index. Automatic
 // mode also allows addresses that need no relay, see places.rs.
+#[derive(PartialEq)]
 struct Directory {
     mode: RelayMode,
     entries: Vec<(u8, RelayUrl)>,
+    proxy: Option<Url>, // In front of all of them.
 }
 impl Directory {
     fn disabled() -> Self {
         Self {
             mode: RelayMode::Disabled,
             entries: Vec::new(),
+            proxy: None,
         }
     }
     fn permitted(custom: Option<&str>, options: i32) -> Result<Self> {
@@ -199,22 +239,29 @@ impl Directory {
             return Ok(Self::disabled());
         }
         // A distributor can ship its own service without configuring each
-        // desktop. A machine override always wins and neither list is mixed
-        // with the public servers.
+        // desktop. A machine override always wins, then the relays from the
+        // settings, and no list is mixed with the public servers.
         let automatic = options & 2 != 0;
+        let chosen = ways::relays();
         let bundled = option_env!("FLUXDESK_BUNDLED_RELAYS").filter(|_| automatic);
-        Self::configured(custom.or(bundled), automatic)
+        Self::configured(custom.or(chosen.as_deref()).or(bundled), automatic)
     }
     fn configured(custom: Option<&str>, public: bool) -> Result<Self> {
         // A configured list is exclusive, including on parse or connection failure.
         if let Some(url) = custom {
-            let mut entries = Vec::new();
+            let (mut entries, mut relays) = (Vec::new(), Vec::new());
             for (index, value) in url.split(',').enumerate() {
+                // A relay that takes in only some has an access token, behind
+                // a # as that part of an address never goes over the network.
+                let (value, token) = match value.trim().split_once('#') {
+                    Some((value, token)) => (value, Some(token)),
+                    None => (value.trim(), None),
+                };
                 let url: RelayUrl = value
-                    .trim()
                     .parse()
                     .map_err(|e| cause("Invalid configured relay URL.", e))?;
                 if index >= 8
+                    || token.is_some_and(|t| !ways::token(t))
                     || url.scheme() != "https"
                     || url.host().is_none()
                     || !url.username().is_empty()
@@ -225,11 +272,17 @@ impl Directory {
                 {
                     return Err("Configure up to eight comma-separated HTTPS relay origins.");
                 }
-                entries.push((128 + index as u8, url));
+                let relay = RelayConfig::from(url.clone());
+                relays.push(match token {
+                    Some(token) => relay.with_auth_token(token),
+                    None => relay,
+                });
+                entries.push((PRIVATE + index as u8, url));
             }
             return Ok(Self {
-                mode: RelayMode::custom(entries.iter().map(|(_, url)| url.clone())),
+                mode: RelayMode::Custom(relays.into_iter().collect()),
                 entries,
+                proxy: None,
             });
         }
         if !public {
@@ -254,6 +307,7 @@ impl Directory {
         Ok(Self {
             mode: RelayMode::custom(entries.iter().map(|(_, url)| url.clone())),
             entries,
+            proxy: None,
         })
     }
     fn lookup(&self, n: u8) -> Result<RelayUrl> {
@@ -262,6 +316,26 @@ impl Directory {
             .find(|(id, _)| *id == n)
             .map(|(_, url)| url.clone())
             .ok_or(NO_RELAY)
+    }
+    /// Whether the relay with that number in an invitation can be one of ours.
+    /// Another computer may have the same private relays in another order.
+    fn shares(&self, n: u8) -> bool {
+        self.lookup(n).is_ok() || (n >= PRIVATE && n != LOCAL_ONLY && self.private())
+    }
+    fn private(&self) -> bool {
+        self.entries.first().is_some_and(|(id, _)| *id >= PRIVATE)
+    }
+    /// An endpoint that knows these relays, and the proxy in front of them.
+    fn builder(&self) -> Builder {
+        let mut b = Endpoint::builder(presets::Minimal)
+            .relay_mode(self.mode.clone())
+            .portmapper_config(PortmapperConfig::Disabled);
+        if self.entries.is_empty() {
+            b = b.net_report_config(NetReportConfig::minimal());
+        } else if let Some(proxy) = &self.proxy {
+            b = b.proxy_url(proxy.clone());
+        }
+        b
     }
     // Decide before binding. Even an idle relay-enabled endpoint can make
     // outbound connections. An invitation never grants permission to do so.
@@ -281,7 +355,7 @@ impl Directory {
         if relay_only {
             ticket.truncate(TICKET);
         }
-        if ticket[48] != LOCAL_ONLY && self.lookup(ticket[48]).is_ok() {
+        if self.shares(ticket[48]) {
             return Ok(self);
         }
         if ticket.len() == TICKET {
@@ -302,7 +376,8 @@ fn transport_config(host: bool, gauge: &Arc<Gauge>) -> QuicTransportConfig {
     let mut acks = AckFrequencyConfig::default();
     acks.max_ack_delay(Some(Duration::from_millis(2)));
     QuicTransportConfig::builder()
-        .max_concurrent_bidi_streams(u32::from(host).into())
+        // A session can start beside the question whether it may.
+        .max_concurrent_bidi_streams((u32::from(host) * 2).into())
         .max_concurrent_uni_streams(if host { 3u32 } else { LANES as u32 - 1 }.into())
         // A file on a fast connection far away needs this much on its way.
         // Pictures and everything else fit in beside it.
@@ -352,13 +427,9 @@ async fn bind_endpoint(
     port: u16,
     gauge: &Arc<Gauge>,
 ) -> Result<Endpoint> {
-    let mut b = Endpoint::builder(presets::Minimal)
-        .relay_mode(directory.mode.clone())
-        .portmapper_config(PortmapperConfig::Disabled)
+    let mut b = directory
+        .builder()
         .transport_config(transport_config(host, gauge));
-    if directory.entries.is_empty() {
-        b = b.net_report_config(NetReportConfig::minimal());
-    }
     if let Some(keys) = paired {
         b = b.secret_key(keys.identity.clone());
         if host && !relay_only {
@@ -372,6 +443,9 @@ async fn bind_endpoint(
                 .map_err(|e| cause("Could not open the saved device connection.", e))?;
         }
     }
+    if host && !relay_only {
+        b = guard::bind(b, port).map_err(|e| cause("Could not open the connection.", e))?;
+    }
     if host {
         b = b.alpns(vec![if paired.is_some() { SAVED } else { ALPN }.to_vec()]);
     }
@@ -382,10 +456,11 @@ async fn bind_endpoint(
     // is the only way between them.
     #[cfg(feature = "emulate")]
     if env::var_os("FLUXDESK_EMULATE").is_some() {
-        let only = if host { "0.0.0.0:0" } else { "[::1]:0" };
+        // A saved host is looked for at its own port.
+        let only = if host { format!("0.0.0.0:{port}") } else { "[::1]:0".into() };
         b = b
             .clear_ip_transports()
-            .bind_addr(only)
+            .bind_addr(only.as_str())
             .expect("emulated link");
     }
     let ep = b.bind().await.map_err(|e| {
@@ -397,13 +472,111 @@ async fn bind_endpoint(
     Ok(ep)
 }
 
-/// What an admission check yields: a session that showed the invitation, and
-/// the measure of its connection when it was accepted with one of its own.
-type Admitted = (Session, Option<Arc<Gauge>>);
-type Checks = JoinSet<std::result::Result<Option<Admitted>, tokio::time::error::Elapsed>>;
+/// What an admission check yields: a session that showed the invitation, with
+/// the measure of its connection when it was accepted with one of its own, or a
+/// saved viewer that would be let in and only asks.
+enum Admitted {
+    Came(Session, Option<Arc<Gauge>>),
+    Asks(Session, Arc<Gauge>),
+}
+type Checks = JoinSet<Option<Admitted>>;
 
 fn known(keys: &Allowed, who: &EndpointId) -> bool {
-    keys.lock().unwrap_or_else(|poisoned| poisoned.into_inner()).contains(who)
+    keys.keys.lock().unwrap_or_else(|poisoned| poisoned.into_inner()).contains(who)
+}
+
+/// Whether this device may come in at the moment. It hears why not.
+fn welcome(conn: &Connection, allowed: Option<&Allowed>) -> bool {
+    let Some(keys) = allowed else { return true };
+    // Use the identity authenticated by QUIC, never a device name.
+    let why = if !known(keys, &conn.remote_id()) {
+        note(
+            DETAIL,
+            format_args!("Turned away a device that is not allowed here."),
+        );
+        NOT_PAIRED
+    } else if keys.shut.load(Relaxed) {
+        BUSY
+    } else {
+        return true;
+    };
+    conn.close(1u32.into(), why);
+    false
+}
+
+/// Whether it showed the key of the invitation, from where visitors may be.
+async fn proven(conn: &Connection, challenge: &[u8; 16], key: &[u8]) -> bool {
+    let why = if !bool::from(challenge.ct_eq(key)) {
+        note(
+            DETAIL,
+            format_args!("Turned away a connection without this invitation."),
+        );
+        WRONG_TOKEN
+    } else if let Err(why) = guard::place(conn).await {
+        note(
+            NOTE,
+            format_args!("Turned away a visitor whose address may not connect here, or is hidden by a relay."),
+        );
+        why
+    } else {
+        return true;
+    };
+    conn.close(1u32.into(), why);
+    false
+}
+
+/// A saved viewer that asked stays connected for a moment, and gets a byte for
+/// each question. A session on this connection passes the same checks as one on
+/// a new connection.
+async fn rest(
+    asked: Session,
+    gauge: Arc<Gauge>,
+    key: Vec<u8>,
+    allowed: Allowed,
+    starting: Arc<AtomicBool>,
+) -> Option<(Session, Arc<Gauge>)> {
+    const MOMENT: Duration = Duration::from_secs(5);
+    let (conn, mut answers, mut questions) = asked;
+    timeout(MOMENT, answers.write_all(&[HERE])).await.ok()?.ok()?;
+    let (mut some, mut asking) = ([0u8; 16], true);
+    let (send, mut recv) = loop {
+        tokio::select! {
+            more = questions.read(&mut some), if asking => {
+                match more {
+                    Ok(Some(count)) if count <= 4 => {
+                        if !welcome(&conn, Some(&allowed)) {
+                            return None;
+                        }
+                        let said = [HERE; 4];
+                        timeout(MOMENT, answers.write_all(&said[..count])).await.ok()?.ok()?;
+                        // Whoever asks without end must not hold up the visits here.
+                        tokio::task::yield_now().await;
+                    }
+                    // The list asks once in a while.
+                    Ok(Some(_)) => {
+                        conn.close(1u32.into(), WRONG_TOKEN);
+                        return None;
+                    }
+                    // Without questions, only a session can follow.
+                    _ => asking = false,
+                }
+            }
+            session = conn.accept_bi() => break session.ok()?,
+            _ = tokio::time::sleep(REST) => {
+                conn.close(1u32.into(), WRONG_TOKEN);
+                return None;
+            }
+        }
+    };
+    starting.store(true, Relaxed);
+    let mut challenge = [0u8; 16];
+    timeout(MOMENT, recv.read_exact(&mut challenge)).await.ok()?.ok()?;
+    if !welcome(&conn, Some(&allowed)) || !proven(&conn, &challenge, &key).await {
+        return None;
+    }
+    // The viewer counts on this connection once it hears that.
+    timeout(MOMENT, answers.write_all(&[COME])).await.ok()?.ok()?;
+    Some(((conn, send, recv), gauge))
 }
 
 /// Check one connection attempt within five seconds: a paired device must be
@@ -416,9 +589,16 @@ fn check(
     allowed: Option<Allowed>,
     own: Option<(ServerConfig, Arc<Gauge>)>,
 ) {
+    if guard::refuses(&incoming) {
+        note(NOTE, format_args!("Turned away a connection from an address that may not connect here."));
+        incoming.refuse();
+        return;
+    }
     let token = key.to_vec();
     // Checks run on this thread, so their notes name the same session.
-    checks.spawn(timeout(Duration::from_secs(5), async move {
+    checks.spawn(async move {
+        // Looking at the address has a limit of its own, for whoever has the key.
+        let shown = timeout(Duration::from_secs(5), async {
         let (attempt, gauge) = match own {
             None => (incoming.await, None),
             Some((config, gauge)) => match incoming.accept_with(Arc::new(config)) {
@@ -432,29 +612,27 @@ fn check(
         let conn = attempt
             .inspect_err(|e| note(DETAIL, format_args!("A connection attempt failed: {e}.")))
             .ok()?;
-        // Use the identity authenticated by QUIC, never a device name.
-        if allowed.is_some_and(|keys| !known(&keys, &conn.remote_id())) {
-            note(
-                DETAIL,
-                format_args!("Turned away a device that is not allowed here."),
-            );
-            conn.close(1u32.into(), NOT_PAIRED);
+        if !welcome(&conn, allowed.as_ref()) {
             return None;
         }
         let (send, mut recv) = conn.accept_bi().await.ok()?;
         let mut challenge = [0u8; 16];
         recv.read_exact(&mut challenge).await.ok()?;
+        Some(((conn, send, recv), challenge, gauge))
+        });
+        let ((conn, send, recv), challenge, gauge) = shown.await.ok()??;
         // Saved viewers check this way whether the host is there.
-        if !bool::from(challenge.ct_eq(&token)) {
-            note(
-                DETAIL,
-                format_args!("Turned away a connection without this invitation."),
-            );
-            conn.close(1u32.into(), WRONG_TOKEN);
+        if challenge == *WAITING
+            && allowed.is_some()
+            && let Some(gauge) = &gauge
+        {
+            return Some(Admitted::Asks((conn, send, recv), gauge.clone()));
+        }
+        if !proven(&conn, &challenge, &token).await {
             return None;
         }
-        Some(((conn, send, recv), gauge))
-    }));
+        Some(Admitted::Came((conn, send, recv), gauge))
+    });
 }
 
 /// A stalled handshake cannot monopolize admission. The first verified
@@ -469,7 +647,7 @@ async fn accept(
         let incoming = tokio::select! {
             biased;
             done = checks.join_next(), if !checks.is_empty() => {
-                if let Some(Ok(Ok(Some((session, _))))) = done {
+                if let Some(Ok(Some(Admitted::Came(session, _)))) = done {
                     return Ok(session);
                 }
                 continue;
@@ -489,7 +667,8 @@ async fn accept(
 /// Viewers who came with an invitation that admits several, each with the
 /// measure of its connection. Each waits here until the application adopts
 /// it as a session of its own or turns it away.
-type Guest = (Session, Arc<Gauge>);
+/// A guest of a saved host also needs its endpoint, to find a direct way.
+type Guest = (Session, Arc<Gauge>, Option<Endpoint>);
 fn guests() -> std::sync::MutexGuard<'static, HashMap<u64, Guest>> {
     static GUESTS: OnceLock<Mutex<HashMap<u64, Guest>>> = OnceLock::new();
     GUESTS
@@ -499,7 +678,7 @@ fn guests() -> std::sync::MutexGuard<'static, HashMap<u64, Guest>> {
 }
 fn turn_away(guest: u64, reason: &[u8]) {
     let waiting = guests().remove(&guest);
-    if let Some(((conn, _, _), _)) = waiting {
+    if let Some(((conn, _, _), _, _)) = waiting {
         conn.close(1u32.into(), reason);
     }
 }
@@ -508,24 +687,56 @@ fn turn_away(guest: u64, reason: &[u8]) {
 type Followers = Mutex<Vec<(u64, Connection)>>;
 
 /// Keep admitting viewers with the same invitation while the first one's
-/// session lasts. Each one is accepted with a measure of its own connection,
-/// which paces its video. It never returns by itself.
+/// session lasts, or with `allowed` those devices for as long as a saved host
+/// listens. Each one is accepted with a measure of its own connection, which
+/// paces its video. It never returns by itself.
 async fn admit(
     ep: &Endpoint,
     key: &[u8],
+    allowed: Option<Allowed>,
     events: Events,
     followers: &Followers,
     checks: &mut Checks,
 ) {
+    let saved = allowed.is_some();
+    let mut resting = JoinSet::new();
+    // Each with whether a session is starting on its connection.
+    let mut seats: HashMap<EndpointId, (tokio::task::AbortHandle, Arc<AtomicBool>)> = HashMap::new();
     loop {
         let incoming = tokio::select! {
             biased;
+            rested = resting.join_next(), if !resting.is_empty() => {
+                if let Some(Ok(Some((session, gauge)))) = rested {
+                    park(session, gauge, Some(ep.clone()), events, followers);
+                }
+                continue;
+            }
             done = checks.join_next(), if !checks.is_empty() => {
                 match done {
-                    Some(Ok(Ok(Some((session, Some(gauge)))))) => park(session, gauge, events, followers),
+                    Some(Ok(Some(Admitted::Came(session, Some(gauge))))) => {
+                        park(session, gauge, saved.then(|| ep.clone()), events, followers)
+                    }
+                    Some(Ok(Some(Admitted::Asks(session, gauge)))) => {
+                        let who = session.0.remote_id();
+                        seats.retain(|_, (seat, _)| !seat.is_finished());
+                        // It has one place. Another connection takes it over, as
+                        // after a restart, unless a session is starting there.
+                        let starts = seats.get(&who).is_some_and(|(_, starting)| starting.load(Relaxed));
+                        if !starts && let Some((old, _)) = seats.remove(&who) {
+                            old.abort();
+                        }
+                        match &allowed {
+                            Some(allowed) if !starts && seats.len() < RESTING => {
+                                let starting = Arc::<AtomicBool>::default();
+                                let rests = rest(session, gauge, key.to_vec(), allowed.clone(), starting.clone());
+                                seats.insert(who, (resting.spawn(rests), starting));
+                            }
+                            _ => session.0.close(1u32.into(), WRONG_TOKEN),
+                        }
+                    }
                     // Its check began while the first viewer was let in, with
                     // that viewer's measure. The viewer can simply come again.
-                    Some(Ok(Ok(Some(((conn, _, _), None))))) => {
+                    Some(Ok(Some(Admitted::Came((conn, _, _), None)))) => {
                         note(NOTE, format_args!("Another viewer came at the same moment as the first one."));
                         conn.close(1u32.into(), BUSY);
                     }
@@ -540,23 +751,30 @@ async fn admit(
         };
         let gauge = Gauge::new();
         let config = ep
-            .create_server_config_builder(vec![ALPN.to_vec()])
+            .create_server_config_builder(vec![if saved { SAVED } else { ALPN }.to_vec()])
             .set_transport_config(transport_config(true, &gauge))
             .build();
-        check(checks, incoming, key, None, Some((config, gauge)));
+        check(checks, incoming, key, allowed.clone(), Some((config, gauge)));
     }
     std::future::pending::<()>().await
 }
-fn park(session: Session, gauge: Arc<Gauge>, events: Events, followers: &Followers) {
+fn park(
+    session: Session,
+    gauge: Arc<Gauge>,
+    host: Option<Endpoint>,
+    events: Events,
+    followers: &Followers,
+) {
     static NEXT: AtomicU64 = AtomicU64::new(1);
     let guest = NEXT.fetch_add(1, Relaxed);
     let conn = session.0.clone();
+    let saved = host.is_some();
     let refused = {
         let mut waiting = guests();
         if waiting.len() >= WAITING_GUESTS {
             Some(session)
         } else {
-            waiting.insert(guest, (session, gauge));
+            waiting.insert(guest, (session, gauge, host));
             None
         }
     };
@@ -564,15 +782,25 @@ fn park(session: Session, gauge: Arc<Gauge>, events: Events, followers: &Followe
         conn.close(1u32.into(), FULL);
         return;
     }
-    followers
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner())
-        .push((guest, conn));
-    note(
-        NOTE,
-        format_args!("Another viewer came with the same invitation."),
-    );
-    if events.post(GUEST, &guest.to_be_bytes()).is_err() {
+    let who = conn.remote_id();
+    {
+        let mut list = followers
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        // A saved host can listen for months. Forget who has left.
+        list.retain(|(_, conn)| conn.close_reason().is_none());
+        list.push((guest, conn));
+    }
+    let mut told = guest.to_be_bytes().to_vec();
+    if saved {
+        told.extend_from_slice(who.as_bytes());
+    } else {
+        note(
+            NOTE,
+            format_args!("Another viewer came with the same invitation."),
+        );
+    }
+    if events.post(GUEST, &told).is_err() {
         turn_away(guest, ENDED);
         return;
     }
@@ -588,14 +816,14 @@ fn relay_routes(
     selected: u8,
     saved: bool,
 ) -> Result<EndpointAddr> {
-    if saved {
-        // Race candidates in one authenticated dial, including hosts still
-        // pinned to the first relay by older clients.
-        for (_, url) in &dir.entries {
-            addr = addr.with_relay_url(url.clone());
-        }
-    } else {
-        addr = addr.with_relay_url(dir.lookup(selected)?);
+    if !saved && !(selected >= PRIVATE && dir.private()) {
+        dir.lookup(selected)?;
+    }
+    // Race all of them in one authenticated dial. A host is at the relay that
+    // its invitation names and usually at the nearest one too, older clients
+    // pinned it to the first, and private lists can have another order there.
+    for (_, url) in &dir.entries {
+        addr = addr.with_relay_url(url.clone());
     }
     Ok(addr)
 }
@@ -606,16 +834,40 @@ fn relay_routes(
 const REDIAL: Duration = Duration::from_secs(6);
 const SAVED_LIMIT: Duration = Duration::from_secs(30);
 
+/// A computer that is there but refuses the connection before anything is
+/// said does so because of the address.
+fn unreached(error: ConnectError) -> &'static str {
+    let why = match &error {
+        ConnectError::Connection { source, .. } => Some(source),
+        ConnectError::Connecting { source: ConnectingError::ConnectionError { source, .. }, .. } => Some(source),
+        _ => None,
+    };
+    let refused = matches!(why, Some(ConnectionError::ConnectionClosed(close)) if close.error_code == TransportErrorCode::CONNECTION_REFUSED);
+    let failed = "The other computer is offline or the link has expired. Ask for a new link.";
+    cause(if refused { ELSEWHERE_TEXT } else { failed }, error)
+}
+
 async fn connect(
     ep: &Endpoint,
     addr: EndpointAddr,
     protocol: &[u8],
     limit: Duration,
+    gauge: Option<&Arc<Gauge>>,
 ) -> Option<Result<Connection>> {
-    let failed = "The other computer is offline or the link has expired. Ask for a new link.";
     let routes = (addr.ip_addrs().count(), addr.relay_urls().count());
+    // The endpoint may be older than the session, which measures for itself.
+    let try_once = |addr: EndpointAddr| async {
+        let options = match gauge {
+            Some(gauge) => {
+                ConnectOptions::new().with_transport_config(transport_config(false, gauge))
+            }
+            None => ConnectOptions::new(),
+        };
+        let connecting = ep.connect_with_opts(addr, protocol, options).await?;
+        Ok::<_, ConnectError>(connecting.await?)
+    };
     if protocol == ALPN {
-        let Ok(attempt) = timeout(limit, ep.connect(addr, protocol)).await else {
+        let Ok(attempt) = timeout(limit, try_once(addr)).await else {
             note(
                 PROBLEM,
                 format_args!(
@@ -627,12 +879,12 @@ async fn connect(
             );
             return None;
         };
-        return Some(attempt.map_err(|e| cause(failed, e)));
+        return Some(attempt.map_err(unreached));
     }
     let answer = timeout(SAVED_LIMIT, async {
         loop {
-            if let Ok(attempt) = timeout(REDIAL, ep.connect(addr.clone(), protocol)).await {
-                return attempt.map_err(|e| cause(failed, e));
+            if let Ok(attempt) = timeout(REDIAL, try_once(addr.clone())).await {
+                return attempt.map_err(unreached);
             }
         }
     })
@@ -658,6 +910,15 @@ async fn reach(
     ticket: &[u8],
     protocol: &[u8],
 ) -> Result<Connection> {
+    reach_with(ep, dir, ticket, protocol, None).await
+}
+async fn reach_with(
+    ep: &Endpoint,
+    dir: &Directory,
+    ticket: &[u8],
+    protocol: &[u8],
+    gauge: Option<&Arc<Gauge>>,
+) -> Result<Connection> {
     let id = EndpointId::from_bytes(ticket[16..48].try_into().unwrap())
         .map_err(|e| cause("Invalid host identity.", e))?;
     let mut addr = EndpointAddr::new(id);
@@ -680,24 +941,33 @@ async fn reach(
     // frequently have the same private subnet. A stale LAN candidate must
     // not cost a separate handshake before the relay is usable.
     if ticket[48] == LOCAL_ONLY {
-        connect(ep, addr, protocol, Duration::from_secs(12))
-            .await
-            .and_then(|v| v.ok())
-            .ok_or(
-                "Could not connect locally. Join the same network or ask for a new Automatic link.",
-            )
+        match connect(ep, addr, protocol, Duration::from_secs(12), gauge).await {
+            Some(Ok(conn)) => Ok(conn),
+            Some(Err(ELSEWHERE_TEXT)) => Err(ELSEWHERE_TEXT),
+            _ => Err("Could not connect locally. Join the same network or ask for a new Automatic link."),
+        }
     } else {
         addr = relay_routes(addr, dir, ticket[48], protocol != ALPN)?;
-        connect(ep, addr, protocol, Duration::from_secs(20))
+        connect(ep, addr, protocol, Duration::from_secs(20), gauge)
             .await
-            .ok_or("Could not reach the other computer. Check the internet connection on both computers.")?
+            .ok_or(if ticket[48] >= PRIVATE {
+                "Could not reach the other computer. Check the internet connection on both computers, and that both use the same relay."
+            } else {
+                "Could not reach the other computer. Check the internet connection on both computers."
+            })?
     }
 }
 
 #[cfg(feature = "ssh")]
 use reach as reach_saved;
-async fn dial(ep: &Endpoint, dir: &Directory, ticket: &[u8], protocol: &[u8]) -> Result<Session> {
-    let conn = reach(ep, dir, ticket, protocol).await?;
+async fn dial(
+    ep: &Endpoint,
+    dir: &Directory,
+    ticket: &[u8],
+    protocol: &[u8],
+    gauge: &Arc<Gauge>,
+) -> Result<Session> {
+    let conn = reach_with(ep, dir, ticket, protocol, Some(gauge)).await?;
     let (mut send, recv) = conn
         .open_bi()
         .await
@@ -714,32 +984,28 @@ const READY: i32 = 1;
 const REVOKED: i32 = 2;
 
 /// Ask a saved host whether it would let this viewer in. Every version checks
-/// our identity first and then turns this token away, without telling the
-/// person there and without giving up its place as a listener. A host that is
-/// closed, or busy with a session, doesn't answer at all.
-async fn ask(ep: &Endpoint, dir: &Directory, ticket: &[u8]) -> i32 {
+/// our identity first, without telling the person there and without giving up
+/// its place as a listener. It keeps the connection, or turns this token away. A
+/// host that is closed, or busy with a session, doesn't answer at all.
+async fn ask(ep: &Endpoint, dir: &Directory, ticket: &[u8]) -> (i32, Option<warm::Line>) {
     let Ok(conn) = reach(ep, dir, ticket, SAVED).await else {
-        return SILENT;
+        return (SILENT, None);
     };
-    let mut streams = conn.open_bi().await;
-    if let Ok((send, _)) = &mut streams {
-        let _ = send.write_all(b"fluxdesk/status?").await;
+    if let Ok((mut send, mut recv)) = conn.open_bi().await
+        && send.write_all(WAITING).await.is_ok()
+        && recv.read_exact(&mut [0u8; 1]).await.is_ok()
+    {
+        return (READY, Some(warm::Line::new(conn, send, recv)));
     }
-    match conn.closed().await {
+    (verdict(&conn.closed().await), None)
+}
+/// What a host said by closing the connection.
+fn verdict(why: &ConnectionError) -> i32 {
+    match why {
         ConnectionError::ApplicationClosed(why) if why.reason == WRONG_TOKEN => READY,
         ConnectionError::ApplicationClosed(why) if why.reason == NOT_PAIRED => REVOKED,
         _ => SILENT,
     }
-}
-
-async fn probe(mut ticket: Vec<u8>, options: i32, keys: Pairing) -> Result<i32> {
-    let (dir, relay_only) = directory(false, &mut ticket, options, true)?;
-    let ep = endpoint(false, &dir, relay_only, Some(&keys), &Gauge::new()).await?;
-    // A relay has to be reached first. Packets may also get lost on the way.
-    let limit = Duration::from_secs(if dir.entries.is_empty() { 4 } else { 8 });
-    let answer = timeout(limit, ask(&ep, &dir, &ticket)).await;
-    let _ = timeout(Duration::from_millis(250), ep.close()).await;
-    Ok(answer.unwrap_or(SILENT))
 }
 
 fn lane(kind: u8, id: u8) -> Option<usize> {
@@ -758,15 +1024,40 @@ fn lane(kind: u8, id: u8) -> Option<usize> {
         18 if id == 0 => Some(BULK),
         // Video of the camera tool, and of the viewer's camera for programs there.
         19 | 33 if id == 0 => Some(CAMERA),
-        34 if id == 0 => Some(0),
+        // Its state, and documents that both sides write together.
+        34 | 35 if id == 0 => Some(0),
         1..=2 | 4..=8 | 10..=14 | 26 => Some(0),
         _ => None,
     }
 }
 /// Parity helps wherever a person waits for the result: control messages and
-/// displays. Files and sound have their own ways to cope.
-fn guarded(index: usize) -> bool {
-    index == 0 || (index < BULK && !matches!(index, SOUND | MIC))
+/// displays. Files have their own way to cope. Sound would stop for a round trip
+/// at each loss, but on a clean or a narrow connection parity costs too much.
+fn guarded(index: usize, gauge: &Gauge) -> bool {
+    match index {
+        SOUND | MIC => gauge.loss() >= 0.0005 && !gauge.narrow(),
+        _ => index < BULK,
+    }
+}
+/// Sound that has not left yet, as the time and where the count of sent bytes
+/// stands once it has. It goes before pictures, so after a break all of it
+/// would come first, long after anyone wants to hear it.
+#[derive(Default)]
+struct Late(std::collections::VecDeque<(Instant, u64)>);
+impl Late {
+    const MOST: Duration = Duration::from_millis(100);
+    /// Whether another piece may follow, with `sent` bytes on the wire so far.
+    fn takes(&mut self, sent: u64, bytes: usize, now: Instant) -> bool {
+        while self.0.front().is_some_and(|(_, at)| *at <= sent) {
+            self.0.pop_front();
+        }
+        if self.0.front().is_some_and(|(since, _)| now - *since > Self::MOST) {
+            return false;
+        }
+        let before = self.0.back().map_or(sent, |(_, at)| (*at).max(sent));
+        self.0.push_back((now, before + bytes as u64));
+        true
+    }
 }
 /// Which lane goes first when several have something to send. Among pictures
 /// those of the display that somebody works on do, which may change at any time.
@@ -793,6 +1084,7 @@ async fn writer(
     gauge: Arc<Gauge>,
 ) -> Result<()> {
     let mut guard = Guard::new(index as u8, offset);
+    let mut late = Late::default();
     let (mut since, mut due, mut last): (_, Option<Instant>, _) =
         (Instant::now(), None, Instant::now());
     let mut next = first;
@@ -836,6 +1128,10 @@ async fn writer(
                 let _ = timeout(Duration::from_millis(20), gauge.room.notified()).await;
             }
         }
+        if matches!(index, SOUND | MIC) && !late.takes(gauge.sent(), bytes.len(), Instant::now()) {
+            gauge.refuse(bytes.len());
+            continue;
+        }
         if index == BULK {
             gauge.load(bytes.len());
         }
@@ -848,7 +1144,7 @@ async fn writer(
             gauge.write(bytes.len());
         }
         guard.wrote(&bytes);
-        if !guarded(index) || !gauge.protect.load(Relaxed) {
+        if !guarded(index, &gauge) || !gauge.protect.load(Relaxed) {
             guard.skip();
             continue;
         }
@@ -908,7 +1204,7 @@ async fn reader(
                 break;
             }
             let len = u32::from_be_bytes(ready[2..6].try_into().unwrap()) as usize;
-            let max = if index == 0 && !matches!(ready[0], 17 | 23) {
+            let max = if index == 0 && !matches!(ready[0], 17 | 23 | 35) {
                 128
             } else {
                 most
@@ -1053,9 +1349,14 @@ async fn pump(
         });
     }
     let mut tick = interval(Duration::from_millis(500));
+    let mut watch = host.then(|| guard::Watch::new(&conn));
     loop {
         tokio::select! {
             _=tick.tick()=>{
+                if let Some(why)=watch.as_mut().and_then(|w|w.look(&conn)) {
+                    conn.close(1u32.into(),why);
+                    return Err("The viewer is at an address that may not connect here.");
+                }
                 let paths=conn.paths();
                 if let Some(p)=paths.iter().find(|p|p.is_selected()) {
                     let rtt=p.rtt().as_millis().clamp(1,65535) as u16;
@@ -1085,8 +1386,40 @@ fn directory(
         // the whole locally approved directory available to iroh.
         ticket[48] = permitted.entries.first().map_or(LOCAL_ONLY, |(id, _)| *id);
     }
-    let dir = permitted.select(host, options & 1 != 0, relay_only, ticket)?;
+    let mut dir = permitted.select(host, options & 1 != 0, relay_only, ticket)?;
+    if !dir.entries.is_empty() {
+        dir.proxy = ways::front()?;
+    }
     Ok((dir, relay_only))
+}
+/// While a host waits for visitors, the nearest relay stays open, and so does
+/// the one that its invitation names.
+async fn nearest_open(
+    ep: &Endpoint,
+    dir: &Directory,
+    named: Option<u8>,
+) -> std::convert::Infallible {
+    let relays: Vec<_> = dir.entries.iter().map(|(_, url)| url.clone()).collect();
+    // With one relay there is nothing to choose.
+    if relays.len() < 2 {
+        std::future::pending::<()>().await;
+    }
+    let named = async {
+        match named.and_then(|id| dir.lookup(id).ok()) {
+            Some(url) => routes::stay_at(ep, &url).await,
+            None => std::future::pending().await,
+        }
+    };
+    let near = routes::stay_near(ep, &relays, |url, trip| {
+        note(
+            DETAIL,
+            format_args!("The nearest relay is {url}, {} ms away.", trip.as_millis()),
+        )
+    });
+    tokio::select! {
+        never = named => never,
+        never = near => never,
+    }
 }
 async fn establish(
     host: bool,
@@ -1096,28 +1429,35 @@ async fn establish(
     paired: Option<Pairing>,
     gauge: &Arc<Gauge>,
     checks: &mut Checks,
+    kept: Option<warm::Open>,
+    invited: &mut Option<(Directory, u8)>,
 ) -> Result<(Endpoint, Session)> {
     let automatic = options & 1 != 0;
     let (dir, relay_only) = directory(host, &mut ticket, options, paired.is_some())?;
+    if let Some(mut kept) = kept {
+        if kept.fits(&dir, relay_only) {
+            let line = kept.line.take();
+            let quick = async {
+                if let Some(line) = line
+                    && let Some(session) = line.begin(&ticket[..16]).await
+                {
+                    return Ok(session);
+                }
+                dial(&kept.ep, &dir, &ticket, SAVED, gauge).await
+            };
+            match timeout(warm::QUICK, quick).await {
+                Ok(Ok(session)) => return Ok((kept.ep, session)),
+                Ok(Err(ELSEWHERE_TEXT)) => return Err(ELSEWHERE_TEXT),
+                _ => warm::gone(),
+            }
+        }
+        tokio::spawn(warm::farewell(kept.ep));
+    }
     let ep = endpoint(host, &dir, relay_only, paired.as_ref(), gauge).await?;
     if host && paired.is_some() {
-        let relays: Vec<_> = dir.entries.iter().map(|(_, url)| url.clone()).collect();
-        let nearby = async {
-            // With one relay there is nothing to choose.
-            if relays.len() < 2 {
-                return std::future::pending().await;
-            }
-            routes::stay_near(&ep, &relays, |url, trip| {
-                note(
-                    DETAIL,
-                    format_args!("The nearest relay is {url}, {} ms away.", trip.as_millis()),
-                )
-            })
-            .await
-        };
         let session = tokio::select! {
             session = accept(&ep, &ticket[..16], paired.as_ref(), checks) => session?,
-            never = nearby => match never {},
+            never = nearest_open(&ep, &dir, None) => match never {},
         };
         events.post(AUTHENTICATED_PEER, session.0.remote_id().as_bytes())?;
         return Ok((ep, session));
@@ -1176,13 +1516,18 @@ async fn establish(
         };
         ticket[16..48].copy_from_slice(ep.id().as_bytes());
         events.post(INVITE, &ticket)?;
-        accept(&ep, &ticket[..16], None, checks).await?
+        let (dir, named) = &*invited.insert((dir, ticket[48]));
+        tokio::select! {
+            session = accept(&ep, &ticket[..16], None, checks) => session?,
+            never = nearest_open(&ep, dir, Some(*named)) => match never {},
+        }
     } else {
         dial(
             &ep,
             &dir,
             &ticket,
             if paired.is_some() { SAVED } else { ALPN },
+            gauge,
         )
         .await?
     };
@@ -1273,8 +1618,16 @@ async fn run(
     mut cancel: oneshot::Receiver<bool>,
     paired: Option<Pairing>,
     gauge: Arc<Gauge>,
-    adopted: Option<Session>,
+    adopted: Option<(Session, Option<Endpoint>)>,
+    kept: Option<warm::Open>,
+    visit: Option<&warm::Visit>,
+    left: &mut Option<Endpoint>,
 ) -> Result<()> {
+    if host && options & GROUP != 0 && adopted.is_none() {
+        if let Some(keys) = paired {
+            return hall(ticket, options, events, keys, cancel, &gauge).await;
+        }
+    }
     let group = host && paired.is_none() && adopted.is_none() && options & GROUP != 0;
     let came_after = adopted.is_some();
     let key = if group {
@@ -1285,25 +1638,37 @@ async fn run(
     // A viewer who came with the same invitation as an earlier one is already
     // connected, through the endpoint of that earlier session.
     let mut checks = Checks::new();
+    let mut lent = None;
+    let mut invited = None;
     let (ep, session) = match adopted {
-        Some(session) => (None, session),
+        Some((session, host)) => {
+            lent = host;
+            (None, session)
+        }
         None => tokio::select! {
             biased;
             _ = &mut cancel => return Ok(()),
-            session = establish(host,ticket,options,events,paired,&gauge,&mut checks) => {
+            session = establish(host,ticket,options,events,paired,&gauge,&mut checks,kept,&mut invited) => {
                 let (ep, session) = session?;
                 (Some(ep), session)
             }
         },
     };
+    if let Some(visit) = visit {
+        visit.arrived();
+    }
     // Only one viewer comes with this invitation, so the other checks end.
     if !group {
         checks.abort_all();
     }
     let followers = Followers::default();
     let admitting = async {
-        match &ep {
-            Some(ep) if group => admit(ep, &key, events, &followers, &mut checks).await,
+        match (&ep, &invited) {
+            // The others find this computer where the invitation says.
+            (Some(ep), Some((dir, named))) if group => tokio::select! {
+                _ = admit(ep, &key, None, events, &followers, &mut checks) => {}
+                never = nearest_open(ep, dir, Some(*named)) => match never {},
+            },
             _ => std::future::pending::<()>().await,
         }
     };
@@ -1311,7 +1676,7 @@ async fn run(
     // A session that starts through a relay moves to a direct path as soon as
     // there is one. An endpoint without sockets of its own may only use relays.
     let seeking = async {
-        match &ep {
+        match ep.as_ref().or(lent.as_ref()) {
             Some(ep) if !ep.bound_sockets().is_empty() => {
                 routes::seek_direct(ep, &connection, routes::open_router).await
             }
@@ -1353,6 +1718,12 @@ async fn run(
             Some(ConnectionError::ApplicationClosed(close)) if close.reason == BUSY => {
                 Some(BUSY_TEXT)
             }
+            Some(ConnectionError::ApplicationClosed(close)) if close.reason == guard::ELSEWHERE => {
+                Some(ELSEWHERE_TEXT)
+            }
+            Some(ConnectionError::ApplicationClosed(close)) if close.reason == guard::HIDDEN => {
+                Some(HIDDEN_TEXT)
+            }
             _ => None,
         };
         if refused.is_some() {
@@ -1383,16 +1754,64 @@ async fn run(
             let _ = events.post(PARTING, &[parting]);
         }
     }
-    // Give QUIC a bounded interval to flush CONNECTION_CLOSE before the
-    // runtime exits, including when the host declines an invitation.
+    // The caller gives QUIC a bounded interval to flush CONNECTION_CLOSE before
+    // the runtime ends, including when the host declines an invitation.
     connection.close(0u32.into(), reason);
     drop(connection);
-    if let Some(ep) = ep {
-        let _ = timeout(Duration::from_millis(250), ep.close()).await;
-        routes::closed().await;
-    }
+    *left = ep;
     if let Some(text) = refused {
         return Err(text);
+    }
+    result
+}
+
+/// A saved host that takes in several devices at the same time. None of them
+/// takes its place: each one becomes a guest with a session of its own, and it
+/// goes on listening until it is closed, which ends the visits as well.
+async fn hall(
+    ticket: Vec<u8>,
+    options: i32,
+    events: Events,
+    keys: Pairing,
+    mut cancel: oneshot::Receiver<bool>,
+    gauge: &Arc<Gauge>,
+) -> Result<()> {
+    let followers = Followers::default();
+    let mut checks = Checks::new();
+    // It outlives the listening, as it still has to say goodbye.
+    let place = std::cell::OnceCell::new();
+    let listening = async {
+        let mut ticket = ticket;
+        let (dir, relay_only) = directory(true, &mut ticket, options & !GROUP, true)?;
+        let ep = endpoint(true, &dir, relay_only, Some(&keys), gauge).await?;
+        let ep = place.get_or_init(|| ep);
+        let nearby = nearest_open(ep, &dir, None);
+        tokio::select! {
+            _ = admit(ep, &ticket[..16], Some(keys.allowed.clone()), events, &followers, &mut checks) => {}
+            _ = nearby => {}
+        }
+        Err("The internet listener closed.")
+    };
+    let mut reason = ENDED;
+    let result = tokio::select! {
+        biased;
+        returning = &mut cancel => {
+            if returning == Ok(true) {
+                reason = RETURNING;
+            }
+            Ok(())
+        }
+        failed = listening => failed,
+    };
+    for (guest, follower) in followers
+        .into_inner()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+    {
+        turn_away(guest, reason);
+        follower.close(0u32.into(), reason);
+    }
+    if let Some(ep) = place.get() {
+        let _ = timeout(Duration::from_millis(250), ep.close()).await;
     }
     result
 }
@@ -1463,7 +1882,8 @@ pub unsafe extern "C" fn fx_open_saved(
     let host = port != 0;
     if seed.is_null()
         || peers.is_null()
-        || !matches!(options, 1 | 3 | 5)
+        || !matches!(options & !GROUP, 1 | 3 | 5)
+        || (!host && options & GROUP != 0)
         || (host && (port < 1024 || len > KNOWN * 32 || len % 32 != 0))
         || (!host && (len < 32 || !places::whole(len - 32)))
     {
@@ -1483,7 +1903,7 @@ pub unsafe extern "C" fn fx_open_saved(
     let identity = SecretKey::from_bytes(unsafe { &*seed });
     let keys = Pairing {
         identity,
-        allowed: Arc::new(Mutex::new(allowed)),
+        allowed: Gate::new(allowed),
         port,
     };
     launch(
@@ -1494,6 +1914,15 @@ pub unsafe extern "C" fn fx_open_saved(
         Some(keys),
         None,
     )
+}
+
+/// Whether a listening saved host lets anyone in at the moment. Visits that
+/// have begun go on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn fx_gate(net: *const Net, open: i32) {
+    if let Some(allowed) = unsafe { net.as_ref() }.and_then(|net| net.allowed.as_ref()) {
+        allowed.shut.store(open == 0, Relaxed);
+    }
 }
 
 /// Replace whom a listening saved host lets in, without giving up its place.
@@ -1507,12 +1936,12 @@ pub unsafe extern "C" fn fx_allow(net: *const Net, keys: *const u8, len: usize) 
         return;
     };
     let keys = guest_list(unsafe { slice::from_raw_parts(keys, len) });
-    *allowed.lock().unwrap_or_else(|poisoned| poisoned.into_inner()) = keys;
+    *allowed.keys.lock().unwrap_or_else(|poisoned| poisoned.into_inner()) = keys;
 }
 
 /// Ask whether a saved host would accept this viewer, without starting a
 /// session. The arguments match a viewer's fx_open_saved. Blocks the calling
-/// thread for up to eight seconds, or until `cancel` is no longer zero.
+/// thread for up to eleven seconds, or until `cancel` is no longer zero.
 /// Returns 1 if it would, 2 if it no longer allows this viewer and otherwise 0.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn fx_probe(
@@ -1533,32 +1962,43 @@ pub unsafe extern "C" fn fx_probe(
     }
     let ticket = saved_ticket(unsafe { slice::from_raw_parts(peer, len) });
     let cancel = unsafe { &*cancel };
-    let keys = Pairing {
-        identity: SecretKey::from_bytes(unsafe { &*seed }),
-        allowed: Allowed::default(),
-        port: 0,
-    };
-    let Ok(rt) = tokio::runtime::Builder::new_current_thread()
-        .enable_all()
-        .build()
-    else {
-        return SILENT;
-    };
-    let answer = rt.block_on(async {
-        let mut tick = interval(Duration::from_millis(25));
-        let stopped = async {
-            while cancel.load(Relaxed) == 0 {
-                tick.tick().await;
+    let identity = SecretKey::from_bytes(unsafe { &*seed });
+    // A thread that was about to end can take the first question with it, and so
+    // does one that a session takes over.
+    let limit = Instant::now() + Duration::from_secs(8);
+    for _ in 0..2 {
+        while let Some(there) = warm::visited(&identity) {
+            if there {
+                return READY;
             }
-        };
-        tokio::select! {
-            biased;
-            _ = stopped => SILENT,
-            answer = probe(ticket, options, keys) => answer.unwrap_or(SILENT),
+            if cancel.load(Relaxed) != 0 || Instant::now() > limit {
+                return SILENT;
+            }
+            thread::sleep(Duration::from_millis(25));
         }
-    });
-    rt.shutdown_timeout(Duration::from_millis(100));
-    answer
+        let (_waiting, dropped) = oneshot::channel();
+        let (answer, said) = std::sync::mpsc::channel();
+        let question = warm::Question {
+            ticket: ticket.clone(),
+            options,
+            dropped,
+            answer,
+        };
+        if !warm::put(&identity, question) {
+            return SILENT;
+        }
+        loop {
+            if cancel.load(Relaxed) != 0 {
+                return SILENT;
+            }
+            match said.recv_timeout(Duration::from_millis(25)) {
+                Ok(answer) => return answer,
+                Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {}
+                Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => break,
+            }
+        }
+    }
+    SILENT
 }
 
 /// A dial ticket from a host key, followed by its filtered routes.
@@ -1592,45 +2032,64 @@ fn launch(
         })
         .unzip();
     let lanes: [Receiver; LANES] = rx.try_into().ok().unwrap();
-    // A viewer admitted after another keeps the measure of its own connection.
+    // From now on nobody asks this computer beside the session.
+    let visit = paired.as_ref().filter(|_| !host).map(|keys| warm::Visit::new(&keys.identity));
+    // The thread that asked this computer a moment ago already has a way there.
+    let keeper = paired.as_ref().filter(|_| !host).and_then(|keys| warm::take(&keys.identity));
+    // A connection that is already there keeps its measure.
     let (adopted, gauge) = match adopted {
-        Some((session, gauge)) => (Some(session), gauge),
-        None => (None, Gauge::new()),
+        Some((session, gauge, host)) => (Some((session, host)), gauge),
+        None => (None, keeper.as_ref().map_or_else(Gauge::new, |keeper| keeper.gauge.clone())),
     };
     let shared = gauge.clone();
     let allowed = paired.as_ref().filter(|_| host).map(|keys| keys.allowed.clone());
-    let worker = thread::Builder::new()
-        .name("FluxDesk QUIC".into())
-        .spawn(move || {
-            urgent();
-            // What this thread notes belongs to that session.
-            OWNER.set(events.user);
-            let rt = match tokio::runtime::Builder::new_current_thread()
-                .enable_all()
-                .build()
-            {
-                Ok(rt) => rt,
+    let (over, ended) = std::sync::mpsc::channel::<()>();
+    let session: warm::Session = Box::new(move |rt, kept| {
+        urgent();
+        // What this thread notes belongs to that session.
+        OWNER.set(events.user);
+        let mut left = None;
+        let ended = rt.block_on(run(
+            host, ticket, options, events, lanes, stop, paired, shared, adopted, kept, visit.as_ref(), &mut left,
+        ));
+        drop(visit);
+        if let Err(error) = ended {
+            let _ = events.post(ERROR, error.as_bytes());
+        }
+        // Nothing calls back from here on, so whoever closes a viewer's session
+        // can go on. The port of a host has to be free again before that.
+        OWNER.set(0);
+        let over = Some(over).filter(|_| host);
+        rt.block_on(warm::clear(left));
+        rt.shutdown_timeout(Duration::from_millis(100));
+        drop(over);
+    });
+    let session = match keeper {
+        Some(keeper) => keeper.give(session),
+        None => Err(session),
+    };
+    let worker = match session {
+        Ok(thread) => Ok(thread),
+        Err(session) => thread::Builder::new()
+            .name("FluxDesk QUIC".into())
+            .spawn(move || match warm::runtime() {
+                Ok(rt) => session(rt, None),
                 Err(error) => {
+                    OWNER.set(events.user);
                     let _ = events.post(
                         ERROR,
                         cause("Could not start the connection runtime.", error).as_bytes(),
                     );
-                    return;
                 }
-            };
-            if let Err(error) = rt.block_on(run(
-                host, ticket, options, events, lanes, stop, paired, shared, adopted,
-            )) {
-                let _ = events.post(ERROR, error.as_bytes());
-            }
-            rt.shutdown_timeout(Duration::from_millis(100));
-        });
+            }),
+    };
     let Ok(thread) = worker else {
         return std::ptr::null_mut();
     };
     Box::into_raw(Box::new(Net {
         cancel,
         thread,
+        ended,
         queue: tx.try_into().ok().unwrap(),
         gauge,
         allowed,
@@ -1658,9 +2117,15 @@ pub unsafe extern "C" fn fx_send_parts(
     }
     // Reserve interaction capacity for key/button edges, releases and ACKs.
     // An absolute pointer move is superseded by the next move or click. The
-    // caller adds a relative one that finds no room to the one after it.
-    if kind == 5 && len == 9 && matches!(unsafe { *data }, 0 | 0x40) && net.queue[i].capacity() < 32
-    {
+    // caller adds a relative one that finds no room to the one after it. It
+    // tries again with all other input, so a long text leaves room as well for
+    // what ends the session if it finds none.
+    let reserve = match kind {
+        5 if len == 9 && matches!(unsafe { *data }, 0 | 0x40) => 32,
+        5 => 16,
+        _ => 0,
+    };
+    if net.queue[i].capacity() < reserve {
         return 0;
     }
     let permit = match net.queue[i].try_reserve() {
@@ -1725,13 +2190,23 @@ pub unsafe extern "C" fn fx_close(net: *mut Net, returning: i32) {
     let Net {
         cancel,
         thread,
+        ended,
         queue,
         gauge: _,
         allowed: _,
     } = *unsafe { Box::from_raw(net) };
     let _ = cancel.send(returning != 0);
-    let _ = thread.join();
+    // It never says anything. It ends when nothing calls back any more.
+    let _ = ended.recv();
+    warm::leave(thread);
     drop(queue);
+}
+
+/// Waits until sessions that were closed have said goodbye. Call it before the
+/// program ends, or the other side only notices after a while.
+#[unsafe(no_mangle)]
+pub extern "C" fn fx_settle() {
+    warm::settle();
 }
 
 #[cfg(test)]
@@ -1752,8 +2227,13 @@ mod tests {
         let addr = EndpointAddr::new(SecretKey::from_bytes(&[1; 32]).public());
         let saved = relay_routes(addr.clone(), &dir, 128, true).unwrap();
         assert_eq!(saved.relay_urls().count(), 2);
-        let invite = relay_routes(addr, &dir, 128, false).unwrap();
-        assert_eq!(invite.relay_urls().count(), 1);
+        // Someone else can have the same private relays in another order.
+        let invite = relay_routes(addr.clone(), &dir, 130, false).unwrap();
+        assert_eq!(invite.relay_urls().count(), 2);
+        let public = Directory::configured(None, true).unwrap();
+        let invite = relay_routes(addr.clone(), &public, 2, false).unwrap();
+        assert_eq!(invite.relay_urls().count(), 4);
+        assert!(relay_routes(addr, &public, 130, false).is_err());
     }
 
     #[test]
@@ -1787,6 +2267,8 @@ mod tests {
                 .len(),
             1
         );
+        ticket[48] = 135;
+        assert!(private().select(false, false, true, &mut ticket).is_ok());
         ticket.extend_from_slice(&[192, 168, 1, 1, 20, 30]);
         assert!(matches!(
             off().select(false, false, false, &mut ticket).unwrap().mode,
@@ -1808,10 +2290,17 @@ mod tests {
             "https://relay.test/path",
             "https://relay.test?q=1",
             "https://relay.test,",
+            "https://relay.test#",
+            "https://relay.test#two words",
             &["https://relay.test"; 9].join(","),
         ] {
             assert!(Directory::configured(Some(bad), true).is_err());
         }
+        let known = Directory::configured(Some("https://one.test#key, https://two.test"), false);
+        let map = known.unwrap().mode.relay_map();
+        let token = |url: &str| map.get(&url.parse().unwrap()).unwrap().auth_token.clone();
+        assert_eq!(token("https://one.test").as_deref(), Some("key"));
+        assert_eq!(token("https://two.test"), None);
     }
 
     #[tokio::test(flavor = "current_thread")]
@@ -1891,7 +2380,7 @@ mod tests {
         let approved = SecretKey::generate();
         let grant = Pairing {
             identity: SecretKey::generate(),
-            allowed: Arc::new(Mutex::new(vec![approved.public()])),
+            allowed: Gate::new(vec![approved.public()]),
             port: 0,
         };
         let server = endpoint(
@@ -1954,14 +2443,14 @@ mod tests {
             let client = endpoint(false, &local, false, Some(&viewer), &Gauge::new()).await.unwrap();
             tokio::select! {
                 _ = accept_once(&server, &[0; 16], Some(&keys)) => panic!("a check became a session"),
-                answer = ask(&client, &local, &ticket) => answer,
+                answer = ask(&client, &local, &ticket) => answer.0,
             }
         };
         timeout(Duration::from_secs(10), async {
             assert_eq!(ask_once().await, REVOKED);
-            *keys.allowed.lock().unwrap() = guest_list(friend.public().as_bytes());
+            *keys.allowed.keys.lock().unwrap() = guest_list(friend.public().as_bytes());
             assert_eq!(ask_once().await, READY);
-            keys.allowed.lock().unwrap().clear();
+            keys.allowed.keys.lock().unwrap().clear();
             assert_eq!(ask_once().await, REVOKED);
         })
         .await
@@ -1980,7 +2469,7 @@ mod tests {
         };
         let host = |friend: SecretKey| Pairing {
             identity: SecretKey::from_bytes(&[4; 32]),
-            allowed: Arc::new(Mutex::new(vec![friend.public()])),
+            allowed: Gate::new(vec![friend.public()]),
             port: 0,
         };
         for (grant, expected) in [
@@ -2002,14 +2491,17 @@ mod tests {
                     _ = accept_once(&server, &[0; 16], Some(&grant)) => panic!("a check became a session"),
                     _ = async {
                         for _ in 0..3 {
-                            assert_eq!(ask(&client, &local, &ticket).await, expected);
+                            // This one lets in a single visitor, so it keeps nobody.
+                            let (said, line) = ask(&client, &local, &ticket).await;
+                            assert!(said == expected && line.is_none());
                         }
                     } => {}
                 }
                 if expected == READY {
+                    let gauge = Gauge::new();
                     let (session, visit) = tokio::join!(
                         accept_once(&server, &[0; 16], Some(&grant)),
-                        dial(&client, &local, &ticket, SAVED)
+                        dial(&client, &local, &ticket, SAVED, &gauge)
                     );
                     assert_eq!(session.unwrap().0.remote_id(), client.id());
                     drop(visit);
@@ -2019,9 +2511,483 @@ mod tests {
             .unwrap();
             server.close().await;
             let gone = timeout(Duration::from_secs(2), ask(&client, &local, &ticket)).await;
-            assert_eq!(gone.unwrap_or(SILENT), SILENT);
+            assert!(gone.is_err() || gone.is_ok_and(|(said, _)| said == SILENT));
             client.close().await;
         }
+    }
+
+    /// Everything that each user heard, as the kind and the data.
+    static HEARD: Mutex<Vec<(usize, u32, Vec<u8>)>> = Mutex::new(Vec::new());
+    extern "C" fn hear(user: usize, kind: u32, data: *const u8, len: usize) -> i32 {
+        let data = if len == 0 {
+            Vec::new()
+        } else {
+            unsafe { slice::from_raw_parts(data, len) }.to_vec()
+        };
+        HEARD.lock().unwrap().push((user, kind, data));
+        1
+    }
+    fn heard(user: usize, kind: u32, seconds: u64) -> Option<Vec<u8>> {
+        let end = std::time::Instant::now() + Duration::from_secs(seconds);
+        loop {
+            let mut all = HEARD.lock().unwrap();
+            if let Some(at) = all.iter().position(|h| h.0 == user && h.1 == kind) {
+                return Some(all.remove(at).2);
+            }
+            drop(all);
+            if std::time::Instant::now() > end {
+                return None;
+            }
+            thread::sleep(Duration::from_millis(5));
+        }
+    }
+
+    /// Two saved devices visit the same computer at the same time.
+    #[test]
+    fn a_saved_host_takes_in_several_devices() {
+        let seeds: Vec<[u8; 32]> = (0..4u8).map(|i| [40 + i; 32]).collect();
+        let public = |seed: &[u8; 32]| *SecretKey::from_bytes(seed).public().as_bytes();
+        let port = 49152 + (std::process::id() % 8000) as u16;
+        let friends: Vec<u8> = seeds[1..3].iter().flat_map(public).collect();
+        let host = unsafe {
+            fx_open_saved(port, &seeds[0], friends.as_ptr(), friends.len(), 5 | GROUP, 900, hear)
+        };
+        assert!(!host.is_null());
+        // Only a host can be asked for this.
+        let mut peer = public(&seeds[0]).to_vec();
+        for at in [port, port ^ 8192] {
+            peer.extend_from_slice(&places::pack(([127, 0, 0, 1], at).into()));
+        }
+        let call = |i: usize, options: i32| unsafe {
+            fx_open_saved(0, &seeds[i], peer.as_ptr(), peer.len(), options, 900 + i, hear)
+        };
+        assert!(call(1, 5 | GROUP).is_null());
+        let mut visits = Vec::new();
+        for i in 1..3 {
+            let viewer = call(i, 5);
+            assert!(!viewer.is_null());
+            let told = heard(900, GUEST, 10).expect("the host hears of the device");
+            assert_eq!(told.len(), 40);
+            assert_eq!(told[8..], public(&seeds[i]));
+            let guest = u64::from_be_bytes(told[..8].try_into().unwrap());
+            let visit = fx_adopt(guest, 910 + i, hear);
+            assert!(!visit.is_null(), "its place is ready");
+            assert!(fx_adopt(guest, 999, hear).is_null(), "only once");
+            assert!(heard(910 + i, CONNECTED, 5).is_some() && heard(900 + i, CONNECTED, 5).is_some());
+            visits.push((viewer, visit));
+        }
+        // Someone else is not let in while both are there, and disturbs nobody.
+        let stranger = call(3, 5);
+        assert!(heard(903, ERROR, 15).is_some());
+        unsafe { fx_close(stranger, 0) };
+        assert!(heard(900, GUEST, 0).is_none());
+        // Whoever leaves does not take the other along.
+        let (first, its) = visits.remove(0);
+        unsafe { fx_close(first, 0) };
+        assert_eq!(heard(911, PARTING, 10), Some(vec![0]));
+        unsafe { fx_close(its, 0) };
+        assert!(heard(902, PARTING, 0).is_none() && heard(912, PARTING, 1).is_none());
+        // Shut, it is busy, and nobody hears that their access is gone.
+        unsafe { fx_gate(host, 0) };
+        let early = call(1, 5);
+        assert_eq!(heard(901, ERROR, 15).as_deref(), Some(BUSY_TEXT.as_bytes()));
+        unsafe {
+            fx_close(early, 0);
+            fx_gate(host, 1);
+        }
+        // The place is free again at once.
+        let again = call(1, 5);
+        let told = heard(900, GUEST, 10).expect("the first device came back");
+        fx_turn_away(u64::from_be_bytes(told[..8].try_into().unwrap()), 1);
+        assert_eq!(heard(901, ERROR, 10).as_deref(), Some(FULL_TEXT.as_bytes()));
+        unsafe { fx_close(again, 0) };
+        // A computer that restarts says that it comes back, to everyone inside.
+        unsafe { fx_close(host, 1) };
+        assert_eq!(heard(902, PARTING, 10), Some(vec![1]));
+        let (second, its) = visits.remove(0);
+        unsafe {
+            fx_close(second, 0);
+            fx_close(its, 0);
+        }
+    }
+
+    #[test]
+    fn sound_that_waited_too_long_is_left_out() {
+        let mut late = Late::default();
+        let start = Instant::now();
+        let at = |ms: u64| start + Duration::from_millis(ms);
+        // All of it leaves at once.
+        assert!((0..50).all(|i| late.takes(i * 100, 100, at(i * 10))));
+        // Nothing leaves for a second. A tenth of it may wait.
+        let taken = (50..150).filter(|i| late.takes(5000, 100, at(i * 10))).count();
+        assert_eq!(taken, 11);
+        assert!(!late.takes(6000, 100, at(1500)), "the last piece still waits");
+        assert!(late.takes(6100, 100, at(1510)), "it goes on once that has left");
+        assert!(late.takes(6100, 100, at(1520)));
+    }
+
+    /// A saved host that listens at `port` and knows these devices, and what
+    /// each of them needs to find it on this computer.
+    fn listening(user: usize, seed: &[u8; 32], port: u16, friends: &[[u8; 32]], options: i32) -> (*mut Net, Vec<u8>) {
+        let public = |seed: &[u8; 32]| *SecretKey::from_bytes(seed).public().as_bytes();
+        let known: Vec<u8> = friends.iter().flat_map(public).collect();
+        let host = unsafe { fx_open_saved(port, seed, known.as_ptr(), known.len(), options | GROUP, user, hear) };
+        assert!(!host.is_null());
+        let mut peer = public(seed).to_vec();
+        if options == 5 {
+            for at in [port, port ^ 8192] {
+                peer.extend_from_slice(&places::pack(([127, 0, 0, 1], at).into()));
+            }
+        }
+        (host, peer)
+    }
+
+    /// A check keeps its endpoint for the next one and for the session.
+    #[test]
+    fn a_session_takes_the_way_of_the_check_before_it() {
+        let (friend, stranger) = ([61u8; 32], [62u8; 32]);
+        let port = 49152 + ((std::process::id() + 4000) % 8000) as u16;
+        let (host, peer) = listening(950, &[60; 32], port, &[friend], 5);
+        let ask = |seed: &[u8; 32], stop: u8| unsafe {
+            fx_probe(seed, peer.as_ptr(), peer.len(), 5, &AtomicU8::new(stop))
+        };
+        let waiting = |seed: &[u8; 32]| warm::waiting(&SecretKey::from_bytes(seed));
+        // The host may still be opening.
+        assert!((0..5).any(|_| ask(&friend, 0) == READY));
+        assert!(waiting(&friend));
+        assert_eq!(ask(&friend, 0), READY);
+        assert_eq!(ask(&friend, 1), SILENT, "nobody waits for this answer");
+        assert!(waiting(&friend), "calling a check off keeps the way");
+        // Nothing stays of a computer that says no.
+        assert_eq!(ask(&stranger, 0), REVOKED);
+        assert!(!waiting(&stranger));
+        let viewer = unsafe { fx_open_saved(0, &friend, peer.as_ptr(), peer.len(), 5, 951, hear) };
+        assert!(!viewer.is_null() && !waiting(&friend), "the session did not take it");
+        let told = heard(950, GUEST, 10).expect("the host hears of the device");
+        let visit = fx_adopt(u64::from_be_bytes(told[..8].try_into().unwrap()), 952, hear);
+        assert!(heard(951, CONNECTED, 5).is_some() && heard(952, CONNECTED, 5).is_some());
+        // Whoever closes it can go on at once, and the host still hears goodbye.
+        let start = std::time::Instant::now();
+        unsafe { fx_close(viewer, 0) };
+        assert!(start.elapsed() < Duration::from_millis(150), "{:?}", start.elapsed());
+        assert_eq!(heard(952, PARTING, 5), Some(vec![0]));
+        unsafe {
+            fx_close(visit, 0);
+            fx_close(host, 0);
+        }
+        fx_settle();
+    }
+
+    /// How much sooner a session starts after a check. Needs the public relays.
+    #[test]
+    #[ignore]
+    fn a_kept_way_saves_time() {
+        let seeds: Vec<[u8; 32]> = (0..12).map(|_| SecretKey::generate().to_bytes()).collect();
+        let port = 49152 + ((std::process::id() + 2000) % 8000) as u16;
+        let (host, peer) = listening(960, &SecretKey::generate().to_bytes(), port, &seeds, 3);
+        thread::sleep(Duration::from_secs(4));
+        let mut times = [Vec::new(), Vec::new()];
+        for (i, seed) in seeds.iter().enumerate() {
+            let kept = i % 2;
+            if kept == 1 {
+                let said = unsafe { fx_probe(seed, peer.as_ptr(), peer.len(), 3, &AtomicU8::new(0)) };
+                assert_eq!(said, READY);
+            }
+            let start = std::time::Instant::now();
+            let viewer = unsafe { fx_open_saved(0, seed, peer.as_ptr(), peer.len(), 3, 970 + i, hear) };
+            assert!(heard(970 + i, CONNECTED, 20).is_some());
+            times[kept].push(start.elapsed().as_millis());
+            unsafe { fx_close(viewer, 0) };
+        }
+        for (name, all) in ["from the beginning", "after a check"].iter().zip(&mut times) {
+            all.sort();
+            println!("{name}: {all:?} ms");
+        }
+        unsafe { fx_close(host, 0) };
+        fx_settle();
+    }
+
+    static NOTED: Mutex<Vec<(usize, String)>> = Mutex::new(Vec::new());
+    extern "C" fn keep_notes(owner: usize, _level: i32, text: *const u8, len: usize) {
+        let text = unsafe { slice::from_raw_parts(text, len) };
+        NOTED.lock().unwrap().push((owner, String::from_utf8_lossy(text).into_owned()));
+    }
+
+    /// A computer that knows how keeps the connection of a check, and the session
+    /// goes on with it. Before that everything is looked at again.
+    #[test]
+    fn a_session_starts_on_the_connection_of_a_check() {
+        fx_log_sink(Some(keep_notes));
+        let noted = |owner: usize, what: &str| {
+            NOTED.lock().unwrap().iter().filter(|(who, text)| *who == owner && text.contains(what)).count()
+        };
+        let (friend, other) = ([71u8; 32], [72u8; 32]);
+        let public = |seed: &[u8; 32]| *SecretKey::from_bytes(seed).public().as_bytes();
+        let port = 49152 + ((std::process::id() + 5000) % 8000) as u16;
+        let (host, peer) = listening(930, &[70; 32], port, &[friend, other], 5);
+        let ask = |seed: &[u8; 32], stop: u8| unsafe {
+            fx_probe(seed, peer.as_ptr(), peer.len(), 5, &AtomicU8::new(stop))
+        };
+        let enter = |seed: &[u8; 32], user: usize| unsafe {
+            fx_open_saved(0, seed, peer.as_ptr(), peer.len(), 5, user, hear)
+        };
+        let allow = |seeds: &[[u8; 32]]| {
+            let keys: Vec<u8> = seeds.iter().flat_map(public).collect();
+            unsafe { fx_allow(host, keys.as_ptr(), keys.len()) };
+        };
+        const ANEW: &str = "without this invitation";
+        const KEPT: &str = "on the connection of the last check";
+        assert!((0..5).any(|_| ask(&friend, 0) == READY));
+        // One that nobody waited for leaves an answer behind, which is not the next one's.
+        assert_eq!(ask(&friend, 1), SILENT);
+        assert_eq!(ask(&friend, 0), READY);
+        assert_eq!(noted(930, ANEW), 0, "it turned the check away");
+        let viewer = enter(&friend, 931);
+        let told = heard(930, GUEST, 10).expect("the host hears of the device");
+        assert_eq!(told[8..], public(&friend));
+        let visit = fx_adopt(u64::from_be_bytes(told[..8].try_into().unwrap()), 932, hear);
+        let codes = [heard(931, CONNECTED, 5), heard(932, CONNECTED, 5)];
+        assert!(codes[0].is_some() && codes[0] == codes[1]);
+        assert_eq!(noted(931, KEPT), 1);
+        for (from, to) in [(viewer, 932), (visit, 931)] {
+            let said = b"hello";
+            let sent = unsafe { fx_send_parts(from, 7, 0, 0, std::ptr::null(), 0, said.as_ptr(), 5) };
+            assert_eq!(sent, 1);
+            assert_eq!(heard(to, MESSAGE, 5).expect("it arrives")[6..], *said);
+        }
+        // The list goes on asking while they are connected. The session answers
+        // for that computer, so that nothing goes there beside it.
+        assert_eq!(ask(&friend, 0), READY);
+        assert!(!warm::waiting(&SecretKey::from_bytes(&friend)));
+        // Whoever is taken from the list hears that at the next question. One that
+        // connects instead is turned away, although its connection was there.
+        assert_eq!(ask(&other, 0), READY);
+        allow(&[]);
+        assert_eq!(ask(&other, 0), REVOKED);
+        allow(&[other]);
+        assert_eq!(ask(&other, 0), READY);
+        allow(&[]);
+        let late = enter(&other, 933);
+        assert!(heard(933, ERROR, 15).is_some() && heard(930, GUEST, 0).is_none());
+        assert_eq!(noted(933, KEPT), 0);
+        unsafe { fx_close(late, 0) };
+        // A computer that is shut is busy for them.
+        allow(&[friend, other]);
+        assert_eq!(ask(&other, 0), READY);
+        unsafe { fx_gate(host, 0) };
+        let early = enter(&other, 934);
+        assert_eq!(heard(934, ERROR, 15).as_deref(), Some(BUSY_TEXT.as_bytes()));
+        unsafe {
+            fx_close(early, 0);
+            fx_gate(host, 1);
+        }
+        // It hangs up on whoever stops asking, and the next check starts anew.
+        assert_eq!(ask(&other, 0), READY);
+        thread::sleep(REST + Duration::from_millis(500));
+        assert_eq!(ask(&other, 0), READY);
+        let again = enter(&other, 935);
+        assert!(heard(930, GUEST, 10).is_some() && heard(935, CONNECTED, 5).is_some());
+        assert_eq!(noted(935, KEPT), 1);
+        // It counts as there for as long as the session lasts, and no longer.
+        assert_eq!(ask(&other, 0), READY);
+        unsafe {
+            fx_close(host, 0);
+            assert!(heard(935, ERROR, 10).is_some());
+            assert_eq!(ask(&other, 0), SILENT);
+            fx_close(again, 0);
+            fx_close(viewer, 0);
+            fx_close(visit, 0);
+        }
+        fx_settle();
+    }
+
+    /// Somebody opens a computer while the list is asking it. The question ends
+    /// with the answer of the session.
+    #[test]
+    fn a_question_ends_when_a_session_takes_its_thread() {
+        let seeds = [[74u8; 32], [75; 32]];
+        let port = 49152 + ((std::process::id() + 7000) % 8000) as u16;
+        let (host, peer) = listening(960, &[73; 32], port, &seeds, 5);
+        for (i, seed) in seeds.iter().enumerate() {
+            let (seed, peer) = (*seed, peer.clone());
+            let asking = {
+                let peer = peer.clone();
+                thread::spawn(move || unsafe { fx_probe(&seed, peer.as_ptr(), peer.len(), 5, &AtomicU8::new(0)) })
+            };
+            // In the middle of the question, and before it has begun.
+            thread::sleep(Duration::from_millis(3 * i as u64));
+            let viewer = unsafe { fx_open_saved(0, &seed, peer.as_ptr(), peer.len(), 5, 961 + i, hear) };
+            assert!(heard(961 + i, CONNECTED, 10).is_some());
+            let start = Instant::now();
+            assert_eq!(asking.join().unwrap(), READY);
+            assert!(start.elapsed() < Duration::from_secs(3));
+            assert!(!warm::waiting(&SecretKey::from_bytes(&seed)), "a way is kept beside the session");
+            unsafe { fx_close(viewer, 0) };
+        }
+        unsafe { fx_close(host, 0) };
+        fx_settle();
+    }
+
+    /// A device with bad intentions loses its place, and the others notice nothing.
+    #[tokio::test(flavor = "current_thread")]
+    async fn whoever_asks_without_end_is_hung_up_on() {
+        let seeds = [[77u8; 32], [78; 32]];
+        let port = 49152 + ((std::process::id() + 6500) % 8000) as u16;
+        let (host, peer) = listening(944, &[76; 32], port, &seeds, 5);
+        let mut ticket = saved_ticket(&peer);
+        let (dir, relay_only) = directory(false, &mut ticket, 5, true).unwrap();
+        let mut ends = Vec::new();
+        for seed in &seeds {
+            let keys = Pairing { identity: SecretKey::from_bytes(seed), allowed: Allowed::default(), port: 0 };
+            ends.push(endpoint(false, &dir, relay_only, Some(&keys), &Gauge::new()).await.unwrap());
+        }
+        let conn = timeout(Duration::from_secs(8), reach(&ends[0], &dir, &ticket, SAVED)).await.unwrap().unwrap();
+        let (mut send, _recv) = conn.open_bi().await.unwrap();
+        send.write_all(WAITING).await.unwrap();
+        let flood = async {
+            while send.write_all(&[1; 512]).await.is_ok() {}
+        };
+        timeout(Duration::from_secs(5), flood).await.expect("it goes on listening");
+        assert!(matches!(conn.closed().await, ConnectionError::ApplicationClosed(why) if why.reason == WRONG_TOKEN));
+        assert_eq!(timeout(Duration::from_secs(5), ask(&ends[1], &dir, &ticket)).await.unwrap().0, READY);
+        for ep in ends {
+            warm::farewell(ep).await;
+        }
+        unsafe { fx_close(host, 0) };
+    }
+
+    /// Only some may stay. The others hear the same and ask anew the next time.
+    #[tokio::test(flavor = "current_thread")]
+    async fn only_some_checks_keep_their_connection() {
+        let seeds: Vec<[u8; 32]> = (0..RESTING as u8 + 2).map(|i| [80 + i; 32]).collect();
+        let port = 49152 + ((std::process::id() + 6000) % 8000) as u16;
+        let (host, peer) = listening(940, &[79; 32], port, &seeds, 5);
+        let mut ticket = saved_ticket(&peer);
+        let (dir, relay_only) = directory(false, &mut ticket, 5, true).unwrap();
+        let mut held = Vec::new();
+        for seed in &seeds {
+            let keys = Pairing { identity: SecretKey::from_bytes(seed), allowed: Allowed::default(), port: 0 };
+            let ep = endpoint(false, &dir, relay_only, Some(&keys), &Gauge::new()).await.unwrap();
+            let (said, line) = timeout(Duration::from_secs(8), ask(&ep, &dir, &ticket)).await.unwrap();
+            assert_eq!(said, READY);
+            held.push((ep, line));
+        }
+        assert!(held.iter().enumerate().all(|(i, (_, line))| line.is_some() == (i < RESTING)));
+        // The same device again takes the place of its earlier connection.
+        let (said, line) = ask(&held[0].0, &dir, &ticket).await;
+        assert!(said == READY && line.is_some());
+        // A place is free as soon as one of them leaves.
+        held[1].1 = None;
+        tokio::time::sleep(Duration::from_millis(300)).await;
+        assert!(ask(&held[RESTING].0, &dir, &ticket).await.1.is_some());
+        drop(line);
+        for (ep, line) in held {
+            drop(line);
+            warm::farewell(ep).await;
+        }
+        unsafe { fx_close(host, 0) };
+    }
+
+    /// What each part of that takes, and over which relay. Needs the public ones.
+    #[test]
+    #[ignore]
+    fn what_a_kept_way_is_made_of() {
+        let seeds: Vec<[u8; 32]> = (0..12).map(|_| SecretKey::generate().to_bytes()).collect();
+        let port = 49152 + ((std::process::id() + 2500) % 8000) as u16;
+        let (host, peer) = listening(985, &SecretKey::generate().to_bytes(), port, &seeds, 3);
+        thread::sleep(Duration::from_secs(4));
+        let ways = |conn: &Connection| {
+            let paths = conn.paths();
+            let each = paths.iter().map(|p| {
+                format!("{}{:?} {} ms", if p.is_selected() { "*" } else { "" }, p.remote_addr(), p.rtt().as_millis())
+            });
+            each.collect::<Vec<_>>().join(", ")
+        };
+        for (i, seed) in seeds.iter().enumerate() {
+            let keys = Pairing { identity: SecretKey::from_bytes(seed), allowed: Allowed::default(), port: 0 };
+            let mut ticket = saved_ticket(&peer);
+            warm::runtime().unwrap().block_on(async {
+                let (dir, relay_only) = directory(false, &mut ticket, 3, true).unwrap();
+                let start = Instant::now();
+                let ep = endpoint(false, &dir, relay_only, Some(&keys), &Gauge::new()).await.unwrap();
+                let made = start.elapsed().as_millis();
+                let name = ["from the beginning", "after a check", "on its connection"][i % 3];
+                if i % 3 == 2 {
+                    let (said, line) = ask(&ep, &dir, &ticket).await;
+                    println!("   check: {said} after {} ms", start.elapsed().as_millis());
+                    // Somebody reads the list for a moment before a click.
+                    tokio::time::sleep(Duration::from_millis(1500)).await;
+                    let again = Instant::now();
+                    let session = match line {
+                        Some(line) => line.begin(&ticket[..16]).await,
+                        None => None,
+                    };
+                    match session {
+                        Some((conn, _, _)) => println!("{name}: {} ms over {}", again.elapsed().as_millis(), ways(&conn)),
+                        None => println!("{name}: it did not work"),
+                    }
+                    return warm::farewell(ep).await;
+                }
+                if i % 3 == 1 {
+                    let conn = reach(&ep, &dir, &ticket, SAVED).await.unwrap();
+                    let there = start.elapsed().as_millis();
+                    let mut streams = conn.open_bi().await.unwrap();
+                    streams.0.write_all(b"fluxdesk/status?").await.unwrap();
+                    conn.closed().await;
+                    println!("   check: endpoint {made}, connected {there}, answered {} ms over {}", start.elapsed().as_millis(), ways(&conn));
+                }
+                let again = Instant::now();
+                match dial(&ep, &dir, &ticket, SAVED, &Gauge::new()).await {
+                    Ok((conn, _send, _recv)) => {
+                        println!("{name}: {} ms over {}", again.elapsed().as_millis(), ways(&conn));
+                        conn.close(0u32.into(), b"");
+                    }
+                    Err(e) => println!("{name}: {e}"),
+                }
+                warm::farewell(ep).await;
+            });
+        }
+        unsafe { fx_close(host, 0) };
+        fx_settle();
+    }
+
+    /// Which relay a first connection takes when it knows all, and how long it
+    /// takes over each alone. Needs the public ones.
+    #[test]
+    #[ignore]
+    fn the_nearest_relay_wins() {
+        let seeds: Vec<[u8; 32]> = (0..20).map(|_| SecretKey::generate().to_bytes()).collect();
+        let port = 49152 + ((std::process::id() + 3500) % 8000) as u16;
+        let (host, peer) = listening(987, &SecretKey::generate().to_bytes(), port, &seeds, 3);
+        thread::sleep(Duration::from_secs(5));
+        let start = Instant::now();
+        for (i, seed) in seeds.iter().enumerate() {
+            let keys = Pairing { identity: SecretKey::from_bytes(seed), allowed: Allowed::default(), port: 0 };
+            let mut ticket = saved_ticket(&peer);
+            warm::runtime().unwrap().block_on(async {
+                let (mut dir, relay_only) = directory(false, &mut ticket, 3, true).unwrap();
+                let alone = i % 4;
+                let name = ["all", "all", "asia", "us"][alone];
+                match alone {
+                    2 => dir.entries.retain(|(_, url)| url.as_str().contains("aps1")),
+                    3 => dir.entries.retain(|(_, url)| url.as_str().contains("usw1")),
+                    _ => {}
+                }
+                ticket[48] = dir.entries[0].0;
+                let begun = Instant::now();
+                let ep = endpoint(false, &dir, relay_only, Some(&keys), &Gauge::new()).await.unwrap();
+                let conn = timeout(Duration::from_secs(5), reach(&ep, &dir, &ticket, SAVED)).await;
+                let took = begun.elapsed().as_millis();
+                let path = match &conn {
+                    Ok(Ok(conn)) => conn.paths().iter().map(|p| format!("{:?}", p.remote_addr())).collect::<Vec<_>>().join(", "),
+                    _ => "nothing".into(),
+                };
+                println!("{:5.1} s  {name:5} {took:5} ms over {path}", start.elapsed().as_secs_f32());
+                warm::farewell(ep).await;
+            });
+        }
+        unsafe { fx_close(host, 0) };
+        fx_settle();
     }
 
     static DELIVERED: Mutex<Vec<(usize, Vec<u8>)>> = Mutex::new(Vec::new());
@@ -2031,6 +2997,31 @@ mod tests {
             DELIVERED.lock().unwrap().push((user, message));
         }
         1
+    }
+
+    #[test]
+    fn a_long_text_leaves_room_for_what_cannot_wait() {
+        let (cancel, _stop) = oneshot::channel();
+        let (_over, ended) = std::sync::mpsc::channel();
+        let (tx, _rx): (Vec<_>, Vec<_>) = (0..LANES).map(|_| mpsc::channel(256)).unzip();
+        let net = Net {
+            cancel,
+            thread: thread::spawn(|| {}),
+            ended,
+            queue: tx.try_into().ok().unwrap(),
+            gauge: Gauge::new(),
+            allowed: None,
+        };
+        // Nobody takes anything out, as while the network has no room.
+        let send = |kind: u8, data: &[u8]| unsafe {
+            fx_send_parts(&net, kind, 0, 0, std::ptr::null(), 0, data.as_ptr(), data.len())
+        };
+        let count = |kind: u8, data: &[u8]| (0..500).filter(|_| send(kind, data) == 1).count();
+        const KEY: [u8; 9] = [4, 0, 0, 0, 0, 0, 0, 0, 65];
+        assert_eq!(count(5, &[0; 9]), 225, "pointer moves");
+        assert_eq!(count(5, &KEY), 16, "keys after them");
+        assert_eq!((send(5, &KEY), send(5, &[0; 9])), (0, 0));
+        assert_eq!(count(4, &[0; 8]), 15, "what a picture is acknowledged with");
     }
 
     #[tokio::test(flavor = "current_thread")]
@@ -2119,7 +3110,9 @@ mod tests {
         assert_eq!(lane(33, 0), Some(CAMERA));
         assert_eq!(lane(33, 1), None);
         assert_eq!(lane(34, 0), Some(0));
-        assert_eq!(lane(35, 0), None);
+        assert_eq!(lane(35, 0), Some(0));
+        assert_eq!(lane(35, 1), None);
+        assert_eq!(lane(36, 0), None);
         assert_eq!(lane(18, 1), None);
         assert_eq!(lane(15, 1), None);
         assert_eq!(lane(3, DISPLAYS as u8), None);

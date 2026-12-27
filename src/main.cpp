@@ -1,11 +1,16 @@
 #include "home.h"
+#include "guard.h"
+#include "commands.h"
+#include "copiedfiles.h"
 #include "language.h"
 #include "brandinfo.h"
 #include "log.h"
 #include "printqueue.h"
 #include "managed.h"
 #include "virtualmic.h"
+#include "agentsetup.h"
 #include "mcp.h"
+#include "relays.h"
 #include "sshhosts.h"
 #include "revive.h"
 #include "startup.h"
@@ -13,13 +18,18 @@
 #ifdef Q_OS_WIN
 #include "agent.h"
 #include "companion.h"
+#include "docdesk.h"
+#include "installer.h"
+#include "shareddocs.h"
 #endif
 #ifdef FLUX_LOGIN_AGENT
 #include "loginwindow.h"
 #endif
+#ifdef Q_OS_LINUX
+#include "coverparts.h"
+#endif
 #include <QApplication>
 #include <QBuffer>
-#include <QCryptographicHash>
 #include <QLocalServer>
 #include <QLocalSocket>
 #include <QLockFile>
@@ -67,7 +77,8 @@ int main(int argc,char **argv) {
 #endif
 #ifdef Q_OS_WIN
     // Started by the service that answers allowed devices before sign-in.
-    if (argc==3 && !qstrcmp(argv[1],"--agent")) return flux::runAgent(argc,argv);
+    if ((argc==3 || (argc==4 && !qstrcmp(argv[3],"other"))) && !qstrcmp(argv[1],"--agent")) return flux::runAgent(argc,argv);
+    if (const int code=flux::runInstallerStep(argc,argv);code>=0) return code;
 #endif
 #ifdef FLUX_LOGIN_AGENT
     // Access at the login window: the agent that macOS starts there, and the
@@ -97,12 +108,22 @@ int main(int argc,char **argv) {
     // The connection for another SSH program to a saved computer, over stdin
     // and stdout. See SshHosts::configBlock.
     if (argc==3 && !qstrcmp(argv[1],"--ssh-proxy")) return flux::SshHosts::proxy(argc,argv);
+#ifdef Q_OS_LINUX
+    // Waits beside the app to make the displays bright again after a crash. See coverparts.h.
+    if (argc==2 && !qstrcmp(argv[1],"--cover-guard")) return flux::guardCover();
+#endif
+    // What people and deployment tools do without the window, such as --status. See commands.h.
+    if (const int code=flux::Commands::run(argc,argv);code>=0) return code;
+#ifdef Q_OS_WIN
+    // An installer's entry opens it for everyone who signs in, but not for those who turned that off. See startup.h.
+    for (int i=1;i<argc;++i) if (!qstrcmp(argv[i],flux::Startup::everyone) && !flux::Startup::wanted()) return 0;
+#endif
     bool check=false;
     for (int i=1;i<argc;++i) check|=!qstrcmp(argv[i],"--check-runtime");
     // A runtime check leaves nothing behind.
     if (!check) {
 #ifdef Q_OS_WIN
-        const bool companion=argc==3 && !qstrcmp(argv[1],"--companion");
+        const bool companion=argc==4 && !qstrcmp(argv[1],"--companion");
 #else
         const bool companion=false;
 #endif
@@ -162,7 +183,10 @@ int main(int argc,char **argv) {
         return 0;
     }
 #ifdef Q_OS_WIN
-    if (argc==3 && !qstrcmp(argv[1],"--companion")) return flux::Log::finish(flux::runCompanion(app,app.arguments().at(2)));
+    if (argc==4 && !qstrcmp(argv[1],"--companion")) {
+        const auto host=app.arguments().at(3).toULong();
+        return flux::Log::finish(host?flux::runCompanion(app,app.arguments().at(2),host):1);
+    }
 #endif
     // Ends last, once everything below has let go of the profile. See update.h.
     flux::Handover handover;
@@ -174,9 +198,10 @@ int main(int argc,char **argv) {
     const bool background=app.arguments().contains(QString::fromLatin1(flux::Startup::background)) && request.empty() && !request.rejected;
     // Asked for by an installer or uninstaller: the launch that runs ends, and this one starts nothing.
     const bool quitting=app.arguments().contains("--quit");
+    if (quitting) flux::endConnectors();
     QLocalServer activation,leaving;
     const auto profile=QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
-    const auto name="FluxDesk-"+QCryptographicHash::hash(profile.toUtf8(),QCryptographicHash::Sha256).toHex().left(32);
+    const auto name=flux::Commands::instance();
     QLockFile owner(QDir(profile).filePath("instance.lock"));
     if (!app.arguments().contains("--ui-check") && !profile.isEmpty() && QDir().mkpath(profile)) {
         if (owner.tryLock(0)) {
@@ -230,11 +255,21 @@ int main(int argc,char **argv) {
         QSettings().setValue("teamOrigin",QString::fromUtf8(flux::brand::workspace));
     // Relays of a workspace settings profile. No transport runs yet, and it reads them from the environment.
     flux::Managed::startRelays();
+    // Every start since the first version wrote the picture settings.
+    flux::Relays::settle([]{QSettings prefs;prefs.setFallbacksEnabled(false);return prefs.contains("mode");}());
+    flux::Relays::apply();
+    // Nobody can come in before these count.
+    flux::Guard::enforce({flux::Guard::kept().text()});
     // Printers that an earlier run left behind go before a session can add one.
     flux::cleanUpPrinters();
+#ifdef Q_OS_LINUX
+    flux::repairCover();
+#endif
     // So does a virtual microphone, away from the window, as a sound server can be slow to answer.
     QThreadPool::globalInstance()->start([]{flux::VirtualMicrophone::cleanUp();});
+    flux::CopiedFolder::sweep();
     flux::styleApp();
+    flux::AgentSetup::allowed=true; // Turning AI agents on tells Claude Code here.
     auto home=std::make_unique<flux::Home>();
     auto &window=*home;
     QObject::connect(&leaving,&QLocalServer::newConnection,&app,[]{
@@ -257,6 +292,13 @@ int main(int argc,char **argv) {
         }
         window.showNormal();window.raise();window.activateWindow();
     });
+    auto door=std::make_unique<flux::Commands::Door>([&window](const QJsonObject &question){return window.obey(question);});
+    if (activation.isListening()) door->listen();
+#ifdef Q_OS_WIN
+    // Visits through the service have windows in programs of their own, which bring their visitors here.
+    // Not before this one answers, as they wait for it.
+    if (!app.arguments().contains("--ui-check")) QTimer::singleShot(0,&window,[&window]{new flux::DocDesk(&flux::SharedDocs::here(),true,&window);});
+#endif
     LinkEvents links(window);
     app.installEventFilter(&links);
     // Opens at sign-in unless the person turned that off. Not for the screenshots of a UI check,
@@ -286,7 +328,7 @@ int main(int argc,char **argv) {
     }
     const int result=app.exec();
     if (result==flux::Language::changed) {
-        app.removeEventFilter(&links);home.reset();
+        app.removeEventFilter(&links);door.reset();home.reset();
         activation.close();owner.unlock();
         flux::Startup::reopen();
         return flux::Log::finish(0);

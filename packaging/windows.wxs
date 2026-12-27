@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Windows installer, for everyone on a computer. packaging/msi.ps1 builds it from the folder of
+     the portable package. Silent: msiexec /i FluxDesk-win64.msi /qn, with
+       DESKTOPICON=1       an icon on everyone's desktop
+       OPENATSIGNIN=1      open in the background for everyone who signs in
+       SETUPFILE="C:\Program Files\...\setup.json"   what FluxDesk - -silent-setup takes, for the whole computer.
+         Only from a folder that nobody but administrators can change, and only while it installs: anyone may
+         ask Windows to repair what is installed, with a file of their own.
+     An upgrade keeps the first two. The folder can't be chosen: the system runs programs from there,
+     so only administrators may be able to change it. FluxDesk's service has a folder of its own beside it. -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="$(Title)" Manufacturer="$(Maker)" Version="$(Version)" UpgradeCode="$(UpgradeCode)" Scope="perMachine" InstallerVersion="500" Compressed="yes">
+    <SummaryInformation Description="$(Title) $(Version)" />
+    <!-- The version before goes first, and with it whatever of it still runs. -->
+    <MajorUpgrade Schedule="afterInstallInitialize" DowngradeErrorMessage="A newer version of $(Title) is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <Icon Id="Program.ico" SourceFile="$(Icon)" />
+    <Property Id="ARPPRODUCTICON" Value="Program.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="$(Website)" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <!-- FluxDesk ends and opens again by itself, see src/installer.h. -->
+    <Property Id="MSIRESTARTMANAGERCONTROL" Value="DisableShutdown" />
+    <Property Id="SETUPFILE" Secure="yes" />
+    <Property Id="DESKTOPICON" Secure="yes" />
+    <Property Id="OPENATSIGNIN" Secure="yes" />
+    <!-- Looked for before Windows asks for an administrator, and needed after it. -->
+    <Property Id="HADICON" Secure="yes"><RegistrySearch Id="HadIcon" Root="HKLM" Key="SOFTWARE\FluxDesk\Installed" Name="$(Title) icon" Type="raw" Bitness="always64" /></Property>
+    <Property Id="HADSIGNIN" Secure="yes"><RegistrySearch Id="HadSignIn" Root="HKLM" Key="SOFTWARE\FluxDesk\Installed" Name="$(Title) sign-in" Type="raw" Bitness="always64" /></Property>
+
+    <StandardDirectory Id="ProgramFiles6432Folder">
+      <Directory Id="Folder" Name="$(Title)">
+        <Directory Id="Stage" Name=".fluxdesk-update" />
+      </Directory>
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="$(Title)" AllowAbsent="no">
+      <ComponentGroupRef Id="Files" />
+      <Component Directory="Folder" Bitness="always64">
+        <File Id="Program" Source="$(Source)\$(Program).exe" KeyPath="yes" />
+        <Shortcut Id="StartMenu" Directory="ProgramMenuFolder" Name="$(Title)" Icon="Program.ico" WorkingDirectory="Folder" />
+        <!-- The app reads the first one to know that an installer looks after this folder, see src/update.cpp. -->
+        <RegistryValue Root="HKLM" Key="SOFTWARE\FluxDesk\Installed" Name="$(Title)" Value="[Folder]" Type="string" />
+        <RegistryKey Root="HKLM" Key="SOFTWARE\Classes\flux">
+          <RegistryValue Value="URL:$(Title) invitation" Type="string" />
+          <RegistryValue Name="URL Protocol" Value="" Type="string" />
+          <RegistryValue Key="DefaultIcon" Value="&quot;[#Program]&quot;,0" Type="string" />
+          <RegistryValue Key="shell\open\command" Value="&quot;[#Program]&quot; &quot;%1&quot;" Type="string" />
+        </RegistryKey>
+        <!-- What an update from inside the app left behind. -->
+        <RemoveFile Id="StageFiles" Directory="Stage" Name="*.*" On="uninstall" />
+        <RemoveFolder Id="StageFolder" Directory="Stage" On="uninstall" />
+      </Component>
+      <Component Directory="Folder" Bitness="always64" Condition="DESKTOPICON=&quot;1&quot; OR (NOT DESKTOPICON AND HADICON)">
+        <RegistryValue Root="HKLM" Key="SOFTWARE\FluxDesk\Installed" Name="$(Title) icon" Value="1" Type="string" KeyPath="yes" />
+        <Shortcut Id="Desktop" Directory="DesktopFolder" Name="$(Title)" Target="[#Program]" Icon="Program.ico" WorkingDirectory="Folder" />
+      </Component>
+      <Component Directory="Folder" Bitness="always64" Condition="OPENATSIGNIN=&quot;1&quot; OR (NOT OPENATSIGNIN AND HADSIGNIN)">
+        <RegistryValue Root="HKLM" Key="SOFTWARE\FluxDesk\Installed" Name="$(Title) sign-in" Value="1" Type="string" KeyPath="yes" />
+        <!-- Exactly what Startup::forEveryone() in src/startup.cpp expects. -->
+        <RegistryValue Root="HKLM" Key="SOFTWARE\Microsoft\Windows\CurrentVersion\Run" Name="$(Title)" Value="&quot;[#Program]&quot; --background --for-everyone" Type="string" />
+      </Component>
+    </Feature>
+    <StandardDirectory Id="ProgramMenuFolder" />
+    <StandardDirectory Id="DesktopFolder" />
+    <ComponentGroup Id="Files" Directory="Folder">
+      <Files Include="$(Source)\**"><Exclude Files="$(Source)\$(Program).exe" /></Files>
+    </ComponentGroup>
+
+    <!-- All of them run as the system, from the folder that only administrators can change. -->
+    <CustomAction Id="Close" FileRef="Program" ExeCommand="--installer-close" Execute="deferred" Impersonate="no" Return="ignore" />
+    <CustomAction Id="OpenAgain" FileRef="Program" ExeCommand="--installer-open" Execute="deferred" Impersonate="no" Return="ignore" />
+    <!-- An upgrade that fails puts the version before back, and that one opens again. -->
+    <CustomAction Id="OpenAfterFailure" FileRef="Program" ExeCommand="--installer-open" Execute="rollback" Impersonate="no" Return="ignore" />
+    <!-- The service before sign-in, drivers, the camera and what a setup left for everyone. -->
+    <CustomAction Id="RemoveSetup" FileRef="Program" ExeCommand="--remove-setup" Execute="deferred" Impersonate="no" Return="ignore" />
+    <!-- A first installation that fails leaves none of that behind. -->
+    <CustomAction Id="UndoSetup" FileRef="Program" ExeCommand="--remove-setup" Execute="rollback" Impersonate="no" Return="ignore" />
+    <!-- The service has a folder of its own, so an upgrade brings it up to date by itself. -->
+    <CustomAction Id="Renew" FileRef="Program" ExeCommand="--installer-renew" Execute="deferred" Impersonate="no" Return="ignore" />
+    <CustomAction Id="Setup" FileRef="Program" ExeCommand="--silent-setup &quot;[SETUPFILE]&quot;" Execute="deferred" Impersonate="no" Return="check" />
+    <InstallExecuteSequence>
+      <Custom Action="OpenAfterFailure" Before="Close" Condition="REMOVE=&quot;ALL&quot; AND UPGRADINGPRODUCTCODE" />
+      <Custom Action="Close" Before="RemoveSetup" Condition="REMOVE=&quot;ALL&quot; OR REINSTALL" />
+      <Custom Action="RemoveSetup" After="ProcessComponents" Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+      <Custom Action="UndoSetup" Before="Setup" Condition="SETUPFILE AND NOT Installed AND NOT WIX_UPGRADE_DETECTED" />
+      <Custom Action="Setup" After="WriteRegistryValues" Condition="SETUPFILE AND NOT Installed" />
+      <Custom Action="Renew" After="Setup" Condition="NOT REMOVE=&quot;ALL&quot;" />
+      <Custom Action="OpenAgain" Before="InstallFinalize" Condition="NOT REMOVE=&quot;ALL&quot;" />
+    </InstallExecuteSequence>
+  </Package>
+</Wix>

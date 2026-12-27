@@ -5,7 +5,10 @@
 #include "desk.h"
 #include "link.h"
 #ifdef JOURNEY_VIEWER
+#include "places.h"
+#include "saveddevices.h"
 #include "viewingsession.h"
+#include <QEventLoop>
 #include <QKeyEvent>
 #include <QPlainTextEdit>
 #endif
@@ -158,6 +161,66 @@ int typeThrough(QApplication &app,const QString &label) {
     hostThread.quit();viewerThread.quit();hostThread.wait();viewerThread.wait();
     return complete && faithful?0:1;
 }
+// From a click on a saved computer to its first picture: from nothing, and
+// after the list of computers has asked whether it is there.
+int openings(const QString &label) {
+    const QByteArray host(32,'h'),viewer(32,'v');
+    const auto id=Saved::publicKey(host);
+    Desk desk({1920,1080},".");stage.desk=&desk;desk.takeDamage();
+    QThread there;
+    auto *hall=new Link;hall->moveToThread(&there);
+    QObject::connect(hall,&Link::visitorArrived,hall,[](quint64 who,const QByteArray &key){
+        // Each visit begins with the whole picture.
+        auto *l=new Link([](const flux::Display &,int,Sound)->std::unique_ptr<Capture>{
+            {std::lock_guard lock(stage.mutex);stage.all=true;}
+            return std::make_unique<StageCapture>();
+        },{},[](const flux::Display &,Input){});
+        QObject::connect(l,&Link::returning,l,[l]{
+            Config cfg;cfg.mode=Mode::Weave;cfg.fps=60;cfg.relays=RelayAccess::Disabled;
+            cfg.screens.append({"desk","Desk",{0,0,1920,1080},{1920,1080}});
+            l->acceptSaved(cfg);
+        });
+        QObject::connect(l,&Link::finished,l,&QObject::deleteLater);
+        l->adoptSaved(who,key);
+    });
+    there.start(QThread::HighestPriority);
+    QMetaObject::invokeMethod(hall,[&]{hall->openSaved(quint16(Saved::port(id)),host,Saved::publicKey(viewer),RelayAccess::Disabled,{},true);},Qt::BlockingQueuedConnection);
+    const auto wait=[](int ms,const std::function<bool()> &over) {
+        for (const auto end=micros()+qint64(ms)*1000;!over() && micros()<end;) QCoreApplication::processEvents(QEventLoop::AllEvents|QEventLoop::WaitForMoreEvents,2);
+        return over();
+    };
+    QHostAddress at(QHostAddress::LocalHost);
+    for (const auto &a:Places::adapters()) if (a.ip.isPrivateUse()) {at=a.ip;break;}
+    const auto ask=[&]{const std::atomic<quint8> go{0};return Link::askSaved(viewer,id,RelayAccess::Disabled,go,at.toString())==Link::Answer::Ready;};
+    bool answers=false;
+    for (int i=0;i<4 && !answers;++i) answers=ask();
+    if (!answers) {fprintf(stderr,"the computer does not answer at %s\n",qPrintable(at.toString()));return 2;}
+    int missing=0;
+    for (const bool asked:{false,true}) {
+        std::vector<double> reached,started,seen;
+        for (int round=0;round<7;++round) {
+            // Whatever the check before kept is gone after its time.
+            if (asked && !ask()) ++missing;
+            wait(asked?250:round?0:26000,[]{return false;});
+            Link l;
+            qint64 when[3]{};
+            QObject::connect(&l,&Link::verification,&l,[&]{when[0]=micros();});
+            QObject::connect(&l,&Link::started,&l,[&]{when[1]=micros();});
+            QObject::connect(&l,&Link::frame,&l,[&]{if (!when[2]) when[2]=micros();});
+            const auto click=micros();
+            l.openSaved(0,viewer,id,RelayAccess::Disabled,{at});
+            if (!wait(6000,[&]{return when[2];})) {++missing;continue;}
+            reached.push_back((when[0]-click)/1000.0);started.push_back((when[1]-click)/1000.0);seen.push_back((when[2]-click)/1000.0);
+            l.stop();wait(120,[]{return false;});
+        }
+        const auto middle=[](std::vector<double> &all){if (all.empty()) return -1.0;std::sort(all.begin(),all.end());return all[all.size()/2];};
+        printf("%-10s %-20s connected %6.1f ms | session %6.1f ms | first picture %6.1f ms after the click%s\n",qPrintable(label),
+               asked?"after a check":"from nothing",middle(reached),middle(started),middle(seen),missing?qPrintable(QString(" (%1 missing)").arg(missing)):"");
+    }
+    QMetaObject::invokeMethod(hall,[hall]{hall->stop();delete hall;},Qt::BlockingQueuedConnection);
+    there.quit();there.wait();
+    return missing?1:0;
+}
 #endif
 int main(int argc,char **argv) {
     if (qEnvironmentVariableIsEmpty("QT_QPA_FONTDIR") && QFile::exists("C:/Windows/Fonts")) qputenv("QT_QPA_FONTDIR","C:/Windows/Fonts");
@@ -167,6 +230,7 @@ int main(int argc,char **argv) {
     QSslSocket::setActiveBackend("openssl");
 #ifdef JOURNEY_VIEWER
     if (scene=="keys") return typeThrough(app,label);
+    if (scene=="open") return openings(label);
 #endif
     // On a busy computer the observer must not queue behind the load, or it
     // would time itself.

@@ -341,7 +341,9 @@ impl Encrypted {
             if data.len() as u32 <= channel.sender_window_size {
                 channel.sender_window_size -= data.len() as u32;
             }
-            if channel.sender_window_size < target / 2 {
+            // FluxDesk: once an eighth of it is used, not half. Over a long
+            // distance the other side ran out of it before the news arrived.
+            if channel.sender_window_size < target - target / 8 {
                 debug!(
                     "sender_window_size {:?}, target {:?}",
                     channel.sender_window_size, target

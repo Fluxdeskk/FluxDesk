@@ -6,6 +6,7 @@
 #include "log.h"
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QtEndian>
 #include <libusb.h>
 #include <atomic>
@@ -273,6 +274,10 @@ UsbCandidate describe(libusb_device *device) {
     if (libusb_get_device_descriptor(device,&dd)<0 || dd.bDeviceClass==usb::HubClass) return c;
     c.key=keyOf(device);
     if (c.key.isEmpty()) return c;
+#ifdef __linux__
+    // usbipd has this one, and lists it unless another computer is using it.
+    if (QFileInfo("/sys/bus/usb/devices/"+c.key+"/driver").symLinkTarget().endsWith("/usbip-host")) {c.key.clear();return c;}
+#endif
     auto &d=c.offer.device;
     d.vendor=dd.idVendor;d.product=dd.idProduct;d.release=dd.bcdDevice;
     d.deviceClass=dd.bDeviceClass;d.subclass=dd.bDeviceSubClass;d.protocol=dd.bDeviceProtocol;

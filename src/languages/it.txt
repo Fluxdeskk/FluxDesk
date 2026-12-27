@@ -1,7 +1,11 @@
+Richiesta inviata a %1
+Qualcuno lì deve consentirlo.
 Ricerca di %1
 Richiede pochi secondi.
 Impossibile connettersi a %1
 Impossibile salvare questo computer. Controlla lo spazio libero di questo dispositivo.
+Ora scegli Consenti sull'altro computer
+Mostra anche questo numero. Se è diverso, scegli Annulla.
 Connessione a %1
 Tailscale garantisce per questo dispositivo.
 Digita il codice che mostra.
@@ -12,11 +16,17 @@ Digita la sua password permanente. Qualcuno l'ha impostata lì in Impostazioni, 
 Codice
 Password o codice
 Password
+Codice dell'app di autenticazione
+Sei cifre dell'app di autenticazione
 La prossima volta connetti senza password
 Quel computer ricorda questo dispositivo, non la password. Può annullarlo nelle sue impostazioni.
 Connetti
+Chiedi a qualcuno lì
 Verifica della password…
 La password non è questa. Le maiuscole contano.
+La password è corretta, ma il codice no. Ogni codice funziona una sola volta, per circa 30 secondi.
+Qualcuno su %1 ha detto di no.
+%1 non vuole ricevere un'altra richiesta così presto.
 Troppe password errate per %1.
 Riprova tra un minuto.
 Riprova tra %1 minuti.
@@ -26,7 +36,7 @@ Nessun computer di nome %1 trovato. Controlla il nome o digita il suo indirizzo.
 %1 non risponde. Il computer deve essere acceso, con FluxDesk aperto o l'accesso prima del login attivato. Lì, in Impostazioni, Accesso, Connessione tramite indirizzo deve essere attiva e FluxDesk aggiornato come qui.
 A %1 risponde qualcosa che non è FluxDesk.
 %1 non fa entrare nessuno tramite il suo indirizzo. Lì, scegli Mostra codice o imposta una password in Impostazioni, Accesso.
-Qualcuno è già connesso a %1.
+%1 non può accettare nessun altro al momento.
 %1 ha smesso di rispondere. Riprova.
 Riprova
 Tu: 
@@ -46,6 +56,7 @@ Messaggio all'altro computer
 Messaggio
 Invia
 Il file è sull'altro computer.
+L'altro computer non consente più la registrazione.
 Trasferimento file
 Invia file…
 Invia altri file
@@ -70,36 +81,79 @@ Un'immagine dall'altro computer è negli appunti.
 I file copiati restano sull'altro computer. Inviali dagli strumenti della sua sessione.
 Ciò che è stato copiato lì è troppo grande per gli appunti condivisi.
 Ciò che è stato copiato lì è contrassegnato come privato e resta lì.
-Connetti a 
-Serve un nuovo invito
-Altro per %1
-I tuoi computer, su questo dispositivo
-Connettiti una volta con un invito ricevuto da un computer. Se consente questo dispositivo in modo permanente, compare qui e si apre con un tocco.
-Connettiti a un computer
-Scarica %1 per il tuo computer
-Computer
-Teams
-Impostazioni
-Connettiti a un altro computer
-Ricerca del modo migliore per connettersi…
-Smetti di provare
-Annulla
-Hai effettuato l'accesso a un team
-I suoi computer sono in Teams. Quelli salvati su questo dispositivo ricompaiono quando esci.
-%1 richiede un nuovo invito
-La persona lì potrà allora consentire questo dispositivo in modo permanente.
-Un altro computer
-Altri computer
+Ricevuto da %1
 Ultimo uso: %1
+Riattiva
+Richiesta di riattivazione inviata a %1. Può impiegare un minuto a rispondere.
+Rinomina
+Rimuovi dai preferiti
+Aggiungi ai preferiti
+Gruppo
+Etichette
 Dimentica questo computer
-Lingua
-Come questo dispositivo
+Rinomina %1
+Questo nome lo vedi solo tu.
+Questo nome lo vedi solo tu. Il computer stesso si chiama %1.
+Salva
+Nuovo gruppo
+Ogni gruppo ha la sua parte dell'elenco. La vedi solo tu.
+Per esempio Ufficio o Famiglia
+Nessun gruppo
+Nuova etichetta
+Le etichette aiutano a trovare un computer in un elenco lungo. Separale con virgole.
+Per esempio linux o build
+Un computer può avere fino a %1 etichette.
 Dimenticare %1?
 Per connetterti di nuovo ti servirà un nuovo invito.
 Per riconnetterti, digita il suo indirizzo.
 Dimentica
 Mantieni
 Impossibile dimenticarlo. Controlla lo spazio libero su questo dispositivo.
+Preferito
+Etichette: %1
+Connetti a 
+Serve un nuovo invito
+Altro per %1
+Cerca per nome, gruppo o etichetta
+Nessuno dei tuoi computer corrisponde.
+Preferiti
+Mostra solo i preferiti
+Mostra solo i computer con l'etichetta %1
+Altri %1
+Mostra tutte le etichette
+Senza gruppo
+Un altro computer
+Altri computer
+I tuoi computer, su questo dispositivo
+Connettiti una volta con un invito ricevuto da un computer. Se consente questo dispositivo in modo permanente, compare qui e si apre con un tocco.
+Connettiti a un computer
+Scarica %1 per il tuo computer
+I tuoi altri dispositivi
+Chiudi
+Computer
+Teams
+Impostazioni
+Connettiti a un altro computer
+Hai effettuato l'accesso a un team
+I suoi computer sono in Teams. Quelli salvati su questo dispositivo ricompaiono quando esci.
+Su questa rete
+Computer su questa rete
+Si fanno trovare dagli altri. Qualcuno lì decide se puoi entrare.
+%1 ora ha il tuo elenco di computer. L'ha fatto entrare %2.
+%1 ha lasciato il tuo elenco di dispositivi.
+%1 non è più uno dei tuoi dispositivi. L'ha tolto %2.
+%1 non condivide più il suo elenco con questo dispositivo.
+Questo dispositivo ora può connettersi a %1. L'ha aggiunto lì %2.
+Un altro dispositivo ha tolto questo dall'elenco comune. Questo dispositivo conserva i propri computer.
+Ricerca del modo migliore per connettersi…
+Smetti di provare
+Annulla
+%1 richiede un nuovo invito
+La persona lì potrà allora consentire questo dispositivo in modo permanente.
+Digita un codice di %1
+Mostra lo stesso elenco di computer su tutti
+Lingua
+Come questo dispositivo
 Automatico
 Rete locale
 Le cifre corrispondono?
@@ -132,30 +186,179 @@ Chiedi un nuovo invito
 Questo dispositivo ha perso l'accesso a %1. Dimentica il computer e connettiti con un invito.
 Nuova connessione
 Controllo dell'accesso salvato…
-Riconnessione
-La connessione si è interrotta. La sessione riprende automaticamente appena l'host risponde.
-Riconnessione a %1
-Si sta riavviando, oppure qualcuno sta accedendo o uscendo. La sessione si riapre automaticamente.
-La connessione si è interrotta. La sessione si riapre appena quel computer risponde.
 La connessione è terminata
 Impossibile connettersi
 Nuovo invito
 Disconnesso
+Riconnessione
+La connessione si è interrotta. La sessione riprende automaticamente appena l'host risponde.
+Riattivazione di %1
+Non risponde, quindi questo dispositivo lo riattiva tramite la rete. La sessione si apre appena è pronto, e può volerci un minuto o due.
+Riconnessione a %1
+Si sta riavviando, oppure qualcuno sta accedendo o uscendo. La sessione si riapre automaticamente.
+La connessione si è interrotta. La sessione si riapre appena quel computer risponde.
+%1 non si è riattivato. Potrebbe essere spento, oppure la sua scheda di rete non è in ascolto durante la sospensione.
 Impossibile raggiungere di nuovo %1. Connettiti quando torna disponibile.
 Accedi di nuovo all'area di lavoro per connetterti.
 L'host non ha risposto in tempo. Chiedi un nuovo invito.
 %1 non consente più questo dispositivo. Chiedi un nuovo invito.
+Condividi questo telefono
+Il codice non è più valido, perché qualcuno è connesso a questo telefono.
+Questo telefono non è più condiviso, perché hai effettuato l'accesso a un team.
+Questo telefono è condiviso
 Sull'altro computer, apri %1 e scegli Mostra codice.
 Digita qui le 12 cifre. Va bene anche un link di invito, come pure l'indirizzo o il nome di un computer sulla tua rete o su Tailscale.
 Scegli Consenti sull'altro computer.
 Codice, link di invito o indirizzo
 Cancella
 Incolla
+La persona lì approva la connessione e può consentire questo dispositivo in modo permanente. Così vedi qui il suo schermo. Per mostrare il tuo, torna indietro e scegli Condividi questo telefono.
 La persona lì approva la connessione e può consentire questo dispositivo in modo permanente. Questa app non condivide mai lo schermo di questo dispositivo.
 Niente da incollare
 Prima copia l'invito, per esempio da un messaggio.
 Cifre: %1
-Chiudi
+Ancora nessun contatto
+Aggiornato
+Ultimo contatto %1 minuti fa
+Ultimo contatto: %1
+Ultimo contatto: %1
+Questo dispositivo ora ha l'elenco di %1.
+L'altro dispositivo ha rifiutato.
+L'altro dispositivo non risponde. Controlla che sia acceso e mostri ancora il codice, poi riprova.
+%1 non è più in attesa. Mostra un nuovo codice per riprovare.
+Il codice è scaduto. Mostrane un altro quando vuoi.
+Questo dispositivo condivide già un elenco. Per condividere quello di un altro dispositivo, prima scegli Interrompi la condivisione su questo dispositivo.
+L'altro dispositivo ha inviato qualcosa che questa versione non può usare. Aggiorna entrambi e riprova.
+L'operazione si è interrotta quando hai lasciato l'app. Digita di nuovo il codice quando vuoi.
+Digita questo codice sull'altro dispositivo
+Lì, apri Computer, poi I tuoi altri dispositivi.
+Codice: %1
+Funziona una sola volta, per 10 minuti. Qui decidi tu, prima che l'altro dispositivo riceva l'elenco.
+Condividere l'elenco con %1?
+Riceve i nomi e gli indirizzi dei tuoi computer, e tu vedi qui i suoi. Questo non gli dà accesso a nessuno di essi: ogni computer continua a decidere da sé.
+Condividi
+Non condividere
+%1 ora ha l'elenco.
+%1 non ha ricevuto l'elenco. È stato tolto in precedenza, oppure ci sono troppi dispositivi.
+Condividere il tuo elenco con il dispositivo che mostra questo codice?
+Fallo solo con un tuo dispositivo. Riceve i nomi, gli indirizzi, i gruppi e le etichette dei tuoi computer, e tu vedi qui i suoi. Questo codice non mostra mai lo schermo di nessuno.
+Condividi il mio elenco
+In questo momento qualcuno è connesso a questo telefono. Prima smetti di condividerlo.
+Ricerca dell'altro dispositivo
+In attesa dell'altro dispositivo
+Qualcuno lì deve scegliere Condividi.
+Tieni lo stesso elenco di computer su tutti i tuoi dispositivi, con nomi, gruppi, etichette e preferiti. Si aggiornano tra loro direttamente e in forma crittografata, e nessun server conserva l'elenco.
+Un altro dispositivo ha l'elenco
+Lì, apri Computer, poi I tuoi altri dispositivi, e scegli Mostra un codice.
+Codice dell'altro dispositivo
+Solo per un tuo dispositivo, perché riceve anche il tuo elenco.
+Continua
+Questo dispositivo ha l'elenco
+Aggiungi un altro dispositivo
+Mostra un codice
+Mostra un codice qui e digitalo sull'altro.
+Interrompi la condivisione su questo dispositivo
+Interrompere la condivisione?
+Questo dispositivo conserva i propri computer e dimentica quelli degli altri. Gli altri dimenticano quelli che solo questo dispositivo può raggiungere.
+Smetti di condividere l'elenco
+Rimuovi questo dispositivo
+%1 non riceverà più le modifiche al tuo elenco. Quello che ha già resta lì, come pure il suo accesso ai computer che lo fanno entrare.
+Ancora nessun contatto con questo dispositivo: %1. Continuano a condividere con %2, quindi apri prima FluxDesk lì, oppure rimuovilo anche lì.
+Rimuovere %1?
+Rimuovi
+Rimuovi anche i dispositivi arrivati tramite questo: %1
+Impossibile creare un codice. Controlla la connessione di rete e riprova.
+Un codice ha %1 cifre.
+Questo codice è per una sessione, non per il tuo elenco. Torna a Computer e scegli + per digitarlo lì.
+Controlla che il codice sia ancora sullo schermo dell'altro dispositivo, oppure scegli di nuovo Mostra un codice lì.
+Qualcuno voleva connettersi. La richiesta è stata rifiutata, perché Android non ha fermato ciò che altri fanno su questo telefono. Riprova.
+Android non è riuscito a condividere lo schermo. Riprova.
+Android ha terminato la condivisione. Lo fa quando il telefono viene bloccato, oppure dalla propria notifica.
+La condivisione è terminata, perché la sua notifica è stata disattivata. Deve restare visibile finché questo telefono è condiviso.
+Altre %1 persone sono connesse. Nessun altro può entrare finché una di loro non esce.
+Android non fornisce alcuna immagine di questo schermo.
+Qualcuno
+%1 vuole connettersi
+Apri FluxDesk e confronta le cifre.
+Questa sessione è consentita una sola volta. Impossibile salvarne l'accesso.
+L'altra persona è uscita prima della tua risposta.
+L'altra persona è uscita.
+%1 ha lasciato la sessione.
+Impossibile modificarlo. Interrompi la condivisione per non farlo entrare.
+Altre %1 persone sono connesse
+%1 sta usando questo telefono
+%1 sta guardando questo schermo
+In attesa di qualcuno con il codice
+Pronto per %1
+Pronto per %1 dispositivi
+Interrompi condivisione
+Condivisione schermo
+Richieste di connessione
+L'altra persona può
+Usare questo telefono
+Sentirne l'audio
+Quello delle app che lo consentono. Per questo Android chiede l'accesso al microfono, ma il microfono resta spento.
+Condividere il testo copiato
+Ciò che viene copiato lì si può incollare qui. Ciò che copi qui arriva lì quando apri %1, perché prima Android lo nasconde.
+Copia di file nei due sensi
+I file da lì finiscono in Download > FluxDesk
+Mostra codice
+Copia codice
+Invia invece un link
+Codice copiato
+Fai rientrare questo dispositivo quando vuole
+Così non gli servono né codice né risposta, ma solo mentre questo telefono è condiviso.
+Consenti
+Rifiuta
+Fai entrare un'altra persona
+Possono entrare in qualsiasi momento
+Senza codice, finché questo telefono è condiviso.
+Prima attiva le notifiche
+Una notifica resta visibile finché questo telefono è condiviso e permette di interrompere la condivisione con un tocco. Senza, %1 non condivide lo schermo.
+Apri le impostazioni delle notifiche
+vedere questo schermo
+usare questo telefono
+sentirne l'audio
+condividere il testo copiato
+copiare file
+Può %1.
+Può %1 e %2.
+Qualcuno vuole connettersi
+Qualcuno è connesso
+Connessione con %1 attiva
+Ora questo telefono è raggiungibile
+Mostra questo schermo a qualcuno e fatti aiutare
+Toccare, scorrere e digitare da lì
+Richiede di attivare un'opzione nelle impostazioni di Android. Tocca per vedere come.
+Mostra il tuo schermo a qualcuno
+Anche l'altro schermo mostra queste cifre. Se sono diverse, scegli Rifiuta.
+Lì, apri %1 e connettiti con questo codice. Qui decidi tu chi entra.
+Android chiede se condividere lo schermo. Scegli lo schermo intero.
+Ricevi un codice per una persona e sei tu a farla entrare. Una notifica resta visibile finché questo telefono è condiviso.
+Si vede tutto ciò che è sullo schermo, anche le notifiche e ciò che digiti. Le app che si proteggono restano nere.
+Al momento i codici non funzionano
+Al momento funziona solo un link
+La connessione si è interrotta. Può tornare entro due minuti.
+Connessione…
+Usa questo telefono
+Guarda lo schermo
+Il codice funziona ancora per %1 minuti.
+Il codice funziona ancora per %1 secondi.
+%1 secondi per rispondere.
+Avrà di nuovo bisogno di un codice e della tua risposta.
+Rimuovi il suo accesso
+Vede lo schermo e usa questo telefono
+Vede lo schermo
+Appunti e file
+Riprendi il controllo
+Disconnetti
+Fai usare questo telefono ad altri
+Android ha un interruttore per questo in Accessibilità. %1 lo usa solo per toccare, scorrere e digitare per conto di chi fai entrare, e per digitare guarda il campo di testo in cui ti trovi. È disattivato finché non lo attivi.
+1. Apri le impostazioni e scegli %1 in App scaricate.
+2. Attivalo e conferma.
+Android dice che l'impostazione è soggetta a limitazioni? Lo fa con le app che non vengono da uno store. Apri Informazioni app, scegli i tre puntini in alto e poi Consenti impostazioni con limitazioni. Dopo, l'interruttore funziona.
+Apri impostazioni
+Apri Informazioni app
 Adesso
 %1 min fa
 Oggi %1
@@ -195,6 +398,20 @@ Viene digitato dove si trova il cursore sull'altro computer.
 Testo da digitare
 Digita
 Si possono inviare fino a %1 caratteri alla volta. Qui sono %2.
+I miei relay
+Su un computer che li usa, scegli Impostazioni, Connessione, Relay, poi Esporta negli appunti. Incolla qui il risultato, oppure digita l'indirizzo di un relay.
+Ora: %1
+Relay
+Usa questi relay
+Non contiene alcun relay.
+Impossibile salvare le impostazioni.
+Come devono trovarsi i computer?
+Su Internet, i computer si incontrano su un relay. Trasporta solo dati crittografati e non può vedere cosa fai. %1 non ne ha di propri.
+Per l'uso quotidiano. Li gestisci tu o la tua azienda.
+Relay di prova pubblici
+Gratuiti, per fare prove. Li gestisce il progetto iroh, che ne limita la velocità e non promette che restino.
+Solo sulla stessa rete
+Anche con Tailscale o un'altra VPN. Non serve alcun relay.
 Tocco
 Un dito
 Sposta il puntatore
@@ -209,6 +426,7 @@ Copia su un dispositivo e incolla sull'altro, se l'altro computer lo consente
 Mantieni lo schermo acceso
 Usa un relay se necessario
 Crittografato, per reti che non permettono una connessione diretta. Senza, alcuni computer sono irraggiungibili.
+Impostato su questo dispositivo
 Schermata iniziale
 Mostra schermi
 Una piccola immagine dello schermo di ogni computer, come l'hai visto l'ultima volta. Resta su questo dispositivo.
@@ -273,7 +491,6 @@ Visualizzazione preapprovata
 Nessuno al momento.
 Prima inserisci un nuovo codice di autenticazione.
 In attesa di risposta da %1…
-Connessione…
 Invito del team non valido.
 Registrazione
 La tua area di lavoro conserva le registrazioni: ognuna di quelle che salvi viene caricata nel suo archivio (%1).
@@ -307,8 +524,11 @@ Sullo schermo principale c'è la barra dei menu o delle applicazioni, e di solit
 Applica
 Spostamento degli schermi…
 Gli schermi lì sono cambiati. Ecco come sono ora.
+%1 tiene attivo questo Mac durante la registrazione
 %1 tiene attivo questo Mac per i computer che potrebbero connettersi
+%1 tiene attivo questo PC durante la registrazione
 %1 tiene attivo questo PC per i computer che potrebbero connettersi
+È in corso la registrazione di una sessione
 Altri computer possono connettersi a questo
 L'ospite ha offerto un file non valido.
 Scegli una cartella per i file dell'ospite.
@@ -330,7 +550,6 @@ I criteri dell'area di lavoro non lo consentono.
 Questo sistema non può condividere l'audio.
 Invia un file…
 Accetta file
-Rifiuta
 Crea link per browser
 Copia link privato
 Consenti visualizzazione
@@ -385,6 +604,7 @@ I file non sono arrivati correttamente.
 Scrittura del file non riuscita.
 Impossibile salvare nella cartella per i file ricevuti.
 Impossibile salvare %1.
+Ci siamo quasi
 Impossibile salvare questo computer. Il motivo è nel registro.
 Questo è l'indirizzo di questo computer.
 Tailscale garantisce per questo computer.
@@ -413,10 +633,171 @@ L'altra persona ha messo un segno sulla vista della tua fotocamera. Fermando la 
 Lì ci sono troppi pochi dettagli da seguire. Metti il segno su un bordo o un angolo dell'oggetto.
 Un segno ha perso il suo oggetto ed è nascosto. Ricompare se ricompare l'oggetto. Altrimenti posizionalo di nuovo.
 Un segno non è arrivato all'altra fotocamera. Posizionalo di nuovo.
+Digita questo codice sull'altro dispositivo, in Computer, I tuoi altri dispositivi.
+Ricerca dell'altro dispositivo…
+Rimuovi %1
+Rimuovi dispositivo
+Questo codice è per una sessione, non per il tuo elenco. Digitalo nella pagina Home.
+Questo computer non ha una connessione a Internet e nulla su questa rete mostra quel codice.
+Nessun computer mostra quel codice in questo momento. Controlla che il codice sia ancora sullo schermo, oppure scegli di nuovo Mostra codice lì.
 Un codice ha %1 cifre. Questo ne ha %2.
+Contrasto elevato, chiaro
+Contrasto elevato, scuro
+Sabbia
+Brace
+Foresta
+Oceano
+Schermo verde
+Nero su bianco
+Codice condiviso
+Ripeti
+Commenta o decommenta
+Una riga di oltre %1 caratteri è troppo per questa finestra.
+Tabulazioni: %1
+Spazi: %1
+Nuovo
+Condiviso
+%1 · da %2
+Nuovo · %1
+In questo documento: %1
+%1 (tu)
+ha creato questo documento
+guarda soltanto
+Puoi solo visualizzare questo documento.
+%1 condivide “%2” con te.
+Apri
+Nuovo documento
+Apri un file
+Cerca per nome o testo
+Cerca
+Documenti su questo computer
+Impossibile leggere questo documento.
+Mostra o nascondi l'elenco
+Nome del documento
+Sola visualizzazione
+Aspetto e valori predefiniti
+Altro
+Scrivere codice insieme
+In una sessione tutti vedono ogni lettera mentre viene digitata e possono scrivere a loro volta. I documenti restano su questo computer finché non li elimini.
+Trova
+Distingui maiuscole e minuscole
+Parole intere
+Espressione regolare
+Precedente
+Successivo
+Sostituisci con
+Sostituisci
+Sostituisci tutto
+Ricerca troppo complessa
+Sostituzioni: %1
+Linguaggio del documento
+Tipo di rientro delle righe
+Come terminano le righe nei file: LF su Mac e Linux, CRLF su Windows
+Apri un file…
+Salva in un file
+Salva in un altro file…
+Copia tutto il testo
+Tutto il testo è negli appunti.
+Crea una copia
+Elimina…
+Trova…
+Sostituisci…
+Trova successivo
+Trova precedente
+Vai alla riga…
+Righe
+Aumenta rientro
+Riduci rientro
+Sposta in alto
+Sposta in basso
+Copia in alto
+Copia in basso
+Elimina righe
+Testo più grande
+Testo più piccolo
+Testo normale
+Aspetto e valori predefiniti…
+Chiudi finestra
+%1 ha portato questo documento in sola visualizzazione. Quello che hai scritto nel frattempo si trova in %2.
+%1 – Codice condiviso
+In arrivo…
+In tempo reale con %1
+Riprende con %1 alla prossima connessione
+Al momento non è condiviso. Altri potrebbero averne una copia.
+Solo su questo computer
+Finché è attivo, solo tu puoi scrivere. Gli altri vedono tutto e possono copiarlo.
+%1 ha creato questo documento e decide chi può scrivere.
+Riga %1, colonna %2
+Selezionati: %1
+automatico
+Salvato su questo computer
+Impossibile salvare.
+Espressione non valida
+Nessun risultato
+%1 di %2
+Risultati: %1
+%1 vuole continuare con questo documento. Quello che hai scritto dall'ultima volta arriverà anche lì.
+Continua insieme
+%1 ha già questo documento. Qualcuno lì deve accettare prima che possiate continuare insieme.
+%1 ha portato questo documento in sola visualizzazione. La tua ultima modifica è arrivata troppo tardi.
+Sola visualizzazione. %1 decide chi può scrivere.
+%1 non può partecipare. Serve una versione aggiornata di FluxDesk su un computer, e un'area di lavoro può disattivare questa funzione. Questo documento resta sul tuo computer.
+Scegli chi lavora con te a questo documento
+%1 (non può partecipare)
+Nessuno è connesso. Connettiti a un computer o lascia che qualcuno si connetta a questo.
+Smetti di attendere %1
+Cambia il tuo nome…
+Vai dove si trova
+Segui questa persona
+Può scrivere
+Cerca linguaggi
+Linguaggi
+Automatico, in base a nome e testo
+Testo semplice
+Tabulazioni, larghe %1 spazi
+%1 spazi
+Elimina
+Eliminare “%1” da questo computer?
+Le persone con cui l'hai condiviso conservano la loro copia.
+Vai alla riga
+Numero di riga
+Impossibile aprire “%1”: %2
+“%1” non è testo.
+“%1” supera i 100 MB, troppo per questa finestra.
+Salvato come %1
+Un altro programma ha modificato “%1” da quando è stato aperto qui. Sostituirlo con questo testo?
+Tu
+Il tuo nome
+Gli altri lo vedono accanto al tuo cursore. Se lo lasci vuoto, è il nome di questo computer.
+Come appare qui
+Come FluxDesk
+Colori
+Solo per te. Gli altri hanno i propri.
+Carattere
+Dimensione testo
+Manda a capo le righe lunghe
+Numeri di riga
+Linee a ogni livello di rientro
+Mostra spazi e tabulazioni
+Chiudi parentesi e virgolette
+Il secondo compare da solo quando digiti il primo.
+Come iniziano i nuovi documenti
+Rientro
+Fine riga nei file
+LF, per Mac e Linux
+CRLF, per Windows
+Sola visualizzazione per gli altri
+Possono guardare e copiare finché non permetti loro di scrivere.
+Fine
+Questa sessione viene registrata.
+Registrazione…
+Registrazione dell'audio di sistema…
 FluxDesk · Strumenti della sessione
 Disponibile solo durante questa connessione.
 Revoca strumenti della sessione
+Chi visualizza
+L'altro computer
+%1 condivide “%2” con te. Aprilo con Codice condiviso.
 Salva file…
 Prima termina il trasferimento in corso.
 Fotocamera
@@ -456,8 +837,10 @@ Immagine degli appunti · %1%
 Immagine offerta. Scegli Ricevi per vederne l'anteprima.
 Immagine non valida.
 Immagine ricevuta. Scegli Copia immagine per metterla negli appunti.
+Chi visualizza riceve i file copiati qui.
 Preparazione della selezione...
 Impossibile inviare %1. %2
+Questo non è più consentito.
 1 collegamento o file illeggibile non verrà copiato.
 %1 collegamenti o file illeggibili non verranno copiati.
 File in attesa. Chiudi la finestra di dialogo aperta, poi scegli Salva file in questa sessione.
@@ -471,7 +854,6 @@ Riprendi da %1
 Anteprima di stampa
 Esiste già
 %1 esiste già lì.
-Sostituisci
 Scegli una cartella per %1 elementi (%2)
 Rilascia file o cartelle qui o su una finestra di sessione. Usa Sfoglia per trascinare file condivisi tra le sessioni.
 Rilascia i file sul desktop remoto o su una cartella aperta per salvarli lì. Gli altri file vengono salvati in %1.
@@ -512,31 +894,28 @@ Disegna qui in blu. Anche chi visualizza può segnare i tuoi schermi condivisi.
 Disegna qui in blu. Per segni in tempo reale, usa Sessioni → Segna questo schermo.
 Cancella per entrambi
 Cattura
-Hai consentito a chi visualizza di salvare istantanee, clip con o senza audio di sistema condiviso, e audio. Revoca gli strumenti della sessione per terminare la cattura nell'app.
-Salva il fotogramma più recente o un PNG animato senza audio. Le clip campionano fino a 1280 × 720 a 5 fps per un massimo di 10 minuti o circa 512 MiB. Tieni visibile lo schermo. L'host riceve un avviso di attività.
+Hai consentito a chi visualizza di registrare ciò che vede e di salvarne immagini, con l'audio di sistema condiviso.
+Non consentire più la registrazione
+Salva ciò che vedi come immagine o video. L'altro computer lo segnala.
+Schermo
 Schermo %1
+Registra video
+Attendi l'avvio dello schermo selezionato.
 Salva istantanea
 Impossibile salvare l'istantanea. Assicurati che questo schermo sia visibile.
 Istantanea salvata.
-Registra clip
-Impossibile avviare. Controlla lo schermo e la destinazione.
-Ferma e salva
-Registrazione di una clip senza audio…
-Registra video con audio stereo ricevuto a 10 fps, oppure salva solo l'audio. AVI inserisce silenzio nelle pause. Nessuno dei due include i microfoni.
-Registra video con audio
-Attendi l'avvio dello schermo selezionato.
-Ferma e salva video
-Registrazione del video AVI e dell'audio di sistema condiviso…
+Mostra registrazioni
+Impossibile aprire la cartella locale.
+Registra una clip senza audio
+Un'immagine animata con cinque immagini al secondo, per chat e documenti.
 Registra audio di sistema
-Impossibile creare il file audio.
+Ciò che riproduce l'altro computer, senza immagini.
+I video contengono l'audio che l'altro computer condivide con te, mai quello di un microfono. La cartella e il formato sono in Impostazioni, Registrazione.
+Chi visualizza non può più registrare in questa sessione.
+Ferma e salva video
+Ferma e salva clip
 Ferma e salva audio
-Registrazione dell'audio di sistema…
-Video e audio salvati.
-Impossibile salvare il filmato.
-Audio salvato.
-Nessun audio ricevuto o file non disponibile.
-Clip salvata.
-Impossibile salvare la clip.
+L'altro computer non consente più la registrazione. Ciò che è stato registrato è salvato.
 Chi visualizza ha avviato la registrazione.
 Chi visualizza ha interrotto la registrazione.
 Chi visualizza ha salvato un'istantanea.
@@ -551,49 +930,111 @@ Cartella condivisa pronta. %1
 Strumenti della sessione
 Passa a sola visualizzazione
 Rimuovi accesso salvato
-Interrompi condivisione
 Revoca l'accesso a tastiera e mouse per il resto di questa sessione.
 Dopo questa sessione, a questo dispositivo servirà un nuovo codice.
 La prossima volta questo dispositivo richiederà l'approvazione. Interrompi la condivisione per terminare la sessione.
 Impossibile disattivarlo. Disattiva l'accesso prima del login in FluxDesk.
 Impossibile rimuovere l'accesso salvato. Disattiva l'accesso prima del login in FluxDesk.
 Connessione con %1 attiva - FluxDesk
-Connessione con %1 attiva
 Disattiva assistenza non presidiata
 Termina questa sessione e ne rifiuta di nuove finché non le consenti di nuovo in Teams, Non presidiato.
 Tastiera e mouse
-Sola visualizzazione
 Condivisione file
 %1 gamepad
 1 gamepad
 Gamepad
 Modalità privacy
 Chiusura della sessione…
-Altro
 Mostra
 Inserisci nuovo codice
 Mostra %1
 Inserisci un nuovo codice per %1
 I tuoi computer
+Computer in %1
+L'altro computer non accetta file in questa sessione, quindi non è stato incollato nulla.
+I file copiati non sono arrivati, quindi non c'è niente da incollare.
+Non si possono copiare più di %1 file e cartelle alla volta. Mettili in una cartella e copia quella.
+I file di questa posizione non si possono incollare in una sessione. Prima copiali in una cartella su un disco di questo computer.
+Smetti di ricevere i file copiati (%1%)
+Smetti di ricevere i file copiati
+Ricevi i file copiati (%1)
+Ricevi i file copiati
+Sono stati copiati dei file sull'altro computer. Per incollarli su questo, scegli Sessioni → Ricevi i file copiati.
+I file che hai copiato lì arrivano su questo computer quando lasci la finestra della sessione.
+I file copiati sono in arrivo su questo computer. Un messaggio ti dirà quando puoi incollarli.
+Interrotto. I file copiati restano sull'altro computer.
+I file copiati non sono arrivati, perché la sessione è terminata o non li condivide più.
+I file copiati sono in arrivo dall'altra sessione.
+I file copiati non sono arrivati.
+Lì sono stati copiati %1, che non arrivano da soli. Scegli Sessioni → Ricevi i file copiati.
+Impossibile creare una cartella privata per i file copiati.
+Lì sono stati copiati più di %1 file e cartelle. Mettili in una cartella e copia quella.
+L'altro computer non può leggere i file copiati.
+I file copiati non sono più disponibili. Copiali di nuovo.
+In pausa
+Ricezione dei file copiati
+%1, dall'altro computer, è negli appunti. Incollalo dove ti serve.
+%1 elementi dall'altro computer sono negli appunti. Incollali dove ti servono.
+Impossibile leggere 1 file sull'altro computer.
+Impossibile leggere %1 file sull'altro computer.
+Questo computer è in uso da un altro dispositivo.
+%1 usa questo computer da un altro dispositivo.
+Continua a tenere premuto. La sessione termina tra %1 s.
+Per terminare la sessione e bloccare questo computer, tieni premuto Esc per tre secondi.
+Continua a tenere premuto. Tastiera e mouse torneranno a funzionare tra %1 s.
+Tastiera e mouse qui sono bloccati. Tieni premuto Esc per tre secondi per usarli di nuovo.
 Funivia alpina
 Non condiviso
 Rilasciato su %1.
  %1 lo mostra.
+In attesa che la persona lì consenta l'accesso amministratore…
+In attesa della richiesta di Windows lì. Qualcuno lì deve approvarla come amministratore.
+L'accesso amministratore è attivo. Tastiera e mouse raggiungono anche i programmi eseguiti lì come amministratore. Le richieste di Windows lì restano fuori portata.
+L'host non ha consentito l'accesso amministratore.
+L'host sta rispondendo a un'altra richiesta. Riprova tra un momento.
+L'accesso amministratore lì non è disponibile al momento.
+La richiesta di Windows lì è stata annullata. L'accesso amministratore è disattivato.
+Impossibile avviare lì l'accesso amministratore.
+L'host ha terminato l'accesso amministratore.
+L'accesso amministratore è terminato.
+L'accesso amministratore lì è terminato.
+Windows lì verifica l'account. Se chiede ancora una volta, qualcuno lì deve scegliere Sì.
+Quel nome o quella password lì non sono corretti. Ogni errore allunga l'attesa prima del tentativo successivo.
+Quell'account non è amministratore di quel computer.
+Lì Windows non consente l'accesso a quell'account in questo momento. Potrebbe non avere una password, essere bloccato, oppure un criterio potrebbe impedirglielo.
+Il servizio di Windows per questo lì è disattivato. Un amministratore può avviarlo: Accesso secondario (Secondary Logon).
+Troppi nomi o password errati. Aspetta un po' prima del prossimo tentativo.
+Digita il nome così: nome, DOMINIO\nome o nome@dominio.
+Digita la password. Lì Windows non accetta account senza password.
+Quella password è più lunga di quanto Windows consenta, oppure contiene un'interruzione di riga.
+Accesso amministratore
+Tastiera e mouse raggiungono così anche i programmi eseguiti lì come amministratore. Prima decide la persona lì.
+Qualcuno lì ha la password
+Oppure digita un account amministratore di quel computer. La persona lì vede il nome, ma non la password. Windows la verifica lì e nessuna delle due parti la conserva.
+Nome dell'account
+nome, DOMINIO\nome o nome@dominio
+Chiedi con questo account
+Chi ha la password di un amministratore?
+Qualcuno lì
+Ce l'ho io
+Lì Windows chiede la password di un amministratore, o solo un sì se quella persona lo è.
+Digita un account amministratore di quel computer. La persona lì vede il nome, ma non la password. Windows la verifica lì e nessuna delle due parti la conserva.
+Chiedi
 Termina accesso amministratore
 In attesa dell'accesso amministratore…
 Richiedi accesso amministratore…
 Il tuo input torna a passare per la via normale e i programmi lì eseguiti come amministratore smettono di riceverlo.
 Lo chiede alla persona lì. Quando lo consente e approva la richiesta di Windows, tastiera e mouse raggiungono anche i programmi eseguiti lì come amministratore. Le richieste di Windows restano fuori portata.
-Accesso amministratore
 Accesso amministratore attivo
 %1 può usare anche i programmi eseguiti come amministratore su questo computer. Le richieste di Windows restano fuori portata. Termina con la sessione.
-Chi visualizza
 chi visualizza
 Qualcuno che visualizza ha chiesto l'accesso amministratore. Non è consentito mentre sono connessi altri visualizzatori.
 Consentire a %1 di usare i programmi eseguiti come amministratore?
-Consenti
 Non consentire
-Ora Windows chiederà un amministratore. Finché non lo termini, %1 può usare anche i programmi eseguiti qui come amministratore, come programmi di installazione e impostazioni di sistema. Le richieste di Windows restano fuori portata. Termina con la sessione.\n\nSenza risposta entro 30 secondi, non viene consentito.
+Poi Windows chiede un amministratore.
+%1 ha digitato la password di questo account amministratore: %2\nWindows potrebbe chiederti conferma ancora una volta. In quel caso scegli Sì. Non serve una tua password.
+Finché non lo termini, %1 può usare anche ciò che qui viene eseguito come amministratore, per esempio i programmi di installazione e le impostazioni di sistema. Le richieste di Windows restano fuori portata. Termina con la sessione.\n\nSenza risposta entro 30 secondi, non viene consentito.
+Windows verifica l'account digitato da %1. Se ti chiede conferma, scegli Sì.
 Approva la richiesta di Windows come amministratore per dare a %1 l'accesso amministratore.
 %1 ha l'accesso amministratore. Terminalo dall'avviso nella parte alta dello schermo.
 L'accesso amministratore non è stato consentito.
@@ -601,11 +1042,22 @@ La richiesta di Windows è stata annullata. L'accesso amministratore è disattiv
 Impossibile avviare l'accesso amministratore. Tieni FluxScreen.exe accanto a FluxDesk.
 %1 ha terminato l'accesso amministratore.
 L'accesso amministratore è terminato perché il suo componente di supporto si è arrestato.
-L'accesso amministratore è terminato.
+L'account digitato da %1 era errato. L'accesso amministratore è disattivato.
+L'account digitato da %1 qui non è amministratore. L'accesso amministratore è disattivato.
+Windows non consente l'accesso qui all'account digitato da %1. L'accesso amministratore è disattivato.
+Il servizio di Windows Accesso secondario (Secondary Logon) è disattivato, quindi qui non si possono usare altri account. L'accesso amministratore è disattivato.
+Ci sono stati troppi account errati. L'accesso amministratore è disattivato.
 Usa almeno %1 caratteri.
 Usa al massimo %1 caratteri.
 Togli gli spazi all'inizio e alla fine.
 È facile da indovinare. Usa alcune parole che non c'entrano tra loro.
+Codici da un'app di autenticazione
+Inquadra questo codice con un'app di autenticazione sul telefono, come quella che usi per il tuo account di posta. Poi digita le sei cifre che l'app mostra.
+Codice QR per l'app di autenticazione
+Oppure digita lì questa chiave:
+Conserva la chiave in un posto sicuro. Con questa puoi configurare un altro telefono.
+Attiva
+Questo non è il codice attuale. Aspetta il prossimo. Se resta errato, controlla l'ora su entrambi i dispositivi.
 Connessione tramite indirizzo
 Al momento questo computer non ha un indirizzo in una rete privata.
 Su un altro computer, digita uno di questi in Connettiti a un computer: %1
@@ -616,6 +1068,8 @@ Nuova password
 Lascia vuoto per tenere quella attuale
 Almeno %1 caratteri
 Suggeriscine una
+Chiedi anche un codice
+Da un'app di autenticazione sul telefono. Così la sola password non fa entrare nessuno.
 Account Tailscale senza password
 FluxDesk chiede a Tailscale su questo computer di chi è il computer che si connette.
 Account
@@ -623,17 +1077,20 @@ Prima che qualcuno acceda a Windows, Tailscale è connesso solo se nel suo menu 
 Nella finestra di login funziona solo la password, perché l'app Tailscale lì non è in esecuzione.
 Chi entra in questo modo può
 Usare mouse e tastiera
-Copia di file nei due sensi
 Cambiare la risoluzione
 Riavviare e spegnere questo computer
 Usare gamepad
 Oscurare gli schermi qui durante la connessione
+Aprire un terminale, tutti i file e le porte di rete
+Tutto ciò che questo account può fare su questo computer, senza un'altra password, anche mentre lo schermo è bloccato.
+Registrare la sessione
+Bloccare questo computer quando esce
 Anche l'accesso prima del login usa questa opzione, dopo che l'hai configurato o aggiornato in Avvio e accesso.
 Mentre hai effettuato l'accesso a un'area di lavoro, possono connettersi solo le sue persone. Questo torna a valere quando usi Personale.
-Salva
 Bene. Annotala, perché non verrà più mostrata.
 Una nuova disconnette tutti i computer entrati con quella attuale.
 Su questo computer resta solo ciò che serve a verificarla, mai la password.
+Questo desktop non può oscurare gli schermi né bloccare tastiera e mouse.
 %1 non è l'account di una persona su Tailscale. Hanno la forma name@example.com.
 Scegli al massimo %1 account.
 Digita l'account o disattiva questa opzione.
@@ -643,7 +1100,6 @@ Impossibile salvare la password. Servono 64 MB di memoria libera.
 Impossibile salvare le impostazioni. Il motivo è nel registro.
 Nessuno può connettersi tramite indirizzo finché un amministratore non approva la modifica per l'accesso prima del login.
 È cambiato chi può connettersi senza chiedere. Per l'accesso prima del login deve approvarlo un amministratore.
-Apri impostazioni
 %1 non accetta file in questa sessione.
 %1 elementi
 Rilascia per copiare sul desktop di questo computer
@@ -679,6 +1135,26 @@ Scegli file leggibili per un totale inferiore a 128 MiB.
 Un file è cambiato durante la preparazione del trasferimento.
 L'archivio supera il limite di 128 MiB.
 La cartella selezionata non contiene elementi visibili.
+Indirizzi che possono connettersi
+Questo si aggiunge a tutto il resto. Un indirizzo da solo non fa entrare nessuno.
+Chi può connettersi
+Tutti
+Solo questi
+Tutti tranne questi
+Indirizzi e reti
+Aggiungi le reti di questo computer
+Al momento questo computer non è in nessuna rete privata.
+Aggiungi almeno un indirizzo o una rete.
+Sono troppi. Se ne possono indicare fino a %1. Una rete conta come uno.
+“%1” non è un indirizzo né una rete. Scrivili come 192.168.1.7 o 192.168.1.0/24.
+Un indirizzo o una rete per riga. Un relay nasconde l'indirizzo, quindi chi passa da un relay entra solo quando c'è una connessione diretta.
+Anche i tuoi altri dispositivi condividono l’elenco dei computer solo da lì.
+Un indirizzo o una rete per riga. Un relay nasconde l'indirizzo, quindi questi possono comunque entrare in quel modo se hanno un codice o un accesso salvato. Solo questi è la scelta più sicura.
+Solo %n
+Nessuno
+Tutti tranne %n
+Scegli Aggiorna accesso prima del login in Avvio e accesso per usarlo nella schermata di accesso.
+Il servizio di accesso prima del login non ne è stato informato. Fino ad allora segue gli indirizzi precedenti.
 Autorizza %1 su questo Mac
 Un passaggio prima di condividere
 macOS ti chiede di consentirlo una volta. Attiva %1 in ogni finestra che si apre. Questa pagina se ne accorge da sola.
@@ -688,14 +1164,12 @@ In Impostazioni di Sistema si chiama Registrazione schermo.
 In Impostazioni di Sistema si chiama Accessibilità.
 Se macOS propone di chiudere e riaprire %1, accetta. Potrai continuare subito dopo.
 Fai solo guardare
-Continua
 Consentito
 È tutto consentito. Scegli Continua.
 Consentito. Ne manca ancora uno.
 Controllo della connessione
 Controllo in corso
 Controlla di nuovo
-Fine
 Controllo della connessione in corso…
 Questo computer è in rete
 Internet funziona
@@ -822,20 +1296,25 @@ Il desktop lo chiederà su questo computer. Scegli lo schermo virtuale.
 Aggiunta di uno schermo virtuale.
 Schermo %1
 Principale
+Il tuo desktop lo ricorda
 Scegli uno schermo dopo l'approvazione
-Selettore di sistema · Sola visualizzazione · Fino a 1080p
+Non chiede più
+Il tuo desktop chiede quale
+Il tuo desktop chiede · Sola visualizzazione
+Non supportato
+Il tuo desktop chiede quale schermo condividere e se altri possono usarlo.
+Il tuo desktop chiede quale schermo condividere. Agli altri permette solo di guardare.
 LITE
 Home
-Condividi
 Cronologia
 Registrazioni
 Terminali, file e tunnel su altri computer
+Scrivi codice e testo insieme a tutti in una sessione
 Condividi un'area di lavoro con altre persone
 Guida
 Guida e scorciatoie da tastiera    F1
 Questo computer
 Ricerca rapida
-Cerca
 Trova un computer, un'impostazione o una risposta    %1
 Aggiornamenti
 Agenti IA attivi
@@ -845,26 +1324,32 @@ Aree di lavoro
 Apri un'area di lavoro o unisciti a un team
 Tema chiaro
 Tema scuro
+I tuoi altri dispositivi…
+Tieni questo elenco uguale su tutti
 Chiudi messaggio
+L'accesso salvato non è disponibile. %1
 L'accesso prima del login usa un'altra versione di %1. Aggiornala in Impostazioni, Accesso.
 Gli agenti IA non riescono a connettersi: %1
 Ora questo Mac può essere condiviso.
-Mostra codice
 Opzioni sessione · Personalizzate
 Opzioni sessione
 Questo computer consente solo connessioni locali.
 Questo computer usa un servizio di connessione privato.
 Le connessioni Internet sono attivate dalle impostazioni di questo computer.
 Disattiva questa opzione per connetterti solo sulla stessa rete.
+Impostato dalla tua area di lavoro
+Impostato su questo computer
 Entrambi i microfoni
 Invia microfono
 Ricevi microfono
 Microfoni spenti
 Gamepad · non disponibili qui
-Altri %1
+Il servizio di Windows che copre gli schermi non risponde. Riavvia questo PC oppure configuralo di nuovo in Avvio e accesso.
 Configurare la modalità privacy su questo computer?
 Configura
+Su questo desktop solo il sistema stesso può bloccare tastiera e mouse. Questo aggiunge un piccolo servizio che lo fa mentre qualcuno che visualizza lavora qui. Un amministratore deve approvarlo una volta. Rimuovilo in Impostazioni, Avvio e accesso.
 Aggiunge un piccolo servizio di Windows che può coprire ogni finestra mentre qualcuno che visualizza lavora qui. Windows chiede un amministratore una sola volta. Rimuovilo in Impostazioni, Avvio e accesso.
+La modalità privacy non è stata configurata. Approvala come amministratore.
 La modalità privacy non è stata configurata. Approva la richiesta di Windows come amministratore.
 Funziona sulla stessa rete o via Internet. Nessuna configurazione.
 Entrambi i computer devono avere accesso a Internet. Il link non include indirizzi locali.
@@ -874,8 +1359,9 @@ Le connessioni Internet sono disattivate. Entrambi i computer devono essere sull
 Entrambi i computer devono essere sulla stessa rete. Internet non serve.
 %1:%2 rimanenti
 Seleziona meno schermi
-Selezionati: %1
-La condivisione schermo con Wayland è in sola visualizzazione.
+Questo desktop permette ad altri di guardare il suo schermo, ma non di usarlo.
+Scegli un altro schermo la prossima volta
+Il tuo desktop chiede di nuovo. I dispositivi con accesso salvato aspettano finché qualcuno non risponde.
 Nessuno schermo attivo trovato. Collega uno schermo, poi aggiorna.
 Qualsiasi rete (consigliato)
 Solo stessa rete
@@ -914,7 +1400,10 @@ Lascia il codice sullo schermo mentre lo digiti. Se il problema non è quello, c
 In una sessione: aprire il menu
 In una sessione: schermo intero e ritorno
 In una sessione: inviare o guardare un file
-In una sessione: andare a uno schermo o affiancarli tutti
+In una sessione: andare a uno schermo
+In una sessione: affiancare tutti gli schermi
+In una sessione: computer successivo
+In una sessione: scheda successiva
 In una sessione: come va la connessione
 Software libero che puoi condividere secondo la licenza AGPL 3.0, senza garanzia. Vedi LICENSE e NOTICE.
 %1 è una versione modificata di FluxDesk.
@@ -934,15 +1423,12 @@ Smetti di attendere
 Digita questo codice sull'altro computer
 Creazione dell'invito
 Controllo di questa rete…
-vedere questo schermo
 vedere %1 schermi
 usare mouse e tastiera
 sentire l'audio
 sentire il microfono
 parlare qui
 usare la sua fotocamera e il microfono qui
-copiare file
-condividere il testo copiato
 chattare
 disegnare sullo schermo
 registrare
@@ -950,14 +1436,16 @@ condividere una fotocamera
 usare gamepad
 attivare la modalità privacy
 prestare dispositivi USB
-Può %1.
-Può %1 e %2.
  Termina dopo %1 minuti.
  Termina dopo %1 minuti di inattività.
  L'immagine ha una filigrana.
 La firma di questo link non corrisponde. Chiedine uno nuovo.
-Terminale su %1
-File su %1
+%1, con un account
+Terminale
+Desktop remoto (RDP)
+Porte…
+SSH con un account
+Tramite il server SSH di quel computer, che chiede una password o una chiave
 Prima digita il codice dell'altro computer.
 Connessione all'altro computer
 Ricerca su questa rete…
@@ -980,24 +1468,19 @@ Impossibile salvare questo computer.
 Verifica dell'autorizzazione
 Verifica della sessione preapprovata…
 Confronto della persona con l'elenco di questo computer…
-Qualcuno
 Qualcuno chiede di entrare
-%1 vuole connettersi
 Anche l'altro schermo mostra questo numero. Se è diverso, scegli Rifiuta.
 Si trova su %1 e ha il tuo codice. Consenti solo se sai di chi si tratta.
 Invitato: %1. %2
 Ripresa della sessione…
-Ora scegli Consenti sull'altro computer
-Mostra anche questo numero. Se è diverso, scegli Annulla.
 Lì viene chiesto se farti entrare. Hai un minuto.
-Ci siamo quasi
 %1 · %2 · %3 · schermi: %4
 Consentire a chi visualizza di aggiungere uno schermo virtuale?
 Aggiungi schermo
 Estende il desktop e condivide il nuovo schermo fino alla fine della sessione. Le autorizzazioni di controllo restano invariate.
 Visualizzatore principale
 Strumenti della sessione revocati.
-Strumenti della sessione revocati. File e appunti sono disattivati anche per le sue prossime sessioni.
+Strumenti della sessione revocati. File, appunti e registrazione sono disattivati anche per le sue prossime sessioni.
 Strumenti della sessione revocati per questa sessione. Impossibile disattivarli per la prossima.
 Accesso al microfono revocato
 Invio e ricezione
@@ -1009,18 +1492,20 @@ Un programma qui usa la sua fotocamera   ·   Interrompi
 La sua fotocamera è pronta per i programmi qui   ·   Interrompi
 Il visualizzatore offre una fotocamera per i programmi qui. Approvala una volta come amministratore.
 I programmi qui non possono ancora usare la fotocamera del visualizzatore. Vedi Impostazioni, Fotocamera.
+Il tuo desktop chiede quale schermo condividere. Rispondi nella sua finestra, e consenti lì il controllo remoto se l'altra persona deve lavorare qui.
+Il controllo remoto non è stato consentito quando il tuo desktop l'ha chiesto, quindi l'altra persona può solo guardare.
+Qui nessuna scheda grafica crea video per chi visualizza, quindi lo fa il processore. Se questo computer rallenta, scegli Bilanciato in Impostazioni.
+L'immagine viene inviata come in Bilanciato, perché questo computer non crea video che chi visualizza possa vedere.
 + altri schermi: %1
 Rimuovi schermo virtuale
 Rimozione dello schermo virtuale...
 Schermi virtuali (%1)
-Rimuovi %1
 Questo ruolo nel team può solo visualizzare.
 Scegli schermi, audio, file e altro
 Disconnettiti dall'altro computer prima di condividere questo.
 %1 si è unito con lo stesso codice. Gestisci tutti in Visualizzatori.
-Visualizzatori (1)
-Gestisci ogni visualizzatore. Aprendo questo pannello l'input remoto va in pausa.
 Visualizzatori (%1)
+Gestisci ogni visualizzatore. Aprendo questo pannello l'input remoto va in pausa.
 Interrompi tutte le condivisioni
 Visualizzatore principale · %1
 Qualcuno sta usando questo computer
@@ -1032,22 +1517,24 @@ Disponi tutti gli schermi…
 Indica come sono affiancati gli schermi di tutti i computer. Il puntatore passa dall’uno all’altro in quel modo.
 Affianca qui tutte le sessioni
 Distribuisci le sessioni sui monitor
+Mostra tutte le sessioni come schede
 Replica tastiera e mouse in %1 sessioni
 Connessione in sospeso
 La richiesta di connessione o l'approvazione è scaduta.
 %1 non è tornato in tempo. Mostra un nuovo codice per continuare.
-L'altro computer
 Condivisione · Passata
 Condivisione dello schermo in corso
 Gestisci le autorizzazioni in Visualizzatori. Disconnettendo il visualizzatore principale la condivisione termina per tutti.
 La connessione si è interrotta e nel frattempo gli schermi qui sono cambiati. Mostra un nuovo codice per continuare.
+L’inversione dei ruoli non è riuscita. Riprova tra un momento.
 Nessuno si è connesso in tempo, quindi il codice non funziona più.
 Mostra un nuovo codice
-%1 - Disponibile per i dispositivi consentiti
 Apri %1
 Controlla aggiornamenti…
 Controllo con la mano
 Esci da %1
+%1 - Disponibile per i dispositivi consentiti
+%1 - Un agente IA lavora su un altro computer
 Computer salvato
 Connetti a %1 con %2
 Quel link o collegamento non funziona qui. Digita invece il codice dell'altro computer.
@@ -1076,7 +1563,6 @@ Un link di invito. Scegli Connetti.
 Cancella il codice
 Non è ancora stato copiato nulla. Digita il codice.
 Ciò che hai copiato non è un codice, un link di invito né un indirizzo.
-L'altra persona può
 Opzioni
 Altre opzioni di condivisione
 Usare questo computer
@@ -1089,8 +1575,9 @@ Apri %1 su entrambi i computer.
 Sul computer che vuoi usare, scegli Mostra codice.
 Digita qui quel codice, scegli Connetti, poi Consenti di là.
 Copia indirizzo
-Non mostrare i computer su Tailscale
+Non mostrare i computer su questa rete
 Puoi mostrarli di nuovo in Impostazioni, Connessione.
+Non mostrare i computer su Tailscale
 Passaggio %1%2
 , completato
 Mostra finestra
@@ -1107,21 +1594,20 @@ Un collegamento a %1 è sul desktop.
 Rinomina…
 Rinomina computer
 Nome su questo computer
+Gruppo ed etichette…
 Rimuovi da questo elenco…
 Rimuovi computer
 Rimuovere %1 da questo elenco? Per riconnetterti ti servirà un suo nuovo codice.
 Rimuovere %1 da questo elenco? Per riconnetterti, digita il suo indirizzo.
 Impossibile rimuovere questo computer.
 L'altro computer ha inviato un invito che questa versione non può usare. Aggiorna %1 su entrambi i computer.
-Questo computer non ha una connessione a Internet e nulla su questa rete mostra quel codice.
 Nulla su questa rete mostra quel codice.
 Nulla su questa rete mostra quel codice. Per cercare più lontano, attiva le connessioni Internet in Impostazioni.
-Nessun computer mostra quel codice in questo momento. Controlla che il codice sia ancora sullo schermo, oppure scegli di nuovo Mostra codice lì.
+La connessione si è interrotta. La sessione riprende automaticamente se l'altro computer risponde in tempo.
 %1 ora mostra %2.
 %1 è tornato alla sua risoluzione.
 L'host non ha consentito un'altra risoluzione.
 L'host non è riuscito a modificare lo schermo %1.
-L'host sta rispondendo a un'altra richiesta. Riprova tra un momento.
 L'host non offre più quella risoluzione.
 In attesa che l'host consenta %1…
 Gli schermi sono stati disposti.
@@ -1160,11 +1646,26 @@ Modificato per chi visualizza: %1.
 %1 è di nuovo qui dopo l'interruzione della connessione. La sessione continua come approvata.
 Senza risposta entro 30 secondi, non viene consentito.
 Blocca richieste
+Ora anche %1 può connettersi. L'ha aggiunto %2.
 In attesa che chi visualizza ritorni
 In attesa che %1 ritorni
 La connessione si è interrotta. La sessione continua come approvata se lo stesso dispositivo ritorna in tempo. Nessun altro può usarla.
 1 schermo
 %1 schermi
+Scorciatoie in una sessione
+Questi tasti sono per questa app mentre usi un altro computer. Tutto il resto che digiti va lì. Fai clic su un campo e premi i tasti, oppure svuotalo per lasciarli all'altro computer.
+Vai a uno schermo (da 1 a 9)
+Nessuno
+Usa quelle abituali
+Velocità della rotellina
+Di quanto scorre il contenuto con la rotellina o con due dita sugli altri computer.
+Inverti il verso della rotellina
+Sugli altri computer, verso l'alto scorre verso il basso. Qui non cambia nulla.
+Scambia i pulsanti sinistro e destro del mouse
+Sugli altri computer, il pulsante destro seleziona e il sinistro apre i menu.
+Cambia…
+Cambia le scorciatoie in una sessione
+I tasti per aprire il menu, andare a uno schermo e altro. Tutti gli altri vanno all'altro computer.
 Si riapre appena risponde: %1
 Non aprire
 %1 non consente più questo computer. Chiedi un nuovo codice.
@@ -1180,18 +1681,21 @@ Abbina di nuovo questi computer con un nuovo invito.
 Computer salvato non valido.
 Connettiti alla stessa rete o chiedi un nuovo invito.
 Impossibile aprire la connessione al dispositivo salvato.
+L'altro dispositivo si è disconnesso.
 Questo link funziona solo sulla stessa rete. Connettiti a quella rete o chiedi un nuovo link Automatico.
 L'amministratore consente solo connessioni sulla stessa rete.
 Le connessioni Internet sono disattivate. Attivale in Impostazioni o connettiti alla stessa rete.
 Impossibile avviare la connessione. Controlla la rete e riprova.
 Impossibile ammettere un altro visualizzatore.
 L'altro visualizzatore è uscito prima dell'inizio della sessione.
+L'altro computer non può accettare nessuno al momento. Riprova tra poco.
 Impossibile raggiungere questo computer. Assicurati che FluxDesk sia aperto e che tu abbia ancora l'accesso.
 Invito Internet non valido.
 Flusso Internet non valido.
 Connessione non riuscita.
 Questo visualizzatore è fuori dalla rete locale selezionata.
-L'altro dispositivo si è disconnesso.
+Il suo indirizzo non può connettersi qui.
+L'altro computer ha rifiutato questa connessione. Forse accetta connessioni solo da certi indirizzi.
 L'identità dell'host non corrisponde. Richiedi un nuovo invito.
 L'altro dispositivo ha smesso di rispondere.
 Le code di rete sono piene. Riduci la velocità del flusso e riconnetti.
@@ -1207,16 +1711,21 @@ L'audio di sistema non è disponibile su questo dispositivo.
 Fotogramma troppo grande. Riduci la risoluzione di condivisione.
 Connessione scaduta. Controlla la rete e riprova.
 Connessione scaduta. Controlla l'invito e la rete.
+Chi visualizza si trova a un indirizzo che non può connettersi qui.
 Negoziazione dello schermo virtuale scaduta.
 Autorizzazione del team scaduta.
 Raggiunto il limite di durata della sessione.
 Sessione chiusa per inattività.
 Connessione interrotta. In attesa della rete...
+Quel computer sta controllando questo. Se si controllano a vicenda, il puntatore gira in tondo. Prima disconnettilo.
 %1 richiede il plugin Qt OpenSSL e OpenSSL 3 con TLS 1.3. Installa il runtime adatto a questo processore o reinstalla %2.
 %1 è già in esecuzione. Aprilo dall'area di notifica o dalla barra delle applicazioni.
+Gruppo ed etichette
+Ordinano il tuo elenco e aiutano a trovare %1. Li vedi solo tu.
+Separale con virgole
 Eseguilo una volta in un terminale.
 Claude Code
-%1 Le nuove sessioni di Claude Code si connettono da sole. In una già aperta, usa /mcp.
+%1 Le nuove sessioni di Claude Code si connettono da sole. Riavvia quelle aperte.
 %1 Codex avvia da solo il connettore di %2 e non richiede chiavi.
 Gemini CLI
 Scegli Installa in VS Code, oppure aggiungi questo a mcp.json (MCP: Open User Configuration).
@@ -1244,6 +1753,7 @@ alle %1
 %1 · Agenti IA
 Consenti agenti IA
 Agenti come Claude Code, Codex, Cursor o VS Code possono usare %1 su questo computer tramite MCP: connettersi ai computer, vederne e controllarne gli schermi, condividere questo e cambiare le impostazioni, come puoi fare tu. Resta disattivato finché non lo attivi e possono connettersi solo i programmi su questo computer che hanno la chiave.
+Sui computer che permettono a questo di usare un terminale, possono anche eseguire comandi, copiare file nei due sensi e affidare lì un compito a Claude Code.
 Collega un agente
 Agente
 Configurazione per questo agente
@@ -1251,7 +1761,7 @@ Porta
 Usa questa porta
 Nuova chiave
 Gli agenti configurati prima non possono connettersi finché non ricevono la nuova configurazione.
-La chiave in una configurazione permette a un programma di usare %1. Tienila privata. Nuova chiave esclude tutti gli agenti configurati prima.
+La chiave di una configurazione consente a un programma di usare %1. Tienila privata. Nuova chiave esclude tutti gli agenti configurati con quella vecchia.
 %1 non si è aperto. Copia invece la configurazione.
 %1 è connesso.
 %1 ha usato uno strumento l'ultima volta %2.
@@ -1259,6 +1769,7 @@ Un agente
 Disattivato. Nessun agente può usare %1.
 Attivo. Gli agenti si connettono a %1.
 Attivo, ma gli agenti non riescono a connettersi: %1
+Claude Code è già configurato su questo computer. Le nuove sessioni si connettono da sole. Riavvia quelle aperte.
 Agente IA
 Gli agenti IA non riescono a connettersi
 %1 al lavoro
@@ -1279,7 +1790,6 @@ Non possibile qui: %1.
 Pronta per i programmi che trovano le fotocamere con PipeWire. Configurala per averla in tutti i programmi.
 Configurala una volta. Poi macOS chiede di consentirla nelle Impostazioni di Sistema.
 Configurala una volta. Richiede un amministratore.
-Rimuovi
 Pronto. Scegli “%1” come microfono in un programma qui.
 Configuralo una volta. Richiede un amministratore e l'audio si interrompe un attimo.
 Windows richiede per questo un cavo audio virtuale. VB-CABLE è uno di questi, e il suo autore chiede una donazione. Una volta installato, viene trovato da solo.
@@ -1303,6 +1813,16 @@ Ricerca di dispositivi audio…
 Per le altre app, come “%1”
 Per le altre app, installa %1 o un cavo audio virtuale
 Per le altre app, installa un cavo audio virtuale come VB-CABLE
+Si trova su %1 in questa rete. Anche l'altro schermo mostra questo numero. Se è diverso, scegli Rifiuta.
+Codice di verifica
+Può
+Fai sempre entrare questo computer
+Poi anche senza chiedere, e quando qui non c'è nessuno. Puoi annullarlo in Impostazioni, Accesso.
+Il tuo sistema non consente ancora a FluxDesk di mostrare o controllare questo computer. Scegli una volta Mostra codice per configurarlo.
+Al momento questo computer non può essere condiviso. Guarda la pagina Condividi.
+Accesso consentito
+L'altro computer si connette ora.
+L'altro computer non aspetta più. Può chiedere di nuovo.
 Preparazione di un invito…
 Copia invito
 Consenti controllo
@@ -1319,6 +1839,7 @@ Invito consegnato. In attesa di chi visualizza…
 Ingresso con il link di invito…
 Confronta il codice del visualizzatore prima di approvare   ·   %1
 Conferma il visualizzatore su %1 prima di approvare.
+La prossima volta dovrà chiedere di nuovo. Questa sessione continua finché non la interrompi.
 Controllo revocato. Solo visualizzazione.
 Visualizzatore principale
 Posto passato a %1. Rimuovendo il principale si interrompono tutte le condivisioni.
@@ -1326,8 +1847,9 @@ Connesso · tastiera e mouse
 Connesso · solo visualizzazione
 gamepad
 Visualizzatore disconnesso.
+Ingresso con accesso salvato…
 Invita altri visualizzatori
-Ogni visualizzatore invitato qui richiede un'approvazione separata. Fino a tre altre persone che aprono il tuo link di invito entrano senza approvazione e compaiono anche qui. L'input remoto è in pausa mentre questo pannello è aperto o un invito è in sospeso. Chiudi il pannello per riprendere. Si chiude dopo 30 secondi senza attività qui. Passa il posto disconnette il primo visualizzatore e mantiene le autorizzazioni di quello selezionato.
+Ogni visualizzatore invitato qui richiede un'approvazione separata. Tutti quelli che aprono il tuo link di invito dopo il primo visualizzatore entrano senza approvazione e compaiono anche qui. L'input remoto è in pausa mentre questo pannello è aperto o un invito è in sospeso. Chiudi il pannello per riprendere. Si chiude dopo 30 secondi senza attività qui. Passa il posto disconnette il primo visualizzatore e mantiene le autorizzazioni di quello selezionato.
 Invita visualizzatore
 Consenti a questo visualizzatore di controllare l'intero desktop
 Consenti la condivisione file con questo visualizzatore
@@ -1366,6 +1888,13 @@ Codifica
 Decodifica
 In attesa del video
 Inattivo
+Nessuno ha risposto al desktop di questo computer quando ha chiesto quale schermo condividere.
+La condivisione dello schermo è stata rifiutata quando il desktop di questo computer l'ha chiesta.
+Il desktop di questo computer ha interrotto la condivisione dello schermo. Lo fa quando qualcuno qui la termina o lo schermo si blocca.
+La condivisione schermo si è interrotta. Per funzionare ha bisogno del portale del desktop e di PipeWire.
+Nessuno lì ha risposto quando il desktop di quel computer ha chiesto quale schermo condividere. Qualcuno lì deve sceglierlo una volta e lasciare che il desktop lo ricordi.
+Qualcuno su quel computer ha rifiutato di condividere lo schermo.
+Il desktop di quel computer ha interrotto la condivisione dello schermo. Qualcuno lì l'ha terminata, oppure lo schermo si è bloccato.
 Controllo…
 Verifica che questo computer sia raggiungibile.
 Pronto per la connessione.
@@ -1374,6 +1903,7 @@ Nessun accesso
 Questo computer non consente più questo dispositivo. Chiedi un nuovo codice.
 Connesso
 Hai una sessione aperta con questo computer.
+Questo computer non ha ancora fatto entrare questo dispositivo. Connettiti una volta con un suo codice, oppure con il suo indirizzo e la sua password.
 Serve un nuovo codice
 Questo computer ti fa entrare una sola volta per ogni codice.
 Pronto a connettersi. Chiede la sua password, a meno che non ti conosca.
@@ -1406,16 +1936,24 @@ Risultati
   ·  1 risultato
   ·  %1 risultati
 salvato recente computer riconnetti %1
+ssh shell comando console sftp tunnel inoltro porte %1
+SSH con un account su %1
+Terminale su %1
+File su %1
+Desktop remoto su %1
+rdp windows accesso login
+Porte di %1
+scrivere insieme programmazione in coppia pair programming editor testo note appunti tempo reale documenti sola visualizzazione
 Connetti con un codice
 invito accedi link remoto incolla accesso dispositivo digita cifre
 inviare file trasferire cartella ricevere
-Mostra un codice
 condividere questo computer host invitare qualcuno
 schermo host creare link di invito opzioni schermi
 Tutti i computer
 dispositivi gruppo unisci verificato attendibile id host firma riattiva lan rdp vnc
 Aggiungi computer
 nuovo salvare dispositivo indirizzo
+sincronizza stesso elenco computer rubrica portatile telefono
 terminale shell server console comando sftp file tunnel inoltro porte socks chiave
 Cronologia locale
 attività eventi sessioni esportare note
@@ -1456,11 +1994,17 @@ Limite di velocità per ogni schermo
 bitrate ritmo mbps impostazioni banda obiettivo
 Connessione via Internet
 impostazioni pubblico relay privato n0 rete remoto consenti
+relay server proprio self-hosted pubblico token importa esporta internet impostazioni
+Proxy
+http socks5 proxy server azienda rete firewall impostazioni
 test rete internet problema firewall lento offline impossibile connettere
 Statistiche di utilizzo anonime
 telemetria analisi privacy tracciamento impostazioni condividi aptabase
+Controlli
+rotellina scorrimento velocità direzione inverti naturale scambia pulsanti mancino scorciatoie tasti impostazioni
 Fotocamera e microfono
 webcam fotocamera microfono videochiamata videoconferenza virtuale zoom teams meet impostazioni
+registra video sessione film filmato mp4 webm cartella automatico impostazioni
 Avvio e accesso
 avvio accesso login desktop remoto windows password pin
 Computer consentiti
@@ -1509,7 +2053,6 @@ Dimensioni reali
 In Adatta alla finestra il desktop remoto segue le dimensioni della finestra, se il computer lo consente.
 Ctrl+Alt+Canc
 Dimentica certificato
-Disconnetti
 Connessione a %1…
 Connesso · %1 × %2 · %3
 Connesso · %1 × %2
@@ -1519,7 +2062,6 @@ Adatta alla finestra
 Accedi a %1
 Inserisci un account Windows di questo computer. Non viene salvato nulla.
 Inserisci un account Windows, oppure lascia vuota la password per accedere dallo schermo remoto. Non viene salvato nulla.
-nome, DOMINIO\nome o nome@dominio
 Account
 Facoltativo
 Dominio
@@ -1531,6 +2073,18 @@ Rilasciato a: %1\nRilasciato da: %2\nValido dal %3 al %4%5
 \nQuesto certificato è scaduto.
 \nQuesto certificato non è ancora valido.
 Considera attendibile e connetti
+Consenti un terminale, file e porte
+Consenti registrazione
+Può salvare ciò che vede e sente come video.
+Blocca questo computer quando esce
+Chi è qui dovrà accedere di nuovo.
+Consenti gli altri dispositivi di questa persona
+Anche i dispositivi che condividono il suo elenco di computer potranno connettersi, con le stesse autorizzazioni. Compaiono qui e spariscono insieme a questo.
+Consenti le sessioni di altri che hanno effettuato l'accesso
+Può scegliere tra tutti quelli che hanno effettuato l'accesso a questo PC. Serve l'accesso prima del login.
+%1 può ancora farlo prima del login, perché il servizio non ha risposto. Disattiva l'accesso prima del login in Avvio e accesso.
+Impossibile rimuovere l'accesso prima del login. Disattivalo in Avvio e accesso.
+Il servizio di accesso prima del login non risponde. Potrebbe ancora accettare dispositivi e password che hai rimosso qui. Riavvia questo PC oppure disattivalo in Avvio e accesso.
 L'accesso prima del login accetta ancora la vecchia password. Disattivalo in Avvio e accesso.
 Dispositivi consentiti (%1)
 L'accesso salvato è disattivato · Impostato dalla tua area di lavoro
@@ -1539,34 +2093,126 @@ Internet o rete locale
 Disattiva per le connessioni future. Per riattivarlo serve un nuovo codice.
 Impossibile disattivare la condivisione file salvata.
 Condivisione file disattivata
-Testo e immagini copiati su un computer si possono incollare sull'altro.
+Testo e immagini copiati su un computer si possono incollare sull'altro. Una modifica vale dalla sua prossima connessione.
 Impossibile modificare questa autorizzazione.
-Scegli Aggiorna accesso prima del login in Avvio e accesso per usarlo nella schermata di accesso.
 Consenti controlli di alimentazione
 Consenti modifiche agli schermi
 Riavviare o spegnere questo computer senza chiedere a nessuno qui.
 Cambiare la risoluzione degli schermi condivisi senza chiedere a nessuno qui.
+I suoi altri dispositivi possono entrare solo mentre l'accesso prima del login è disattivato.
 Anche prima del login
 Non ancora approvato per l'accesso prima del login
+Aggiunto da %1
 Rimuovi accesso
 Impossibile rimuovere l'accesso. Chiudi FluxDesk e controlla le impostazioni.
-Impossibile rimuovere l'accesso prima del login. Disattivalo in Avvio e accesso.
 SSH per i dispositivi con tastiera e mouse
 Possono raggiungere il server SSH di questo computer tramite %1. Qui viene comunque chiesto un account.
 Esci da FluxDesk
 La connessione si è interrotta. La sessione riprende automaticamente se l'host risponde in tempo. Scegli Smetti di provare per terminarla.
+Non risponde, quindi questo computer lo riattiva tramite la rete. La sessione si apre appena è pronto, e può volerci un minuto o due.
+Cambio di schermo
+%1 passa allo schermo che hai scelto. La sessione si riapre automaticamente.
 L'host non ha risposto in tempo. Chiedi un nuovo codice.
 Questa sessione è consentita una sola volta. Impossibile salvarne l'accesso. Vedi Impostazioni, Accesso.
 Questo computer può ancora connettersi senza chiedere, come avevi scelto prima.
 Impossibile modificarlo. Chiudi FluxDesk per smettere di accettare connessioni.
-La prossima volta dovrà chiedere di nuovo. Questa sessione continua finché non la interrompi.
 L'accesso salvato non è disponibile. Abbina di nuovo i computer.
-L'accesso salvato non è disponibile. %1
 Connessione di %1
 Questo dispositivo ha l'accesso salvato.
    ·   Condivisione file
    ·   Modalità privacy
 Gli schermi sono cambiati. Mostra un nuovo codice per questo dispositivo.
+%1 sta usando questo computer
+Un altro computer è connesso
+Altri %1 computer sono connessi
+Gestisci ciascuno in Visualizzatori.
+Il disco è quasi pieno, quindi la registrazione è terminata. Ciò che è stato registrato è salvato.
+Il disco con le tue registrazioni si sta riempiendo. Restano liberi %1 GB.
+Il disco è pieno, quindi la registrazione è terminata.
+La registrazione è terminata perché non è stato possibile continuare a scriverla.
+Impossibile avviare la registrazione. Controlla la cartella delle registrazioni in Impostazioni.
+Questo computer non ha un codificatore per video H.264, quindi registra in WebM anziché in MP4.
+Questo computer non ha un codificatore per video VP9 o AV1, quindi registra in MP4 anziché in WebM.
+La registrazione è terminata perché il suo formato non può contenere altro.
+Registra ogni sessione
+Quando ti connetti a un computer che lo consente, parte da solo un video di ogni schermo. Chi è lì vede che stai registrando.
+Modifica
+Cambia la cartella delle registrazioni
+Cartella delle registrazioni
+Nulla di ciò che contiene viene mai eliminato da solo.
+Apri la cartella delle registrazioni
+Formato
+MP4 si riproduce ovunque. WebM è libero da brevetti e crearlo richiede più lavoro.
+Questa edizione registra in AVI, che occupa molto spazio mentre qualcosa si muove. L'edizione Full crea file molto più piccoli.
+%1 GB liberi
+Questa cartella al momento non è disponibile.
+Scegli la cartella delle registrazioni
+Come mettere in funzione un relay
+Indirizzo del relay
+Token di accesso
+Token, se serve
+Aggiungi
+Prova
+Si connette per un momento a ciascuno
+Importa
+Da un file…
+Dagli appunti
+Esporta
+In un file…
+Negli appunti
+Con i token di accesso
+Chi li ha può usare questi relay. Servono anche all'altro computer.
+Usa al massimo %1 relay.
+Senza token di accesso
+Con un token di accesso
+Importa relay
+Relay (*.json);;Tutti i file (*)
+Impossibile leggere questo file.
+Esporta relay
+Relay (*.json)
+Impossibile scrivere il file.
+Su Internet, due computer si trovano tramite un relay. Dove non c'è una via diretta dall'uno all'altro, trasporta anche l'immagine. Non può vedere cosa fai, perché tutto è crittografato end-to-end. Può vedere gli indirizzi IP, gli orari e quanti dati passano.
+Entrambi i computer hanno bisogno di almeno un relay in comune. Esporta qui i tuoi e importali lì.
+Aggiungi l'indirizzo di un relay, oppure scegli quelli pubblici.
+Alcune reti raggiungono Internet solo tramite un proxy. In quel caso relay, aggiornamenti e aree di lavoro passano da lì. Una connessione diretta tra due computer non ci passa mai.
+Tipo di proxy
+Nessun proxy
+Quello di questo sistema
+Tipo
+Indirizzo del proxy
+Nome utente
+Nome utente, se lo chiede
+Questo computer indica il suo proxy in FLUXDESK_PROXY, che ha la precedenza su questa impostazione.
+La via verso il relay è aperta.
+Il proxy risponde, ma non raggiunge il relay.
+Al momento questo sistema non ha un proxy.
+%1 non ha server propri. Sulla stessa rete, e con Tailscale o un'altra VPN, non ne ha bisogno. Su Internet, i computer si incontrano su un relay. Trasporta solo dati crittografati e non può vedere cosa fai.
+Puoi cambiarlo in qualsiasi momento in Impostazioni, Connessione.
+Digita l'indirizzo del relay, per esempio relay.example.org.
+L'indirizzo di un relay inizia con https://.
+Questo non è l'indirizzo di un relay. Un indirizzo così ha un nome, magari una porta, e nulla dopo.
+Il token di accesso ha caratteri che nessun relay accetta. Copialo di nuovo.
+Digita l'indirizzo del proxy.
+Digita la porta del proxy.
+Il nome utente o la password del proxy sono troppo lunghi.
+Il nome utente di un proxy HTTP non può contenere i due punti.
+Digita anche il nome utente del proxy.
+Questo non è l'indirizzo di un proxy. Digita solo il suo nome o indirizzo IP.
+Come questo sistema
+Illeggibile
+Quelli di questa app
+Non ancora scelto
+%1 miei
+Questo non è un elenco di relay di %1.
+Questo elenco proviene da una versione più recente. Prima aggiorna %1.
+L'elenco ha più di %1 relay.
+Funziona · %1 ms
+Nessuna risposta
+Richiede un altro token di accesso
+Il proxy non risponde
+Il proxy richiede un altro nome utente o un'altra password
+Il proxy non consente questo indirizzo
+Lì risponde qualcos'altro, oppure il suo certificato non è valido
 Documento
 Sessione FluxDesk
 Nessuna porta locale libera per la stampante.
@@ -1650,6 +2296,20 @@ Digitato in %1. Quando hai finito, restituisci la credenziale.
 Controlli della sessione (%1)
 Nascondi pulsante
 Ripristina i controlli con %1
+La connessione si è interrotta per un momento. La registrazione continua in un altro file.
+Una registrazione è terminata con la connessione. Ciò che è stato registrato fino a quel momento è salvato.
+Salvato come %1.
+Non è stato registrato nulla.
+Di chi vuoi vedere lo schermo?
+Più persone hanno effettuato l'accesso a %1.
+Schermata di accesso
+Più persone hanno effettuato l'accesso a %1. Lo ritrovi in Sessioni di Windows, nel menu della sessione.
+Apre lì la schermata di accesso. Chi è al computer in quel momento resta fuori finché non accede di nuovo, e i suoi programmi continuano a funzionare.
+Aprire lì la schermata di accesso?
+Aprila
+Prende il posto di %1, che dovrà accedere di nuovo e ritroverà ogni programma com'era. Poi scegli lì %2 e digiti la password di %2.
+Sessioni di Windows
+La sessione si chiude e si riapre automaticamente con quello schermo.
 Motore video: %1
 Ripristina predefiniti
 Ripristina le impostazioni di immagine e connessione
@@ -1674,6 +2334,8 @@ Riapri le ultime sessioni
 Le sessioni che erano aperte tornano all'avvio di %1, con le loro finestre e i loro schermi virtuali.
 Apri le finestre su
 Lo schermo su cui compaiono gli altri computer.
+Apri i computer come schede di una finestra
+Ogni schermo di un altro computer ha una scheda invece di una finestra. Ciascuno può avere poi una finestra propria.
 Impossibile cambiare l'app che apre i link di invito.
 Apri qui i link di invito
 I link che iniziano con flux:// si aprono in %1, già compilati. Devi comunque scegliere Connetti.
@@ -1693,9 +2355,13 @@ Nessun limite
 Diminuisci limite di velocità
 Aumenta limite di velocità
 Il massimo che un'immagine può usare. Sotto questo valore si adatta da sola.
+Chi visualizza può scegliere l'immagine
+Cosa conta di più, le dimensioni e la velocità, ma mai oltre quanto impostato qui.
 Funziona da qualsiasi rete. Disattiva per connetterti solo sulla stessa rete.
-Tutto è crittografato end-to-end. Un servizio di connessione aiuta i computer a trovarsi e può vedere indirizzi IP, orari e uso dei dati.
-Entrambi i computer devono essere sulla stessa rete. %1 non userà un servizio di connessione.
+Tutto è crittografato end-to-end. Un relay aiuta i computer a trovarsi e può vedere indirizzi IP, orari e quantità di dati.
+Entrambi i computer devono essere sulla stessa rete. %1 non userà un relay.
+Dove i computer si trovano su Internet: i tuoi relay, oppure quelli pubblici per fare prove.
+Per le reti che raggiungono Internet solo tramite un proxy.
 Controlla ora
 La mia connessione è pronta?
 Verifica se altri computer possono raggiungere questo e, se no, cosa lo impedisce.
@@ -1706,17 +2372,20 @@ Dopo una connessione persa
 Chi hai fatto entrare può tornare senza un nuovo codice. Mai dopo che hai terminato la sessione.
 I miei computer su Tailscale
 Li mostra in Home quando Tailscale è installato qui.
+Cerca quelli che si fanno trovare dagli altri e li mostra in Home.
 Computer che possono connettersi in qualsiasi momento
 Dispositivi consentiti
 Configura…
 Con una password permanente o dai tuoi computer su Tailscale. Per quando qui non c'è nessuno.
+Gli altri su questa rete possono trovare questo computer
+Compare con il suo nome nella loro pagina Home. Chi lo sceglie te lo chiede prima, e si confronta un numero.
+Richiesto in aggiunta a un codice, una password o un accesso salvato. Per esempio, solo la tua rete.
 SSH per questi computer
 Quelli che possono usare mouse e tastiera possono anche raggiungere il server SSH di qui. Il server chiede comunque un account.
 Tieni attivo questo computer per loro
 Non è raggiungibile mentre è in sospensione. Solo quando è collegato alla corrente. Lo schermo può comunque spegnersi.
 Falli entrare dopo un riavvio, anche prima che qualcuno acceda.
 Consenti ad assistenti come Claude Code o Codex di usare %1 tramite MCP.
-Dimensione testo
 Normale
 Grande
 Più grande
@@ -1731,7 +2400,7 @@ VoiceOver legge ogni pulsante, campo e messaggio qui.
 Assistente vocale, NVDA e altri screen reader leggono ogni pulsante, campo e messaggio qui.
 Orca legge ogni pulsante, campo e messaggio qui.
 Le impostazioni di immagine e connessione sono tornate ai valori predefiniti.
-Per video e giochi fluidi. Passa a Bilanciato se il computer lo richiede.
+Per video e giochi fluidi. Senza una scheda grafica che crei video, lo fa il processore, oppure si passa a Bilanciato.
 Mantiene nitidi i piccoli dettagli in movimento. Sui computer non supportati passa a Bilanciato.
 Mantiene i colori esatti. Le immagini in movimento possono usare molti dati.
 Mantiene il testo nitido e risparmia dati inviando solo le parti dello schermo che cambiano.
@@ -1743,8 +2412,11 @@ senza appunti
 entrato tramite indirizzo
 stessa rete
 qualsiasi rete
-Modifica
 Modifica accesso per %1
+Senza titolo
+Senza titolo %1
+Copia di %1
+%1 visualizzatori di questo computer
 Un altro visualizzatore
 Cerca di nuovo schermi e reti
 Scegli cosa riceve l'altra persona. Decidi sempre tu chi entra.
@@ -1754,7 +2426,7 @@ Autorizzazioni microfono
 Altre autorizzazioni
 I giochi qui vedono i gamepad di chi visualizza. Funziona senza l'autorizzazione per tastiera e mouse.
 Chi visualizza può oscurare gli schermi qui e bloccare questa tastiera e questo mouse. Richiede l'autorizzazione per tastiera e mouse.
-Non disponibile su Linux. Con X11 la condivisione mostrerebbe lo schermo scuro anche a chi visualizza.
+Chi visualizza può bloccare questa tastiera e questo mouse. Questo desktop non ha un modo sicuro per oscurare gli schermi.
 Dispositivi USB · non disponibili qui
 Chi visualizza può prestare chiavi di sicurezza, lettori di smart card, scanner e altri dispositivi USB. Approvi ciascuno.
 Richiede un computer Linux o Windows con un client USB/IP.
@@ -1770,9 +2442,6 @@ Come si connette
 Impostazioni Internet
 Preapprova una sessione in sola visualizzazione
 Chi visualizza deve usare un autenticatore. Nessun input remoto né strumenti. Fino a 15 minuti.
-Copia codice
-Codice copiato
-Codice di verifica
 Apri %1 sull'altro computer.
 Digita questo codice in Connettiti a un computer.
 Torna qui e scegli Consenti.
@@ -1780,76 +2449,151 @@ Il tuo invito privato
 Mostra invito
 Nascondi invito
 Non siete nello stesso posto? Invia invece un link.
-Può
 Usa mouse e tastiera e tutto ciò che condividi.
-Fai sempre entrare questo computer
 Chiedi prima che si riconnetta
 Rimuove il suo accesso salvato. La prossima volta deciderai di nuovo.
 Passa a solo guardare
 Ripristina schermo
 Ripristina la risoluzione che i tuoi schermi avevano prima che chi visualizza la cambiasse.
+Inverti i ruoli…
+Chiedi di vedere invece lo schermo dell'altra persona.
 Chat e strumenti
 Continua a vedere lo schermo, senza mouse e tastiera, finché non se ne va.
 Revoca accesso al microfono
+Visualizzatori (1)
 Il tuo codice
+Apri il menu
+Schermo intero e ritorno
+Invia o guarda un file
+Come va la connessione
+Trattieni o rilascia il mouse
+Vai a uno schermo
+Affianca tutti gli schermi
+Computer successivo
+Computer precedente
+Scheda successiva
+Scheda precedente
+Il menu ha bisogno di una scorciatoia, perché il suo pulsante può essere nascosto.
+Premi un tasto insieme agli altri.
+Il tasto Windows va all'altro computer. Usa Ctrl, Alt o Shift.
+Da solo, questo tasto serve per digitare. Usalo insieme a %1.
+Command, Option o Control
+Ctrl o Alt
+L'altro computer ha bisogno di questi tasti.
+Premi una cifra da 1 a 9 insieme agli altri.
+Questi tasti sono già per “%1”.
+Mostrare invece questo computer a %1?
+La persona lì chiede di vedere questo computer. Se accetti, questa sessione termina e quella persona vede invece il tuo schermo.
+La persona lì deve accettare. Poi questa sessione termina e quella persona vede invece il tuo schermo.
+Nella finestra di %1 vedi chi è qui, e lì puoi terminare in qualsiasi momento.
+Inverti i ruoli
+Hai altre sessioni aperte, che %1 vedrebbe. Prima chiudile.
+Qualcuno è connesso a questo computer o sta per connettersi. Prima termina quella connessione.
+Il tuo sistema non consente ancora a %1 di mostrare o controllare questo computer. Scegli una volta Mostra codice per configurarlo.
+%1 non ha accettato di invertire i ruoli.
+In attesa che %1 accetti…
+Al momento l'altro computer non può chiedere. Riprova tra un momento.
+Inversione dei ruoli
+%1 si connette tra un momento.
+%1 ha proposto di invertire i ruoli. Per farlo serve una sessione con una sola persona.
+Invertire i ruoli con %1?
+Vedrai qui il suo schermo e potrai usare il suo computer. L'altra persona non vedrà più il tuo.
+Vedrai qui il suo schermo. L'altra persona non vedrà più il tuo.
+Per invertire i ruoli serve una sessione con una sola persona.
+Hai chiesto a %1 di mostrare invece il proprio schermo.
+Tra un momento lì si apre la schermata di accesso. Scegli %1 e digita la password.
+Quel computer passa all'altro schermo. Ci vuole un momento.
+Vedi già la schermata di accesso. Scegli lì %1 e digita la password.
+Vedi già questo schermo.
+Anche un'altra persona è connessa a quel computer e cambierebbe schermo con te. Riprova quando lì non c'è nessun altro.
+Quella persona non ha più una sessione aperta lì.
+Quel computer non consente più a questo di scegliere tra le persone che hanno effettuato l'accesso.
+Quel computer non è riuscito a passare all'altro schermo.
+%1 · su nessuno schermo, chiede la password di %1
+%1 · al computer
+%1 · tramite Desktop remoto
+Al momento non è su nessuno schermo. Si apre la schermata di accesso e chiede la password di questa persona.
+Al computer
+Tramite Desktop remoto
+Apertura di Desktop remoto su %1…
+%1 non risponde a Desktop remoto. Attivalo lì in Impostazioni, Sistema, Desktop remoto. Windows Home non lo include.
+Desktop remoto su %1 è aperto. Questo computer lo raggiunge su 127.0.0.1:%2.
+Impossibile avviare Connessione Desktop remoto su questo PC. Qualsiasi altro client RDP lo raggiunge su %1 per i prossimi dieci minuti.
+Installa Windows App di Microsoft dall'App Store. Qualsiasi altro client RDP lo raggiunge su %1 per i prossimi dieci minuti.
+Installa FreeRDP o Remmina con il tuo gestore di pacchetti. Qualsiasi altro client RDP lo raggiunge su %1 per i prossimi dieci minuti.
+Impossibile aprire Desktop remoto.
 Apri la cartella superiore
 Apri la tua cartella Inizio lì
+Apri la tua cartella Inizio
+Cartella lì
+Cartella qui
+Filtro
+Filtra file
+File nascosti
+File lì
+File qui
 Nome
 Dimensione
 Modificato
 Permessi
 Proprietario
-Copia la selezione nella cartella Download o in quella scelta l'ultima volta
-Carica…
-Copia file in questa cartella. Puoi anche rilasciarli qui.
+Copia sull'altro
+Copia la selezione nella cartella di questo computer (F5)
+Copia la selezione nella cartella lì (F5)
 Nuova cartella
-Crea una cartella qui
-File nascosti
-Filtro
-Filtra file
-Interrompi copia
-Mostra nella cartella
-Apri la cartella con i file scaricati
-Carica file
-%1 %2 · %3 di %4
-Caricamento
-Scaricamento
-Apertura…
-1 file caricato, %2.
-File caricati: %1, %2.
-1 file scaricato, %2.
-File scaricati: %1, %2.
- Esclusi: %1.
-Alcuni elementi sono stati esclusi
-Elementi che non è stato possibile copiare: %1.
+Crea una cartella qui (F7)
+Carica…
+Scegli i file di questo computer da copiare in questa cartella
 Nessun file qui corrisponde a "%1".
-Questa cartella è vuota.\nRilascia qui i file per caricarli.
+Questa cartella è vuota.\nRilascia qui i file per copiarli.
 Qui ci sono solo file nascosti.
 1 elemento
  · %1 non mostrati
-Prima seleziona cosa scaricare.
-Scarica in
-Scaricamento…
-Caricamento…
+Copia in un'altra cartella…
+Copia percorso
+Permessi…
+Nuova cartella…
+Lato da mostrare
+L'altro
+Copie
+Avanzamento
+Stato
+Interrompi le copie selezionate. Possono riprendere più tardi da dove si sono interrotte.
+Ripeti
+Ripeti le copie selezionate, o riprendile da dove si sono interrotte
+Svuota elenco
+Togli da questo elenco ciò che è finito o interrotto
+Apertura…
+Questa cartella non esiste su questo computer.
+Questo computer non consente a FluxDesk di guardare in questa cartella.
+Interrotta. Può riprendere da qui.
+1 file, %1
+%1 file, %2
+%1 saltati: %2
+%1 sull'altro computer, in %2
+%1 su questo computer, in %2
+Riprende quando torna la connessione
+%1 al secondo
+Completamento di questo file…
+Un nome non può contenere una barra.
 Eliminare %1?
 Eliminare questi %1 elementi?
  Viene eliminato anche tutto il contenuto delle cartelle.
 L'altro computer non ha un cestino per questo, quindi non si può annullare.
+Finiscono nel cestino, se questo computer ne ha uno.
 Eliminazione…
-Rinomina
+Impossibile spostare nel cestino: %1
+Prima seleziona cosa copiare.
+Carica file
+Copia in
+Seleziona un solo elemento per rinominarlo.
 Nuovo nome
-Un nome non può contenere una barra.
 Ridenominazione…
+Questo computer non lo consente.
 Creazione della cartella…
 Permessi in cifre, come 644 per un file o 755 per una cartella o un programma
 Inserisci tre o quattro cifre da 0 a 7.
 Modifica dei permessi…
-Apri
-Scarica in…
-Copia percorso
-Permessi…
-Elimina…
-Nuova cartella…
 Corrispondenza %1
 Inserisci il nome o l'indirizzo del computer.
 Inserisci una porta da 1 a 65535.
@@ -1857,6 +2601,7 @@ Inserisci il nome del tuo account lì.
 Inserisci ogni computer intermedio come utente@host o utente@host:porta.
 La tua configurazione OpenSSH raggiunge questo computer con un ProxyCommand, che FluxDesk non esegue. Scegli Modifica per salvarlo qui e inserisci i computer intermedi in Tramite.
 Inserisci ogni variabile come NAME=value.
+%1 non offre un terminale, file e porte a questo computer. Qualcuno lì può consentirlo in Impostazioni, Accesso. Poi connettiti una volta al suo desktop.
 Connettiti una volta al desktop di %1, con tastiera e mouse. Dopo, SSH funziona da solo.
 Chiedi un nuovo invito per abbinare di nuovo questi computer.
 %1 è raggiungibile solo sulla sua rete. Connettiti a quella rete.
@@ -1896,7 +2641,6 @@ Scegli…
 Nuova chiave…
 Scegli chiavi private
 Altre impostazioni
-Gruppo
 Tramite
 me@gateway.example.org, next:2222
 Comando
@@ -1920,32 +2664,25 @@ Non c'è nessun file di chiave in %1.
 Impossibile salvare questa connessione.
 Impossibile aprire questa connessione.
 SSH · %1
-Terminale
 Apri un altro terminale su questa connessione
 Sfoglia i file lì e copiali
+Porte
 Raggiungi servizi tramite questa connessione
 Trova, carattere, tasti e dettagli
 Cambia impostazioni…
 Connetti di nuovo
 Trova in questo terminale
-Trova
-Precedente
 Verso l'output più vecchio
-Successivo
 Verso l'output più recente
 Nuovo terminale
 Chiudi terminale
 Terminale successivo
 Terminale precedente
-Trova…
 Salva output…
 Salva output
 Testo (*.txt)
 Reimposta terminale
 Quando sembra bloccato o mostra caratteri strani. Il programma lì continua.
-Testo più grande
-Testo più piccolo
-Carattere
 Usa Option come tasto Meta
 I programmi possono copiare nei miei appunti
 Per i programmi lì che copiano da soli, come tmux e vim. Non possono mai leggerli.
@@ -1996,7 +2733,7 @@ Ricordala su questo computer
 Conservata in %1.
 Sblocca
 Senza questa chiave
-Sostituirlo o conservare entrambi?
+Esiste già: %1\nDa copiare: %2
 Conserva entrambi
 Salta
 Fai lo stesso per gli altri
@@ -2013,6 +2750,7 @@ La chiave è stata aggiunta.
 Computer: %1
 %1, tramite FluxDesk
 Account: %1
+Account: %1, senza password, perché qualcuno lì l'ha consentito
 Tramite: %1
 Chiave del computer: %1
 Scambio di chiavi: %1
@@ -2025,35 +2763,45 @@ La password è stata dimenticata.
 Scrivere a %1?
 Aprire %1 nel browser?
 Apri link
+È in corso la sostituzione di un file sull'altro computer. Se questo termina ora, lì ne resterà solo metà.
 È ancora in corso la copia di file.
-Si chiudono anche i suoi tunnel.
+Si chiudono anche le sue porte.
 Terminali aperti: %1.
 Chiudi questa connessione
 %1 Chiudere la connessione?
-Raggiungi da qui servizi sull'altra rete, o fai raggiungere al server uno dei tuoi.
-Tunnel
-Stato
-Aggiungi…
-Chiudi tunnel
+Raggiungi da qui i servizi dell'altro computer e della sua rete, o fagli raggiungere uno dei tuoi.
+Apri una porta…
+Chiudi porta
 Apri nel browser
 In attesa della connessione
 Aperto · %1 in uso
-Aggiungi un tunnel
-Tipo
+Apri una porta
 Raggiungere un servizio lì da questo computer
-Far raggiungere al server un servizio qui
+Far raggiungere all'altro computer un servizio qui
 Proxy SOCKS: navigare da lì
 Qualsiasi porta libera
+Servizio
+Un altro
+Sito web, crittografato
+Sito web di un programma, 8080
+Sito web di un programma, 3000
+Condivisione schermo (VNC)
+Condivisione file di Windows (SMB)
+Stampante
 Anche per altri computer su questa rete
 Senza questa opzione, possono usarlo solo i programmi su questo computer.
-Ascolta sulla porta
-Porta a
-La sua porta
+Porta su quel computer
+O su uno che può raggiungere
+Porta qui
+Computer che può raggiungere
+Porta di questo computer
+O di uno che questo può raggiungere
+Porta lì
 Anche per altri computer su quella rete
 Imposta un programma per usare il proxy SOCKS5 127.0.0.1 con questa porta. Le sue connessioni partono poi dal server.
-La porta si apre sul server. Le connessioni a essa arrivano all'indirizzo che inserisci qui.
-127.0.0.1 indica il server stesso. Va bene anche qualsiasi altro computer che esso può raggiungere.
-Apri tunnel
+La porta si apre sull'altro computer. Le connessioni a quella porta arrivano all'indirizzo che inserisci qui.
+127.0.0.1 indica quel computer stesso. Va bene anche il nome o l'indirizzo di qualsiasi altro che può raggiungere.
+Apri porta
 Inserisci un nome o un indirizzo, senza URL.
 Disattiva
 Impossibile configurarlo. Usa la cartella completa di FluxDesk e approva la richiesta di Windows come amministratore.
@@ -2065,9 +2813,13 @@ i tuoi %1 dispositivi consentiti
 chiunque possa connettersi tramite indirizzo
 le persone che hai scelto in %1
 Configura accesso prima del login
+L'accesso prima del login è configurato su questo PC, ma il suo servizio non risponde. Potrebbe ancora accettare dispositivi e password che sono stati rimossi. Disattivalo o configuralo di nuovo.
+L'accesso prima del login è configurato su questo PC, ma il suo servizio non è in esecuzione. Quando lo sarà, seguirà il suo ultimo elenco. Disattivalo o configuralo di nuovo.
+Configura di nuovo
 L'accesso prima del login è attivo per %1. Questo PC è raggiungibile dopo un riavvio, nella schermata di accesso e mentre è bloccato. Lì Windows chiede comunque una password.
 L'accesso prima del login è attivo per %1. Questo Mac è raggiungibile mentre è visibile la finestra di login, per esempio dopo il logout. Lì macOS chiede comunque una password.
 L'accesso prima del login è attivo per %1. Questo computer è raggiungibile dopo un riavvio e nella schermata di accesso, che chiede comunque una password.
+Un amministratore ha configurato l'accesso prima del login per l'intero computer. Chi ha la password scelta può connettersi in qualsiasi momento, e tu vedi quando qualcuno lo fa.
 Un altro account o un'altra edizione di FluxDesk su questo computer è configurato per l'accesso prima del login. Può esserlo solo uno.
 Usa invece questo account
 Per raggiungere questo computer prima che qualcuno acceda, consenti prima a qualcuno di connettersi senza chiedere: consenti un dispositivo, imposta una password permanente in Impostazioni, Accesso, o attiva l'assistenza non presidiata in Teams.
@@ -2078,7 +2830,7 @@ L'accesso prima del login usa un'altra versione di FluxDesk. Aggiornala perché 
 Chi può connettersi senza chiedere può raggiungere questo PC anche dopo un riavvio, nella schermata di accesso e mentre è bloccato. Vede tutti gli schermi. Windows chiede un amministratore una volta.
 Chi può connettersi senza chiedere può raggiungere questo Mac anche mentre è visibile la finestra di login, per esempio dopo il logout o un riavvio senza FileVault. Vede tutti gli schermi. macOS chiede un amministratore una volta.
 Chi può connettersi senza chiedere può raggiungere questo computer anche dopo un riavvio e nella schermata di accesso. Vede tutti gli schermi. Viene chiesto un amministratore una volta.
-Su questo desktop Wayland risponde anche mentre hai effettuato l'accesso, dove FluxDesk stesso dovrebbe chiedere a qualcuno di scegliere uno schermo. Ha gli schermi, il mouse e la tastiera, ma non gli appunti né i file.
+Su questo desktop Wayland risponde anche mentre hai effettuato l'accesso, senza chiedere a qualcuno di scegliere uno schermo. Ha gli schermi, il mouse e la tastiera, ma non gli appunti né i file.
 La modalità privacy è configurata. 
 Operazione in corso. Il sistema potrebbe chiedere un amministratore.
 Nessuna modifica. La richiesta di amministratore è stata annullata.
@@ -2114,6 +2866,20 @@ Mai inviati: nomi, ID dispositivo o informazioni sulle sessioni. Il Paese viene 
 Puoi cambiarlo in Impostazioni.
 Condividi statistiche
 No, grazie
+Chiudi scheda
+Computer aperti
+La sessione è terminata
+Non risponde
+Il tuo microfono è attivo lì
+La tua fotocamera è accesa lì
+È successo qualcosa qui
+Chiudi %1
+Chiudere tutte le schede?
+Questo termina le sessioni con questi computer: %1
+Chiudi tutte
+Chiudi le altre schede
+Mostra in una finestra propria
+La connessione si è interrotta.
 Verifica con l'amministratore l'indirizzo HTTPS dell'area di lavoro gestita.
 Inserisci l'origine di un server HTTPS e una chiave valida dell'area di lavoro.
 I certificati di dispositivo richiedono HTTPS.
@@ -2154,7 +2920,7 @@ L'assistenza non presidiata è stata disattivata su questo computer.
 Questo computer non consente più questa sessione.
 Terminata su questo computer.
 %1 non conosce più questo computer. Per l'assistenza non presidiata, accedi di nuovo da qui.
-Wayland chiede a qualcuno di scegliere lo schermo.
+Il desktop lì chiede a qualcuno di scegliere lo schermo.
 Nessuno schermo può essere condiviso.
 Il team richiede una rete locale.
 Autorizzazione mancante.
@@ -2178,13 +2944,14 @@ I criteri del team consentono solo la visualizzazione.
 I criteri del team non lo consentono.
 Aggiorna il server Teams per usare questa funzione.
 Condividi gli appunti con loro
+Consenti loro di registrare ciò che vedono
 Consentimi di connettermi dagli altri miei computer con questo account
 Su questo desktop Wayland risponde l'accesso prima del login, che mostra gli schermi e accetta mouse e tastiera, ma non ha appunti né file.
 Mentre FluxDesk è aperto qui, le persone che scegli possono connettersi senza chiedere, anche quando nessuno ha effettuato l'accesso all'area di lavoro. Le persone indicate per nome devono anche far parte di un gruppo scelto. Un avviso indica chi è connesso e può terminare la sessione. Disattivando questa opzione, una sessione in corso termina subito.
 Dai un nome a questo computer e scegli dei gruppi o i tuoi computer.
-L'assistenza non presidiata richiede X11. Il selettore di schermo di Wayland chiede a qualcuno ogni volta.
+Questo desktop chiede ogni volta a qualcuno quale schermo condividere. Condividi questo computer una volta e lascia che il desktop ricordi la tua scelta.
 Salvato. L'accesso prima del login segue ancora l'elenco precedente. Aggiornalo in Avvio e accesso.
-Salvato. Su questo desktop Wayland configura anche l'accesso prima del login. Risponde senza che qualcuno scelga uno schermo.
+Salvato. Questo desktop chiede ancora a qualcuno quale schermo condividere. Configura l'accesso prima del login, oppure condividi questo computer una volta e lascia che il desktop ricordi la tua scelta.
 Attivo. L'area di lavoro elenca questo computer finché FluxDesk è aperto.
 È cambiato chi può connettersi qui da quando è stato configurato l'accesso prima del login. Aggiornalo, altrimenti dopo un riavvio questo computer non è raggiungibile finché qualcuno non accede.
 Per raggiungere questo computer dopo un riavvio, prima che qualcuno acceda, salva prima queste impostazioni e poi configura l'accesso prima del login.
@@ -2236,7 +3003,6 @@ Impossibile preparare il file parziale.
 Connessione terminata.
 Oltre il limite di dimensione per l'anteprima.
 Trasferimento annullato.
-In pausa
 Ricezione
 Invio
 %1 e altri %2
@@ -2251,8 +3017,6 @@ Ricevuto e verificato.
 File salvato e verificato.
 Salvato
 %1 elementi in %2
-Impossibile leggere 1 file sull'altro computer.
-Impossibile leggere %1 file sull'altro computer.
 Impossibile salvare nella nuova destinazione.
 Impossibile salvare il file.
 Un aggiornamento precedente è stato interrotto e non è stato possibile ripristinare i suoi file: %1
@@ -2262,6 +3026,7 @@ Il pacchetto non sembra uno di %1.
 Questa copia non è stata installata da un pacchetto di rilascio, quindi non può sostituirsi da sola.
 Windows gestisce questa copia come pacchetto dell'app.
 Prima sposta %1 nella cartella Applicazioni. Lì un'altra app ha il suo nome.
+Questa copia è in una cartella che solo un amministratore può modificare.
 Questa copia è gestita dai pacchetti del sistema o da un amministratore.
 GitHub non ha indicato qual è la versione più recente. Riprova più tardi.
 Impossibile raggiungere GitHub. Controlla la connessione a Internet e riprova.
@@ -2305,6 +3070,7 @@ Confronto con il checksum della versione.
 Preparazione della nuova versione
 Estrazione e verifica che si avvii su questo computer.
 Il download riprende da solo dal punto in cui si era fermato.
+Scaricamento
 %1 di %2 MB
 %1 MB
  · %1 MB/s
@@ -2437,6 +3203,7 @@ Questo computer non può usarlo mentre è in prestito.
 Prestalo
 In attesa del primo fotogramma…
 Sessione %1
+Telefono
 Schermi
 Appunti, file e messaggi
 Schermo virtuale non disponibile
@@ -2461,6 +3228,16 @@ FluxDesk  /  Sessione %1  /  %2  ·  %3 × %4  ·  %5
   ·  Input a %1 sessioni
   ·  Microfono acceso
   ·  Fotocamera accesa
+Immagine  ·  %1
+Dimensioni originali
+%1 Mbps
+Pulsante destro del mouse
+Pulsante centrale del mouse
+App recenti
+Notifiche
+Alza il volume
+Abbassa il volume
+Blocca il telefono
 I nuovi schermi virtuali si adattano al tuo monitor
 Altrimenti hanno 1920 × 1080 pixel, meno lavoro per un computer lento.
 Rimuovi questo schermo virtuale
@@ -2470,8 +3247,14 @@ Indica dove si trovano gli schermi dell'altro computer l'uno rispetto all'altro 
 Sposta questa finestra su
 Mostra o nascondi schermi
 Passa a %1
+Segui lì
+Con un solo schermo in vista, passa a quello dove succede qualcosa.
+Nulla
+Il puntatore
+La finestra attiva
 Affianca su questo schermo	%1
 Distribuisci sui monitor
+Mostra come schede di una finestra
 Risoluzione
 Adatta a questa finestra
 Chiede all'host la risoluzione che riempie questa finestra senza ridimensionare.
@@ -2479,11 +3262,14 @@ Ripristina originale
 Computer connesso
 Sessione %1  /  %2  ·  %3
 Monitor %1%2   ·   %3   ·   %4 × %5
+Mostra come scheda
+Più schermi possono condividere una finestra, ciascuno in una scheda.
 Apri il nuovo schermo su
 Un monitor con spazio
 Il monitor con meno finestre di FluxDesk. Le finestre aperte restano dove sono.
 %1 finestre
 1 finestra
+La tua area di lavoro ha disattivato il codice condiviso.
 L'host può attivare la condivisione file in Condividi prima della connessione.
 Apri File per questa sessione (%1)
 Input × %1  ·  Ferma
@@ -2498,6 +3284,7 @@ Fotocamera accesa
 L'altro computer non risponde. Questa immagine non è in diretta.
  Premi Esc per uscire da schermo intero.
 L'host ha portato questa sessione in sola visualizzazione.
+VP9, creato lì dal processore
 L'altro computer trattiene il tuo mouse. Premi %1 per riaverlo.
 Trascina per segnare lo schermo remoto. Premi Esc per tornare.
 Usa lì i miei gamepad
@@ -2527,11 +3314,20 @@ Control di Windows / Mac
 Aprire Sicurezza di Windows sull'altro computer? La condivisione dello schermo potrebbe interrompersi finché il desktop non viene sbloccato.
 Sicurezza di Windows
 Alcuni colori restano come sono. L'altro computer non comunica un profilo colore per ogni schermo.
+Tastiera e mouse lì sono bloccati. Chi è lì vede ancora lo schermo.
+Impossibile bloccare tastiera e mouse lì. Quel Mac deve autorizzare FluxDesk in Accessibilità e Registrazione schermo.
+Impossibile bloccare tastiera e mouse lì. Il motivo è nel registro di quel computer.
+Impossibile bloccare tastiera e mouse lì. Configuralo di nuovo su quel computer, in Impostazioni, Avvio e accesso.
+Qualcuno lì ha ripreso tastiera e mouse.
+Tastiera e mouse lì funzionano di nuovo.
+Il desktop lì chiede a qualcuno quale schermo condividere. L'immagine arriva appena risponde.
 La modalità privacy è attiva. Gli schermi lì sono scuri e la tastiera e il mouse lì sono bloccati.
 La modalità privacy non si è avviata. Chi è lì può vedere lo schermo. Quel Mac deve autorizzare FluxDesk in Accessibilità e Registrazione schermo.
+La modalità privacy non si è avviata. Chi è lì può vedere lo schermo. Il motivo è nel registro di quel computer.
 La modalità privacy non si è avviata. Chi è lì può vedere lo schermo. Configurala di nuovo in Impostazioni, Avvio e accesso su quel computer.
 La modalità privacy è terminata. Chi è lì può vedere lo schermo.
 La modalità privacy è disattivata. Chi è lì può vedere lo schermo.
+Puoi solo guardare questo telefono. Per fartelo usare, il proprietario deve attivare il controllo in FluxDesk lì.
 Spegnere l'altro computer?
 Riavviare l'altro computer in modalità provvisoria con rete?
 Riavviare l'altro computer?
@@ -2547,6 +3343,8 @@ Segna questo schermo
 Puntatore laser
 Penna a dissolvenza
 Oscura gli schermi lì e blocca tastiera e mouse lì. Il computer si blocca quando termina questa sessione.
+Blocca tastiera e mouse lì
+Chi è lì vede ancora lo schermo. Può riprendere tastiera e mouse tenendo premuto Esc per tre secondi.
 Colore HDR
 Gli schermi che lì mostrano l'HDR arrivano con colore a 10 bit. Questo computer li mostra in HDR dove può.
 Usa i colori dell'host
@@ -2555,6 +3353,7 @@ Alimentazione
 Riavvia…
 Spegni…
 Riavvia in modalità provvisoria con rete…
+Mostra invece questo computer alla persona lì.
 %1 aggiunge un microfono per gli altri programmi su questo Mac.
 %1 rimuove da questo Mac il suo microfono per gli altri programmi.
 Il computer non ha completato l'handshake VNC entro %1 secondi.
@@ -2685,6 +3484,8 @@ Copiato. FluxDesk svuota gli appunti tra 30 secondi.
 Collaborazione
 Scegli cosa consentire per la prossima condivisione. I file vengono salvati dove vengono rilasciati, o in Download > FluxDesk. Le immagini richiedono accettazione. Il testo e le immagini copiati passano in entrambe le direzioni mentre gli appunti sono attivi.
 Assistenza con fotocamera · ogni persona avvia la propria fotocamera
+Blocca questo computer al termine della sessione
+Chi è qui dovrà accedere di nuovo. Se la connessione si interrompe, si blocca dopo 20 secondi.
  min
 Nessun limite locale
 Testo visibile facoltativo
@@ -2794,7 +3595,6 @@ Registrato. I contatti sono attivi per questo accesso.
  È in corso la raccolta dell'inventario del dispositivo.
 Interrompi contatti
 Rimuovi voce
-Rimuovi dispositivo
 Terminare i contatti e rimuovere la voce selezionata?
 Assistenza · %1
 %1 · %2 · %3\nPrima risposta entro %4   ·   Appuntamento %5
@@ -2895,6 +3695,7 @@ Nessuna approvazione in questo periodo.
 I secondi sono misurati tra l'approvazione e l'ultimo controllo di autorizzazione riuscito.
 Carica registro di controllo
 Tramite FluxDesk
+Tramite FluxDesk, con un account
 Configurazione OpenSSH
 Salvato qui
 Protetto
@@ -2914,14 +3715,12 @@ Eliminare tutte le attività e le note locali?
 Impossibile cancellare la cronologia.
 Indicizza le ultime 500 nuove registrazioni su questo dispositivo
 Dimentica rimuove la voce locale e conserva il file. La pulizia guidata salta i file protetti, mancanti o modificati.
-Formato
 File locale
 Conservazione
 Le nuove registrazioni compaiono qui quando l'indicizzazione è attiva.
 Filtra per data, file, formato o protezione
 Mostra cartella
 Registrazione spostata, modificata o non disponibile.
-Impossibile aprire la cartella locale.
 Le registrazioni sono cambiate. Seleziona di nuovo il file.
 Impossibile aggiornare l'indice delle registrazioni.
 Proteggi
@@ -2952,7 +3751,7 @@ Sposta nel cestino
 Le registrazioni sono cambiate. Controlla di nuovo la pulizia.
 Spostati nel cestino: %1. Saltati: %2.
 Impossibile aggiornare l'indice.
-Terminali, file e tunnel su qualsiasi computer con un server SSH. I computer FluxDesk salvati non richiedono un indirizzo.
+Terminali, file e porte su qualsiasi computer con un server SSH. I computer FluxDesk salvati non hanno bisogno di indirizzo, né di server o account dove è stato consentito.
 Indirizzo
 ssh me@server.example.org
 Indirizzo o comando SSH

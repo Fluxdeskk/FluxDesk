@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       from:
-        description: The version that updates itself, such as 1.0.0.
+        description: The version that updates itself, such as 1.0.1.
         required: true
       to:
         description: The newest release. The same version as above only starts the app.

@@ -1,16 +1,21 @@
+#include "halls.h"
 #include "home.h"
 #include "language.h"
 #include "shelldoor.h"
 #include "brandinfo.h"
 #include "log.h"
+#include "managed.h"
 #include "participants.h"
 #include "sharedinput.h"
+#include "team.h"
 #include "viewingsession.h"
+#include "workspace.h"
 #include <QApplication>
 #include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QSettings>
+#include <QSystemTrayIcon>
 #include <QTimer>
 
 // What the viewer asks of this computer: another display mode, or a restart
@@ -70,6 +75,7 @@ void Home::askHost(const QString &question,const QString &detail,const QString &
     if (input) input->pause(true,SharedInput::Pause::Request);
     hostQuestion(true);
     auto *box=new QMessageBox(QMessageBox::Question,QString::fromUtf8(brand::name),question,QMessageBox::Yes|QMessageBox::No,this);
+    box->setTextFormat(Qt::PlainText); // With a name that someone else chose.
     box->setObjectName("hostRequest");
     box->setAttribute(Qt::WA_DeleteOnClose);
     box->setDefaultButton(QMessageBox::No);
@@ -109,33 +115,83 @@ void Home::offerHostControls(const Config &cfg) {
         l->enableArranging(arranger());
         l->allowResume(seconds);
     });
-    offerShell();
+    offerShell(link,pendingDevice);
 }
-// A saved device that may control this computer learns the way to its SSH server.
-void Home::offerShell() {
-    if (!link || !hosting || pendingDevice.key.isEmpty() || team->signedIn() || team->managed()) return;
+// A saved device that may control this computer learns the way to its SSH
+// server, and to a terminal, files and ports if someone here allowed those.
+void Home::offerShell(Link *to,const Saved::Device &device) {
+    if (!to || device.key.isEmpty() || team->signedIn() || team->managed()) return;
     const auto devices=Saved::devices(true);
-    const bool allowed=std::any_of(devices.begin(),devices.end(),[&](const Saved::Device &d){
-        return d.key==pendingDevice.key && d.local==pendingDevice.local && d.control;
+    const auto visitor=std::find_if(devices.begin(),devices.end(),[&](const Saved::Device &d){
+        return d.key==device.key && d.local==device.local;
     });
-    if (!allowed) return;
-    door->update(true,relayAccess()); // This visit may be the first it was allowed.
-    const auto key=door->keyFor(pendingDevice.local);
-    if (!key.isEmpty()) QMetaObject::invokeMethod(link,[l=link,key,account=ShellDoor::account()]{l->offerShell(key,account);});
+    const bool known=visitor!=devices.end() && visitor->control;
+    if (known) door->update(true,relayAccess()); // This visit may be the first it was allowed.
+    const auto key=known?door->keyFor(device.local):QByteArray();
+    const auto server=ShellDoor::wanted()?key:QByteArray(),own=known && visitor->terminal && ShellDoor::answers()?key:QByteArray();
+    connect(to,&Link::bringRequested,this,&Home::bringDevice,Qt::UniqueConnection);
+    // What it may do without a question can change while it is here. One that came with a code asks for each thing.
+    if (const bool first=to==link;visitor!=devices.end() && (!first || reconnecting)) {
+        const bool modes=visitor->displayChanges && !(participants && participants->count());
+        if (first) {pendingDevice.displayChanges=visitor->displayChanges;pendingDevice.powerControls=visitor->powerControls;}
+        QMetaObject::invokeMethod(to,[l=to,first,modes,power=visitor->powerControls,lock=visitor->lockAfter]{
+            if (first) l->grantDisplayModes(modes);
+            l->grantPower(power,first);
+            l->lockWhenOver(lock);
+        });
+    }
+    QMetaObject::invokeMethod(to,[l=to,server,own,account=ShellDoor::account(),brings=known && visitor->brings && !visitor->until]{
+        if (!server.isEmpty()) l->offerShell(server,account);
+        l->offerOwnShell(own,account); // Also when it was taken back during the visit.
+        l->letBring(brings);
+    });
+}
+// A device that may do so brings another one of the same person.
+void Home::bringDevice(const QByteArray &key,const QString &name) {
+    auto *l=qobject_cast<Link *>(sender());
+    if (!l || key.size()!=32) return;
+    Saved::Device from;
+    if (l==link && hosting) from=pendingDevice;
+    else if (participants) participants->eachSaved([&](Link *other,const Saved::Device &d){if (other==l) from=d;});
+    const auto allowed=Saved::devices(true);
+    const auto by=std::find_if(allowed.begin(),allowed.end(),[&](const Saved::Device &d){return !from.key.isEmpty() && d.key==from.key && d.local==from.local;});
+    bool in=std::any_of(allowed.begin(),allowed.end(),[&](const Saved::Device &d){return d.key==key;});
+    // One that may come for a while only does not let others in, and nobody comes back whom someone here took out.
+    if (!in && by!=allowed.end() && by->brings && by->control && !by->until && !Saved::takenOut(key) && !Managed::denied("savedAccess")) {
+        // The same as the one that brings it, except that it brings nobody itself.
+        auto next=*by;
+        next.key=key;next.name=Saved::cleaned(name);next.brings=false;next.broughtBy=by->key;next.routes.clear();
+        if (std::count_if(allowed.begin(),allowed.end(),[&](const Saved::Device &d){return d.broughtBy==by->key;})<16) in=Saved::save(next,true);
+        if (in) {
+            tellDoor(next.local);
+            const auto text=tr("%1 may now connect too. %2 brought it.").arg(next.name,Saved::nameOf(*by));
+            qCInfo(lcAccess).noquote()<<Log::fingerprint(key)<<"was brought by"<<Log::fingerprint(by->key)<<"and may connect.";
+            Workspace::log("Brought a device",next.name+" · "+by->name);
+            showNotice(text,true);
+            if (tray && tray->isVisible() && !isVisible()) tray->showMessage(qApp->applicationName(),text,QSystemTrayIcon::Information,6000);
+            QTimer::singleShot(0,this,&Home::refreshDevices);
+        }
+    }
+    // A no is for good, so only what a person decided is one. The rest can change until the next visit.
+    if (in || Saved::takenOut(key)) QMetaObject::invokeMethod(l,[l,key,in]{l->answerBrought(key,in);});
+}
+void Home::offerShell() {
+    if (link && hosting) offerShell(link,pendingDevice);
+    if (participants) participants->eachSaved([this](Link *l,const Saved::Device &d){offerShell(l,d);});
 }
 // Host: the visit was lost, not ended. The same viewer may come back with
 // the secret it got, which works once.
 bool Home::awaitVisit(Resume ticket) {
-    if (!displaysPresent(ticket.cfg.screens,displays())) {
+    if (!displaysPresent(ticket.cfg.screens,seen())) {
         qCInfo(lcSession)<<"The viewer can't come back after the lost connection, because the displays here changed.";
         return false;
     }
     const auto name=visitor;
     auto input=std::make_shared<SharedInput>();
     std::function<QString(const Display &)> others;
-    auto *l=new Link(&capture,{},input->participant("Viewer 1",&others));
+    auto *l=new Link(eyes,{},input->participant("Viewer 1",&others));
     l->displayUsers=std::move(others);
-    startTransport(l);
+    startTransport(l,this);
     // Adopted links bring their own end, as saved listeners do.
     connect(l,&Link::finished,this,[this,l](QString message){if (link==l) cleanup(nullptr,message);});
     sharedInput=input;online=true;
@@ -160,8 +216,8 @@ bool Home::expectResume(const ViewingSession &client) {
     if (!ticket.valid()) return false;
     Comeback next;
     next.resume=ticket;next.until=ticket.until;next.privacy=client.privacyWanted;
-    for (auto *w:client.windows())
-        next.windows.append({w->normalGeometry(),!w->isHidden() && !w->isMinimized(),w->isFullScreen(),w->isMaximized()});
+    for (auto *w:client.windows()) next.windows.append(w->place());
+    next.recorded=client.recordings();
     comeback=std::move(next);
     return true;
 }

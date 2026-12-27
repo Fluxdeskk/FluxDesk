@@ -12,9 +12,12 @@
 #include "terminal.h"
 #include "workspace.h"
 #include <QApplication>
+#include <QCheckBox>
 #include <QClipboard>
+#include <QDateTime>
 #include <QDialog>
 #include <QDir>
+#include <QDropEvent>
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFrame>
@@ -22,9 +25,11 @@
 #include <QLineEdit>
 #include <QNetworkInterface>
 #include <QMessageBox>
+#include <QMimeData>
 #include <QPlainTextEdit>
 #include <QProcess>
 #include <QPushButton>
+#include <QSemaphore>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTabWidget>
@@ -33,6 +38,7 @@
 #include <QTcpSocket>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QThreadPool>
 #include <QTimer>
 #include <cstdlib>
 
@@ -90,6 +96,76 @@ void keys() {
         check(p.size()==269,"palette");
         for (int i=1;i<8;++i) check(qAbs(light(p[i])-light(p[257]))>60,QString("color %1 is readable, dark %2").arg(i).arg(dark));
     }
+}
+// A folder with many files: how long it takes to show, to filter and to sort,
+// and that what the filter hides is not chosen by accident.
+void rows() {
+    FilePane pane(true,"There");
+    pane.resize(900,600);pane.setOnline(true);pane.show();
+    QList<FilePane::Row> list;
+    for (int i=0;i<5000;++i) list.append({QString("file %1.%2").arg(i*7919%5000,4,10,QChar('0')).arg(i%10?"txt":"log"),i%50?"file":"folder","someone",i*1234567LL,1700000000+i*86400LL,0644});
+    auto *table=pane.findChild<QTableWidget *>("sshFileTable");
+    QLineEdit *filter=nullptr;
+    for (auto *e:pane.findChildren<QLineEdit *>()) if (e->accessibleName()=="Filter files") filter=e;
+    QStringList took;
+    const auto measure=[&](const QString &what,const std::function<void()> &run) {
+        QElapsedTimer t;t.start();
+        run();QCoreApplication::processEvents();
+        took<<what+" "+QString::number(double(t.nsecsElapsed())/1e6,'f',1)+" ms";
+    };
+    measure("showing",[&]{pane.fill("/many",list);});
+    for (const auto *text:{"1","12","12","1",""}) measure(QString("the filter \"%1\"").arg(text),[&]{filter->setText(text);});
+    measure("sorting by name",[&]{table->sortByColumn(0,Qt::DescendingOrder);});
+    measure("sorting by size",[&]{table->sortByColumn(1,Qt::AscendingOrder);});
+    qInfo().noquote()<<"5000 rows:"<<took.join(", ");
+    const auto shown=[&]{int n=0;for (int r=0;r<table->rowCount();++r) n+=!table->isRowHidden(r);return n;};
+    const auto name=[&](int row){return table->item(row,0)->text();};
+    list={{"b.txt","file","me",1,1700000000,0644},{"Zebra","folder","me",-1,1700000000,0755},{"a.log","file","me",30,1700000000,0644},{"É.log","file","you",2,1700000000,0644},
+          {"f.log","file","me",3,1700000000,0644},{".hidden.log","file","me",3,1700000000,0644},{".a.0123.fluxpart","file","me",3,1700000000,0644}};
+    // Unfinished copies never show. A file that only ends the same way does.
+    {
+        auto *dots=pane.findChild<QCheckBox *>();
+        auto more=list;more.append({".a.0123456789abcdef-1f-2.fluxpart","file","me",3,1700000000,0644});more.append({".notes.fluxpart","file","me",3,1700000000,0644});
+        dots->setChecked(true);pane.fill("/dots",more);
+        QStringList seen;for (int r=0;r<table->rowCount();++r) seen<<name(r);
+        check(seen.contains(".notes.fluxpart") && seen.contains(".hidden.log") && !seen.contains(".a.0123456789abcdef-1f-2.fluxpart"),"only what copies leave behind is hidden: "+seen.join(' '));
+        dots->setChecked(false);
+    }
+    pane.fill("/few",list);table->sortByColumn(0,Qt::AscendingOrder);
+    QStringList order;for (int r=0;r<table->rowCount();++r) order<<name(r);
+    check(order==QStringList{"Zebra","a.log","b.txt","É.log","f.log"},"folders first, then by name: "+order.join(' '));
+    filter->setText("LOG");
+    check(table->rowCount()==5 && shown()==3,"the filter hides rows");
+    table->selectAll();
+    const auto all=pane.chosen();
+    check(all.size()==3 && std::all_of(all.begin(),all.end(),[](const FilePane::Row &r){return r.name.endsWith(".log");}),"all that are shown, and no others");
+    table->sortByColumn(1,Qt::DescendingOrder);
+    check(shown()==3 && pane.chosen().size()==3 && pane.chosen().first().name.endsWith(".log"),"the same ones after sorting");
+    for (int r=0;r<table->rowCount();++r) check(table->isRowHidden(r)==!name(r).endsWith(".log"),"hidden rows move along: "+name(r));
+    filter->setText("a.");
+    check(shown()==1 && pane.chosen().size()==1,"less of them stay chosen");
+    filter->setText({});
+    check(shown()==5 && pane.chosen().size()==1 && pane.chosen().first().name=="a.log","what comes back is not chosen");
+    // What is chosen is what the next key deletes, so it never moves to other rows.
+    const auto row=[](const QString &name){return FilePane::Row{name,"file","me",1,1700000000,0644};};
+    const auto names=[&]{QStringList l;for (const auto &r:pane.chosen()) l<<r.name;l.sort();return l.join(' ');};
+    const auto choose=[&](const QStringList &which) {
+        table->clearSelection();
+        for (int r=0;r<table->rowCount();++r) if (which.contains(name(r))) table->selectionModel()->select(table->model()->index(r,0),QItemSelectionModel::Select|QItemSelectionModel::Rows);
+    };
+    pane.fill("/five",{row("a"),row("b"),row("c"),row("d"),row("e")});
+    choose({"b","c"});
+    pane.fill("/five",{row("a"),row("d"),row("e")});
+    check(names().isEmpty(),"nothing takes the place of what was deleted: "+names());
+    choose({"d"});
+    pane.fill("/five",{row("new"),row("a"),row("aa"),row("d"),row("e")});
+    check(names()=="d","the same one stays chosen: "+names());
+    pane.fill("/other",{row("a"),row("d"),row("z")});
+    check(names().isEmpty(),"another folder begins with nothing: "+names());
+    pane.fill("/few",list);
+    filter->setText("nothing");
+    check(!shown() && pane.chosen().isEmpty(),"nothing fits");
+    filter->clear();
 }
 void hosts(const QString &folder) {
     const auto config=folder+"/config";
@@ -174,6 +250,59 @@ void doors() {
     check(Saved::remove(d,false),"cleaning up");
 }
 
+// Access that ends takes open connections along: at once, however busy this app
+// is, and soon where nobody tells the door.
+void ends() {
+    QHostAddress here;
+    for (const auto &a:QNetworkInterface::allAddresses()) if (a.protocol()==QAbstractSocket::IPv4Protocol && a.isPrivateUse()) here=a;
+    if (here.isNull() || !ShellDoor::answers()) {qInfo("SKIPPED access that ends: no private network here, or this runs as root.");return;}
+    QSettings().setValue("publicRelays",false);
+    const auto desk=Saved::publicKey(Saved::seed(Saved::Identity::LocalHost,true));
+    Saved::Device guest;guest.key=Saved::publicKey(Saved::viewerSecret(Saved::seed(Saved::Identity::Viewer,true),desk));
+    guest.name="Laptop";guest.local=guest.control=guest.terminal=true;guest.displays={"1|Main|x|0,0,1,1,1,1"};
+    // As for one visit: a week, until its end is noted.
+    guest.until=QDateTime::currentSecsSinceEpoch()+7*86400;
+    ShellDoor door;
+    check(Saved::save(guest,true),"allowing one visit");
+    door.update(true,RelayAccess::Disabled);
+    check(door.keyFor(true).size()==32,"a door for it");
+    const auto computer=Saved::fromHost(Saved::hostInfo(desk,true,{here}));
+    check(Saved::save(computer,false) && Saved::setOwnShell(desk,door.keyFor(true),"anna",1),"saving the computer");
+    const auto visit=[&]{
+        auto *w=SshWindow::open(*SshHosts::device(desk,true),nullptr,SshWindow::First::Files);
+        check(w && wait([&]{return w->ready();}),"a visit");
+        return w;
+    };
+    auto *w=visit();
+    auto *look=door.findChild<QTimer *>();
+    // Qt rounds long timers to whole seconds.
+    check(look && look->isActive() && look->remainingTime()<=61000,"it looks again within a minute");
+    guest.until=QDateTime::currentSecsSinceEpoch()+1;
+    check(Saved::save(guest,true),"the end of it comes nearer");
+    wait([]{return false;},2100);
+    check(w->ready(),"nobody told the door");
+    look->start(0);
+    check(wait([&]{return !w->ready();},5000) && door.keyFor(true).isEmpty(),"it ended by itself");
+    delete w;
+    QThreadPool::globalInstance()->waitForDone();
+    // The last device goes while no thread is free to close the door.
+    guest.until=0;
+    check(Saved::save(guest,true),"allowing it again");
+    door.update(true,RelayAccess::Disabled);
+    w=visit();
+    QSemaphore busy;
+    auto *pool=QThreadPool::globalInstance();
+    const int all=pool->maxThreadCount();
+    for (int i=0;i<all;++i) pool->start([&busy]{busy.acquire();});
+    check(Saved::remove(guest,true),"taking it away");
+    door.update(true,RelayAccess::Disabled);
+    const bool cut=wait([&]{return !w->ready();},5000);
+    busy.release(all);
+    check(cut,"cut off while this app was busy");
+    delete w;
+    check(Saved::remove(computer,false),"cleaning up");
+}
+
 struct Server {
     QTemporaryDir folder{QDir::tempPath()+"/fluxdesk-sshd-XXXXXX"};
     QProcess process;
@@ -191,8 +320,9 @@ struct Server {
         for (const auto *path:{"/usr/libexec/sftp-server","/usr/lib/openssh/sftp-server","/usr/lib/ssh/sftp-server","/usr/libexec/openssh/sftp-server"}) if (QFile::exists(path)) sftp=path;
         write(at("allowed"),read(at("user.pub"))+read(at("locked.pub")));
         write(at("sshd_config"),QString("Port %1\nListenAddress 127.0.0.1\nHostKey %2\nPidFile none\nAuthorizedKeysFile %3\nStrictModes no\nUsePAM no\n"
-            "PasswordAuthentication no\nKbdInteractiveAuthentication no\nSubsystem sftp %4\nAllowTcpForwarding yes\nMaxAuthTries 20\nPrintMotd no\n")
-            .arg(port).arg(at("host"),at("allowed"),sftp).toUtf8());
+            "PasswordAuthentication no\nKbdInteractiveAuthentication no\nSubsystem sftp %4\nAllowTcpForwarding yes\nMaxAuthTries 20\nPrintMotd no\n"
+            "SetEnv ZDOTDIR=%5 HISTFILE=%5/.history\n") // The server starts shells without the environment of this check.
+            .arg(port).arg(at("host"),at("allowed"),sftp,qEnvironmentVariable("ZDOTDIR")).toUtf8());
         process.setProcessChannelMode(QProcess::MergedChannels);
         process.start("/usr/sbin/sshd",{"-D","-e","-f",at("sshd_config")});
         running=&process;
@@ -407,6 +537,128 @@ void windows(Server &server,const QString &pictures) {
     press(dialog("already there"),"Keep both");
     check(wait([&]{return !files->busy() && table->rowCount()==2;}) && read(there+"/big (2).bin")==big,"keeping both");
     if (!pictures.isEmpty()) {w->resize(1040,640);wait([]{return false;},150);w->grab().save(pictures+"/ssh-files.png");}
+    // Copied once more, stopped and gone on with: what the first copy brought
+    // is no part of that one, even if size and time are the same.
+    {
+        auto *queue=files->findChild<QTableWidget *>("sshQueue");
+        const int row=queue->rowCount();
+        const auto name=here+"/same.txt";
+        const auto make=[&](const QByteArray &what){
+            QFile f(name);
+            return write(name,what) && f.open(QIODevice::ReadWrite) && f.setFileTime(QDateTime::fromSecsSinceEpoch(499162500),QFileDevice::FileModificationTime);
+        };
+        const auto again=[&]{
+            queue->clearSelection();queue->selectRow(row);
+            for (auto *b:files->findChildren<QPushButton *>()) if (b->text()=="Again") b->click();
+        };
+        QDir().mkpath(there+"/same");
+        check(make("first"),"a file");
+        files->upload({name},there+"/same");
+        check(wait([&]{return !files->busy();}) && read(there+"/same/same.txt")=="first","the first one");
+        check(make("other"),"another one that looks the same");
+        again();press(dialog("already there"),"Stop");
+        check(wait([&]{return !files->busy();}) && queue->item(row,2)->text().startsWith("Stopped"),"it is stopped: "+queue->item(row,2)->text());
+        again();press(dialog("already there"),"Replace");
+        check(wait([&]{return !files->busy();}) && read(there+"/same/same.txt")=="other","the other one: "+queue->item(row,2)->text());
+        QDir(there+"/same").removeRecursively();
+    }
+    // Many are one order, and still each has its own line that says what became of it.
+    {
+        auto *queue=files->findChild<QTableWidget *>("sshQueue");
+        const int before=queue->rowCount();
+        QStringList many;
+        for (int i=0;i<40;++i) {many<<here+QString("/many/%1.txt").arg(i);write(many.last(),QByteArray::number(i));}
+        many.insert(7,here+"/many/missing.txt");
+        QDir().mkpath(there+"/many");
+        files->open(there+"/many");
+        check(wait([&]{return files->folder().endsWith("/many");}),"a folder for many");
+        int lists=0;
+        const auto counting=QObject::connect(w->session(),&SshSession::filesDone,w,[&](quint32,const QJsonObject &reply){lists+=reply.contains("rows");});
+        files->upload(many);
+        check(files->busy() && wait([&]{return !files->busy();}) && queue->rowCount()==before+41,"many at once");
+        for (int i=0;i<41;++i) {
+            const auto said=queue->item(before+i,2)->text();
+            check(said.startsWith("1 file")==(i!=7),QString("line %1: %2").arg(i).arg(said));
+        }
+        for (int i=0;i<40;++i) check(read(there+QString("/many/%1.txt").arg(i))==QByteArray::number(i),QString("file %1").arg(i));
+        check(wait([&]{return table->rowCount()==40;}) && lists==1,QString("the folder is listed once, not %1 times").arg(lists));
+        QObject::disconnect(counting);
+        // One of them is stopped. The others go on.
+        QFile large(here+"/many/large.bin");
+        check(large.open(QIODevice::WriteOnly) && large.resize(90LL<<20),"a large file");large.close();
+        quint32 running=0;
+        const auto noting=QObject::connect(w->session(),&SshSession::filesProgress,w,[&](quint32 id,const QJsonObject &){running=id;});
+        files->upload({here+"/many/large.bin",here+"/big.bin"});
+        check(wait([&]{return queue->item(before+41,2)->text().contains(" of ");}),"it runs");
+        QObject::disconnect(noting);
+        // As if the file there were written over the old one: closing says what
+        // that would leave, and stopping that this one is finished first.
+        emit w->session()->filesProgress(running,{{"item",0},{"name","large.bin"},{"done",1},{"total",2},{"inPlace",1}});
+        w->close();
+        auto *asked=w->findChild<QMessageBox *>("sshClose");
+        check(asked && asked->text().contains("half"),"closing says so: "+(asked?asked->text():QString()));
+        asked->reject();
+        queue->clearSelection();queue->selectRow(before+41);
+        emit w->session()->filesProgress(running,{{"item",0},{"name","large.bin"},{"done",1},{"total",2},{"inPlace",1}});
+        for (auto *b:files->findChildren<QPushButton *>()) if (b->text()=="Stop") b->click();
+        check(queue->item(before+41,2)->text()=="Finishing this file…","stopping says so: "+queue->item(before+41,2)->text());
+        check(wait([&]{return !files->busy();}) && queue->item(before+41,2)->text().startsWith("Stopped"),"one is stopped: "+queue->item(before+41,2)->text());
+        check(queue->item(before+42,2)->text().startsWith("1 file") && read(there+"/many/big.bin")==big,"the other one arrived: "+queue->item(before+42,2)->text());
+        for (const auto &left:QDir(there+"/many").entryList({".*.fluxpart"},QDir::Files|QDir::Hidden)) QFile::remove(there+"/many/"+left);
+        large.remove();
+        // The line goes while many are on their way. The window brings the rest by itself.
+        const auto gone=[&]{w->session()->reconnect();check(wait([&]{return !w->ready();},3000) || true,"cut");};
+        for (int turn=0;turn<4;++turn) {
+            const auto to=there+QString("/cut%1").arg(turn);
+            QDir().mkpath(to);
+            QStringList sixty;for (int i=0;i<60;++i) {sixty<<here+QString("/cut/%1.bin").arg(i);if (!turn) write(sixty.last(),QByteArray(150000,char(i)));}
+            files->upload(sixty,to);
+            wait([]{return false;},15+turn*15);
+            gone();
+            check(wait([&]{return w->ready() && !files->busy();},20000),"it goes on");
+            for (int i=0;i<60;++i) check(read(to+QString("/%1.bin").arg(i))==QByteArray(150000,char(i)),QString("cut %1: file %2, told as %3").arg(turn).arg(i).arg(queue->item(queue->rowCount()-60+i,2)->text()));
+        }
+        // Stopped, and the line goes right after that. It stays stopped.
+        QFile again(here+"/many/large.bin");
+        check(again.open(QIODevice::WriteOnly) && again.resize(90LL<<20),"a large file once more");again.close();
+        files->upload({here+"/many/large.bin"},there+"/cut0");
+        const int stoppedRow=queue->rowCount()-1;
+        check(wait([&]{return queue->item(stoppedRow,2)->text().contains(" of ");}),"it runs too");
+        queue->clearSelection();queue->selectRow(stoppedRow);
+        for (auto *b:files->findChildren<QPushButton *>()) if (b->text()=="Stop") b->click();
+        gone();
+        check(wait([&]{return w->ready() && !files->busy();},20000) && queue->item(stoppedRow,2)->text().startsWith("Stopped"),"it stays stopped: "+queue->item(stoppedRow,2)->text());
+        again.remove();QDir(there+"/cut0").removeRecursively();
+        files->open(there);
+        check(wait([&]{return files->folder()==QDir(there).canonicalPath();}),"back again");
+    }
+    // Dragged over from this list, but not into the window of another computer, whatever it is called.
+    {
+        auto elsewhere=server.host();
+        elsewhere.host="localhost";elsewhere.name=w->host().title();
+        auto *other=SshWindow::open(elsewhere,nullptr,SshWindow::First::Files);
+        check(other && other->host().title()==w->host().title(),"another computer with the same name");
+        press(dialog("host key"),"Trust it");
+        auto *theirs=other->findChild<SshFiles *>();
+        check(wait([&]{return other->ready() && !theirs->folder().isEmpty() && !theirs->folderHere().isEmpty();}),"its files");
+        int row=-1;
+        for (int r=0;r<table->rowCount();++r) if (table->item(r,0)->text()=="big (2).bin") row=r;
+        const std::unique_ptr<QMimeData> rows(table->model()->mimeData({table->model()->index(row,0)}));
+        const auto drop=[&](SshWindow *on) {
+            auto *pane=on->findChild<FilePane *>("paneHere");
+            QDragEnterEvent over(QPoint(20,20),Qt::CopyAction,rows.get(),Qt::LeftButton,Qt::NoModifier);
+            QApplication::sendEvent(pane,&over);
+            QDropEvent e(QPointF(20,20),Qt::CopyAction,rows.get(),Qt::LeftButton,Qt::NoModifier);
+            QApplication::sendEvent(pane,&e);
+            return over.isAccepted() && e.isAccepted();
+        };
+        QDir().mkpath(here+"/dragged");
+        files->openHere(here+"/dragged");theirs->openHere(here+"/dragged");
+        check(wait([&]{return files->folderHere()==here+"/dragged" && theirs->folderHere()==here+"/dragged";}),"a folder here");
+        check(!drop(other) && !theirs->busy(),"not into the other window");
+        check(drop(w) && wait([&]{return !files->busy() && read(here+"/dragged/big (2).bin")==big;}),"into its own");
+        delete other;
+    }
     // The question is about what was selected, even if another folder opens meanwhile.
     QDir().mkpath(there+"/sub");write(there+"/sub/note.txt","inner");write(there+"/note.txt","outer");
     files->open(there+"/sub");
@@ -419,7 +671,7 @@ void windows(Server &server,const QString &pictures) {
         asked=true;press(qobject_cast<QDialog *>(QApplication::activeModalWidget()),"Delete");
     });
     QTest::keyClick(table,Qt::Key_Delete);
-    check(asked && wait([&]{return !QFile::exists(there+"/sub/note.txt");}) && read(there+"/note.txt")=="outer","deleting what was named");
+    check(wait([&]{return asked && !QFile::exists(there+"/sub/note.txt");}) && read(there+"/note.txt")=="outer","deleting what was named");
     w->showFiles(false);
 
     // Tunnels: a port here that leads to a server there.
@@ -578,6 +830,9 @@ int main(int argc,char **argv) {
     qputenv("XDG_CONFIG_HOME",(home.path()+"/config").toUtf8());qputenv("XDG_DATA_HOME",(home.path()+"/data").toUtf8());
     QCoreApplication::setOrganizationName("FluxDeskCheck");QCoreApplication::setApplicationName("SSH check "+QString::number(QCoreApplication::applicationPid()));
     write(home.path()+"/name",QCoreApplication::applicationName().toUtf8());
+    // What is typed here must not end up in the shell history of this person.
+    qputenv("ZDOTDIR",home.path().toUtf8());qputenv("HISTFILE",(home.path()+"/.history").toUtf8());
+    write(home.path()+"/.zshrc","# Without one, zsh asks a new user questions.\n");
     QApplication app(argc,argv);
     QSslSocket::setActiveBackend("openssl");
     QStandardPaths::setTestModeEnabled(true);
@@ -588,9 +843,12 @@ int main(int argc,char **argv) {
     QString pictures;
     if (const int at=int(app.arguments().indexOf("--pictures"));at>0) pictures=app.arguments().value(at+1);
     clock_.start();
+    rows();
+    if (app.arguments().contains("--rows")) return 0;
     keys();qInfo("Keys, mouse and pasting passed");
     hosts(home.path());qInfo("Configuration and typed commands passed");
     doors();qInfo("The way to saved computers passed");
+    ends();qInfo("Access that ends passed");
     if (app.arguments().contains("--dark")) {QSettings().setValue("darkMode",true);ui::setDarkMode(true);styleApp();}
     page(pictures);qInfo("The page and the editor passed");
     Server server;

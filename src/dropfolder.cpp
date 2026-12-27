@@ -422,7 +422,7 @@ bool ownWindowAt(QPoint) {return true;}
 #endif
 QStringList localPaths(const QMimeData *data) {
     const auto urls=data->urls();
-    if (urls.isEmpty() || urls.size()>96) return {};
+    if (urls.isEmpty() || urls.size()>mostPaths) return {};
     QStringList paths;
     for (const auto &url:urls) {
         if (!url.isLocalFile() || !url.host().isEmpty()) return {};

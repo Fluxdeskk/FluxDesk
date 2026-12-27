@@ -1,10 +1,14 @@
 #include "places.h"
+#include <QDeadlineTimer>
 #include <QHash>
 #include <QHostInfo>
 #include <QMutex>
 #include <QNetworkInterface>
+#include <QThreadPool>
+#include <QWaitCondition>
 #include <QtEndian>
 #include <algorithm>
+#include <memory>
 
 namespace flux::Places {
 namespace {
@@ -159,6 +163,29 @@ QList<QHostAddress> find(const QString &host) {
     if (known.size()>64) known.clear();
     known.insert(host.toLower(),result);
     return result;
+}
+QList<QHostAddress> find(const QString &host,int limit) {
+    if (limit<0 || !QHostAddress(host).isNull()) return find(host);
+    // One search for each name, and everyone who asks meanwhile waits for it.
+    struct Search {QWaitCondition over;bool done=false;};
+    static QHash<QString,std::shared_ptr<Search>> running;
+    static QThreadPool names;
+    names.setMaxThreadCount(32); // They only wait, and a name that nobody knows takes long.
+    const auto name=host.toLower();
+    const QDeadlineTimer until(limit);
+    QMutexLocker lock(&guard);
+    auto search=running.value(name);
+    if (!search) {
+        running.insert(name,search=std::make_shared<Search>());
+        names.start([host,name,search]{
+            find(host);
+            const QMutexLocker lock(&guard);
+            running.remove(name);
+            search->done=true;search->over.wakeAll();
+        });
+    }
+    while (!search->done && search->over.wait(&guard,until)) {}
+    return known.value(name);
 }
 QList<QHostAddress> found(const QString &host) {
     if (const QHostAddress ip(host);!ip.isNull()) return {plain(ip)};

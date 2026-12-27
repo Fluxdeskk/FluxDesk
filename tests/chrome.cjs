@@ -486,8 +486,13 @@ async function player(ws, archive) {
     const session = (await post(ws.origin, ws.owner, "login")).session;
     native(["--movie", join(root, "recording.avi")]);
     const movie = fs.readFileSync(join(root, "recording.avi"));
-    async function upload(name, bytes) {
-        const {id} = await post(ws.origin, session, "archive-begin", {name, size: bytes.length, sha256: sha256(bytes), kind: "avi",
+    // The same as this edition records it: MP4, and WebM with FFmpeg.
+    const films = ["mp4", "webm"].filter(kind => {
+        try { native(["--movie", join(root, "film." + kind)]); } catch (error) { if (error.status !== 77) throw error; }
+        return fs.existsSync(join(root, "film." + kind));
+    });
+    async function upload(name, bytes, kind = "avi") {
+        const {id} = await post(ws.origin, session, "archive-begin", {name, size: bytes.length, sha256: sha256(bytes), kind,
                                                                       recorded: Math.floor(Date.now() / 1000)});
         await post(ws.origin, session, "archive-chunk", {id, offset: 0, data: bytes.toString("base64")});
         await post(ws.origin, session, "archive-finish", {id});
@@ -497,6 +502,7 @@ async function player(ws, archive) {
     const damaged = Buffer.from(movie);
     damaged.write("H264", movie.indexOf("strf") + 24, "latin1");
     await upload("Damaged check", damaged);
+    for (const kind of films) await upload("Film " + kind, fs.readFileSync(join(root, "film." + kind)), kind);
 
     const page = await browser.page();
     const sound = await listen(page);
@@ -508,7 +514,7 @@ async function player(ws, archive) {
         await page.until(() => !document.getElementById("dashboard").hidden, "the console to sign in");
         await page.click("nav button", "Archive");
         await page.until(() => document.getElementById("section").textContent === "Archive" &&
-                         document.querySelectorAll("table tr").length === 3, "the archive");
+                         document.querySelectorAll("table tr").length > 2, "the archive");
         await page.click("table button", "Play", "Browser check");
         await page.until(() => !document.getElementById("player").hidden && document.getElementById("playing").textContent === "Browser check",
                          "the player");
@@ -542,6 +548,27 @@ async function player(ws, archive) {
         assert.deepEqual(fs.readdirSync(recordings), ["Browser check.avi"]);
         assert.ok(fs.readFileSync(join(recordings, "Browser check.avi")).equals(movie), "downloaded recording");
 
+        // The browser's own player shows the videos, from memory.
+        const video = () => page.evaluate(() => {
+            const film = document.getElementById("film"), canvas = document.createElement("canvas");
+            canvas.width = 320; canvas.height = 180;
+            canvas.getContext("2d").drawImage(film, 0, 0, 320, 180);
+            return [film.videoWidth, film.duration, film.src.slice(0, 5), ...canvas.getContext("2d").getImageData(160, 90, 1, 1).data.slice(0, 3)];
+        });
+        for (const kind of films) {
+            await page.click("table button", "Play", "Film " + kind);
+            await page.until(name => !document.getElementById("player").hidden && document.getElementById("playing").textContent === name,
+                             "the " + kind + " player", 15000, "Film " + kind);
+            const close = (shown, wanted) => shown.every((v, i) => Math.abs(v - wanted[i]) < 24);  // Video is not exact.
+            await until(async () => close((await video()).slice(3), PICTURE(0)), "the first picture of the " + kind);
+            const [width, length, source] = await video();
+            assert.deepEqual([width, Math.abs(length - 1) < 0.1, source], [320, true, "blob:"], kind);
+            await page.click("#playback");
+            await page.until(() => document.getElementById("playback").textContent === "Pause", "the " + kind + " to start");
+            await page.until(() => document.getElementById("playback").textContent === "Play", "the end of the " + kind, 10000);
+            await until(async () => close((await video()).slice(3), PICTURE(9)), "the last picture of the " + kind);
+            await page.click("#eject");
+        }
         await page.click("table button", "Play", "Damaged check");
         await page.until(id => document.getElementById("notice").textContent === id && document.getElementById("player").hidden,
                          "the damaged recording to be refused", 15000, DAMAGED);

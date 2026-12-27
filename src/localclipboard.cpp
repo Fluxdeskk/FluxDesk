@@ -32,25 +32,42 @@ LocalClipboard::LocalClipboard(QObject *parent) : QObject(parent) {
 #ifdef Q_OS_MACOS
     if (QGuiApplication::platformName()=="cocoa") setCounter(&clipboardChanges);
 #endif
+    if (QGuiApplication::platformName().startsWith("wayland")) setGate([]{return QGuiApplication::focusWindow()!=nullptr;});
     connect(QGuiApplication::clipboard(),&QClipboard::dataChanged,this,[this]{
         // With a counter, only the counter decides, or one copy counts twice.
         if (counter) look();
         else if (!placing) noticed();
     });
     connect(&timer,&QTimer::timeout,this,&LocalClipboard::look);
+#ifdef Q_OS_ANDROID
+    // In the background nobody hears what was copied, so looking only takes power.
+    connect(qApp,&QGuiApplication::applicationStateChanged,this,[this](Qt::ApplicationState now){
+        away=now==Qt::ApplicationSuspended || now==Qt::ApplicationHidden;
+        if (away) return timer.stop();
+        look();
+        if (counter && !watching.isEmpty()) timer.start(usual);
+    });
+#endif
 }
-void LocalClipboard::setCounter(std::function<qint64()> source) {
-    counter=std::move(source);
+void LocalClipboard::setCounter(std::function<qint64()> source,int idle) {
+    counter=std::move(source);seldom=idle;
     if (counter) counted=counter();
-    if (counter && !watching.isEmpty()) timer.start(usual);
-    else timer.stop();
+    pace();
 }
+// Often for a session. Without one, files that someone fetched still have to
+// go once something else was copied, and nobody is in a hurry for that.
+void LocalClipboard::pace() {
+    const int each=!counter || away?0:!watching.isEmpty()?usual:kept?seldom:0;
+    if (!each) timer.stop();
+    else if (!timer.isActive() || timer.interval()!=each) timer.start(each);
+}
+void LocalClipboard::keep(std::shared_ptr<void> what) {kept=std::move(what);pace();}
 void LocalClipboard::watch(QObject *session) {
     if (!session || watching.contains(session)) return;
     look();
     watching.insert(session);
     connect(session,&QObject::destroyed,this,[this,session]{unwatch(session);});
-    if (counter && !timer.isActive()) timer.start(usual);
+    pace();
 #ifdef Q_OS_MACOS
     stayPrompt(true);
 #endif
@@ -60,7 +77,7 @@ void LocalClipboard::unwatch(QObject *session) {
     session->disconnect(this);
     if (placedBy==session) placedBy=this; // It is gone, but nobody here copied this either.
     if (!watching.isEmpty()) return;
-    timer.stop();
+    pace();
 #ifdef Q_OS_MACOS
     stayPrompt(false);
 #endif
@@ -86,7 +103,7 @@ void LocalClipboard::noticed() {
     // Windows and X11 tell later about contents that a session placed.
     const auto *data=QGuiApplication::clipboard()->mimeData();
     if (!placed.isEmpty() && data && data->data(ClipboardText::marker)==placed) return;
-    ++number;placedBy=nullptr;placed.clear();
+    ++number;placedBy=nullptr;placed.clear();kept.reset();pace();
     emit changed();
 }
 void LocalClipboard::place(std::unique_ptr<QMimeData> data,QObject *session,bool secret) {
@@ -111,7 +128,7 @@ void LocalClipboard::place(std::unique_ptr<QMimeData> data,QObject *session,bool
 #endif
     }
     if (!done) QGuiApplication::clipboard()->setMimeData(data.release());
-    placing=false;
+    placing=false;kept.reset();
     if (counter) counted=counter();
     ++number;placedBy=session;
 }

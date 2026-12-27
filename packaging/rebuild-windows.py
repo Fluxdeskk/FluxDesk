@@ -12,7 +12,7 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = re.search(r"project\(FluxDesk VERSION ([\d.]+)", (ROOT/"CMakeLists.txt").read_text())[1]
 SOURCE = ROOT / "dist" / VERSION / "FluxDesk-source.zip"
-FFMPEG = ROOT / "third_party/ffmpeg-n8.1.4-42-g989534991c-win64-lgpl-shared-8.1"
+FFMPEG = ROOT / "third_party/ffmpeg-n8.1.3-1018-g945159fc5b-win64-lgpl-shared-8.1"
 OUTPUTS = ("FluxDesk.exe","FluxPath.exe","FluxScreen.exe","FluxService.exe","fluxnet.dll")
 
 
@@ -29,6 +29,7 @@ def build(folder, args):
     for name, lite in (("build","OFF"),("build-lite","ON")):
         subprocess.run(["cmake","-S",".","-B",name,"-G","Ninja","-DCMAKE_BUILD_TYPE=Release",
                         "-DCMAKE_PREFIX_PATH="+os.environ["QT_DIR"],"-DOPENSSL_ROOT_DIR="+args.openssl,
+                        "-DZLIB_ROOT="+args.openssl,"-DCMAKE_REQUIRE_FIND_PACKAGE_ZLIB=ON",
                         "-DFFMPEG_ROOT="+str(FFMPEG),"-DFLUX_LITE="+lite,"-DFLUX_NETWORK_TESTS=OFF"],
                        cwd=folder,check=True)
         subprocess.run(["cmake","--build",name,"--parallel",str(args.jobs),"--target","FluxDesk","FluxPath"],
@@ -41,7 +42,7 @@ def build(folder, args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--work",type=Path,required=True,help="A new directory for clean builds and comparison results")
-    parser.add_argument("--openssl",default="C:/src/vcpkg/installed/x64-windows")
+    parser.add_argument("--openssl",default="C:/src/vcpkg/installed/x64-windows",help="Folder with OpenSSL and zlib")
     parser.add_argument("--jobs",type=int,default=6)
     args = parser.parse_args()
     args.work = args.work.resolve()

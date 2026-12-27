@@ -39,7 +39,7 @@ void received() {
     QStringList errors;
     const auto good=Managed::accept(QJsonObject{{"fileSharing",false},{"invitationMinutes",5},{"watermark","  Studio\tdesk  "},
         {"relays",QJsonArray{"https://relay1.example.org/","https://relay2.example.org:8443"}},{"jobs","diagnostics"},
-        {"archiveRecordings",true},{"locked",QJsonArray{"fileSharing"}}},errors);
+        {"archiveRecordings",true},{"recordSessions",true},{"locked",QJsonArray{"fileSharing"}}},errors);
     check(errors.isEmpty() && good["watermark"].toString()=="Studio desk" && good["invitationMinutes"].toInt()==5 && !good.contains("locked")
           && good["relays"].toArray()==QJsonArray({"https://relay1.example.org","https://relay2.example.org:8443"}),"valid profile");
     const QList<QJsonObject> bad{

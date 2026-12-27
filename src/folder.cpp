@@ -38,7 +38,7 @@ quint32 crc32(const QByteArray &bytes) {
 }
 }
 bool portable(const QString &name) {
-    static const QRegularExpression reserved(R"([\\/:*?"<>|\p{C}]|[. ]$|^(?:con|prn|aux|nul|com\d|lpt\d)(?:\.|$))",
+    static const QRegularExpression reserved(R"([\\/:*?"<>|\p{C}]|[. ]$|^(?:con|prn|aux|nul|com[0-9\x{b9}\x{b2}\x{b3}]|lpt[0-9\x{b9}\x{b2}\x{b3}]) *(?:\.|$))",
                                               QRegularExpression::CaseInsensitiveOption);
     return !name.isEmpty() && !name.startsWith('.') && name.toUtf8().size()<=220 && !name.contains(reserved);
 }

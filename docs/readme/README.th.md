@@ -165,9 +165,9 @@
 - [แก้ปัญหา](https://fluxdeskk.github.io/docs/troubleshooting/)
 - [คู่มือเดสก์ท็อป](../../guides/desktop.md) · [คู่มือ Teams](../../guides/teams.md) · [Tailscale](../../guides/tailscale.md)
 
-## สถานะของ 1.0.1
+## สถานะของ 1.0.2
 
-Windows ได้รับการทดสอบมากที่สุด การแชร์คอมพิวเตอร์ Mac หรือ Linux และโปรแกรมดูบน Android ยังอยู่ในขั้นพรีวิว ดู[แพ็กเกจ](../../guides/distribution.md) หรือ[บิลด์เอง](../../guides/desktop.md#build-from-source)
+Windows ได้รับการทดสอบมากที่สุด การแชร์คอมพิวเตอร์ Mac หรือ Linux และแอป Android ยังอยู่ในขั้นพรีวิว ดู[แพ็กเกจ](../../guides/distribution.md) หรือ[บิลด์เอง](../../guides/desktop.md#build-from-source)
 
 ## สัญญาอนุญาต
 

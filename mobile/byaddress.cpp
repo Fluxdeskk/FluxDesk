@@ -46,6 +46,18 @@ void Connect::joinAddress(const Places::Typed &place,const QString &name) {
         LastSeen::tidy(Saved::devices(false));
         connectTo(device);
     });
+    // The person there is asked, see around.cpp.
+    connect(knock,&Knock::digits,this,[this](const QString &digits){
+        status(tr("Now choose Allow on the other computer"),tr("It shows this number too. If it is different, choose Cancel."),digits);
+    });
+    connect(knock,&Knock::invited,this,[this](const QString &invitation){
+        const auto name=knockName;
+        dropKnock();
+        begin(invitation,true);
+        if (!link) return;
+        agreed=true;visiting=name;
+        status(tr("Connecting to %1").arg(name),tr("This takes a few seconds."));
+    });
     knock->start(place);
 }
 // Called from its own signals too, so it goes later.
@@ -53,7 +65,7 @@ void Connect::dropKnock() {
     if (!knock) return;
     auto *old=std::exchange(knock,nullptr);
     old->disconnect(this);old->cancel();old->deleteLater();
-    busy(false);presenceTimer.start();
+    busy(false);presenceTimer.start();settleScreen();
 }
 void Connect::addressAnswered() {
     // It can be a computer we know, under an address that we did not know yet.
@@ -84,7 +96,7 @@ void Connect::askToEnter() {
         status(tr("Connecting to %1").arg(knockName),tr("Tailscale vouches for this device."));
         return knock->enter({},false);
     }
-    if (!knock->wantsPassword() && !knock->showsCode()) return addressFailed(Knock::Problem::Nothing);
+    if (!knock->wantsPassword() && !knock->showsCode()) return knock->asks()?askThere():addressFailed(Knock::Problem::Nothing);
     askPassword({});
 }
 void Connect::askPassword(const QString &why) {
@@ -101,15 +113,28 @@ void Connect::askPassword(const QString &why) {
     // Keyboards should not learn it.
     text->setInputMethodHints(Qt::ImhNoPredictiveText|Qt::ImhNoAutoUppercase|Qt::ImhSensitiveData|(password?Qt::ImhHiddenText:Qt::ImhPreferNumbers));
     v->addWidget(text);
+    auto *second=new QLineEdit;second->setObjectName("secondCode");second->setMinimumHeight(50);second->setMaxLength(7);
+    second->setAccessibleName(tr("Code of the authenticator app"));second->setPlaceholderText(tr("Six digits from the authenticator app"));
+    second->setInputMethodHints(Qt::ImhDigitsOnly|Qt::ImhSensitiveData);second->setVisible(password && knock->wantsSecond());v->addWidget(second);
     auto *keep=new Toggle(tr("Connect without the password next time"),tr("That computer remembers this device, not the password. It can end that in its settings."));
     keep->setObjectName("rememberComputer");keep->setChecked(QSettings().value("rememberByPassword",true).toBool());
     auto *last=new QWidget;
     auto *below=new QVBoxLayout(last);below->setContentsMargins(16,12,16,0);
     auto *go=phoneButton(tr("Connect"),Weight::Primary,"enterAddress");go->setEnabled(false);below->addWidget(go);
-    connect(text,&QLineEdit::textChanged,go,[go](const QString &s){go->setEnabled(!s.isEmpty());});
-    connect(text,&QLineEdit::returnPressed,go,&QPushButton::click);
+    const auto ready=[go,text,second,code,both=password && knock->wantsSecond()]{go->setEnabled(Code::complete(text->text(),code,both,second->text()));};
+    connect(text,&QLineEdit::textChanged,go,ready);connect(second,&QLineEdit::textChanged,go,ready);
+    for (auto *field:{text,second}) connect(field,&QLineEdit::returnPressed,go,&QPushButton::click);
     auto given=std::make_shared<bool>(false);
-    connect(go,&QPushButton::clicked,this,[this,sheet,text,keep,password,code,given]{
+    if (knock->asks()) {
+        // Without the password, for when someone is there.
+        auto *ask=phoneButton(tr("Ask someone there"),Weight::Soft,"askThere");below->addSpacing(10);below->addWidget(ask);
+        connect(ask,&QPushButton::clicked,this,[this,sheet,given]{
+            if (*given || !knock) return;
+            *given=true;
+            sheet->close();askThere();
+        });
+    }
+    connect(go,&QPushButton::clicked,this,[this,sheet,text,second,keep,password,code,given]{
         if (*given || !knock) return;
         *given=true;
         const auto typed=text->text();
@@ -123,26 +148,29 @@ void Connect::askPassword(const QString &why) {
         }
         if (password) QSettings().setValue("rememberByPassword",keep->isChecked());
         status(tr("Connecting to %1").arg(knockName),tr("Checking the password…"));
-        knock->enter(typed,keep->isChecked());
+        knock->enter(typed,keep->isChecked(),second->text().remove(' '));
     });
     // Closing it any other way gives up.
     connect(sheet,&Sheet::closed,this,[this,given]{if (!*given && knock) stop();});
     for (auto *w:{part,static_cast<QWidget *>(keep),last}) sheet->add(w);
     keep->setVisible(password);
     sheet->open();
-    text->setFocus();
+    writeIn(text);
 }
 void Connect::addressFailed(Knock::Problem problem) {
     using P=Knock::Problem;
     if (problem==P::Wrong) return askPassword(tr("That is not the password. Capital letters count."));
+    if (problem==P::Code) return askPassword(tr("The password is right, but the code is not. Each code works once, for about 30 seconds."));
     const auto name=knockName;
     const auto place=knock->place();
     const int pause=knock->seconds();
+    const bool asked=knock->asked;
     dropKnock();
     QString why;
     switch (problem) {
-    case P::Wrong: break;
-    case P::Wait: why=tr("Too many wrong passwords for %1.").arg(name)+" "+
+    case P::Wrong: case P::Code: break;
+    case P::Declined: why=tr("Someone at %1 said no.").arg(name);break;
+    case P::Wait: why=(asked?tr("%1 does not want to be asked again so soon."):tr("Too many wrong passwords for %1.")).arg(name)+" "+
                       (pause<=90?tr("Try again in a minute."):tr("Try again in %1 minutes.").arg((pause+59)/60));break;
     case P::Unknown: why=tr("No computer called %1 was found. Check the name, or type its address.").arg(name);break;
     case P::Internet: why=tr("%1 is on the internet. An address works on your own network, on Tailscale and through another VPN. "
@@ -152,10 +180,11 @@ void Connect::addressFailed(Knock::Problem problem) {
                            "There, Settings, Access, Connect by address must be on, and FluxDesk as new as here.").arg(name);break;
     case P::Other: why=tr("Something else than FluxDesk answers at %1.").arg(name);break;
     case P::Nothing: why=tr("%1 lets nobody in by its address. There, choose Show code, or set a password under Settings, Access.").arg(name);break;
-    case P::InUse: why=tr("Someone is connected to %1 already.").arg(name);break;
+    case P::InUse: why=tr("%1 cannot take anyone else right now.").arg(name);break;
     case P::Failed: why=tr("%1 stopped answering. Try again.").arg(name);break;
     }
     qCInfo(lcApp).noquote()<<"The address led nowhere:"<<QString(why).remove(QChar(0x200b));
+    if (problem==P::Declined) return fail(tr("Could not connect to %1").arg(name),why);
     fail(tr("Could not connect to %1").arg(name),why,tr("Try again"),[this,place,name]{joinAddress(place,name);});
 }
 }

@@ -1,3 +1,4 @@
+#include "loopguard.h"
 #include "link.h"
 #include "language.h"
 #include "log.h"
@@ -31,19 +32,28 @@ void Link::enablePower(std::shared_ptr<Power> power,bool granted) {
     stateAbilities();
     offerHostControls();
 }
+void Link::grantPower(bool on,bool asks) {
+    if (asks) controls->powerGranted=on;
+    else if (on!=bool(controls->power)) enablePower(on?powerControl():nullptr,on);
+}
 void Link::allowResume(int seconds) {
     controls->resumeSeconds=qBound(0,seconds,3600);
     stateAbilities();
 }
-quint32 Link::hostWithheld() const {
+Abilities Link::hostWithheld() const {
     const auto &c=*controls;
-    quint32 bits=0;
+    Abilities bits=0;
     // Teams sessions have their own rules, and none of these.
     const bool personal=!cfg.options.managed;
     if (!c.modes || c.withdrawn || !personal) bits|=DisplayModes;
     if (!c.power || !c.actions || c.withdrawn || !personal) bits|=PowerControl;
     if (!c.arranger || !cfg.control || revoked || c.withdrawn || !personal) bits|=ArrangeDisplays;
     if (c.shellKey.size()!=32 || !cfg.control || revoked || c.withdrawn || !personal) bits|=SecureShell;
+    if (!offersPicture()) bits|=PictureChoice;
+    if (!(saved || c.kept) || !cfg.control || revoked || c.withdrawn || !personal) bits|=Wakes|Brings;
+    if (!c.sides || c.withdrawn || !personal) bits|=SideSwitch;
+    if (!c.peopleOffered || !saved || c.withdrawn || !personal) bits|=OtherSessions;
+    if (c.ownShell.size()!=32 || !cfg.control || revoked || c.withdrawn || !personal) bits|=OwnShell;
     if (c.resumeSeconds<10 || !net || !personal || (saved && !c.resuming) || c.resumeWithdrawn) bits|=ResumeVisit;
     return bits;
 }
@@ -55,7 +65,14 @@ void Link::offerHostControls() {
     if (can(DisplayModes)) for (int i=0;i<cfg.screens.size() && phase==Phase::Live;++i) if (present(i)) sendModes(i);
     if (can(PowerControl) && phase==Phase::Live) send(Machine,0,op(W::PowerOffer,byte(controls->actions)));
     if (can(SecureShell) && phase==Phase::Live) send(Machine,0,op(W::Shell,controls->shellKey+controls->shellAccount.toUtf8().left(64)));
+    if (can(OwnShell) && phase==Phase::Live) send(Machine,0,op(W::OwnShell,controls->ownShell+controls->shellAccount.toUtf8().left(64)));
     if (phase==Phase::Live) tellLayout();
+    tellPicture();
+    tellCards();
+    tellBring();
+    tellPhone();
+    tellPeople();
+    if (!std::exchange(controls->introduced,can(Introduces))) askComputer(LoopGuard::question());
 }
 void Link::sendModes(int i) {
     auto &c=*controls;
@@ -111,13 +128,17 @@ void Link::answerRequest(bool allow) {
     // long, from 3 seconds up to 3 minutes.
     if (allow) c.refused=0;
     else c.quietUntil=micros()+qMin<qint64>(3000000LL<<qMin(c.refused++,6),180000000);
-    qCInfo(lcAccess).noquote()<<tag()<<(what==Asking::Mode?"display mode":powerName(c.action))<<"request"
+    qCInfo(lcAccess).noquote()<<tag()<<(what==Asking::Mode?"display mode":what==Asking::Sides?"switch sides":powerName(c.action))<<"request"
                               <<(allow?"allowed here.":"not allowed here, or nobody answered.");
     emit requestSettled();
     if (phase!=Phase::Live) return;
     if (what==Asking::Mode) {
         if (!allow || !can(DisplayModes) || !present(c.display)) return modeAnswer(c.display,W::Declined,c.mode);
         return changeMode();
+    }
+    if (what==Asking::Sides) {
+        c.sidesAgreed=allow;
+        return sidesAnswer(allow?W::SidesAgreed:W::SidesDeclined);
     }
     if (!allow || !can(PowerControl)) return powerAnswer(c.action,W::Declined);
     startPower();
@@ -219,6 +240,7 @@ void Link::refitDisplay(int i,const Display &now) {
     qCInfo(lcCapture).noquote()<<tag()<<"restarts capture of"<<cfg.displayName(i)<<"at its new size"
                                <<QString("%1x%2.").arg(now.pixels.width()).arg(now.pixels.height());
     d.bounds=now.bounds;d.pixels=now.pixels;
+    controls->screens[i].lost.clear();controls->screens[i].next={};
     ++places[i].serial;senders[i].reset();
     const auto size=cfg.streamSize(i);
     QByteArray marker("FXSIZE");
@@ -228,11 +250,11 @@ void Link::refitDisplay(int i,const Display &now) {
     if (phase!=Phase::Live) return;
     startDisplay(i);
     if (stalledAt) senders[i]->setFrameRate(0);
-    else if (rates[i]!=cfg.fps) senders[i]->setFrameRate(rates[i]);
+    else senders[i]->setFrameRate(rateOf(i));
     emit displayChanged(i,d);
 }
 bool Link::resizeView(int i,const QByteArray &b) {
-    if (!(abilities()&DisplayModes) || !controls->modesOffered || cfg.screens[i].virtualScreen) return false;
+    if (!((abilities()&DisplayModes && controls->modesOffered) || can(Introduces)) || cfg.screens[i].virtualScreen) return false;
     const QSize size(qFromBigEndian<quint16>(b.constData()+6),qFromBigEndian<quint16>(b.constData()+8));
     Config next=cfg;next.screens[i].pixels=size;
     if (!supported(size) || !next.supportedDisplays()) return false;
@@ -310,7 +332,13 @@ void Link::viewerControls() {
         emit displayModes(i,{},-1,false);
     }
     if (!can(PowerControl) && c.actions) {c.actions=0;emit powerOffered(0);}
+    if (!can(OtherSessions) && !c.people.isEmpty()) {c.people.clear();emit signedInTold({});}
     if (!can(ArrangeDisplays) && !c.spots.isEmpty()) {c.spots.clear();c.nextSpots=0;emit displayLayout(0,{});}
+    if (!std::exchange(c.introduced,can(Introduces))) {
+        askComputer(LoopGuard::question());
+        if (!c.avoided.isEmpty()) askComputer(c.avoided.left(LoopGuard::size));
+    }
+    if (c.following) followPlace(true); // Asked for before it was known that this host can.
     if (can(ResumeVisit) && c.viewerSeed.isEmpty() && !c.resumeWithdrawn) {
         c.viewerSeed=randomBytes(32);
         const auto key=publicKeyOf(c.viewerSeed);
@@ -318,8 +346,18 @@ void Link::viewerControls() {
     }
 }
 void Link::offerShell(QByteArray key,QString account) {
-    if (!hosting) return;
+    if (!hosting || (controls->shellKey==key && controls->shellAccount==account)) return;
     controls->shellKey=std::move(key);controls->shellAccount=std::move(account);
+    stateAbilities();
+    offerHostControls();
+}
+void Link::offerOwnShell(QByteArray key,QString account) {
+    if (!hosting) return;
+    auto &c=*controls;
+    if (c.ownShell==key && (key.isEmpty() || c.shellAccount==account)) return;
+    // The viewer hears that it is gone while it still listens for this.
+    if (key.size()!=32 && c.ownShell.size()==32 && can(OwnShell) && phase==Phase::Live) send(Machine,0,op(W::OwnShell,{}));
+    c.ownShell=std::move(key);c.shellAccount=std::move(account);
     stateAbilities();
     offerHostControls();
 }
@@ -350,6 +388,28 @@ bool Link::machineMessage(const QByteArray &b) {
             armResume(b.mid(1));
             return true;
         case W::AskLayout: return layoutMessage(b);
+        case W::ViewerComputer: return computerMessage(b);
+        case W::FollowPointer:
+            if (b.size()!=2 || quint8(b[1])>1) return false;
+            if (can(PointerPlace)) watchPlace(b[1]);
+            return true;
+        case W::WakeOther: return askedToWake(b);
+        case W::BringDevice: return askedToBring(b);
+        case W::AskSides: return askedForSides(b);
+        case W::AskSession: return askedForSession(b);
+        case W::AskInputBlock:
+            if (b.size()!=2 || quint8(b[1])>1) return false;
+            if (!can(InputBlock)) return true;
+            if (b[1]) {if (!cover) coverDisplays(Cover::Clear);} // In privacy mode they are blocked already.
+            else if (cover && coverStyle==Cover::Clear) uncover(Uncovered::Asked);
+            return true;
+        case W::AskPhone: return phoneMessage(b);
+        case W::AskPicture: {
+            const auto wish=W::readPictureWish(b);
+            if (!wish) return false;
+            askPicture(*wish);
+            return true;
+        }
         }
         return false;
     }
@@ -382,10 +442,36 @@ bool Link::machineMessage(const QByteArray &b) {
         return true;
     }
     case W::Layout: case W::LayoutResult: return layoutMessage(b);
-    case W::Shell: {
+    case W::Cards: return heardCards(b);
+    case W::DesktopAsks: return heardDesktop(b);
+    case W::Sessions: return heardPeople(b);
+    case W::MayBring: case W::Brought: return heardBring(b);
+    case W::Sides: return heardSides(b);
+    case W::Shell: case W::OwnShell: {
+        const bool own=code==W::OwnShell;
+        const int system=cfg.keyboardHost==KeyboardHost::Legacy?0:int(cfg.keyboardHost);
+        if (own && b.size()==1) {emit ownShellOffered({},{},system);return true;}
         const auto account=QString::fromUtf8(b.mid(33));
         if (b.size()<33 || b.size()>97 || std::any_of(account.begin(),account.end(),[](QChar c){return !c.isPrint();})) return false;
-        emit shellOffered(b.mid(1,32),account);
+        if (own) emit ownShellOffered(b.mid(1,32),account,system);
+        else emit shellOffered(b.mid(1,32),account);
+        return true;
+    }
+    case W::Computer: return computerMessage(b);
+    case W::PointerOn:
+        if (b.size()!=3 || quint8(b[1])>maxDisplays || quint8(b[2])>maxDisplays) return false;
+        if (c.following) emit placeChanged(int(quint8(b[1]))-1,int(quint8(b[2]))-1);
+        return true;
+    case W::InputBlocked:
+        if (b.size()!=3 || quint8(b[1])>1 || quint8(b[2])>quint8(Uncovered::EndedThere)) return false;
+        emit inputBlockChanged(b[1],Uncovered(quint8(b[2])));
+        return true;
+    case W::PhoneTold: return phoneMessage(b);
+    case W::PictureOffered: {
+        const auto offer=W::readPictureOffer(b);
+        if (!offer) return false;
+        c.pictureOffered=c.pictureOffered || offer->modes;
+        emit pictureOffered(*offer);
         return true;
     }
     case W::PowerOffer:

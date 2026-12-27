@@ -2,16 +2,72 @@
 #include "log.h"
 #include <media/NdkMediaCodec.h>
 #include <media/NdkMediaFormat.h>
+#include <algorithm>
 #include <cstring>
 
-// Opus through MediaCodec, which every Android version that Qt supports has.
-// The phone never shares its own sound, so there is no encoder.
+// Opus through MediaCodec. Every Android version that Qt supports can decode
+// it, and since Android 10 also encode it, for the sound of a phone that is shared.
 namespace flux {
-struct SoundEncoder::Impl {};
-bool SoundEncoder::available() {return false;}
-SoundEncoder::SoundEncoder(int) {}
+struct SoundEncoder::Impl {
+    AMediaCodec *codec=nullptr;
+    QByteArray rest;
+    quint64 samples=0;
+    ~Impl() {if (codec) {AMediaCodec_stop(codec);AMediaCodec_delete(codec);}}
+};
+bool SoundEncoder::available() {
+    static const bool found=[]{
+        auto *c=AMediaCodec_createEncoderByType("audio/opus");
+        if (c) AMediaCodec_delete(c);
+        return c!=nullptr;
+    }();
+    return found;
+}
+SoundEncoder::SoundEncoder(int kbps) {
+    auto next=std::make_unique<Impl>();
+    next->codec=AMediaCodec_createEncoderByType("audio/opus");
+    if (!next->codec) return;
+    auto *f=AMediaFormat_new();
+    AMediaFormat_setString(f,AMEDIAFORMAT_KEY_MIME,"audio/opus");
+    AMediaFormat_setInt32(f,AMEDIAFORMAT_KEY_SAMPLE_RATE,48000);
+    AMediaFormat_setInt32(f,AMEDIAFORMAT_KEY_CHANNEL_COUNT,2);
+    AMediaFormat_setInt32(f,AMEDIAFORMAT_KEY_BIT_RATE,kbps*1000);
+    AMediaFormat_setInt32(f,AMEDIAFORMAT_KEY_PCM_ENCODING,2); // 16 bit.
+    const bool good=AMediaCodec_configure(next->codec,f,nullptr,nullptr,AMEDIACODEC_CONFIGURE_FLAG_ENCODE)==AMEDIA_OK && AMediaCodec_start(next->codec)==AMEDIA_OK;
+    AMediaFormat_delete(f);
+    if (!good) {qCWarning(lcAudio)<<"The Opus encoder of this phone does not start. Its sound goes uncompressed.";return;}
+    p=std::move(next);
+}
 SoundEncoder::~SoundEncoder()=default;
-QList<QByteArray> SoundEncoder::add(const QByteArray &) {return {};}
+// Runs on the network thread, so it never waits. What is not ready comes with the next block.
+QList<QByteArray> SoundEncoder::add(const QByteArray &pcm) {
+    QList<QByteArray> packets;
+    if (!p) return packets;
+    p->rest+=pcm;
+    while (!p->rest.isEmpty()) {
+        const auto in=AMediaCodec_dequeueInputBuffer(p->codec,0);
+        if (in<0) break;
+        size_t room=0;
+        auto *to=AMediaCodec_getInputBuffer(p->codec,size_t(in),&room);
+        const auto size=to?std::min<size_t>(size_t(p->rest.size()),room)/4*4:0;
+        if (size) memcpy(to,p->rest.constData(),size);
+        AMediaCodec_queueInputBuffer(p->codec,size_t(in),0,size,p->samples*1000000/48000,0);
+        if (!size) break;
+        p->samples+=size/4;p->rest.remove(0,qsizetype(size));
+    }
+    if (p->rest.size()>192000) p->rest.clear(); // A second that nobody could hear any more.
+    for (;;) {
+        AMediaCodecBufferInfo info{};
+        const auto out=AMediaCodec_dequeueOutputBuffer(p->codec,&info,0);
+        if (out==AMEDIACODEC_INFO_OUTPUT_FORMAT_CHANGED || out==AMEDIACODEC_INFO_OUTPUT_BUFFERS_CHANGED) continue;
+        if (out<0) break;
+        size_t room=0;
+        const auto *from=AMediaCodec_getOutputBuffer(p->codec,size_t(out),&room);
+        if (from && !(info.flags&AMEDIACODEC_BUFFER_FLAG_CODEC_CONFIG) && info.offset>=0 && info.size>0 && size_t(info.offset)+size_t(info.size)<=room)
+            packets.append(QByteArray(reinterpret_cast<const char *>(from)+info.offset,info.size));
+        AMediaCodec_releaseOutputBuffer(p->codec,size_t(out),false);
+    }
+    return packets;
+}
 
 struct SoundDecoder::Impl {
     AMediaCodec *codec=nullptr;

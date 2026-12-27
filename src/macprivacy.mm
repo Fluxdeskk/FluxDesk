@@ -2,6 +2,7 @@
 #import <ApplicationServices/ApplicationServices.h>
 #include "macprivacy.h"
 #include "brandinfo.h"
+#include "endlock.h"
 #include "log.h"
 #include "model.h"
 #include <QRandomGenerator>
@@ -25,6 +26,7 @@
 @property(nonatomic,copy) NSString *who;
 @property(nonatomic) int countdown;
 @property(nonatomic) BOOL dark;
+@property(nonatomic) BOOL notice; // Only a few lines in front of what everybody sees.
 @end
 @implementation FluxCurtainView
 - (BOOL)isOpaque {return self.dark;}
@@ -33,6 +35,7 @@
     [(self.dark?NSColor.blackColor:NSColor.clearColor) set];
     NSRectFillUsingOperation(dirty,NSCompositingOperationCopy);
     if (!self.dark) return;
+    if (self.notice) return [self drawNotice];
     const CGFloat unit=16;
     // Move a little every minute, so that nothing burns into the panel.
     const CGFloat drift=CGFloat(qint64(NSDate.date.timeIntervalSince1970/60)%5-2)*unit;
@@ -56,6 +59,22 @@
             NSForegroundColorAttributeName:line.color,NSParagraphStyleAttributeName:centered}];
         y-=unit/2;
     }
+}
+- (void)drawNotice {
+    const NSRect area=self.bounds;
+    [[NSColor colorWithSRGBRed:17/255. green:19/255. blue:23/255. alpha:1] set];
+    NSRectFill(area);
+    NSString *who=self.who.length?self.who:@"Someone";
+    NSString *lines[]{[who stringByAppendingString:@" uses this Mac from another device. The keyboard and mouse here are blocked."],
+        self.countdown>0?[NSString stringWithFormat:@"Keep holding. They work again in %d.",self.countdown]
+                        :@"To use them again, hold Esc for three seconds."};
+    NSMutableParagraphStyle *left=[NSMutableParagraphStyle new];
+    left.lineBreakMode=NSLineBreakByTruncatingTail;
+    for (int i=0;i<2;++i)
+        [lines[i] drawInRect:NSMakeRect(16,area.size.height-(i+1)*22-8,area.size.width-32,20) withAttributes:@{
+            NSFontAttributeName:[NSFont systemFontOfSize:13 weight:i?NSFontWeightRegular:NSFontWeightSemibold],
+            NSForegroundColorAttributeName:i?[NSColor colorWithSRGBRed:178/255. green:185/255. blue:196/255. alpha:1]:NSColor.whiteColor,
+            NSParagraphStyleAttributeName:left}];
 }
 @end
 
@@ -159,7 +178,7 @@ bool Gate::pass(CGEventType type,CGEventRef event,qint64 now) {
     }
 }
 
-Curtain::Curtain(std::unique_ptr<CurtainParts> p,std::function<void(Cover::Event)> t):parts(std::move(p)),tell(std::move(t)) {}
+Curtain::Curtain(std::unique_ptr<CurtainParts> p,std::function<void(Cover::Event)> t,Cover::Style s):parts(std::move(p)),style(s),tell(std::move(t)) {}
 Curtain::~Curtain() {if (started && !gone) takeDown();}
 void Curtain::say(Cover::Event event) {
     std::lock_guard guard(telling);
@@ -229,6 +248,7 @@ bool Curtain::step(qint64 now) {
             if (!clearing && (left!=countdown || now-painted>=1000000)) {countdown=left;painted=now;parts->dark(shown,left);}
             return true;
         }
+        if (style==Cover::Clear) return end(Cover::EndedHere); // Nothing was hidden, so nothing has to be locked.
         lock();
         say(Cover::EndedHere);
         ending=true;endBy=now+3000000;tried=now;
@@ -255,11 +275,54 @@ QString coverName(const QString &who) {
     return name.trimmed();
 }
 
+void lockMac(int attempt) {
+    // macOS has no public call for this. The Lock Screen menu item uses
+    // this one, and Control-Command-Q is the shortcut Apple documents.
+    using Now=void (*)();
+    static const auto immediately=[]{
+        void *login=dlopen("/System/Library/PrivateFrameworks/login.framework/Versions/Current/login",RTLD_LAZY);
+        return login?reinterpret_cast<Now>(dlsym(login,"SACLockScreenImmediate")):Now();
+    }();
+    if (!attempt && immediately) return immediately();
+    for (const bool down:{true,false}) {
+        auto key=CGEventCreateKeyboardEvent(nullptr,12 /* kVK_ANSI_Q */,down);
+        if (!key) return;
+        const UniChar q='q';
+        CGEventKeyboardSetUnicodeString(key,1,&q);
+        CGEventSetFlags(key,kCGEventFlagMaskControl|kCGEventFlagMaskCommand);
+        CGEventSetIntegerValueField(key,kCGEventSourceUserData,qint64(injectionTag()));
+        CGEventPost(kCGHIDEventTap,key);CFRelease(key);
+    }
+}
+bool macLocked() {
+    auto session=CGSessionCopyCurrentDictionary();
+    if (!session) return false;
+    const auto value=CFDictionaryGetValue(session,CFSTR("CGSSessionScreenIsLocked"));
+    const bool on=value && CFGetTypeID(value)==CFBooleanGetTypeID() && CFBooleanGetValue(CFBooleanRef(value));
+    CFRelease(session);
+    return on;
+}
+namespace EndLock {
+void lockScreen() {
+    if (macLocked()) return;
+    lockMac(0);
+    // The first way is not documented and may be gone one day.
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW,1500*NSEC_PER_MSEC),dispatch_get_main_queue(),^{if (!macLocked()) lockMac(1);});
+}
+}
+
 namespace {
 // The windows of one cover, on the main thread.
 class Sheets final : public std::enable_shared_from_this<Sheets> {
 public:
-    explicit Sheets(NSString *name):who(name) {}
+    Sheets(NSString *name,Cover::Style style):who(name),notice(style==Cover::Clear) {}
+    // A notice sits below the menu bar, in the middle.
+    NSRect place(NSScreen *screen) const {
+        const NSRect all=screen.frame,free=screen.visibleFrame;
+        if (!notice) return all;
+        const CGFloat width=MIN(640,all.size.width-32),height=62;
+        return NSMakeRect(NSMidX(all)-width/2,NSMaxY(free)-height-10,width,height);
+    }
     void show() {
         std::weak_ptr<Sheets> weak=weak_from_this();
         watcher=[NSNotificationCenter.defaultCenter addObserverForName:NSApplicationDidChangeScreenParametersNotification
@@ -274,7 +337,7 @@ public:
             [windows.lastObject orderOut:nil];[windows.lastObject close];[windows removeLastObject];
         }
         for (NSUInteger i=0;i<screens.count;++i) {
-            const NSRect frame=screens[i].frame;
+            const NSRect frame=place(screens[i]);
             if (i<windows.count) {[windows[i] setFrame:frame display:YES];continue;}
             FluxCurtainWindow *sheet=[[FluxCurtainWindow alloc] initWithContentRect:frame styleMask:NSWindowStyleMaskBorderless
                                                                              backing:NSBackingStoreBuffered defer:NO];
@@ -285,7 +348,7 @@ public:
             sheet.collectionBehavior=NSWindowCollectionBehaviorCanJoinAllSpaces|NSWindowCollectionBehaviorStationary|
                 NSWindowCollectionBehaviorIgnoresCycle|NSWindowCollectionBehaviorFullScreenAuxiliary;
             FluxCurtainView *view=[[FluxCurtainView alloc] initWithFrame:NSMakeRect(0,0,frame.size.width,frame.size.height)];
-            view.who=who;
+            view.who=who;view.notice=notice;
             sheet.contentView=view;
             [sheet orderFrontRegardless];
             [windows addObject:sheet];
@@ -319,6 +382,7 @@ public:
     }
 private:
     NSString *who;
+    const BOOL notice;
     NSMutableArray<FluxCurtainWindow *> *windows=[NSMutableArray array];
     id watcher=nil;
     std::mutex lock;
@@ -327,7 +391,7 @@ private:
 // The parts of a real cover. The event tap lives on the cover's thread.
 class MacParts final : public CurtainParts {
 public:
-    explicit MacParts(const QString &who):sheets(std::make_shared<Sheets>(who.toNSString())) {}
+    MacParts(const QString &who,Cover::Style style):sheets(std::make_shared<Sheets>(who.toNSString(),style)) {}
     ~MacParts() override {unblock();}
     bool allowed() override {
         if (NSApp && AXIsProcessTrusted() && CGPreflightScreenCaptureAccess()) return true;
@@ -379,33 +443,8 @@ public:
     std::vector<uint32_t> windows() override {return sheets->ids();}
     void dark(const std::vector<uint32_t> &hidden,int countdown) override {onMain([hidden,countdown](Sheets &s){s.dark(hidden,countdown);});}
     void hide() override {onMain([](Sheets &s){s.hide();});}
-    void lock(int attempt) override {
-        // macOS has no public call for this. The Lock Screen menu item uses
-        // this one, and Control-Command-Q is the shortcut Apple documents.
-        using Now=void (*)();
-        static const auto immediately=[]{
-            void *login=dlopen("/System/Library/PrivateFrameworks/login.framework/Versions/Current/login",RTLD_LAZY);
-            return login?reinterpret_cast<Now>(dlsym(login,"SACLockScreenImmediate")):Now();
-        }();
-        if (!attempt && immediately) return immediately();
-        for (const bool down:{true,false}) {
-            auto key=CGEventCreateKeyboardEvent(nullptr,12 /* kVK_ANSI_Q */,down);
-            if (!key) return;
-            const UniChar q='q';
-            CGEventKeyboardSetUnicodeString(key,1,&q);
-            CGEventSetFlags(key,kCGEventFlagMaskControl|kCGEventFlagMaskCommand);
-            CGEventSetIntegerValueField(key,kCGEventSourceUserData,qint64(injectionTag()));
-            CGEventPost(kCGHIDEventTap,key);CFRelease(key);
-        }
-    }
-    bool locked() override {
-        auto session=CGSessionCopyCurrentDictionary();
-        if (!session) return false;
-        const auto value=CFDictionaryGetValue(session,CFSTR("CGSSessionScreenIsLocked"));
-        const bool on=value && CFGetTypeID(value)==CFBooleanGetTypeID() && CFBooleanGetValue(CFBooleanRef(value));
-        CFRelease(session);
-        return on;
-    }
+    void lock(int attempt) override {lockMac(attempt);}
+    bool locked() override {return macLocked();}
 private:
     template<class Job> void onMain(Job job) {
         auto keep=sheets;
@@ -440,9 +479,9 @@ private:
     std::shared_ptr<Curtain> curtain;
 };
 }
-std::unique_ptr<Cover> coverDisplays(const QString &who,std::function<void(Cover::Event)> tell) {
+std::unique_ptr<Cover> coverDisplays(const QString &who,Cover::Style style,std::function<void(Cover::Event)> tell) {
     std::shared_ptr<Curtain> curtain;
-    @autoreleasepool {curtain=std::make_shared<Curtain>(std::make_unique<MacParts>(coverName(who)),std::move(tell));}
+    @autoreleasepool {curtain=std::make_shared<Curtain>(std::make_unique<MacParts>(coverName(who),style),std::move(tell),style);}
     // Every event on this Mac passes the tap, so it gets a thread of its own.
     try {std::thread([curtain]{
         pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE,0);

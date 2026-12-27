@@ -29,9 +29,10 @@
 // - the list of devices that the person still allows, in their own folder.
 //   The agent serves only devices in both lists, each with the permissions
 //   that both grant. Removing a device or a permission needs no administrator.
-namespace flux {class Reception;class TeamHost;}
+namespace flux {class Halls;class Reception;class SharedInput;class TeamHost;}
 namespace flux::LoginWindow {
 quint8 flags(const Saved::Device &device);
+quint8 more(const Saved::Device &device);
 struct Status {
     bool installed=false; // Set up on this computer.
     bool ours=false;      // With the saved access of this person and edition.
@@ -41,6 +42,7 @@ struct Status {
     QHash<QByteArray,int> grants; // The flags of each.
     QByteArray entrance;  // As Unattended::mark() names the password and accounts.
     QByteArray team;      // As TeamUnattended::mark() names the computer of a workspace.
+    QByteArray visitors;  // Who controls this computer through it now, see loopguard.h.
     // Whether this device can do there what it can do here.
     bool knows(const Saved::Device &device) const {
         const auto it=grants.constFind(device.key);
@@ -53,7 +55,7 @@ Status status();
 bool available();
 using Outcome=Unattended::Outcome;
 // The system asks for an administrator. Call these off the main thread.
-Outcome setUp(const Unattended::Settings &settings,const QList<Saved::Device> &allowed);
+Outcome setUp(const Unattended::Settings &settings,const QList<Saved::Device> &allowed,bool others=true);
 Outcome turnOff();
 // Narrows access at the login window to these devices and permissions.
 // Without an administrator nothing can be added. Quick when not set up.
@@ -68,13 +70,18 @@ int run(int argc,char **argv);
 // The parts below are for tests and the command line.
 enum Flag : quint8 { Control=1, Files=2, Gamepads=4, Privacy=8, Local=16, DisplayChanges=32, PowerControls=64 };
 quint8 flags(const Saved::Device &device);
+quint8 more(const Saved::Device &device);
 struct Store {
     QByteArray local,internet;   // Host keys.
     Unattended::Settings settings;
-    QString relayUrl,owner,version;
+    QString owner,version;
+    QByteArray ways;             // Relays::Carried
+    QByteArray doors;            // ShellDoor::keys()
+    QByteArray guard;            // Guard::Rules. Those in the person's list count as well.
     QList<Saved::Device> devices;
     Entrance::Settings entrance; // The way in by address, see entrance.h.
     QByteArray teamKey,teamInfo; // See TeamUnattended::Enrolled and teamhost.h.
+    bool hold=false;             // Someone wanted it for privacy mode, also if nobody may come. See holdservice.h.
     uid_t uid=0;                 // The person who set it up,
     QString home;                // and their home folder, which holds their list.
 };
@@ -94,7 +101,8 @@ QString label();
 QString allowedPath(const QString &home);
 QString requestPath(const QString &home);
 // What the app writes for the administrator's step, and what that step reads.
-QByteArray request(const Unattended::Settings &settings,const QList<Saved::Device> &allowed);
+// Without `others`, nobody may come by address, through a workspace or with a key.
+QByteArray request(const Unattended::Settings &settings,const QList<Saved::Device> &allowed,bool others=true);
 std::optional<Store> parse(const QByteArray &json,bool store);
 // Writes the store, the status and what starts the app at `program`. The
 // files belong to `owner` (root outside tests), the store readable only by it.
@@ -105,6 +113,7 @@ std::optional<Store> load(const Places &places,uid_t owner,QString *why=nullptr)
 // permissions both grant. No list, nobody.
 QList<Saved::Device> effective(const Store &store);
 // Whether the person still lets people in by address, with these very settings.
+QByteArray guardOf(const Store &store); // From which addresses this person lets others in by now.
 bool entranceHolds(const Store &store);
 // Whether this computer still answers that workspace, with this very key.
 bool teamHolds(const Store &store);
@@ -134,7 +143,7 @@ bool removeProgram(const Places &places);
 Outcome elevated(const QStringList &arguments,const QString &prompt);
 int agentMain(int argc,char **argv);
 
-// The process at the login window. No window, no sound, one visitor at a time.
+// The process at the login window. No window, no sound, and a few visitors at a time.
 class Agent final : public QObject {
 public:
     Agent(Places places,uid_t owner,CaptureFactory capture,Link::InputSink sink);
@@ -143,15 +152,30 @@ public:
     // Signing in ends the login window. The visitor is told to expect this computer back.
     void leave();
     void tellVersion();
+    void tellVisitors();
     // For tests: whether a visit is on, and generated displays.
-    bool visiting() const {return link!=nullptr;}
+    int visiting() const {return int(visits.size());}
     void setDisplays(std::function<QVector<Display>()> list) {screens=std::move(list);}
 private:
     void reload();
     void follow();
+    struct Visit {
+        Link *link=nullptr;
+        Saved::Device visitor;
+        bool begun=false;    // Its access was looked at, and it may see the screen.
+        bool live=false,leads=false;
+    };
+    Visit *visitOf(const Link *l);
+    bool full() const;
+    void shareOut();
+    // A session of its own for someone who comes, on a thread of its own.
+    Link *enter(const Saved::Device &device);
+    void arrived(int way,quint64 visitor,const QByteArray &peer);
     void begin(Link *l,const Saved::Device &device);
-    void finished(const QString &error);
-    void closeListeners();
+    void show(Link *l,const Saved::Device &device,const Unattended::Settings &stream);
+    void lead();
+    void offerShells();
+    void finished(Link *l,const QString &error);
     void receive();
     void answerWorkspace(const Store &store);
     void findScreens(std::function<void(QVector<Display>)> then);
@@ -164,9 +188,9 @@ private:
     CaptureFactory capture;
     Link::InputSink sink;
     std::function<QVector<Display>()> screens;
-    std::array<Link *,2> listeners{};
-    Link *link=nullptr;
-    Saved::Device visitor;
+    Halls *halls;
+    QList<Visit> visits;
+    std::shared_ptr<SharedInput> input; // One pointer and one keyboard for all of them.
     bool leaving=false;
     bool away=false;     // Linux: the person's own app answers for now.
 #ifdef Q_OS_LINUX
@@ -175,6 +199,7 @@ private:
     qint64 followed=0;
     Unattended::Settings settings;
     QByteArray seen; // The files as last read, to notice changes.
+    QByteArray told="?"; // The visitors in the status file. Those of a process before this one are gone.
     std::shared_ptr<void> awake;
 };
 }

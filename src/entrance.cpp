@@ -20,7 +20,8 @@ namespace {
 constexpr char where[]="reconnect/entrance";
 struct Permission {const char *name;bool Settings::*value;};
 constexpr Permission permissions[]={{"control",&Settings::control},{"clipboard",&Settings::clipboard},{"files",&Settings::files},
-    {"gamepads",&Settings::gamepads},{"privacy",&Settings::privacy},{"displayChanges",&Settings::displayChanges},{"powerControls",&Settings::powerControls}};
+    {"gamepads",&Settings::gamepads},{"privacy",&Settings::privacy},{"displayChanges",&Settings::displayChanges},{"powerControls",&Settings::powerControls},
+    {"terminal",&Settings::terminal},{"recording",&Settings::recording},{"lockAfter",&Settings::lockAfter}};
 }
 Saved::Device Settings::device() const {
     Saved::Device d;
@@ -29,11 +30,13 @@ Saved::Device Settings::device() const {
     // Without the mouse and keyboard someone may look, and nothing else.
     d.clipboard=control && clipboard;d.files=control && files;d.gamepads=control && gamepads;d.privacy=control && privacy;
     d.displayChanges=control && displayChanges;d.powerControls=control && powerControls;
+    d.terminal=control && terminal;d.recording=recording;d.lockAfter=lockAfter;
     return d;
 }
 QByteArray Settings::pack() const {
     QJsonObject o{{"format",1}};
     if (password.valid()) o.insert("password",QString::fromLatin1(password.pack().toBase64()));
+    if (password.valid() && !second.isEmpty()) o.insert("second",QString::fromLatin1(second.toBase64()));
     if (!accounts.isEmpty()) o.insert("accounts",QJsonArray::fromStringList(accounts));
     if (!salt.isEmpty()) o.insert("salt",QString::fromLatin1(salt.toBase64()));
     for (const auto &p:permissions) o.insert(QLatin1String(p.name),this->*p.value);
@@ -44,6 +47,11 @@ Settings Settings::unpack(const QByteArray &data) {
     if (o.value("format").toInt()!=1) return {};
     Settings result;
     result.password=Pake::Record::unpack(QByteArray::fromBase64(o.value("password").toString().toLatin1(),QByteArray::AbortOnBase64DecodingErrors));
+    if (const auto key=o.value("second");!key.isUndefined()) {
+        result.second=QByteArray::fromBase64(key.toString().toLatin1(),QByteArray::AbortOnBase64DecodingErrors);
+        // A key that is damaged must not turn the code off, so then nobody comes in with the password.
+        if (result.second.size()<16 || result.second.size()>64) result.password={};
+    }
     for (const auto &item:o.value("accounts").toArray())
         if (const auto name=item.toString();account(name) && !result.accounts.contains(name) && result.accounts.size()<mostAccounts) result.accounts.append(name);
     result.salt=QByteArray::fromBase64(o.value("salt").toString().toLatin1()).left(32);

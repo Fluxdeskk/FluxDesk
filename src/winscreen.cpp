@@ -264,7 +264,8 @@ QSize extend(const Layout &original,QPoint place,int slot,bool detach=true) {
     for (auto path:all.paths) {
         if (std::any_of(original.paths.begin(),original.paths.end(),
             [&](const auto &used){return sameSource(path,used);}) || slotOf(path)!=slot) continue;
-        for (const QSize size:virtualSizes()) {
+        // At 120 Hz a change waits half as long for the picture it appears in.
+        for (const QSize size:virtualSizes()) for (const UINT32 rate:{120u,60u}) {
             auto next=original;
             DISPLAYCONFIG_MODE_INFO mode{};
             mode.infoType=DISPLAYCONFIG_MODE_INFO_TYPE_SOURCE;
@@ -275,7 +276,7 @@ QSize extend(const Layout &original,QPoint place,int slot,bool detach=true) {
             path.targetInfo.rotation=DISPLAYCONFIG_ROTATION_IDENTITY;
             path.targetInfo.scaling=DISPLAYCONFIG_SCALING_PREFERRED;
             // A rate is only valid together with a scan line order.
-            path.targetInfo.refreshRate={60,1};
+            path.targetInfo.refreshRate={rate,1};
             path.targetInfo.scanLineOrdering=DISPLAYCONFIG_SCANLINE_ORDERING_PROGRESSIVE;
             path.flags=DISPLAYCONFIG_PATH_ACTIVE;
             next.modes.push_back(mode);next.paths.push_back(path);

@@ -165,9 +165,9 @@ O app fala 22 idiomas e segue o do seu sistema.
 - [Resolver um problema](https://fluxdeskk.github.io/docs/troubleshooting/)
 - [Guia para computadores](../../guides/desktop.md) · [Guia do Teams](../../guides/teams.md) · [Tailscale](../../guides/tailscale.md)
 
-## Situação da versão 1.0.1
+## Situação da versão 1.0.2
 
-O Windows é o mais testado. O compartilhamento de um computador Mac ou Linux e o visualizador para Android estão em versão prévia. Veja os [pacotes](../../guides/distribution.md) ou [compile você mesmo](../../guides/desktop.md#build-from-source).
+O Windows é o mais testado. O compartilhamento de um computador Mac ou Linux e o app para Android estão em versão prévia. Veja os [pacotes](../../guides/distribution.md) ou [compile você mesmo](../../guides/desktop.md#build-from-source).
 
 ## Licença
 

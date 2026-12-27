@@ -15,7 +15,8 @@ struct Entry {
     QString system;
     QImage picture;
 };
-Entry of(const QByteArray &key);
+Entry of(const QByteArray &key,bool picture=true);
+qint64 stamp(const QByteArray &key); // Another one with each picture, and 0 without one.
 void used(const QByteArray &key,KeyboardHost host);
 // `take` runs on another thread, as a full picture takes a phone a while.
 // `done` runs on the main thread once the picture is there.

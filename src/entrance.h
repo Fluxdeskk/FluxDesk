@@ -15,8 +15,10 @@ constexpr int shortest=8;      // Characters in a password.
 constexpr int mostAccounts=16;
 struct Settings {
     Pake::Record password;
+    QByteArray second;         // The key of an authenticator app whose code goes with the password. See totp.h.
     QStringList accounts;      // As Tailscale names them, in lower case.
     bool control=true,clipboard=true,files=true,gamepads=false,privacy=false,displayChanges=true,powerControls=true;
+    bool terminal=false,recording=false,lockAfter=false; // See Saved::Device.
     // Random, and new with each change. Unattended::mark() names these settings
     // where other accounts of this computer can read it. Without something
     // that only the settings have, the password could be guessed from there.

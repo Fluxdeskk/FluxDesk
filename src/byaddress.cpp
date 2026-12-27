@@ -1,6 +1,8 @@
 // Connecting to a computer by its address, letting others do so here, and the
 // person's own computers on Tailscale. See knock.h, reception.h and entrance.h.
+#include "halls.h"
 #include "home.h"
+#include "participants.h"
 #include "code.h"
 #include "computers.h"
 #include "language.h"
@@ -48,6 +50,17 @@ void Home::joinAddress(const Places::Typed &place,const QString &name) {
     qCInfo(lcApp).noquote()<<"Looks for the computer at"<<place.text()+".";
     connect(knock.get(),&Knock::answered,this,&Home::addressAnswered);
     connect(knock.get(),&Knock::failed,this,&Home::addressFailed);
+    connect(knock.get(),&Knock::digits,this,[this](const QString &digits){
+        sessionLabel->setText(tr("Almost there"));
+        status(tr("Now choose Allow on the other computer"),tr("It shows this number too. If it is different, choose Cancel."));
+        sessionCode(QString(digits).remove(' '));
+        countdown(Front::patience);
+    });
+    connect(knock.get(),&Knock::invited,this,[this](const QString &invitation){
+        knock.release()->deleteLater();
+        leaveSession();sessionCode({});
+        joinInvitation(invitation);
+    });
     connect(knock.get(),&Knock::admitted,this,[this](Saved::Device device){
         // The list keeps the name that someone gave it here.
         const bool kept=Saved::save(device,false);
@@ -89,8 +102,9 @@ void Home::askToEnter() {
         status(tr("Connecting to %1").arg(knockName),tr("Tailscale vouches for this computer."));
         return knock->enter({},false);
     }
-    if (!knock->wantsPassword() && !knock->showsCode()) return addressFailed(Knock::Problem::Nothing);
-    if (const auto given=std::exchange(givenPassword,{});!given.isEmpty() && knock->wantsPassword()) return knock->enter(given,true);
+    if (!knock->wantsPassword() && !knock->showsCode()) return knock->asks()?askThere():addressFailed(Knock::Problem::Nothing);
+    if (const auto given=std::exchange(givenPassword,{});!given.isEmpty() && knock->wantsPassword())
+        return knock->enter(given,true,std::exchange(givenCode,{}));
     askPassword({});
 }
 void Home::askPassword(const QString &why) {
@@ -107,6 +121,9 @@ void Home::askPassword(const QString &why) {
     text->setAccessibleName(!password?tr("Code"):code?tr("Password or code"):tr("Password"));text->setMinimumHeight(ui::dp(40));
     text->setInputMethodHints(Qt::ImhSensitiveData|Qt::ImhNoPredictiveText|Qt::ImhNoAutoUppercase);
     v->addWidget(text);
+    auto *second=new QLineEdit;second->setObjectName("secondCode");second->setAccessibleName(tr("Code of the authenticator app"));second->setMinimumHeight(ui::dp(40));
+    second->setPlaceholderText(tr("Six digits from the authenticator app"));second->setMaxLength(7);second->setInputMethodHints(Qt::ImhDigitsOnly|Qt::ImhSensitiveData);
+    second->setVisible(password && knock->wantsSecond());v->addWidget(second);
     auto *show=new QCheckBox(tr("Show what I type"));show->setVisible(password);v->addWidget(show);
     connect(show,&QCheckBox::toggled,text,[text](bool on){text->setEchoMode(on?QLineEdit::Normal:QLineEdit::Password);});
     auto *keep=new QCheckBox(tr("Connect without the password next time"));keep->setObjectName("rememberComputer");
@@ -114,11 +131,20 @@ void Home::askPassword(const QString &why) {
     keep->setToolTip(tr("That computer remembers this one, not the password. It can end that in its settings."));
     v->addWidget(keep);
     auto *buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);v->addWidget(buttons);
+    if (knock->asks()) {
+        // Without the password, for when someone is there.
+        auto *ask=buttons->addButton(tr("Ask someone there"),QDialogButtonBox::ActionRole);ask->setObjectName("askThere");ask->setAutoDefault(false);
+        connect(ask,&QPushButton::clicked,dialog,[this,dialog]{
+            dialog->disconnect(this);passwordDialog=nullptr;dialog->close();
+            askThere();
+        });
+    }
     auto *yes=buttons->button(QDialogButtonBox::Ok);yes->setText(tr("Connect"));yes->setObjectName("primary");yes->setEnabled(false);
-    connect(text,&QLineEdit::textChanged,yes,[yes](const QString &s){yes->setEnabled(!s.isEmpty());});
+    const auto ready=[yes,text,second,code,both=password && knock->wantsSecond()]{yes->setEnabled(Code::complete(text->text(),code,both,second->text()));};
+    connect(text,&QLineEdit::textChanged,yes,ready);connect(second,&QLineEdit::textChanged,yes,ready);
     connect(buttons,&QDialogButtonBox::accepted,dialog,&QDialog::accept);
     connect(buttons,&QDialogButtonBox::rejected,dialog,&QDialog::reject);
-    connect(dialog,&QDialog::finished,this,[this,text,keep,password,code](int result){
+    connect(dialog,&QDialog::finished,this,[this,text,second,keep,password,code](int result){
         passwordDialog=nullptr;
         if (!knock) return;
         const auto given=text->text();
@@ -133,7 +159,7 @@ void Home::askPassword(const QString &why) {
         }
         if (password) QSettings().setValue("rememberByPassword",keep->isChecked());
         status(tr("Connecting to %1").arg(knockName),tr("Checking the password…"));
-        knock->enter(given,keep->isChecked());
+        knock->enter(given,keep->isChecked(),second->text().remove(' '));
     });
     passwordDialog=dialog;
     text->setFocus();
@@ -152,7 +178,9 @@ void Home::addressFailed(Knock::Problem problem) {
     const auto name=knockName;
     switch (problem) {
     case P::Wrong: return askPassword(tr("That is not the password. Capital letters count."));
-    case P::Wait: return leaveAddress(tr("Too many wrong passwords for %1.").arg(name)+" "+pauseText(knock->seconds()));
+    case P::Code: return askPassword(tr("The password is right, but the code is not. Each code works once, for about 30 seconds."));
+    case P::Declined: return leaveAddress(tr("Someone at %1 said no.").arg(name));
+    case P::Wait: return leaveAddress((knock->asked?tr("%1 does not want to be asked again so soon."):tr("Too many wrong passwords for %1.")).arg(name)+" "+pauseText(knock->seconds()));
     case P::Unknown: leaveAddress(tr("No computer called %1 was found. Check the name, or type its address.").arg(name));break;
     case P::Internet: return leaveAddress(tr("%1 is on the internet. An address works on your own network, on Tailscale and through another VPN. "
                                              "For everything else, use a code.").arg(name));
@@ -161,7 +189,7 @@ void Home::addressFailed(Knock::Problem problem) {
                                     "There, Settings, Access, Connect by address must be on, and FluxDesk as new as here.").arg(name));break;
     case P::Other: leaveAddress(tr("Something else than FluxDesk answers at %1.").arg(name));break;
     case P::Nothing: return leaveAddress(tr("%1 lets nobody in by its address. There, choose Show code, or set a password under Settings, Access.").arg(name));
-    case P::InUse: leaveAddress(tr("Someone is connected to %1 already.").arg(name));break;
+    case P::InUse: leaveAddress(tr("%1 cannot take anyone else right now.").arg(name));break;
     case P::Failed: leaveAddress(tr("%1 stopped answering. Try again.").arg(name));break;
     }
     offerRemedy(tr("Try again"),lastAttempt);
@@ -169,16 +197,17 @@ void Home::addressFailed(Knock::Problem problem) {
 
 // -------------------------------------------------------------------- here
 // Says at the door of this computer what is true right now.
+Reception *Home::openDoor(Reception *door) {
+    door->admit=[this](const Saved::Device &device){return admitVisitor(device);};
+    connect(door,&Reception::entered,this,[this](const QString &name,const QString &account){
+        Workspace::log(account.isEmpty()?"Came in with the password":"Came in with Tailscale",name);
+        QTimer::singleShot(0,this,&Home::refreshDevices);
+    });
+    connect(door,&Reception::refused,this,[](const QString &from){Workspace::log("Wrong password",from);});
+    return door;
+}
 void Home::receive() {
-    if (!reception) {
-        reception=new Reception(this);
-        reception->admit=[this](const Saved::Device &device){return admitVisitor(device);};
-        connect(reception,&Reception::entered,this,[this](const QString &name,const QString &account){
-            Workspace::log(account.isEmpty()?"Came in with the password":"Came in with Tailscale",name);
-            QTimer::singleShot(0,this,&Home::refreshDevices);
-        });
-        connect(reception,&Reception::refused,this,[](const QString &from){Workspace::log("Wrong password",from);});
-    }
+    if (!reception) reception=openDoor(new Reception(this,doors));
     Reception::House house;
     const bool personal=!team->signedIn() && !team->managed() && !going && !aside;
     // Only one process can answer for this computer.
@@ -191,22 +220,29 @@ void Home::receive() {
             house.internet=Saved::publicKey(Saved::seed(Saved::hostRole(false)));
         }
         // While a code is shown, only the code leads here.
-        house.busy=(link && !house.code) || sharing || comeback || search || knock || !sessions.isEmpty();
+        house.busy=(link && !house.code && !sharing) || comeback || search || knock || visitors()>Participants::most();
         if (house.code) house.rules.password={};
         if (house.code) house.rules.accounts.clear();
     }
     reception->update(house);
+    beFound();
 }
 bool Home::admitVisitor(const Saved::Device &device) {
-    if (busy() || !sessions.isEmpty() || QApplication::activeModalWidget() || QApplication::activePopupWidget()) return false;
-    if (!Saved::welcome(device)) return false;
-    if (listeners[0]) {
-        // Before the answer goes out, as the viewer dials right after it.
+    dismissVisitor();
+    if ((link && !sharing) || comeback || search || knock || visitors()>Participants::most() ||
+        QApplication::activeModalWidget() || QApplication::activePopupWidget()) return false;
+    return Saved::welcome(device) && tellDoor(true);
+}
+// Before the answer goes out to someone who was just allowed, as they dial right after it.
+bool Home::tellDoor(bool local) {
+    const int way=local?0:1;
+    if (!halls->open(way)) listenForSaved();
+    else {
         QByteArray keys;
-        for (const auto &d:Saved::devices(true)) if (d.local) keys+=d.key;
-        QMetaObject::invokeMethod(listeners[0],[l=listeners[0],keys]{l->allowSaved(keys);},Qt::BlockingQueuedConnection);
-    } else listenForSaved();
-    return listeners[0]!=nullptr;
+        for (const auto &d:Saved::devices(true)) if (d.local==local) keys+=d.key;
+        halls->allow(way,keys);
+    }
+    return halls->open(way);
 }
 
 // --------------------------------------------------------------- Tailscale

@@ -1,7 +1,11 @@
+İzin isteniyor: %1
+Oradaki birinin buna izin vermesi gerekiyor.
 %1 aranıyor
 Bu birkaç saniye sürer.
 Bağlanılamadı: %1
 Bu bilgisayar kaydedilemedi. Bu aygıtın boş alanını denetleyin.
+Şimdi diğer bilgisayarda İzin ver'i seçin
+Orada da bu sayı görünür. Farklıysa İptal'i seçin.
 Bağlanılıyor: %1
 Tailscale bu aygıta kefil oluyor.
 Gösterdiği kodu yazın.
@@ -12,11 +16,17 @@ Onun kalıcı parolasını yazın. Parola orada Ayarlar, Erişim altında belirl
 Kod
 Parola veya kod
 Parola
+Kimlik doğrulayıcı uygulamasındaki kod
+Kimlik doğrulayıcı uygulamasındaki altı rakam
 Bir dahaki sefere parolasız bağlan
 O bilgisayar parolayı değil, bu aygıtı hatırlar. Bunu kendi ayarlarından sona erdirebilir.
 Bağlan
+Oradaki birinden izin iste
 Parola denetleniyor…
 Parola bu değil. Büyük harfler önemlidir.
+Parola doğru, ancak kod yanlış. Her kod yaklaşık 30 saniye boyunca bir kez geçerlidir.
+%1 başındaki biri isteği reddetti.
+%1 bu kadar kısa sürede yeni bir istek kabul etmiyor.
 %1 için çok fazla yanlış parola girildi.
 Bir dakika sonra yeniden deneyin.
 %1 dakika sonra yeniden deneyin.
@@ -26,7 +36,7 @@ Bir dakika sonra yeniden deneyin.
 %1 yanıt vermiyor. Bilgisayar açık olmalı; FluxDesk çalışıyor veya oturum açma öncesi erişim açık olmalı. Orada Ayarlar, Erişim altında Adresle bağlanma açık olmalı ve FluxDesk buradaki kadar yeni olmalı.
 %1 adresinde FluxDesk dışında bir şey yanıt veriyor.
 %1 adresiyle kimseyi içeri almıyor. Orada Kodu göster'i seçin veya Ayarlar, Erişim altında bir parola belirleyin.
-%1 bilgisayarına zaten biri bağlı.
+%1 şu anda başka kimseyi kabul edemiyor.
 %1 yanıt vermeyi bıraktı. Yeniden deneyin.
 Yeniden dene
 Siz: 
@@ -46,6 +56,7 @@ Diğer bilgisayara mesaj
 Mesaj
 Gönder
 Dosya diğer bilgisayarda.
+Diğer bilgisayar artık kayda izin vermiyor.
 Dosya aktarımı
 Dosya gönder…
 Başka dosya gönder
@@ -70,36 +81,79 @@ Diğer bilgisayardan gelen bir görüntü panonuzda.
 Kopyalanan dosyalar diğer bilgisayarda kalır. Onları o bilgisayarın oturum araçlarından gönderin.
 Orada kopyalanan içerik, paylaşılan pano için fazla büyük.
 Orada kopyalanan içerik özel olarak işaretlendiği için orada kalıyor.
-Bağlan: 
-Yeni davet gerekiyor
-%1 için diğer seçenekler
-Bu aygıttaki bilgisayarlarınız
-Bir bilgisayardan alacağınız davetle bir kez bağlanın. O bilgisayar bu aygıta kalıcı olarak izin verirse burada görünür ve tek dokunuşla açılır.
-Bir bilgisayara bağlan
-Bilgisayarınız için %1 edinin
-Bilgisayarlar
-Teams
-Ayarlar
-Başka bir bilgisayara bağlan
-En iyi bağlantı yolu aranıyor…
-Denemeyi durdur
-İptal
-Bir ekipte oturum açtınız
-Ekibin bilgisayarları Teams altında. Bu aygıta kayıtlı olanlar, oturumu kapattığınızda geri gelir.
-%1 için yeni davet gerekiyor
-Ardından oradaki kişi bu aygıta kalıcı olarak izin verebilir.
-Başka bir bilgisayar
-Diğer bilgisayarlar
+Kaynak: %1
 Son kullanım: %1
+Uyandır
+%1 için uyandırma sinyali gönderildi. Yanıt vermesi bir dakika sürebilir.
+Yeniden adlandır
+Favorilerden çıkar
+Favorilere ekle
+Grup
+Etiketler
 Bu bilgisayarı unut
-Dil
-Bu aygıtla aynı
+Yeniden adlandır: %1
+Bu adı yalnızca siz görürsünüz.
+Bu adı yalnızca siz görürsünüz. O bilgisayarın kendi adı: %1.
+Kaydet
+Yeni grup
+Her grubun listede kendi bölümü vardır. Bunu yalnızca siz görürsünüz.
+Örneğin Ofis veya Aile
+Grup yok
+Yeni etiket
+Etiketler, uzun bir listede bilgisayar bulmayı kolaylaştırır. Birden çok etiketi virgülle ayırın.
+Örneğin linux veya build
+Bir bilgisayarın en fazla %1 etiketi olabilir.
 %1 unutulsun mu?
 Yeniden bağlanmak için yeni bir davet gerekir.
 Yeniden bağlanmak için adresini yazın.
 Unut
 Sakla
 Unutulamadı. Bu aygıtın boş alanını denetleyin.
+Favori
+Etiketler: %1
+Bağlan: 
+Yeni davet gerekiyor
+%1 için diğer seçenekler
+Ada, gruba veya etikete göre ara
+Bilgisayarlarınız arasında eşleşen yok.
+Favoriler
+Yalnızca favorileri göster
+Yalnızca %1 etiketli bilgisayarları göster
+%1 tane daha
+Tüm etiketleri göster
+Grupsuz
+Başka bir bilgisayar
+Diğer bilgisayarlar
+Bu aygıttaki bilgisayarlarınız
+Bir bilgisayardan alacağınız davetle bir kez bağlanın. O bilgisayar bu aygıta kalıcı olarak izin verirse burada görünür ve tek dokunuşla açılır.
+Bir bilgisayara bağlan
+Bilgisayarınız için %1 edinin
+Diğer aygıtlarınız
+Kapat
+Bilgisayarlar
+Teams
+Ayarlar
+Başka bir bilgisayara bağlan
+Bir ekipte oturum açtınız
+Ekibin bilgisayarları Teams altında. Bu aygıta kayıtlı olanlar, oturumu kapattığınızda geri gelir.
+Bu ağda
+Bu ağdaki bilgisayarlar
+Başkalarının kendilerini bulmasına izin veriyorlar. Girip giremeyeceğinize oradaki biri karar verir.
+Bilgisayar listeniz artık %1 aygıtında da var. Ekleyen: %2.
+%1 aygıt listenizden ayrıldı.
+%1 artık aygıtlarınızdan biri değil. Çıkaran: %2.
+%1 artık listesini bu aygıtla paylaşmıyor.
+Bu aygıt artık %1 bilgisayarına bağlanabilir. Ekleyen: %2.
+Başka bir aygıt bu aygıtı ortak listeden çıkardı. Bu aygıt kendi bilgisayarlarını saklar.
+En iyi bağlantı yolu aranıyor…
+Denemeyi durdur
+İptal
+%1 için yeni davet gerekiyor
+Ardından oradaki kişi bu aygıta kalıcı olarak izin verebilir.
+%1 üzerindeki kodu yazın
+Hepsinde aynı bilgisayar listesini göster
+Dil
+Bu aygıtla aynı
 Otomatik
 Yerel ağ
 Rakamlar eşleşiyor mu?
@@ -132,30 +186,179 @@ Yeni bir davet isteyin
 Bu aygıtın %1 erişimi kalktı. Bilgisayarı unutup bir davetle bağlanın.
 Yeni bağlantı
 Kayıtlı erişim denetleniyor…
-Yeniden bağlanılıyor
-Bağlantı koptu. Ana bilgisayar yanıt verir vermez ziyaret kendiliğinden sürer.
-Yeniden bağlanılıyor: %1
-Bilgisayar yeniden başlatılıyor ya da orada birisi oturum açıyor veya kapatıyor. Oturum kendiliğinden yeniden açılır.
-Bağlantı koptu. O bilgisayar yanıt verir vermez oturum yeniden açılır.
 Bağlantı sona erdi
 Bağlanılamadı
 Yeni davet
 Bağlantı kesildi
+Yeniden bağlanılıyor
+Bağlantı koptu. Ana bilgisayar yanıt verir vermez ziyaret kendiliğinden sürer.
+Uyandırılıyor: %1
+Bilgisayar yanıt vermiyor, bu yüzden bu aygıt onu ağ üzerinden uyandırıyor. Hazır olur olmaz oturum açılır; bu bir iki dakika sürebilir.
+Yeniden bağlanılıyor: %1
+Bilgisayar yeniden başlatılıyor ya da orada birisi oturum açıyor veya kapatıyor. Oturum kendiliğinden yeniden açılır.
+Bağlantı koptu. O bilgisayar yanıt verir vermez oturum yeniden açılır.
+%1 uyanmadı. Kapalı olabilir veya ağ kartı uyku sırasında ağı dinlemiyor olabilir.
 %1 ile yeniden bağlantı kurulamadı. Erişilebilir olduğunda bağlanın.
 Bağlanmak için çalışma alanında yeniden oturum açın.
 Ana bilgisayar zamanında yanıt vermedi. Yeni bir davet isteyin.
 %1 artık bu aygıta izin vermiyor. Yeni bir davet isteyin.
+Bu telefonu paylaş
+Bu telefona biri bağlı olduğu için kod artık geçerli değil.
+Bir ekipte oturum açtığınız için bu telefon artık paylaşılmıyor.
+Bu telefon paylaşılıyor
 Diğer bilgisayarda %1 uygulamasını açın ve Kodu göster'i seçin.
 12 rakamı buraya yazın. Davet bağlantısı da, ağınızdaki veya Tailscale'deki bir bilgisayarın adresi ya da adı da olur.
 Diğer bilgisayarda İzin ver'i seçin.
 Kod, davet bağlantısı veya adres
 Temizle
 Yapıştır
+Bağlantıyı oradaki kişi onaylar ve bu aygıta kalıcı olarak izin verebilir. Burada onun ekranı görünür. Kendi ekranınızı göstermek için geri dönüp Bu telefonu paylaş'ı seçin.
 Bağlantıyı oradaki kişi onaylar ve bu aygıta kalıcı olarak izin verebilir. Bu uygulama bu aygıtın ekranını asla paylaşmaz.
 Yapıştırılacak bir şey yok
 Önce daveti kopyalayın, örneğin bir mesajdan.
 Rakamlar: %1
-Kapat
+Henüz haber alınmadı
+Güncel
+Son haber: %1 dakika önce
+Son haber: %1
+Son haber: %1
+Artık bu aygıtta %1 aygıtının listesi var.
+Diğer aygıt reddetti.
+Diğer aygıt yanıt vermiyor. Açık olduğunu ve kodu hâlâ gösterdiğini denetleyin, sonra yeniden deneyin.
+%1 artık beklemiyor. Yeniden denemek için yeni bir kod gösterin.
+Kod artık geçerli değil. Hazır olduğunuzda yeni bir kod gösterin.
+Bu aygıt zaten bir liste paylaşıyor. Başka bir aygıtın listesini paylaşmak için önce Bu aygıtta paylaşımı durdur'u seçin.
+Diğer aygıt, bu sürümün kullanamadığı bir veri gönderdi. Her ikisini de güncelleyip yeniden deneyin.
+Uygulamadan çıktığınızda bu işlem durdu. Hazır olduğunuzda kodu yeniden yazın.
+Bu kodu diğer aygıtta yazın
+Orada Bilgisayarlar'ı, ardından Diğer aygıtlarınız'ı açın.
+Kod: %1
+Bir kez ve 10 dakika boyunca geçerlidir. Diğer aygıt listeyi almadan önce buna burada siz karar verirsiniz.
+Liste %1 ile paylaşılsın mı?
+Bilgisayarlarınızın adlarını ve adreslerini alır; siz de onun bilgisayarlarını burada görürsünüz. Bu, onlara erişim sağlamaz: her bilgisayar yine kendisi karar verir.
+Paylaş
+Paylaşma
+Liste artık %1 aygıtında da var.
+%1 listeyi almadı. Daha önce çıkarılmış veya çok fazla aygıt var.
+Listeniz bu kodu gösteren aygıtla paylaşılsın mı?
+Bunu yalnızca kendi aygıtınızla yapın. Bilgisayarlarınızın adlarını, adreslerini, gruplarını ve etiketlerini alır; siz de onun bilgisayarlarını burada görürsünüz. Bu kod hiçbir zaman kimsenin ekranını göstermez.
+Listemi paylaş
+Şu anda bu telefona biri bağlı. Önce telefonu paylaşmayı durdurun.
+Diğer aygıt aranıyor
+Diğer aygıt bekleniyor
+Oradaki birinin Paylaş'ı seçmesi gerekiyor.
+Bilgisayar listeniz tüm aygıtlarınızda adları, grupları, etiketleri ve favorileriyle aynı kalsın. Aygıtlar listeyi birbirine doğrudan ve şifreli olarak iletir; hiçbir sunucu listeyi saklamaz.
+Liste başka bir aygıtta
+Orada Bilgisayarlar'ı, ardından Diğer aygıtlarınız'ı açın ve Kod göster'i seçin.
+Diğer aygıtın kodu
+Yalnızca kendi aygıtınız için, çünkü o da sizin listenizi alır.
+Devam
+Liste bu aygıtta
+Başka bir aygıt ekle
+Kod göster
+Burada bir kod gösterin ve diğer aygıtta yazın.
+Bu aygıtta paylaşımı durdur
+Paylaşım durdurulsun mu?
+Bu aygıt kendi bilgisayarlarını saklar ve diğerlerininkini unutur. Diğerleri de yalnızca bu aygıtın ulaşabildiği bilgisayarları unutur.
+Listeyi paylaşmayı durdur
+Bu aygıtı kaldır
+%1 artık listenizdeki değişiklikleri almaz. Şimdiye kadar aldıkları orada kalır; onu içeri alan bilgisayarlara erişimi de sürer.
+Bu aygıtla henüz bağlantı kurmayanlar: %1. %2 ile paylaşmayı sürdürürler; önce orada FluxDesk’i açın ya da onu orada da kaldırın.
+%1 kaldırılsın mı?
+Kaldır
+Onun üzerinden eklenen aygıtları da kaldır: %1
+Kod oluşturulamadı. Ağ bağlantısını denetleyip yeniden deneyin.
+Kod %1 rakamdan oluşur.
+Bu kod listeniz için değil, bir oturum için. Bilgisayarlar'a dönün ve kodu orada yazmak için + düğmesine dokunun.
+Kodun hâlâ diğer aygıtın ekranında olduğunu denetleyin veya orada yeniden Kod göster'i seçin.
+Birisi bağlanmak istedi. Android başkalarının bu telefonda yaptıklarını durdurmadığı için istek geri çevrildi. Yeniden deneyin.
+Android ekranı paylaşamadı. Yeniden deneyin.
+Android paylaşımı sona erdirdi. Bu, telefon kilitlendiğinde veya paylaşım Android'in kendi bildiriminden durdurulduğunda olur.
+Bildirimi kapatıldığı için paylaşım sona erdi. Bu telefon paylaşıldığı sürece bildirim görünür olmalıdır.
+%1 kişi bağlı. Biri ayrılmadan başka kimse giremez.
+Android bu ekranın görüntüsünü vermiyor.
+Birisi
+%1 bağlanmak istiyor
+FluxDesk'i açın ve rakamları karşılaştırın.
+Bu ziyarete bir kez izin verildi. Erişimi kaydedilemedi.
+Siz yanıt vermeden ayrıldı.
+Karşıdaki kişi ayrıldı.
+%1 ayrıldı.
+Bu değiştirilemedi. O aygıtı dışarıda tutmak için paylaşımı durdurun.
+%1 kişi bağlı
+%1 bu telefonu kullanıyor
+%1 bu ekranı izliyor
+Kodu olan biri bekleniyor
+%1 için hazır
+%1 aygıt için hazır
+Paylaşımı durdur
+Ekran paylaşımı
+Bağlantı istekleri
+Diğer kişi şunları yapabilir:
+Bu telefonu kullanma
+Telefonun sesini duyma
+Yalnızca buna izin veren uygulamaların sesi. Android bunun için mikrofonu sorar, ancak mikrofon kapalı kalır.
+Kopyalanan metni paylaşma
+Orada kopyalanan burada yapıştırılabilir. Burada kopyaladıklarınız, %1 uygulamasını açtığınızda oraya gider; Android bunları o zamana kadar gizler.
+İki yönde dosya kopyalama
+Oradan gelen dosyalar İndirilenler > FluxDesk klasörüne kaydedilir
+Kodu göster
+Kodu kopyala
+Bunun yerine bağlantı gönder
+Kod kopyalandı
+Bu aygıtın her zaman bağlanmasına izin ver
+O zaman ne kod ne de yanıtınız gerekir, ancak yalnızca bu telefon paylaşıldığı sürece.
+İzin ver
+Reddet
+Başka birini içeri al
+Her zaman bağlanabilenler
+Bu telefon paylaşıldığı sürece, kod olmadan.
+Önce bildirimleri açın
+Bu telefon paylaşıldığı sürece bir bildirim görünür ve tek dokunuşla paylaşımı durdurur. Bildirim olmadan %1 ekranı paylaşmaz.
+Bildirim ayarlarını aç
+bu ekranı görme
+bu telefonu kullanma
+telefonun sesini duyma
+kopyalanan metni paylaşma
+dosya kopyalama
+Yapabilecekleri: %1.
+Yapabilecekleri: %1 ve %2.
+Birisi bağlanmak istiyor
+Birisi bağlı
+%1 bağlandı
+Artık bu telefona bağlanılabilir
+Bu ekranı birine gösterin, size yardım etsin
+Oradan dokunma, kaydırma ve yazma
+Android ayarlarındaki bir anahtarın açılması gerekiyor. Nasıl yapılacağını görmek için dokunun.
+Ekranınızı birine gösterin
+Diğer ekranda da bu rakamlar görünür. Farklıysa Reddet'i seçin.
+Orada %1 uygulamasını açın ve bu kodla bağlanın. Kimin gireceğine burada siz karar verirsiniz.
+Android ekranın paylaşılıp paylaşılmayacağını sorar. Tüm ekranı seçin.
+Tek kişilik bir kod alır ve o kişiyi kendiniz içeri alırsınız. Bu telefon paylaşıldığı sürece bir bildirim görünür.
+Ekrandaki her şey görülebilir; bildirimler ve yazdıklarınız da. Kendini koruyan uygulamalar siyah kalır.
+Kod şu anda çalışmıyor
+Şu anda yalnızca bağlantı çalışıyor
+Bağlantı koptu. İki dakika içinde geri gelebilir.
+Bağlanılıyor…
+Bu telefonu kullanıyor
+Ekranı izliyor
+Kod %1 dakika daha geçerli.
+Kod %1 saniye daha geçerli.
+Yanıtlamak için %1 saniyeniz var.
+Bundan sonra yine kod ve yanıtınız gerekir.
+Erişimini geri al
+Ekranı görüyor ve bu telefonu kullanıyor
+Ekranı görüyor
+Pano ve dosyalar
+Denetimi geri al
+Bağlantıyı kes
+Başkalarının bu telefonu kullanmasına izin ver
+Android'de bunun için Erişilebilirlik altında bir anahtar vardır. %1 bunu yalnızca içeri aldığınız kişi adına dokunmak, kaydırmak ve yazmak için kullanır; yazmak için de içinde bulunduğunuz metin alanına bakar. Siz açana kadar kapalıdır.
+1. Ayarları açın ve İndirilen uygulamalar altında %1 uygulamasını seçin.
+2. Açın ve onaylayın.
+Android ayarın kısıtlandığını mı söylüyor? Mağaza dışından gelen uygulamalarda böyle olur. Uygulama bilgilerini açın, üstteki üç noktaya, ardından Kısıtlanmış ayarlara izin verme seçeneğine dokunun. Bundan sonra anahtar çalışır.
+Ayarları aç
+Uygulama bilgilerini aç
 Az önce
 %1 dk önce
 Bugün %1
@@ -183,7 +386,7 @@ Geri al
 Tümünü seç
 Esc
 Enter
-Sil
+Del
 Uygulama değiştir
 Uygulamadan çık
 Başlat
@@ -195,6 +398,20 @@ Metin, diğer bilgisayarda imlecin bulunduğu yere yazılır.
 Yazılacak metin
 Yazdır
 Tek seferde en fazla %1 karakter gönderilir. Bu metinde %2 karakter var.
+Kendi aktarma sunucularım
+Bunları kullanan bir bilgisayarda Ayarlar, Bağlantı, Aktarma sunucuları'nı, ardından Dışa aktar ve Panoya'yı seçin. Kopyalananı buraya yapıştırın veya bir aktarma sunucusunun adresini yazın.
+Şu an: %1
+Aktarma sunucuları
+Bu aktarma sunucularını kullan
+İçinde aktarma sunucusu yok.
+Ayarlar kaydedilemedi.
+Bilgisayarlar birbirini nasıl bulsun?
+Bilgisayarlar internet üzerinden bir aktarma sunucusunda buluşur. Bu sunucu yalnızca şifreli veri taşır ve ne yaptığınızı göremez. %1 uygulamasının kendi aktarma sunucusu yoktur.
+Günlük kullanım için. Bunları siz veya şirketiniz çalıştırır.
+Deneme için genel aktarma sunucuları
+Ücretsiz, denemek için. Bunları iroh projesi çalıştırır, hızlarını sınırlar ve kalıcı olacaklarına söz vermez.
+Yalnızca aynı ağda
+Tailscale veya başka bir VPN ile de. Aktarma sunucusu gerekmez.
 Dokunma
 Tek parmak
 İşaretçiyi hareket ettirir
@@ -209,6 +426,7 @@ Diğer bilgisayar izin veriyorsa bir aygıtta kopyalayıp diğerinde yapıştır
 Ekranı açık tut
 Gerekirse aktarma sunucusu kullan
 Doğrudan bağlantıya izin vermeyen ağlar için şifrelidir. Bu olmadan bazı bilgisayarlara erişilemez.
+Bu aygıtta ayarlandı
 Ana ekran
 Ekranları göster
 Her bilgisayarın ekranının, son gördüğünüz haliyle küçük bir resmi. Bu aygıtta kalır.
@@ -273,7 +491,6 @@ Henüz hiçbir bilgisayar sizden gözetimsiz destek almaya izin vermiyor.
 Şu anda yok.
 Önce yeni bir kimlik doğrulayıcı kodu girin.
 Yanıt bekleniyor: %1…
-Bağlanılıyor…
 Geçersiz ekip daveti.
 Kayıt
 Çalışma alanınız kayıtları saklar: kaydettiğiniz her kayıt arşivine yüklenir (%1).
@@ -307,8 +524,11 @@ Ana ekranda menü çubuğu veya görev çubuğu bulunur ve yeni pencereler genel
 Uygula
 Oradaki ekranlar taşınıyor…
 Oradaki ekranlar değişti. Şu anki düzen bu.
+%1 kayıt sürerken bu Mac'i uyanık tutuyor
 %1, bağlanabilecek bilgisayarlar için bu Mac'i uyanık tutuyor
+%1 kayıt sürerken bu bilgisayarı uyanık tutuyor
 %1, bağlanabilecek bilgisayarlar için bu bilgisayarı uyanık tutuyor
+Bir oturum kaydediliyor
 Başka bilgisayarlar buna bağlanabilir
 Konuk geçersiz bir dosya gönderdi.
 Konuktan gelen dosyalar için bir klasör seçin.
@@ -330,7 +550,6 @@ Denetim · işaretçiyi ve klavyeyi kullanma
 Bu sistem sesini paylaşamıyor.
 Dosya gönder…
 Dosyayı kabul et
-Reddet
 Tarayıcı bağlantısı oluştur
 Özel bağlantıyı kopyala
 Görüntülemeye izin ver
@@ -385,6 +604,7 @@ Dosyalar gerektiği gibi ulaşmadı.
 Dosya yazılamadı.
 Alınan dosyaların klasörüne kaydedilemiyor.
 %1 kaydedilemedi.
+Az kaldı
 Bu bilgisayar kaydedilemedi. Nedeni için günlüğe bakın.
 Bu, bu bilgisayarın adresi.
 Tailscale bu bilgisayara kefil oluyor.
@@ -413,10 +633,171 @@ Karşıdaki kişi kamera görüntünüze işaret koydu. Kameranızı durdurmak t
 Orada takip edilecek kadar ayrıntı yok. İşareti nesnenin bir kenarına veya köşesine yerleştirin.
 Bir işaret nesnesini yitirdi ve gizlendi. Nesne geri gelirse o da gelir. Gelmezse yeniden yerleştirin.
 Bir işaret diğer kameraya ulaşmadı. Yeniden yerleştirin.
+Bu kodu diğer aygıtta Bilgisayarlar, Diğer aygıtlarınız altında yazın.
+Diğer aygıt aranıyor…
+Kaldır: %1
+Aygıtı kaldır
+Bu kod listeniz için değil, bir oturum için. Ana Sayfa'da yazın.
+Bu bilgisayarın internet bağlantısı yok ve bu ağda o kodu gösteren bir şey yok.
+Şu anda o kodu gösteren bilgisayar yok. Kodunun hâlâ ekranda olduğunu denetleyin veya orada yeniden Kodu göster'i seçin.
 Kod %1 rakamdan oluşur. Girilen rakam sayısı: %2.
+Yüksek karşıtlık, açık
+Yüksek karşıtlık, koyu
+Kum
+Kor
+Orman
+Okyanus
+Yeşil ekran
+Beyaz üzerine siyah
+Ortak kod
+Yinele
+Yorum satırı yap veya kaldır
+%1 karakterden uzun bir satır bu pencere için çok fazla.
+Sekme: %1
+Boşluk: %1
+Yeni
+Paylaşılıyor
+%1 · paylaşan: %2
+Yeni · %1
+Bu belgede: %1
+%1 (siz)
+bu belgeyi oluşturdu
+yalnızca görüntülüyor
+Bu belgeyi yalnızca görüntüleyebilirsiniz.
+%1 sizinle “%2” belgesini paylaşıyor.
+Aç
+Yeni belge
+Dosya aç
+Adlarda ve metinde ara
+Ara
+Bu bilgisayardaki belgeler
+Bu belge okunamıyor.
+Listeyi göster veya gizle
+Belgenin adı
+Yalnızca görüntüleme
+Görünüm ve varsayılanlar
+Diğer
+Birlikte kod yazın
+Oturumdaki herkes her harfi yazıldığı anda görür ve kendisi de yazabilir. Belgeler siz silene kadar bu bilgisayarda kalır.
+Bul
+Büyük/küçük harfe duyarlı
+Tam kelimeler
+Düzenli ifade
+Önceki
+Sonraki
+Şununla değiştir
+Değiştir
+Tümünü değiştir
+İfade çok karmaşık
+%1 değiştirildi
+Belgenin dili
+Satırların nasıl girintilendiği
+Dosyalarda satır sonu: Mac ve Linux'ta LF, Windows'ta CRLF
+Dosya aç…
+Dosyaya kaydet
+Başka bir dosyaya kaydet…
+Tüm metni kopyala
+Tüm metin panoda.
+Kopyasını oluştur
+Sil…
+Bul…
+Değiştir…
+Sonrakini bul
+Öncekini bul
+Satıra git…
+Satırlar
+Girintiyi artır
+Girintiyi azalt
+Yukarı taşı
+Aşağı taşı
+Yukarı kopyala
+Aşağı kopyala
+Satırları sil
+Daha büyük metin
+Daha küçük metin
+Normal metin
+Görünüm ve varsayılanlar…
+Pencereyi kapat
+%1 bunu yalnızca görüntülemeye aldı. Bu arada yazdıklarınız %2 içinde.
+%1 – Ortak kod
+Buraya geliyor…
+%1 ile canlı
+Yeniden bağlandığınızda %1 ile sürer
+Şu anda paylaşılmıyor. Başkalarında kopyası olabilir.
+Yalnızca bu bilgisayarda
+Bu açıkken yalnızca siz yazabilirsiniz. Diğerleri tamamını görür ve kopyalayabilir.
+Bu belgeyi %1 oluşturdu ve kimin yazabileceğine o karar veriyor.
+Satır %1, sütun %2
+Seçili: %1
+otomatik
+Bu bilgisayara kaydedildi
+Bu kaydedilemedi.
+Geçersiz ifade
+Hiçbir şey bulunamadı
+%1 / %2
+%1 bulundu
+%1 bu belgeye devam etmek istiyor. Geçen seferden beri yazdıklarınız da ona gider.
+Birlikte devam et
+Bu belge %1 tarafında zaten var. Birlikte devam etmeden önce oradaki birinin kabul etmesi gerekir.
+%1 bunu yalnızca görüntülemeye aldı. Son değişikliğiniz çok geç ulaştı.
+Yalnızca görüntüleme. Kimin yazabileceğine %1 karar veriyor.
+%1 katılamıyor. Bunun için bir bilgisayarda güncel bir FluxDesk gerekir ve çalışma alanı bunu kapatabilir. Belge sizin bilgisayarınızda kalır.
+Bu belgede sizinle kimlerin çalışacağını seçin
+%1 (katılamıyor)
+Kimse bağlı değil. Bir bilgisayara bağlanın ya da birinin bu bilgisayara bağlanmasına izin verin.
+%1 için beklemeyi bırak
+Adınızı değiştirin…
+Bulunduğu yere git
+Takip et
+Yazabilir
+Dil ara
+Diller
+Otomatik, ada ve metne göre
+Düz metin
+Sekme, %1 boşluk genişliğinde
+%1 boşluk
+Sil
+“%1” bu bilgisayardan silinsin mi?
+Paylaştığınız kişiler kendi kopyalarını korur.
+Satıra git
+Satır numarası
+“%1” açılamıyor: %2
+“%1” metin değil.
+“%1” 100 MB'tan büyük, bu da bu pencere için çok fazla.
+%1 olarak kaydedildi
+“%1” burada açıldıktan sonra başka bir program dosyaya yazdı. Dosya bu metinle değiştirilsin mi?
+Siz
+Adınız
+Diğerleri bunu imlecinizin yanında görür. Ad yoksa bu bilgisayarın adı kullanılır.
+Burada nasıl görünür
+FluxDesk gibi
+Renkler
+Yalnızca sizin için. Diğerlerininki ayrıdır.
+Yazı tipi
+Metin boyutu
+Uzun satırları alt satıra kaydır
+Satır numaraları
+Her girinti düzeyinde çizgiler
+Boşlukları ve sekmeleri göster
+Ayraçları ve tırnakları kapat
+İlkini yazarken ikincisi kendiliğinden gelir.
+Yeni belgelerin başlangıç ayarları
+Girinti
+Dosyalarda satır sonu
+LF, Mac ve Linux için
+CRLF, Windows için
+Diğerleri için yalnızca görüntüleme
+Siz yazmalarına izin verene kadar görüntüleyip kopyalayabilirler.
+Bitti
+Bu oturum kaydediliyor.
+Kaydediliyor…
+Sistem sesi kaydediliyor…
 FluxDesk · Oturum araçları
 Yalnızca bu bağlantı sırasında kullanılabilir.
 Oturum araçlarını geri al
+Görüntüleyen
+Diğer bilgisayar
+%1 sizinle “%2” belgesini paylaşıyor. Ortak kod düğmesiyle açın.
 Dosyayı kaydet…
 Önce geçerli aktarımı bitirin.
 Kamera
@@ -456,8 +837,10 @@ Pano görüntüsü · %1%
 Bir görüntü önerildi. Önizlemek için Al'ı seçin.
 Geçersiz görüntü.
 Görüntü alındı. Panonuza koymak için Görüntüyü kopyala'yı seçin.
+Görüntüleyen, burada kopyalanan dosyaları alıyor.
 Seçim hazırlanıyor...
 %1 gönderilemedi. %2
+Buna artık izin verilmiyor.
 1 bağlantı veya okunamayan dosya kopyalanmayacak.
 %1 bağlantı veya okunamayan dosya kopyalanmayacak.
 Dosya bekliyor. Açık iletişim kutusunu kapatıp bu oturumda Dosyayı kaydet'i seçin.
@@ -471,7 +854,6 @@ Sürdürme noktası: %1
 Baskı önizleme
 Zaten orada
 %1 zaten orada.
-Değiştir
 %1 öğe için bir klasör seçin (%2)
 Dosya veya klasörleri buraya ya da bir oturum penceresine bırakın. Paylaşılan dosyaları oturumlar arasında sürüklemek için Gözat'ı kullanın.
 Dosyaları oraya kaydetmek için uzak masaüstüne veya açık bir klasöre bırakın. Diğer dosyalar %1 içine kaydedilir.
@@ -512,31 +894,28 @@ Buraya mavi renkle çizin. Görüntüleyen de paylaştığınız ekranları işa
 Buraya mavi renkle çizin. Canlı işaretler için Oturumlar → Bu ekranı işaretle yolunu kullanın.
 İkisinde de temizle
 Yakalama
-Görüntüleyenin anlık görüntüler, paylaşılan sistem sesiyle veya sessiz klipler ve ses kaydetmesine izin verdiniz. Uygulama içi yakalamayı bitirmek için oturum araçlarını geri alın.
-En son kareyi veya sessiz bir hareketli PNG kaydedin. Klipler 1280 × 720 çözünürlüğe kadar, 5 fps hızında, en fazla 10 dakika veya yaklaşık 512 MiB örneklenir. Ekranı görünür tutun. Ana bilgisayara etkinlik bildirimi gider.
+Görüntüleyenin gördüklerini paylaşılan sistem sesiyle birlikte kaydetmesine ve anlık görüntüler almasına izin verdiniz.
+Artık kayda izin verme
+Gördüklerinizi anlık görüntü veya video olarak kaydedin. Diğer bilgisayar bunu yaptığınızı gösterir.
+Ekran
 Ekran %1
+Video kaydet
+Seçilen ekranın başlamasını bekleyin.
 Anlık görüntü kaydet
 Anlık görüntü kaydedilemiyor. Bu ekranın görünür olduğundan emin olun.
 Anlık görüntü kaydedildi.
-Klip kaydet
-Başlatılamıyor. Ekranı ve hedefi denetleyin.
-Durdur ve kaydet
-Sessiz klip kaydediliyor…
-Alınan stereo sesle 10 fps video kaydedin veya yalnızca sesi kaydedin. AVI, boşluklara sessizlik ekler. İkisi de mikrofonları içermez.
-Sesli video kaydet
-Seçilen ekranın başlamasını bekleyin.
-Durdur ve videoyu kaydet
-AVI video ve paylaşılan sistem sesi kaydediliyor…
+Kayıtları göster
+Yerel klasör açılamadı.
+Sessiz klip kaydet
+Sohbetler ve belgeler için saniyede beş kareli hareketli görüntü.
 Sistem sesini kaydet
-Ses dosyası oluşturulamıyor.
+Diğer bilgisayarda çalan ses, görüntü olmadan.
+Videolarda diğer bilgisayarın sizinle paylaştığı ses bulunur, mikrofon asla bulunmaz. Klasör ve biçim Ayarlar, Kayıt altındadır.
+Görüntüleyen artık bu oturumda kayıt yapamaz.
+Durdur ve videoyu kaydet
+Durdur ve klibi kaydet
 Durdur ve sesi kaydet
-Sistem sesi kaydediliyor…
-Video ve ses kaydedildi.
-Video kaydedilemedi.
-Ses kaydedildi.
-Ses alınmadı veya dosya kullanılamıyor.
-Klip kaydedildi.
-Klip kaydedilemedi.
+Diğer bilgisayar artık kayda izin vermiyor. O ana kadar kaydedilenler saklandı.
 Görüntüleyen kayda başladı.
 Görüntüleyen kaydı durdurdu.
 Görüntüleyen bir anlık görüntü kaydetti.
@@ -551,49 +930,111 @@ Paylaşılan klasör hazır. %1
 Oturum araçları
 Yalnızca görüntülemeye geç
 Kayıtlı erişimi kaldır
-Paylaşımı durdur
 Bu oturumun geri kalanı için klavye ve fare erişimini geri al.
 Bu ziyaretten sonra bu aygıtın yeni bir koda ihtiyacı olacak.
 Bu aygıt bir dahaki sefere onay gerektirecek. Bu ziyareti bitirmek için paylaşımı durdurun.
 Kapatılamadı. FluxDesk'te oturum açma öncesi erişimi kapatın.
 Kayıtlı erişim kaldırılamadı. FluxDesk'te oturum açma öncesi erişimi kapatın.
 %1 bağlandı - FluxDesk
-%1 bağlandı
 Gözetimsiz desteği kapat
 Bu ziyareti bitirir ve Teams, Gözetimsiz bölümünden yeniden izin verene kadar yenilerini reddeder.
 Klavye ve fare
-Yalnızca görüntüleme
 Dosya paylaşımı
 %1 oyun kumandası
 1 oyun kumandası
 Oyun kumandaları
 Gizlilik modu
 Ziyaret sonlandırılıyor…
-Diğer
 Göster
 Yeni kod gir
 %1 göster
 %1 için yeni bir kod girin
 Bilgisayarlarınız
+%1 grubundaki bilgisayarlar
+Diğer bilgisayar bu oturumda dosya kabul etmiyor, bu yüzden hiçbir şey yapıştırılmadı.
+Kopyalanan dosyalar gelmedi, bu yüzden yapıştırılacak bir şey yok.
+Tek seferde en fazla %1 dosya ve klasör gönderilebilir. Bunları tek bir klasöre koyup o klasörü kopyalayın.
+Bu konumdaki dosyalar bir oturuma yapıştırılamaz. Önce onları bu bilgisayarın diskindeki bir klasöre kopyalayın.
+Kopyalanan dosyaları almayı durdur (%1%)
+Kopyalanan dosyaları almayı durdur
+Kopyalanan dosyaları al (%1)
+Kopyalanan dosyaları al
+Diğer bilgisayarda dosyalar kopyalandı. Bu bilgisayarda yapıştırmak için Oturumlar → Kopyalanan dosyaları al'ı seçin.
+Orada kopyaladığınız dosyalar, oturum penceresinden başka bir pencereye geçtiğinizde bu bilgisayara gelir.
+Kopyalanan dosyalar bu bilgisayara aktarılıyor. Ne zaman yapıştırabileceğinizi bir mesaj bildirir.
+Durduruldu. Kopyalanan dosyalar diğer bilgisayarda kalıyor.
+Kopyalanan dosyalar gelmedi; oturum sona erdi veya artık onları paylaşmıyor.
+Kopyalanan dosyalar diğer oturumdan aktarılıyor.
+Kopyalanan dosyalar gelmedi.
+Orada %1 kopyalandı. Bu kadarı kendiliğinden gelmez. Oturumlar → Kopyalanan dosyaları al'ı seçin.
+Kopyalanan dosyalar için özel bir klasör oluşturulamıyor.
+Orada %1 adetten fazla dosya ve klasör kopyalandı. Bunları tek bir klasöre koyup o klasörü kopyalayın.
+Diğer bilgisayar kopyalanan dosyaları okuyamıyor.
+Kopyalanan dosyalar artık orada değil. Onları yeniden kopyalayın.
+Duraklatıldı
+Kopyalanan dosyalar alınıyor
+Diğer bilgisayardan gelen %1 panonuzda. İstediğiniz yere yapıştırın.
+Diğer bilgisayardan gelen %1 öğe panonuzda. İstediğiniz yere yapıştırın.
+Diğer bilgisayarda 1 dosya okunamadı.
+Diğer bilgisayarda %1 dosya okunamadı.
+Bu bilgisayar başka bir aygıttan kullanılıyor.
+%1 bu bilgisayarı başka bir aygıttan kullanıyor.
+Basılı tutmaya devam edin. Oturum %1 saniye içinde sona erer.
+Oturumu sonlandırıp bu bilgisayarı kilitlemek için Esc tuşunu üç saniye basılı tutun.
+Basılı tutmaya devam edin. %1 saniye içinde yeniden çalışırlar.
+Buradaki klavye ve fare engellendi. Yeniden kullanmak için Esc tuşunu üç saniye basılı tutun.
 Alp teleferiği
 Paylaşılmıyor
 Bırakıldığı yer: %1.
  %1 bunu gösteriyor.
+Oradaki kişinin yönetici erişimine izin vermesi bekleniyor…
+Oradaki Windows istemi bekleniyor. Oradaki birinin bunu yönetici olarak onaylaması gerekiyor.
+Yönetici erişimi açık. Klavyeniz ve fareniz orada yönetici olarak çalışan programlara da ulaşır. Oradaki Windows istemlerine erişilemez.
+Ana bilgisayar yönetici erişimine izin vermedi.
+Ana bilgisayar başka bir isteğe yanıt veriyor. Birazdan yeniden deneyin.
+Yönetici erişimi orada şu anda kullanılamıyor.
+Oradaki Windows istemi iptal edildi. Yönetici erişimi kapalı.
+Yönetici erişimi orada başlatılamadı.
+Ana bilgisayar yönetici erişimini sonlandırdı.
+Yönetici erişimi sona erdi.
+Yönetici erişimi orada sona erdi.
+Oradaki Windows hesabı denetliyor. Bir kez daha sorarsa oradaki birinin Evet'i seçmesi gerekir.
+Ad veya parola orada yanlış. Her yanlış denemeden sonra bekleme süresi uzar.
+Bu hesap o bilgisayarda yönetici değil.
+Oradaki Windows bu hesabın şu anda oturum açmasına izin vermiyor. Hesabın parolası olmayabilir, hesap kilitli olabilir veya bir ilke bunu engelliyor olabilir.
+Bunun için gereken Windows hizmeti orada kapalı. Bir yönetici onu başlatabilir: İkincil Oturum Açma (Secondary Logon).
+Çok fazla yanlış ad veya parola girildi. Yeniden denemeden önce biraz bekleyin.
+Adı şöyle yazın: ad, DOMAIN\name veya ad@domain.
+Parolayı yazın. Oradaki Windows parolasız hesap kabul etmez.
+Bu parola Windows'un kabul ettiğinden uzun veya içinde satır sonu var.
+Yönetici erişimi
+Klavyeniz ve fareniz o zaman orada yönetici olarak çalışan programlara da ulaşır. Önce oradaki kişi karar verir.
+Parola oradaki birinde
+Ya da o bilgisayarın bir yönetici hesabını yazın. Oradaki kişi hesabın adını görür, parolasını görmez. Oradaki Windows hesabı denetler ve iki taraf da onu saklamaz.
+Hesabın adı
+ad, DOMAIN\name veya ad@domain
+Bu hesapla iste
+Yönetici parolası kimde?
+Oradaki birinde
+Bende
+Windows orada bir yöneticinin parolasını ister; o kişi yöneticiyse yalnızca onay ister.
+O bilgisayarın bir yönetici hesabını yazın. Oradaki kişi hesabın adını görür, parolasını görmez. Oradaki Windows hesabı denetler ve iki taraf da onu saklamaz.
+İste
 Yönetici erişimini sonlandır
 Yönetici erişimi bekleniyor…
 Yönetici erişimi iste…
 Girdileriniz yeniden normal yoldan gider ve oradaki yönetici olarak çalışan programlar artık bunları almaz.
 Oradaki kişiden istenir. İzin verip Windows istemini onayladığında klavyeniz ve fareniz oradaki yönetici olarak çalışan programlara da ulaşır. Windows istemlerine erişilemez.
-Yönetici erişimi
 Yönetici erişimi açık
 %1 bu bilgisayarda yönetici olarak çalışan programları da kullanabilir. Windows istemlerine erişilemez. Oturumla birlikte sona erer.
-Görüntüleyen
 görüntüleyen
 Bir görüntüleyen yönetici erişimi istedi. Başka görüntüleyenler bağlıyken buna izin verilmez.
 %1 yönetici olarak çalışan programları kullanabilsin mi?
-İzin ver
 İzin verme
-Ardından Windows bir yönetici isteyecek. Siz sonlandırana kadar %1 buradaki yükleyiciler ve sistem ayarları gibi yönetici olarak çalışan programları da kullanabilir. Windows istemlerine erişilemez. Oturumla birlikte sona erer.\n\n30 saniye içinde yanıt verilmezse izin verilmez.
+Ardından Windows bir yönetici ister.
+%1 şu yönetici hesabının parolasını yazdı: %2\nWindows size bir kez daha sorabilir. Orada Evet'i seçin. Sizin parolanız gerekmez.
+Siz sonlandırana kadar %1, yükleyiciler ve sistem ayarları gibi burada yönetici olarak çalışan programları da kullanabilir. Windows istemlerine erişilemez. Oturumla birlikte sona erer.\n\n30 saniye içinde yanıt verilmezse izin verilmez.
+Windows, %1 tarafından yazılan hesabı denetliyor. Size sorarsa Evet'i seçin.
 %1 için yönetici erişimi vermek üzere Windows istemini yönetici olarak onaylayın.
 %1 yönetici erişimine sahip. Ekranın üst kısmındaki bildirimden sonlandırın.
 Yönetici erişimine izin verilmedi.
@@ -601,11 +1042,22 @@ Windows istemi iptal edildi. Yönetici erişimi kapalı.
 Yönetici erişimi başlatılamadı. FluxScreen.exe dosyasını FluxDesk ile aynı yerde tutun.
 %1 yönetici erişimini sonlandırdı.
 Yardımcısı durduğu için yönetici erişimi sona erdi.
-Yönetici erişimi sona erdi.
+%1 tarafından yazılan hesap yanlıştı. Yönetici erişimi kapalı.
+%1 tarafından yazılan hesap burada yönetici değil. Yönetici erişimi kapalı.
+Windows, %1 tarafından yazılan hesabın burada oturum açmasına izin vermiyor. Yönetici erişimi kapalı.
+İkincil Oturum Açma (Secondary Logon) adlı Windows hizmeti kapalı, bu yüzden burada başka hesaplar kullanılamıyor. Yönetici erişimi kapalı.
+Çok fazla yanlış hesap yazıldı. Yönetici erişimi kapalı.
 En az %1 karakter kullanın.
 En çok %1 karakter kullanın.
 Baştaki ve sondaki boşlukları çıkarın.
 Bunu tahmin etmek kolay. Birbiriyle ilgisi olmayan birkaç kelime kullanın.
+Kimlik doğrulayıcı uygulamasından kodlar
+Bunu telefonunuzdaki bir kimlik doğrulayıcı uygulamasıyla tarayın, örneğin e-posta hesabınız için kullandığınızla. Ardından gösterdiği altı rakamı yazın.
+Kimlik doğrulayıcı uygulaması için QR kodu
+Ya da orada bu anahtarı yazın:
+Anahtarı güvenli bir yerde saklayın. Onunla başka bir telefon da kurabilirsiniz.
+Aç
+Şu anki kod bu değil. Bir sonrakini bekleyin. Yine yanlış olursa iki aygıtın saatini de denetleyin.
 Adresle bağlanma
 Bu bilgisayarın şu anda özel bir ağda adresi yok.
 Başka bir bilgisayarda Bir bilgisayara bağlan altına bunlardan birini yazın: %1
@@ -616,6 +1068,8 @@ Yeni parola
 Mevcut parolayı korumak için boş bırakın
 En az %1 karakter
 Bir tane öner
+Kod da iste
+Telefonunuzdaki bir kimlik doğrulayıcı uygulamasından. O zaman parola tek başına kimseyi içeri almaz.
 Parolasız Tailscale hesapları
 FluxDesk, bağlanan bilgisayarın kime ait olduğunu bu bilgisayardaki Tailscale'e sorar.
 Hesaplar
@@ -623,17 +1077,20 @@ Windows'ta kimse oturum açmadan önce Tailscale yalnızca menüsünde “Run un
 Oturum açma penceresinde yalnızca parola çalışır, çünkü Tailscale uygulaması orada çalışmaz.
 Bu yolla giren şunları yapabilir
 Fareyi ve klavyeyi kullan
-İki yönde dosya kopyalama
 Çözünürlüğü değiştirme
 Bu bilgisayarı yeniden başlatma ve kapatma
 Oyun kumandası kullanma
 Bağlıyken buradaki ekranları karartma
+Terminali, tüm dosyaları ve ağ bağlantı noktalarını açma
+Bu hesabın bu bilgisayarda yapabildiği her şey; başka bir parola gerekmez, ekran kilitliyken de geçerlidir.
+Oturumu kaydetme
+Ayrıldıklarında bu bilgisayarı kilitle
 Oturum açma öncesi erişim de, onu Başlangıç ve oturum açma bölümünde kurduğunuzda veya güncellediğinizde bunu kullanır.
 Bir çalışma alanında oturum açmışken yalnızca oradaki kişiler bağlanabilir. Kişisel'i kullandığınızda bu yeniden geçerli olur.
-Kaydet
 Güzel. Bir yere yazın, çünkü bir daha gösterilmeyecek.
 Yenisi, mevcut parolayla giren her bilgisayarın oturumunu kapatır.
 Bu bilgisayarda yalnızca onu denetlemek için gerekenler kalır, parolanın kendisi asla.
+Bu masaüstünde ekranları karartmanın veya klavye ile fareyi engellemenin bir yolu yok.
 %1, Tailscale'deki bir kişinin hesabı değil. Bu hesaplar name@example.com biçimindedir.
 En çok %1 hesap seçin.
 Hesabı yazın veya bunu kapatın.
@@ -643,7 +1100,6 @@ Parola kaydedilemedi. Bunun için 64 MB boş bellek gerekir.
 Ayarlar kaydedilemedi. Nedeni için günlüğe bakın.
 Bir yönetici oturum açma öncesi erişim için değişikliği onaylayana kadar kimse adresle bağlanamaz.
 Sormadan kimin bağlanabileceği değişti. Oturum açma öncesi erişim için bunu bir yöneticinin onaylaması gerekir.
-Ayarları aç
 %1 bu oturumda dosya kabul etmiyor.
 %1 öğe
 Bu bilgisayarın masaüstüne kopyalamak için bırakın
@@ -679,6 +1135,26 @@ Toplam boyutu 128 MiB'den küçük, okunabilir dosyalar seçin.
 Aktarım hazırlanırken dosya değişti.
 Arşiv 128 MiB sınırını aşıyor.
 Seçilen klasörde görünür girdi yok.
+Bağlanabilen adresler
+Bu, diğer her şeye ek olarak geçerlidir. Adres tek başına kimseyi içeri almaz.
+Kimler bağlanabilir
+Herkes
+Yalnızca bunlar
+Bunlar dışında herkes
+Adresler ve ağlar
+Bu bilgisayarın ağlarını ekle
+Bu bilgisayar şu anda özel bir ağda değil.
+En az bir adres veya ağ ekleyin.
+Çok fazla. En fazla %1 tane olabilir. Bir ağ tek sayılır.
+“%1” bir adres veya ağ değil. 192.168.1.7 veya 192.168.1.0/24 gibi yazın.
+Her satıra bir adres veya ağ yazın. Aktarma sunucusu adresi gizler; bu yüzden onun üzerinden gelen biri ancak doğrudan bağlantı kurulduğunda içeri girebilir.
+Diğer aygıtlarınız da bilgisayar listesini yalnızca oradan paylaşır.
+Her satıra bir adres veya ağ yazın. Aktarma sunucusu adresi gizler; bu yüzden bunlar, kodları veya kayıtlı erişimleri varsa o yoldan yine girebilir. Yalnızca bunlar daha güvenli seçenektir.
+Yalnızca bunlar: %n
+Hiç kimse
+Bunlar dışında herkes: %n
+Bunu oturum açma ekranında kullanmak için Başlangıç ve oturum açma bölümünde Oturum açma öncesi erişimi güncelle'yi seçin.
+Oturum açma öncesi erişim hizmeti bunu öğrenmedi. Öğrenene kadar önceki adreslere göre davranır.
 Bu Mac'te %1 uygulamasına izin verin
 Paylaşmadan önce bir adım
 macOS buna bir kez izin vermenizi ister. Açılan her pencerede %1 uygulamasını açın. Bu sayfa bunu kendiliğinden fark eder.
@@ -688,14 +1164,12 @@ Sistem Ayarları'nda adı Ekran Kaydı'dır.
 Sistem Ayarları'nda adı Erişilebilirlik'tir.
 macOS %1 uygulamasından çıkıp yeniden açmayı önerirse bunu seçin. Hemen ardından devam edebilirsiniz.
 Yalnızca izlesinler
-Devam
 İzin verildi
 Her şeye izin verildi. Devam'ı seçin.
 İzin verildi. Bir tane daha kaldı.
 Bağlantı denetimi
 Denetleniyor
 Yeniden denetle
-Bitti
 Bağlantınız denetleniyor…
 Bu bilgisayar bir ağa bağlı
 İnternet çalışıyor
@@ -822,20 +1296,25 @@ Masaüstünüz bu bilgisayarda soracak. Sanal ekranı seçin.
 Sanal ekran ekleniyor.
 Ekran %1
 Ana
+Masaüstünüz seçiminizi hatırlıyor
 Onaydan sonra bir ekran seçin
-Sistem seçicisi · Yalnızca görüntüleme · En fazla 1080p
+Yeniden sormaz
+Masaüstünüz hangisi olduğunu sorar
+Masaüstünüz sorar · Yalnızca görüntüleme
+Desteklenmiyor
+Masaüstünüz hangi ekranın paylaşılacağını ve başkalarının onu kullanıp kullanamayacağını sorar.
+Masaüstünüz hangi ekranın paylaşılacağını sorar. Başkalarının yalnızca izlemesine izin verir.
 LITE
 Ana Sayfa
-Paylaş
 Geçmiş
 Kayıtlar
 Diğer bilgisayarlarda terminaller, dosyalar ve tüneller
+Oturumdaki herkesle birlikte kod ve metin yazın
 Bir çalışma alanını başkalarıyla paylaşın
 Yardım
 Yardım ve klavye kısayolları    F1
 Bu bilgisayar
 Hızlı bul
-Ara
 Bir bilgisayar, ayar veya yanıt bulun    %1
 Güncellemeler
 Yapay zeka aracıları açık
@@ -845,26 +1324,32 @@ Kişisel
 Çalışma alanı aç veya bir ekibe katıl
 Açık tema
 Koyu tema
+Diğer aygıtlarınız…
+Bu listeyi hepsinde aynı tut
 Mesajı kapat
+Kayıtlı erişim kullanılamıyor. %1
 Oturum açma öncesi erişim %1 uygulamasının başka bir sürümünü kullanıyor. Ayarlar, Erişim bölümünden güncelleyin.
 Yapay zeka aracıları bağlanamıyor: %1
 Bu Mac artık paylaşılabilir.
-Kodu göster
 Oturum seçenekleri · Özel
 Oturum seçenekleri
 Bu bilgisayar yalnızca yerel bağlantılara izin verir.
 Bu bilgisayar özel bir bağlantı hizmeti kullanır.
 İnternet bağlantıları bu bilgisayarın ayarlarıyla etkin.
 Yalnızca aynı ağdan bağlanmak için bunu kapatın.
+Çalışma alanınız tarafından ayarlandı
+Bu bilgisayarda ayarlandı
 İki mikrofon
 Mikrofonu gönder
 Mikrofonu al
 Mikrofonlar kapalı
 Oyun kumandaları · burada kullanılamaz
-%1 tane daha
+Ekranları örten Windows hizmeti yanıt vermiyor. Bu bilgisayarı yeniden başlatın ya da hizmeti Başlangıç ve oturum açma bölümünden yeniden kurun.
 Bu bilgisayarda gizlilik modu kurulsun mu?
 Kur
+Bu masaüstünde klavye ve fareyi yalnızca sistemin kendisi engelleyebilir. Bir görüntüleyen burada çalışırken bunu yapan küçük bir hizmet eklenir. Bir yöneticinin bunu bir kez onaylaması gerekir. Hizmeti Ayarlar, Başlangıç ve oturum açma bölümünden kaldırabilirsiniz.
 Bu, görüntüleyen burada çalışırken tüm pencereleri örtebilen küçük bir Windows hizmeti ekler. Windows bir kez yönetici ister. Ayarlar, Başlangıç ve oturum açma bölümünden kaldırabilirsiniz.
+Gizlilik modu kurulmadı. Kurulumu yönetici olarak onaylayın.
 Gizlilik modu kurulmadı. Windows istemini yönetici olarak onaylayın.
 Aynı ağda veya internet üzerinden çalışır. Kurulum gerekmez.
 İki bilgisayarın da internet erişimi olmalı. Bağlantı yerel adresleri içermez.
@@ -874,8 +1359,9 @@ Yöneticiniz iki bilgisayarın da aynı ağda olmasını zorunlu tutuyor.
 İki bilgisayar da aynı ağda olmalı. İnternet gerekmez.
 %1:%2 kaldı
 Daha az ekran seçin
-Seçili: %1
-Wayland ekran paylaşımı yalnızca görüntülemeye izin verir.
+Bu masaüstü başkalarının ekranını izlemesine izin verir, ancak kullanmasına izin vermez.
+Bir dahaki sefere başka bir ekran seç
+Masaüstünüz yeniden sorar. Kayıtlı erişimi olan aygıtlar, biri yanıt verene kadar bekler.
 Etkin ekran bulunamadı. Bir ekran bağlayın, ardından yenileyin.
 Herhangi bir ağ (önerilir)
 Yalnızca aynı ağ
@@ -914,7 +1400,10 @@ Kodu yazarken ekranda tutun. Sorun bu değilse iki bilgisayarda da bağlantıyı
 Oturumda: menüyü açma
 Oturumda: tam ekrana geçme ve dönme
 Oturumda: dosya gönderme veya inceleme
-Oturumda: bir ekrana gitme veya tümünü döşeme
+Oturumda: bir ekrana gitme
+Oturumda: tüm ekranları döşeme
+Oturumda: sonraki bilgisayar
+Oturumda: sonraki sekme
 Oturumda: bağlantının durumu
 AGPL 3.0 kapsamında paylaşabileceğiniz, garantisiz özgür yazılım. LICENSE ve NOTICE dosyalarına bakın.
 %1, FluxDesk'in değiştirilmiş bir sürümüdür.
@@ -934,15 +1423,12 @@ Beklemeyi bırak
 Bu kodu diğer bilgisayara yazın
 Davet oluşturuluyor
 Bu ağ denetleniyor…
-bu ekranı görme
 %1 ekranı görme
 fare ve klavyeyi kullanma
 sesi duyma
 mikrofonu duyma
 buraya konuşma
 kamera ve mikrofonunu burada kullanma
-dosya kopyalama
-kopyalanan metni paylaşma
 sohbet etme
 ekrana çizim yapma
 kayıt yapma
@@ -950,14 +1436,16 @@ kamera paylaşma
 oyun kumandası kullanma
 gizlilik modunu açma
 USB aygıtı paylaşma
-Yapabilecekleri: %1.
-Yapabilecekleri: %1 ve %2.
  %1 dakika sonra sona erer.
  %1 dakika işlem yapılmazsa sona erer.
  Görüntüde filigran var.
 Bu bağlantının imzası eşleşmiyor. Yeni bir tane isteyin.
-Terminal: %1
-Dosyalar: %1
+%1, bir hesapla
+Terminal
+Uzak Masaüstü (RDP)
+Bağlantı noktaları…
+Bir hesapla SSH
+O bilgisayarın parola veya anahtar isteyen SSH sunucusu üzerinden
 Önce diğer bilgisayardaki kodu yazın.
 Diğer bilgisayara bağlanılıyor
 Bu ağda aranıyor…
@@ -980,24 +1468,19 @@ Bu bilgisayar kaydedilemedi.
 Yetkilendirme denetleniyor
 Önceden onaylanan ziyaret doğrulanıyor…
 Kişi, bu bilgisayarın listesiyle karşılaştırılıyor…
-Birisi
 Birisi izin istiyor
-%1 bağlanmak istiyor
 Diğer ekranda da bu sayı görünür. Farklıysa Reddet'i seçin.
 Bağlanan %1 adresinde ve kodunuzu biliyor. Yalnızca kim olduğunu biliyorsanız izin verin.
 %1 davet edildi. %2
 Ziyaret sürdürülüyor…
-Şimdi diğer bilgisayarda İzin ver'i seçin
-Orada da bu sayı görünür. Farklıysa İptal'i seçin.
 Orada, sizin içeri alınıp alınmayacağınız soruluyor. Bir dakikanız var.
-Az kaldı
 %1 · %2 · %3 · %4 ekran
 Görüntüleyen sanal ekran ekleyebilsin mi?
 Ekran ekle
 Bu, masaüstünüzü genişletir ve yeni ekranı oturum bitene kadar paylaşır. Mevcut denetim izinleriniz aynı kalır.
 Birincil görüntüleyen
 Oturum araçları geri alındı.
-Oturum araçları geri alındı. Dosyalar ve pano sonraki ziyaretlerinde de kapalı.
+Oturum araçları geri alındı. Dosyalar, pano ve kayıt sonraki ziyaretleri için de kapalı.
 Oturum araçları bu ziyaret için geri alındı. Sonraki ziyaret için kapatılamadı.
 Mikrofon erişimi geri alındı
 Gönderiliyor ve alınıyor
@@ -1009,18 +1492,20 @@ Buradaki bir program onun kamerasını kullanıyor   ·   Durdur
 Onun kamerası buradaki programlar için hazır   ·   Durdur
 İzleyici buradaki programlar için bir kamera sunuyor. Yönetici olarak bir kez onaylayın.
 Buradaki programlar henüz izleyicinin kamerasını kullanamıyor. Ayarlar, Kamera'ya bakın.
+Masaüstünüz hangi ekranın paylaşılacağını soruyor. Orada yanıtlayın ve burada çalışmaları gerekiyorsa uzaktan denetime izin verin.
+Masaüstünüz sorduğunda uzaktan denetime izin verilmedi, bu yüzden yalnızca izleyebilirler.
+Buradaki hiçbir ekran kartı bu görüntüleyen için video üretmediğinden bu işi işlemci yapıyor. Bu bilgisayar yavaşlarsa Ayarlar'da Dengeli'yi seçin.
+Bu bilgisayar, görüntüleyenin gösterebileceği bir video üretmediğinden görüntü Dengeli'deki gibi gönderiliyor.
 + %1 ekran daha
 Sanal ekranı kaldır
 Sanal ekran kaldırılıyor...
 Sanal ekranlar (%1)
-Kaldır: %1
 Bu ekip rolü yalnızca görüntüleyebilir.
 Ekranları, sesi, dosyaları ve diğerlerini seçin
 Bunu paylaşmadan önce diğer bilgisayarla bağlantıyı kesin.
 %1 aynı kodla katıldı. Herkesi Görüntüleyenler bölümünden yönetin.
-Görüntüleyenler (1)
-Her görüntüleyeni yönetin. Bu paneli açmak uzaktan girişi duraklatır.
 Görüntüleyenler (%1)
+Her görüntüleyeni yönetin. Bu paneli açmak uzaktan girişi duraklatır.
 Tüm paylaşımı durdur
 Baş görüntüleyen · %1
 Birisi bu bilgisayarı kullanıyor
@@ -1032,22 +1517,24 @@ Tüm ekranları düzenle…
 Tüm bilgisayarların ekranlarının yan yana nasıl durduğunu belirtin. İşaretçi birinden diğerine böyle geçer.
 Tüm oturumları buraya döşe
 Oturumları monitörlere dağıt
+Tüm oturumları sekme olarak göster
 Klavye ve fareyi %1 oturuma yansıt
 Bekleyen bağlantı
 Bağlantı isteğinin veya onayın süresi doldu.
 %1 zamanında geri gelmedi. Devam etmek için yeni bir kod gösterin.
-Diğer bilgisayar
 Paylaşılıyor · Devredildi
 Ekranınız paylaşılıyor
 İzinleri Görüntüleyenler bölümünden yönetin. Baş görüntüleyenin bağlantısını kesmek paylaşımı herkes için bitirir.
 Bağlantı koptu ve o zamandan beri buradaki ekranlar değişti. Devam etmek için yeni bir kod gösterin.
+Roller değiştirilemedi. Birazdan yeniden deneyin.
 Zamanında kimse bağlanmadığı için kod artık geçerli değil.
 Yeni kod göster
-%1 - İzinli aygıtlar erişebilir
 %1 uygulamasını aç
 Güncellemeleri denetle…
 El ile kontrol
 %1 uygulamasından çık
+%1 - İzinli aygıtlar erişebilir
+%1 - Bir yapay zeka aracısı başka bir bilgisayarda çalışıyor
 Kayıtlı bilgisayar
 %2 ile bağlan: %1
 Bu bağlantı veya kısayol burada çalışmıyor. Bunun yerine diğer bilgisayardaki kodu yazın.
@@ -1076,7 +1563,6 @@ Davet bağlantısı. Bağlan'ı seçin.
 Kodu temizle
 Henüz bir şey kopyalanmadı. Bunun yerine kodu yazın.
 Kopyaladığınız şey bir kod, davet bağlantısı veya adres değil.
-Diğer kişi şunları yapabilir:
 Seçenekler
 Daha fazla paylaşım seçeneği
 Bu bilgisayarı kullansın
@@ -1089,8 +1575,9 @@ Her iki bilgisayarda %1 uygulamasını açın.
 Kullanmak istediğiniz bilgisayarda Kodu göster'i seçin.
 O kodu buraya yazıp Bağlan'ı seçin, ardından orada İzin ver'i seçin.
 Adresi kopyala
-Tailscale'deki bilgisayarları gösterme
+Bu ağdaki bilgisayarları gösterme
 Onları Ayarlar, Bağlantı altında yeniden gösterebilirsiniz.
+Tailscale'deki bilgisayarları gösterme
 Adım %1%2
 , tamamlandı
 Pencereyi göster
@@ -1107,21 +1594,20 @@ Masaüstünde kısayol oluşturulamadı.
 Yeniden adlandır…
 Bilgisayarı yeniden adlandır
 Bu bilgisayardaki adı
+Grup ve etiketler…
 Bu listeden kaldır…
 Bilgisayarı kaldır
 %1 bu listeden kaldırılsın mı? Yeniden bağlanmak için ondan yeni bir kod almanız gerekir.
 %1 bu listeden kaldırılsın mı? Yeniden bağlanmak için adresini yazın.
 Bu bilgisayar kaldırılamadı.
 Diğer bilgisayar bu sürümün kullanamadığı bir davet gönderdi. Her iki bilgisayarda %1 uygulamasını güncelleyin.
-Bu bilgisayarın internet bağlantısı yok ve bu ağda o kodu gösteren bir şey yok.
 Bu ağda o kodu gösteren bir şey yok.
 Bu ağda o kodu gösteren bir şey yok. Daha uzakta aramak için Ayarlar'dan internet bağlantılarını açın.
-Şu anda o kodu gösteren bilgisayar yok. Kodunun hâlâ ekranda olduğunu denetleyin veya orada yeniden Kodu göster'i seçin.
+Bağlantı koptu. Diğer bilgisayar zamanında yanıt verirse ziyaret kendiliğinden sürer.
 %1 artık şunu gösteriyor: %2.
 %1 kendi çözünürlüğüne döndü.
 Ana bilgisayar başka bir çözünürlüğe izin vermedi.
 Ana bilgisayar şu ekranı değiştiremedi: %1.
-Ana bilgisayar başka bir isteğe yanıt veriyor. Birazdan yeniden deneyin.
 Ana bilgisayar bu çözünürlüğü şu anda sunmuyor.
 Ana bilgisayarın %1 için izin vermesi bekleniyor…
 Ekranlar düzenlendi.
@@ -1160,11 +1646,26 @@ Görüntüleyen için değiştirildi: %1.
 %1, bağlantı koptuktan sonra geri geldi. Ziyaret onaylandığı gibi sürüyor.
 30 saniye içinde yanıt verilmezse izin verilmez.
 İstekleri durdur
+Artık %1 de bağlanabilir. Ekleyen: %2.
 Görüntüleyenin geri gelmesi bekleniyor
 %1 bekleniyor
 Bağlantı koptu. Aynı aygıt zamanında dönerse ziyaret onaylandığı gibi sürer. Onu başka kimse kullanamaz.
 1 ekran
 %1 ekran
+Oturumdaki kısayollar
+Başka bir bilgisayarı kullanırken bu tuşlar bu uygulama içindir. Yazdığınız diğer her şey oraya gider. Bir alana tıklayıp tuşlara basın veya tuşları diğer bilgisayara bırakmak için alanı boşaltın.
+Bir ekrana git (1 ile 9 arası)
+Yok
+Varsayılanları kullan
+Tekerleğin hızı
+Tekerleğin veya iki parmağın diğer bilgisayarlarda ne kadar kaydıracağı.
+Tekerleği ters yönde kaydır
+Diğer bilgisayarlarda yukarı hareket aşağı kaydırır. Burada hiçbir şey değişmez.
+Farenin sol ve sağ düğmesinin yerini değiştir
+Diğer bilgisayarlarda sağ düğme seçer, sol düğme menüleri açar.
+Değiştir…
+Oturumdaki kısayolları değiştir
+Menüyü açan, bir ekrana giden ve başka işler yapan tuşlar. Diğer tüm tuşlar diğer bilgisayara gider.
 Yanıt verir vermez yeniden açılır: %1
 Açılmasın
 %1 artık bu bilgisayara izin vermiyor. Yeni bir kod isteyin.
@@ -1180,18 +1681,21 @@ Bu bilgisayarları yeni bir davetle tekrar eşleştirin.
 Geçersiz kayıtlı bilgisayar.
 Aynı ağa katılın veya yeni bir davet isteyin.
 Kayıtlı aygıt bağlantısı açılamadı.
+Diğer aygıtın bağlantısı kesildi.
 Bu bağlantı yalnızca aynı ağda çalışır. O ağa katılın veya yeni bir Otomatik bağlantı isteyin.
 Yöneticiniz yalnızca aynı ağdaki bağlantılara izin veriyor.
 İnternet bağlantıları kapalı. Ayarlar'dan açın veya aynı ağa katılın.
 Bağlantı başlatılamadı. Ağınızı denetleyip yeniden deneyin.
 Başka bir görüntüleyen kabul edilemedi.
 Diğer görüntüleyen, oturum başlamadan ayrıldı.
+Diğer bilgisayar şu anda kimseyi içeri alamıyor. Birazdan yeniden deneyin.
 Bu bilgisayara ulaşılamıyor. FluxDesk'in açık olduğundan ve hâlâ erişiminiz bulunduğundan emin olun.
 Geçersiz internet daveti.
 Geçersiz internet akışı.
 Bağlantı başarısız oldu.
 Bu görüntüleyen seçilen yerel ağın dışında.
-Diğer aygıtın bağlantısı kesildi.
+Adresinin buraya bağlanmasına izin verilmiyor.
+Diğer bilgisayar bu bağlantıyı geri çevirdi. Yalnızca belirli adreslerden bağlantı kabul ediyor olabilir.
 Ana bilgisayar kimliği eşleşmiyor. Yeni bir davet isteyin.
 Diğer aygıt yanıt vermeyi bıraktı.
 Ağ kuyrukları dolu. Akış hızını düşürüp yeniden bağlanın.
@@ -1207,16 +1711,21 @@ Bu aygıtta sistem sesi kullanılamıyor.
 Kare çok büyük. Paylaşım çözünürlüğünü düşürün.
 Bağlantı zaman aşımına uğradı. Ağınızı denetleyip yeniden deneyin.
 Bağlantı zaman aşımına uğradı. Daveti ve ağı denetleyin.
+Görüntüleyenin adresinin buraya bağlanmasına izin verilmiyor.
 Sanal ekran anlaşmasının süresi doldu.
 Ekip yetkilendirmesinin süresi doldu.
 Oturum süresi sınırına ulaşıldı.
 İşlem yapılmadığı için oturum kapatıldı.
 Bağlantı kesintiye uğradı. Ağ bekleniyor...
+O bilgisayar şu anda bunu denetliyor. İkisi birbirini denetlerse işaretçi döngüye girer. Önce onun bağlantısını kesin.
 %1 için Qt OpenSSL eklentisi ve TLS 1.3 destekli OpenSSL 3 gerekir. Bu işlemciye uygun çalışma zamanını kurun veya %2 uygulamasını yeniden kurun.
 %1 zaten çalışıyor. Sistem tepsisinden veya görev çubuğundan açın.
+Grup ve etiketler
+Listenizi düzenler ve içinde %1 bilgisayarını bulmanıza yardımcı olur. Bunları yalnızca siz görürsünüz.
+Virgülle ayırın
 Bir terminalde bir kez çalıştırın.
 Claude Code
-%1 Yeni Claude Code oturumları kendiliğinden bağlanır. Açık olan bir oturumda /mcp kullanın.
+%1 Yeni Claude Code oturumları kendiliğinden bağlanır. Açık olanı yeniden başlatın.
 %1 Codex, %2 uygulamasının bağlayıcısını kendisi başlatır ve anahtar gerektirmez.
 Gemini CLI
 VS Code'a kur'u seçin veya bunu mcp.json dosyasına ekleyin (MCP: Open User Configuration).
@@ -1244,6 +1753,7 @@ saat %1
 %1 · Yapay zeka aracıları
 Yapay zeka aracılarına izin ver
 Claude Code, Codex, Cursor veya VS Code gibi aracılar MCP üzerinden bu bilgisayardaki %1 uygulamasını sizin yapabildiğiniz gibi kullanabilir: bilgisayarlara bağlanabilir, ekranlarını görüp denetleyebilir, bu bilgisayarı paylaşabilir ve ayarları değiştirebilir. Siz açana kadar kapalı kalır ve yalnızca bu bilgisayarda anahtara sahip programlar bağlanabilir.
+Bu bilgisayarın terminal kullanmasına izin veren bilgisayarlarda komut çalıştırabilir, iki yönde dosya kopyalayabilir ve oradaki Claude Code'a görev verebilirler.
 Aracı bağla
 Aracı
 Bu aracının kurulumu
@@ -1251,7 +1761,7 @@ Bağlantı noktası
 Bu bağlantı noktasını kullan
 Yeni anahtar
 Daha önce kurulan aracılar, yeni kurulumu alana kadar bağlanamaz.
-Kurulumdaki anahtar, bir programın %1 uygulamasını kullanmasını sağlar. Gizli tutun. Yeni anahtar, daha önce kurulan tüm aracıları dışarıda bırakır.
+Kurulumdaki anahtar, bir programın %1 uygulamasını kullanmasını sağlar. Gizli tutun. Yeni anahtar, eskisiyle kurulan tüm aracıları dışarıda bırakır.
 %1 açılmadı. Bunun yerine kurulumu kopyalayın.
 %1 bağlı.
 %1 son araç kullanımı: %2.
@@ -1259,6 +1769,7 @@ Bir aracı
 Kapalı. Hiçbir aracı %1 uygulamasını kullanamaz.
 Açık. Aracılar %1 adresinden bağlanır.
 Açık ancak aracılar bağlanamıyor: %1
+Bu bilgisayardaki Claude Code zaten kurulu. Yeni oturumlar kendiliğinden bağlanır. Açık olanı yeniden başlatın.
 Yapay zeka aracısı
 Yapay zeka aracıları bağlanamıyor
 %1 çalışıyor
@@ -1279,7 +1790,6 @@ Burada mümkün değil: %1.
 Kameraları PipeWire ile bulan programlar için hazır. Her programda olması için kurun.
 Bir kez kurun. Ardından macOS, Sistem Ayarları'nda izin vermenizi ister.
 Bir kez kurun. Yönetici ister.
-Kaldır
 Hazır. Buradaki bir programda mikrofon olarak “%1” seçin.
 Bir kez kurun. Yönetici ister ve ses kısa bir süre kesilir.
 Windows bunun için sanal bir ses kablosu gerektirir. VB-CABLE bunlardan biridir, yapımcısı bağış ister. Kurulunca kendiliğinden bulunur.
@@ -1303,6 +1813,16 @@ Ses aygıtları aranıyor…
 Diğer uygulamalar için “%1” adıyla
 Diğer uygulamalar için %1 veya sanal bir ses kablosu kurun
 Diğer uygulamalar için VB-CABLE gibi sanal bir ses kablosu kurun
+Bu ağdaki adresi: %1. Diğer ekranda da bu sayı görünür. Farklıysa Reddet'i seçin.
+Doğrulama kodu
+Şunları yapabilirler
+Bu bilgisayarı her zaman içeri al
+O zaman sormadan ve burada kimse yokken de bağlanabilir. Bunu Ayarlar, Erişim bölümünden sona erdirebilirsiniz.
+Sisteminiz FluxDesk'in bu bilgisayarı göstermesine veya denetlemesine henüz izin vermiyor. Bunu ayarlamak için bir kez Kodu göster'i seçin.
+Bu bilgisayar şu anda paylaşılamıyor. Paylaş sayfasına bakın.
+İçeri alınıyor
+Diğer bilgisayar şimdi bağlanıyor.
+Diğer bilgisayar artık beklemiyor. Yeniden sorabilir.
 Davet hazırlanıyor…
 Daveti kopyala
 Denetime izin ver
@@ -1319,6 +1839,7 @@ Davet bağlantısıyla geldi. İlk görüntüleyen içeri alınınca katılır.
 Davet bağlantısıyla katılıyor…
 Onaylamadan önce görüntüleyenin kodunu karşılaştırın   ·   %1
 Onaylamadan önce %1 adresindeki görüntüleyeni doğrulayın.
+Bir dahaki sefere yeniden sorması gerekir. Bu ziyaret siz durdurana kadar sürer.
 Denetim geri alındı. Yalnızca görüntüleme.
 Baş görüntüleyen
 %1 adlı görüntüleyene devredildi. Baş görüntüleyeni kaldırmak tüm paylaşımı durdurur.
@@ -1326,8 +1847,9 @@ Bağlandı · klavye ve fare
 Bağlandı · yalnızca görüntüleme
 oyun kumandaları
 Görüntüleyenin bağlantısı kesildi.
+Kayıtlı erişimle katılıyor…
 Daha fazla görüntüleyen davet et
-Buradan davet edilen her görüntüleyen ayrı onay gerektirir. Davet bağlantınızı açan üç kişi daha onay olmadan katılır ve burada listelenir. Bu panel açıkken veya bekleyen bir davet varken uzaktan giriş duraklar. Sürdürmek için paneli kapatın. Burada 30 saniye işlem yapılmazsa panel kapanır. Devret, ilk görüntüleyenin bağlantısını keser ve seçilen görüntüleyenin izinlerini korur.
+Buradan davet edilen her görüntüleyen ayrı onay gerektirir. Davet bağlantınızı ilk görüntüleyenden sonra açan herkes onay olmadan katılır ve burada listelenir. Bu panel açıkken veya bekleyen bir davet varken uzaktan giriş duraklar. Sürdürmek için paneli kapatın. Burada 30 saniye işlem yapılmazsa panel kapanır. Devret, ilk görüntüleyenin bağlantısını keser ve seçilen görüntüleyenin izinlerini korur.
 Görüntüleyen davet et
 Bu görüntüleyen tüm masaüstünü denetleyebilsin
 Bu görüntüleyenle dosya paylaşımına izin ver
@@ -1366,6 +1888,13 @@ Kodlama
 Kod çözme
 Video bekleniyor
 Boşta
+Bu bilgisayarın masaüstü hangi ekranın paylaşılacağını sordu, ancak kimse yanıt vermedi.
+Bu bilgisayarın masaüstü ekranı paylaşmayı sordu, ancak bu reddedildi.
+Bu bilgisayarın masaüstü ekran paylaşımını durdurdu. Buradaki biri paylaşımı bitirdiğinde veya ekran kilitlendiğinde böyle olur.
+Ekran paylaşımı durdu. Bunun çalışması için masaüstünün kendi portalı ve PipeWire gerekir.
+O bilgisayarın masaüstü hangi ekranın paylaşılacağını sordu, ancak orada kimse yanıt vermedi. Birinin orada ekranı bir kez seçmesi ve masaüstünün bunu hatırlamasına izin vermesi gerekir.
+O bilgisayardaki biri ekran paylaşımını reddetti.
+O bilgisayarın masaüstü ekran paylaşımını durdurdu. Oradaki biri paylaşımı bitirdi veya ekran kilitlendi.
 Denetleniyor…
 Bu bilgisayara ulaşılıp ulaşılamadığı denetleniyor.
 Bağlanmaya hazır.
@@ -1374,6 +1903,7 @@ Erişim yok
 Bu bilgisayar artık bu aygıta izin vermiyor. Yeni bir kod isteyin.
 Bağlandı
 Bu bilgisayarla açık bir oturumunuz var.
+Bu bilgisayar bu aygıtı henüz içeri almadı. Onun bir koduyla veya adresi ve parolasıyla bir kez bağlanın.
 Yeni kod gerekiyor
 Bu bilgisayar her kodla yalnızca bir kez girmenize izin verir.
 Bağlanmaya hazır. Sizi tanımıyorsa parolasını sorar.
@@ -1406,16 +1936,24 @@ Sonuçlar
   ·  1 eşleşme
   ·  %1 eşleşme
 kayıtlı son bilgisayar yeniden bağlan %1
+ssh kabuk komut konsol sftp tünel bağlantı noktası yönlendirme %1
+%1 üzerinde bir hesapla SSH
+Terminal: %1
+Dosyalar: %1
+%1 üzerinde Uzak Masaüstü
+rdp windows oturum aç
+Bağlantı noktaları: %1
+birlikte yazma ortak eşli programlama düzenleyici editör metin notlar canlı belgeler yalnızca görüntüleme kod
 Kodla bağlan
 davet katıl bağlantı uzak yapıştır erişim aygıt yaz rakam kod
 gönder dosya aktarım klasör al
-Kod göster
 bu bilgisayarı paylaş ana bilgisayar birini davet et
 ana bilgisayar ekran davet bağlantısı oluştur seçenekler ekranlar
 Tüm bilgisayarlar
 aygıtlar grup katıl doğrulanmış güvenilen ana bilgisayar kimliği imza uyandır lan rdp vnc
 Bilgisayar ekle
 yeni kaydet aygıt adres
+eşitle aynı liste bilgisayarlar adres defteri dizüstü telefon
 terminal kabuk sunucu konsol komut sftp dosyalar tünel bağlantı noktası yönlendirme socks anahtar
 Yerel geçmiş
 etkinlik olaylar oturumlar dışa aktar notlar
@@ -1456,11 +1994,17 @@ Her ekran için hız sınırı
 bit hızı mbps ayarlar bant genişliği hedef
 İnternet üzerinden bağlan
 ayarlar genel aktarma sunucuları özel n0 ağ uzak izin ver
+aktarma sunucusu kendi sunucum genel belirteç içe aktar dışa aktar internet ayarlar
+Proxy
+http socks5 proxy sunucusu şirket ağ güvenlik duvarı ayarlar
 sınama ağ internet sorun güvenlik duvarı yavaş çevrimdışı bağlanamıyor
 Anonim kullanım istatistikleri
 telemetri analiz gizlilik izleme ayarlar paylaş aptabase
+Denetimler
+tekerlek kaydırma hız yön ters doğal düğmeleri değiştir solak kısayollar tuşlar ayarlar
 Kamera ve mikrofon
 web kamerası kamera mikrofon görüntülü arama sanal zoom teams meet ayarlar
+kayıt video oturum film mp4 webm klasör otomatik ayarlar
 Başlangıç ve oturum açma
 başlat giriş açılış uzak masaüstü windows parola pin
 İzin verilen bilgisayarlar
@@ -1509,7 +2053,6 @@ Gerçek boyut
 Pencereye sığdır seçeneğinde, bilgisayar izin veriyorsa uzak masaüstü pencere boyutuna uyar.
 Ctrl+Alt+Del
 Sertifikayı unut
-Bağlantıyı kes
 Bağlanılıyor: %1…
 Bağlandı · %1 × %2 · %3
 Bağlandı · %1 × %2
@@ -1519,7 +2062,6 @@ Pencereye sığdır
 %1 oturumu aç
 Bu bilgisayarın bir Windows hesabını girin. Hiçbir şey kaydedilmez.
 Bir Windows hesabı girin veya uzak ekranda oturum açmak için parolayı boş bırakın. Hiçbir şey kaydedilmez.
-ad, DOMAIN\name veya ad@domain
 Hesap
 İsteğe bağlı
 Etki alanı
@@ -1531,6 +2073,18 @@ Verilen: %1\nVeren: %2\nGeçerlilik: %3 - %4%5
 \nBu sertifikanın süresi dolmuş.
 \nBu sertifika henüz geçerli değil.
 Güven ve bağlan
+Terminal, dosyalar ve bağlantı noktalarına izin ver
+Kayda izin ver
+Gördüğünü ve duyduğunu video olarak kaydedebilir.
+Ayrıldığında bu bilgisayarı kilitle
+O zaman burada oturan kişinin yeniden oturum açması gerekir.
+Bu kişinin diğer aygıtlarına izin ver
+O zaman bilgisayar listesini paylaşan aygıtlar da aynı izinlerle bağlanabilir. Burada görünürler ve bu aygıt gidince onlar da gider.
+Oturum açmış diğer kişilerin oturumlarına izin ver
+Bu bilgisayarda oturum açmış herkes arasından seçim yapabilir. Bunun için oturum açma öncesi erişim gerekir.
+Hizmet yanıt vermediği için %1 bunu oturum açma öncesinde hâlâ yapabilir. Başlangıç ve oturum açma bölümünden oturum açma öncesi erişimi kapatın.
+Oturum açma öncesi erişim kaldırılamadı. Başlangıç ve oturum açma bölümünden kapatın.
+Oturum açma öncesi erişim hizmeti yanıt vermiyor. Burada kaldırdığınız aygıtları ve parolaları hâlâ kabul ediyor olabilir. Bu bilgisayarı yeniden başlatın ya da erişimi Başlangıç ve oturum açma bölümünden kapatın.
 Oturum açma öncesi erişim hâlâ eski parolayı kabul ediyor. Başlangıç ve oturum açma bölümünden kapatın.
 İzin verilen aygıtlar (%1)
 Kayıtlı erişim kapalı · Çalışma alanınız tarafından ayarlandı
@@ -1539,34 +2093,126 @@ Her bağlantı onay gerektirir
 Sonraki bağlantılar için kapatın. Yeniden açmak için yeni bir kod gerekir.
 Kayıtlı dosya paylaşımı kapatılamadı.
 Dosya paylaşımı kapalı
-Bir bilgisayarda kopyalanan metin ve resimler diğerine yapıştırılabilir.
+Bir bilgisayarda kopyalanan metin ve resimler diğerinde yapıştırılabilir. Değişiklik bir sonraki bağlantıdan itibaren geçerli olur.
 Bu izin değiştirilemedi.
-Bunu oturum açma ekranında kullanmak için Başlangıç ve oturum açma bölümünde Oturum açma öncesi erişimi güncelle'yi seçin.
 Güç denetimlerine izin ver
 Ekran değişikliklerine izin ver
 Buradaki kimseye sormadan bu bilgisayarı yeniden başlatın veya kapatın.
 Buradaki kimseye sormadan paylaşılan ekranların çözünürlüğünü değiştirin.
+Diğer aygıtları yalnızca oturum açma öncesi erişim kapalıyken içeri alınır.
 Oturum açmadan önce de
 Oturum açma öncesi erişim için henüz onaylanmadı
+Ekleyen: %1
 Erişimi kaldır
 Erişim kaldırılamadı. FluxDesk'i kapatıp ayarlarınızı denetleyin.
-Oturum açma öncesi erişim kaldırılamadı. Başlangıç ve oturum açma bölümünden kapatın.
 Klavye ve fare izni olan aygıtlar için SSH
 Bu bilgisayarın SSH sunucusuna %1 üzerinden ulaşabilirler. Sunucu yine de buradaki bir hesabı ister.
 FluxDesk'ten çık
 Bağlantı koptu. Ana bilgisayar zamanında yanıt verirse ziyaret kendiliğinden sürer. Bitirmek için Denemeyi durdur'u seçin.
+Yanıt vermiyor, bu yüzden bu bilgisayar onu ağ üzerinden uyandırıyor. Hazır olur olmaz oturum açılır; bu bir iki dakika sürebilir.
+Ekran değiştiriliyor
+%1 seçtiğiniz ekrana geçiyor. Oturum kendiliğinden yeniden açılır.
 Ana bilgisayar zamanında yanıt vermedi. Yeni bir kod isteyin.
 Bu ziyarete bir kereliğine izin verildi. Erişimi kaydedilemedi. Ayarlar, Erişim bölümüne bakın.
 Daha önce seçtiğiniz gibi, bu bilgisayar hâlâ sormadan bağlanabilir.
 Bu değiştirilemedi. Bağlantı kabul etmeyi durdurmak için FluxDesk'i kapatın.
-Bir dahaki sefere yeniden sorması gerekir. Bu ziyaret siz durdurana kadar sürer.
 Kayıtlı erişim kullanılamıyor. Bilgisayarlarınızı yeniden eşleştirin.
-Kayıtlı erişim kullanılamıyor. %1
 Bağlanılıyor: %1
 Bu aygıtın kayıtlı erişimi var.
    ·   Dosya paylaşımı
    ·   Gizlilik modu
 Ekranlar değişti. Bu aygıt için yeni bir kod gösterin.
+%1 bu bilgisayarı kullanıyor
+Başka bir bilgisayar bağlı
+%1 bilgisayar daha bağlı
+Her birini Görüntüleyenler bölümünden yönetin.
+Disk neredeyse dolu, bu yüzden kayıt sona erdi. O ana kadar kaydedilenler saklandı.
+Kayıtlarınızın bulunduğu disk doluyor. %1 GB boş.
+Disk dolu, bu yüzden kayıt sona erdi.
+Daha fazlası diske yazılamadığı için kayıt sona erdi.
+Kayıt başlatılamadı. Ayarlar'daki kayıt klasörünü denetleyin.
+Bu bilgisayarda H.264 video kodlayıcısı yok, bu yüzden MP4 yerine WebM kaydediyor.
+Bu bilgisayarda VP9 veya AV1 video kodlayıcısı yok, bu yüzden WebM yerine MP4 kaydediyor.
+Biçimi daha fazlasını tutamadığı için kayıt sona erdi.
+Her oturumu kaydet
+Buna izin veren bir bilgisayara bağlandığınızda her ekranın videosu kendiliğinden başlar. Oradaki kişiler kayıt yaptığınızı görür.
+Değiştir
+Kayıt klasörünü değiştir
+Kayıt klasörü
+İçindeki hiçbir şey asla kendiliğinden silinmez.
+Kayıt klasörünü aç
+Biçim
+MP4 her yerde oynar. WebM patentsizdir, ancak oluşturulması daha fazla işlem gücü ister.
+Bu sürüm AVI kaydeder; ekranda bir şey hareket ederken çok yer kaplar. Full sürümü çok daha küçük dosyalar oluşturur.
+%1 GB boş
+Bu klasör şu anda yok.
+Kayıt klasörünü seçin
+Aktarma sunucusu nasıl çalıştırılır
+Aktarma sunucusunun adresi
+Erişim belirteci
+Belirteç (gerekiyorsa)
+Ekle
+Test et
+Her birine kısa süre bağlanır
+İçe aktar
+Dosyadan…
+Panodan
+Dışa aktar
+Dosyaya…
+Panoya
+Erişim belirteçleriyle
+Bunlara sahip olan herkes bu aktarma sunucularını kullanabilir. Diğer bilgisayara da gerekir.
+En fazla %1 aktarma sunucusu kullanın.
+Erişim belirteci olmadan
+Erişim belirteciyle
+Aktarma sunucularını içe aktar
+Aktarma sunucuları (*.json);;Tüm dosyalar (*)
+Bu dosya okunamıyor.
+Aktarma sunucularını dışa aktar
+Aktarma sunucuları (*.json)
+Dosya yazılamadı.
+İki bilgisayar internet üzerinden birbirini bir aktarma sunucusunda bulur. Aralarında doğrudan bir yol yoksa bu sunucu görüntüyü de taşır. Her şey uçtan uca şifrelendiği için ne yaptığınızı göremez. IP adreslerini, zamanlamayı ve ne kadar veri aktığını görebilir.
+İki bilgisayarın da en az bir ortak aktarma sunucusu olmalı. Sizinkileri buradan dışa aktarın ve orada içe aktarın.
+Bir aktarma sunucusunun adresini ekleyin veya genel olanları seçin.
+Bazı ağlar internete yalnızca bir proxy üzerinden ulaşır. Aktarma sunucuları, güncellemeler ve çalışma alanları o zaman proxy'yi kullanır. İki bilgisayar arasındaki doğrudan bağlantı ise asla kullanmaz.
+Proxy türü
+Proxy yok
+Bu sistemdeki
+Tür
+Proxy adresi
+Kullanıcı adı
+Kullanıcı adı (gerekiyorsa)
+Bu bilgisayarın proxy'si FLUXDESK_PROXY içinde belirtilmiş; o, buradaki ayardan önce gelir.
+Aktarma sunucusuna giden yol açık.
+Proxy yanıt veriyor, ancak aktarma sunucusuna ulaşamıyor.
+Bu sistemde şu anda proxy yok.
+%1 uygulamasının kendi sunucusu yoktur. Aynı ağda ve Tailscale veya başka bir VPN ile sunucu gerekmez. Bilgisayarlar internet üzerinden bir aktarma sunucusunda buluşur. Bu sunucu yalnızca şifreli veri taşır ve ne yaptığınızı göremez.
+Bunu istediğiniz zaman Ayarlar, Bağlantı bölümünden değiştirebilirsiniz.
+Aktarma sunucusunun adresini yazın, örneğin relay.example.org.
+Aktarma sunucusunun adresi https:// ile başlar.
+Bu bir aktarma sunucusu adresi değil. Adreste bir ad ve belki bir bağlantı noktası bulunur, ardından başka bir şey gelmez.
+Erişim belirtecinde hiçbir aktarma sunucusunun kabul etmediği karakterler var. Yeniden kopyalayın.
+Proxy adresini yazın.
+Proxy bağlantı noktasını yazın.
+Proxy kullanıcı adı veya parolası çok uzun.
+HTTP proxy kullanıcı adında iki nokta üst üste olamaz.
+Proxy kullanıcı adını da yazın.
+Bu bir proxy adresi değil. Yalnızca adını veya IP adresini yazın.
+Sistemdeki gibi
+Okunamıyor
+Bu uygulamanınkiler
+Henüz seçilmedi
+Kendime ait: %1
+Bu, %1 uygulamasından alınmış bir aktarma sunucusu listesi değil.
+Bu liste daha yeni bir sürümden geliyor. Önce %1 uygulamasını güncelleyin.
+Listede %1 adetten fazla aktarma sunucusu var.
+Çalışıyor · %1 ms
+Yanıt yok
+Başka bir erişim belirteci istiyor
+Proxy yanıt vermiyor
+Proxy başka bir kullanıcı adı veya parola istiyor
+Proxy bu adrese izin vermiyor
+Orada başka bir şey yanıt veriyor veya sertifikası geçerli değil
 Belge
 FluxDesk oturumu
 Yazıcı için boş yerel bağlantı noktası yoktu.
@@ -1650,6 +2296,20 @@ Oturum sona erdi veya artık yazılan metni kabul etmiyor. Hiçbir şey yazılma
 Oturum denetimleri (%1)
 Düğmeyi gizle
 Denetimleri geri getirme: %1
+Bağlantı kısa süreliğine koptu. Kayıt başka bir dosyada sürüyor.
+Bir kayıt bağlantıyla birlikte sona erdi. O ana kadar kaydedilenler saklandı.
+%1 olarak kaydedildi.
+Hiçbir şey kaydedilmedi.
+Kimin ekranını görmek istiyorsunuz?
+%1 bilgisayarında birden fazla kişi oturum açmış.
+Oturum açma ekranı
+%1 bilgisayarında birden fazla kişi oturum açmış. Bu seçimi oturum menüsünde Windows oturumları altında yeniden bulabilirsiniz.
+Orada oturum açma ekranını açar. Şu anda bilgisayarın başındaki kişinin ekranı, yeniden oturum açana kadar kilitlenir; programları çalışmaya devam eder.
+Oradaki oturum açma ekranı açılsın mı?
+Aç
+%1 kullanıcısının ekranının yerini alır; o kişinin yeniden oturum açması gerekir ve tüm programlarını bıraktığı gibi bulur. Ardından orada %2 adını seçin ve %2 kullanıcısının parolasını yazın.
+Windows oturumları
+Oturum kapanır ve o ekranla kendiliğinden yeniden açılır.
 Video motoru: %1
 Varsayılanlara sıfırla
 Görüntü ve bağlantı ayarlarını eski haline getirin
@@ -1674,6 +2334,8 @@ Son oturumları yeniden aç
 Açık kalan oturumlar, %1 başlatıldığında pencereleri ve sanal ekranlarıyla birlikte geri gelir.
 Pencerelerin açılacağı ekran
 Diğer bilgisayarların görüneceği ekran.
+Bilgisayarları tek bir pencerenin sekmelerinde aç
+Başka bir bilgisayarın her ekranı pencere yerine sekme olarak açılır. Herhangi biri sonradan kendi penceresine alınabilir.
 Davet bağlantılarını hangi uygulamanın açacağı değiştirilemedi.
 Davet bağlantılarını burada aç
 flux:// ile başlayan bağlantılar %1 içinde doldurulmuş olarak açılır. Bağlan'ı yine siz seçersiniz.
@@ -1693,9 +2355,13 @@ Sınırsız
 Hız sınırını azalt
 Hız sınırını artır
 Bir görüntünün kullanabileceği en yüksek hız. Bunun altında kendiliğinden uyum sağlar.
+Görüntüleyenler görüntüyü ayarlayabilir
+En çok neyin önemli olduğu, boyut ve hız; ancak asla burada ayarlanandan fazlası değil.
 Her ağdan çalışır. Yalnızca aynı ağdan bağlanmak için kapatın.
-Her şey uçtan uca şifrelenir. Bir bağlantı hizmeti bilgisayarların birbirini bulmasına yardım eder; IP adreslerini, zamanlamayı ve veri kullanımını görebilir.
-İki bilgisayar da aynı ağda olmalı. %1 bağlantı hizmeti kullanmaz.
+Her şey uçtan uca şifrelenir. Bir aktarma sunucusu bilgisayarların birbirini bulmasına yardım eder; IP adreslerini, zamanlamayı ve veri kullanımını görebilir.
+İki bilgisayar da aynı ağda olmalı. %1 aktarma sunucusu kullanmayacak.
+Bilgisayarların internet üzerinden birbirini bulduğu yer: kendi sunucularınız veya denemek için genel olanlar.
+İnternete yalnızca proxy üzerinden ulaşan ağlar için.
 Şimdi denetle
 Bağlantım hazır mı?
 Diğer bilgisayarların buna ulaşıp ulaşamayacağını, ulaşamıyorsa neyin engel olduğunu bulur.
@@ -1706,17 +2372,20 @@ Kopan bağlantıdan sonra
 İçeri aldığınız biri yeni kod olmadan geri dönebilir. Oturumu siz sonlandırdıktan sonra asla.
 Tailscale'deki bilgisayarlarım
 Tailscale burada yüklüyse onları Ana Sayfa'da gösterir.
+Başkalarının kendilerini bulmasına izin verenleri arar ve Ana Sayfa'da gösterir.
 Her zaman bağlanabilen bilgisayarlar
 İzin verilen aygıtlar
 Kur…
 Kalıcı bir parolayla veya Tailscale'deki bilgisayarlarınızdan. Burada kimse olmadığı zamanlar için.
+Bu ağdaki diğerleri bu bilgisayarı bulabilir
+Onların Ana Sayfa'sında adıyla görünür. Onu seçen kişi önce size sorar ve bir sayıyı karşılaştırırsınız.
+Kod, parola veya kayıtlı erişime ek olarak uygun bir adres de gerekir. Örneğin yalnızca kendi ağınızdan.
 Bu bilgisayarlar için SSH
 Fare ve klavyeyi kullanabilenler buradaki SSH sunucusuna da erişebilir. Sunucu yine de bir hesap ister.
 Onlar için bu bilgisayarı uyanık tut
 Uyurken ulaşılamaz. Yalnızca fişe takılıyken. Ekran yine de kapanabilir.
 Yeniden başlatmadan sonra, kimse oturum açmadan önce de içeri alın.
 Claude Code veya Codex gibi asistanların MCP üzerinden %1 uygulamasını kullanmasına izin verin.
-Metin boyutu
 Normal
 Büyük
 Daha büyük
@@ -1731,7 +2400,7 @@ VoiceOver buradaki her düğmeyi, alanı ve mesajı okur.
 Ekran Okuyucusu, NVDA ve diğer ekran okuyucular buradaki her düğmeyi, alanı ve mesajı okur.
 Orca buradaki her düğmeyi, alanı ve mesajı okur.
 Görüntü ve bağlantı ayarları varsayılanlarına döndü.
-Akıcı video ve oyunlar için. Bilgisayarınız gerektirirse Dengeli'ye geçer.
+Akıcı video ve oyunlar için. Video üreten bir ekran kartı yoksa bu işi işlemci yapar veya Dengeli'ye geçilir.
 Hareket sırasında küçük ayrıntıları net tutar. Desteklenmeyen bilgisayarlarda Dengeli'ye geçer.
 Renkleri birebir korur. Hareketli görüntüler çok veri kullanabilir.
 Metni keskin tutar ve yalnızca ekranın değişen bölümlerini göndererek veri tasarrufu yapar.
@@ -1743,8 +2412,11 @@ pano yok
 adresle girdi
 aynı ağ
 herhangi bir ağ
-Değiştir
 %1 için erişimi değiştir
+Adsız
+Adsız %1
+%1 kopyası
+Bu bilgisayarın %1 görüntüleyeni
 Başka bir görüntüleyen
 Ekranları ve ağları yeniden ara
 Diğer kişinin ne alacağını seçin. Kimin gireceğine yine siz karar verirsiniz.
@@ -1754,7 +2426,7 @@ Mikrofon izinleri
 Diğer izinler
 Buradaki oyunlar görüntüleyenin oyun kumandalarını görür. Klavye ve fare izni olmadan da çalışır.
 Görüntüleyen buradaki ekranları karartabilir ve bu klavye ile fareyi engelleyebilir. Klavye ve fare izni gerekir.
-Linux'ta kullanılamaz. X11 paylaşımı karartılmış ekranı görüntüleyene de gösterirdi.
+Görüntüleyen bu klavye ile fareyi engelleyebilir. Bu masaüstünde ekranları karartmanın güvenli bir yolu yok.
 USB aygıtları · burada kullanılamaz
 Görüntüleyen, güvenlik anahtarlarını, akıllı kart okuyucularını, tarayıcıları ve diğer USB aygıtlarını kullanımınıza sunabilir. Her birini siz onaylarsınız.
 USB/IP istemcisi olan bir Linux veya Windows bilgisayar gerekir.
@@ -1770,9 +2442,6 @@ Nasıl bağlandıkları
 İnternet ayarları
 Yalnızca görüntülemeli bir ziyareti önceden onayla
 Görüntüleyen kimlik doğrulayıcı kullanmalı. Uzaktan giriş veya araç yok. En fazla 15 dakika.
-Kodu kopyala
-Kod kopyalandı
-Doğrulama kodu
 Diğer bilgisayarda %1 uygulamasını açın.
 Bu kodu Bir bilgisayara bağlan altına yazın.
 Buraya dönüp İzin ver'i seçin.
@@ -1780,76 +2449,151 @@ Buraya dönüp İzin ver'i seçin.
 Daveti göster
 Daveti gizle
 Aynı yerde değil misiniz? Bunun yerine bağlantı gönderin.
-Şunları yapabilirler
 Fareyi, klavyeyi ve paylaştığınız diğer her şeyi kullanırlar.
-Bu bilgisayarı her zaman içeri al
 Yeniden bağlanmadan önce sor
 Kayıtlı erişimini kaldırın. Bir dahaki sefere yine siz karar verirsiniz.
 Yalnızca izlemeye geçir
 Ekranı geri yükle
 Görüntüleyen değiştirmeden önceki ekran çözünürlüğünü geri getirin.
+Rolleri değiştir…
+Bunun yerine karşıdaki kişinin ekranını görmeyi iste.
 Sohbet ve araçlar
 Ayrılana kadar fare ve klavye olmadan ekranı görmeye devam ederler.
 Mikrofon erişimini geri al
+Görüntüleyenler (1)
 Kodunuz
+Menüyü aç
+Tam ekrana geç ve dön
+Dosya gönder veya incele
+Bağlantının durumu
+Fareyi tut veya bırak
+Bir ekrana git
+Tüm ekranları döşe
+Sonraki bilgisayar
+Önceki bilgisayar
+Sonraki sekme
+Önceki sekme
+Menünün düğmesi gizlenebildiği için bir kısayolu olmalı.
+Diğerleriyle birlikte bir tuşa daha basın.
+Windows tuşu diğer bilgisayara gider. Ctrl, Alt veya Shift kullanın.
+Bu tuş tek başına yazı yazmak içindir. %1 ile birlikte kullanın.
+Command, Option veya Control
+Ctrl veya Alt
+Bu tuşlar diğer bilgisayara gerekli.
+Diğerleriyle birlikte 1 ile 9 arasında bir rakama basın.
+Bu tuşlar zaten “%1” için kullanılıyor.
+Bunun yerine bu bilgisayar %1 ile paylaşılsın mı?
+Oradaki kişi bu bilgisayarı görmek istiyor. Kabul ederseniz bu oturum sona erer ve onun yerine o sizin ekranınızı görür.
+Oradaki kişinin kabul etmesi gerekir. Ardından bu oturum sona erer ve onun yerine o sizin ekranınızı görür.
+Burada kimin olduğunu %1 penceresinde görür ve istediğiniz zaman oradan sonlandırırsınız.
+Rolleri değiştir
+Başka açık oturumlarınız var ve %1 bunları görür. Önce onları kapatın.
+Bu bilgisayara biri bağlı veya bağlanmak üzere. Önce onu sonlandırın.
+Sisteminiz %1 uygulamasının bu bilgisayarı göstermesine veya denetlemesine henüz izin vermiyor. Bunu ayarlamak için bir kez Kodu göster'i seçin.
+%1 rolleri değiştirmeyi kabul etmedi.
+%1 onayı bekleniyor…
+Diğer bilgisayar şu anda soramıyor. Birazdan yeniden deneyin.
+Roller değiştiriliyor
+%1 birazdan bağlanacak.
+%1 rolleri değiştirmeyi önerdi. Bunun için oturumda yalnızca bir kişi olmalı.
+%1 ile roller değiştirilsin mi?
+O zaman burada onun ekranını görür ve bilgisayarını kullanabilirsiniz. O artık sizinkini görmez.
+O zaman burada onun ekranını görürsünüz. O artık sizinkini görmez.
+Rolleri değiştirmek için oturumda yalnızca bir kişi olmalı.
+Bunun yerine ekranını göstermesi istendi: %1.
+Oradaki oturum açma ekranı birazdan açılır. %1 adını seçin ve parolayı yazın.
+O bilgisayar diğer ekrana geçiyor. Bu biraz sürer.
+Oturum açma ekranını zaten görüyorsunuz. Orada %1 adını seçin ve parolayı yazın.
+Bu ekranı zaten görüyorsunuz.
+O bilgisayara başka biri de bağlı ve sizinle birlikte geçerdi. Orada yalnız olduğunuzda yeniden deneyin.
+O kişinin oturumu orada artık açık değil.
+O bilgisayar, bu bilgisayarın oturum açmış kişiler arasından seçim yapmasına artık izin vermiyor.
+O bilgisayar diğer ekrana geçemedi.
+%1 · ekranda değil, %1 kullanıcısının parolasını ister
+%1 · bilgisayarın başında
+%1 · Uzak Masaüstü üzerinden
+Şu anda hiçbir ekranda değil. Oturum açma ekranı açılır ve bu kişinin parolasını ister.
+Bilgisayarın başında
+Uzak Masaüstü üzerinden
+%1 üzerinde Uzak Masaüstü açılıyor…
+%1 Uzak Masaüstü'ne yanıt vermiyor. Orada Ayarlar, Sistem, Uzak Masaüstü altında açın. Windows Home'da bu yoktur.
+%1 üzerindeki Uzak Masaüstü açık. Bu bilgisayar ona 127.0.0.1:%2 adresinden ulaşır.
+Bu bilgisayarda Uzak Masaüstü Bağlantısı başlatılamadı. Başka bir RDP istemcisi önümüzdeki on dakika boyunca ona %1 adresinden ulaşabilir.
+App Store'dan Microsoft'un Windows App uygulamasını yükleyin. Başka bir RDP istemcisi önümüzdeki on dakika boyunca ona %1 adresinden ulaşabilir.
+Paket yöneticinizle FreeRDP veya Remmina kurun. Başka bir RDP istemcisi önümüzdeki on dakika boyunca ona %1 adresinden ulaşabilir.
+Uzak Masaüstü açılamadı.
 Üst klasörü aç
 Oradaki ana klasörünüzü açın
+Ana klasörünüzü açın
+Oradaki klasör
+Buradaki klasör
+Filtrele
+Dosyaları filtrele
+Gizli dosyalar
+Oradaki dosyalar
+Buradaki dosyalar
 Ad
 Boyut
 Değiştirilme
 İzinler
 Sahip
-Seçilenleri İndirilenler klasörünüze veya en son seçtiğiniz klasöre kopyalayın
-Yükle…
-Dosyaları bu klasöre kopyalayın. Buraya da bırakabilirsiniz.
+Diğer bilgisayara kopyala
+Seçilenleri bu bilgisayarın klasörüne kopyala (F5)
+Seçilenleri oradaki klasöre kopyala (F5)
 Yeni klasör
-Burada bir klasör oluşturun
-Gizli dosyalar
-Filtrele
-Dosyaları filtrele
-Kopyalamayı durdur
-Klasörde göster
-İndirilen dosyaların bulunduğu klasörü açın
-Dosya yükle
-%1 %2 · %3 / %4
-Yükleniyor
-İndiriliyor
-Açılıyor…
-1 dosya yüklendi, %2.
-%1 dosya yüklendi, %2.
-1 dosya indirildi, %2.
-%1 dosya indirildi, %2.
- %1 tanesi atlandı.
-Bazı öğeler atlandı
-Öğelerin %1 tanesi kopyalanamadı.
+Burada klasör oluştur (F7)
+Yükle…
+Bu klasöre kopyalamak için bu bilgisayardan dosya seç
 Burada "%1" ile eşleşen dosya yok.
-Bu klasör boş.\nYüklemek için dosyaları buraya bırakın.
+Bu klasör boş.\nKopyalamak için dosyaları buraya bırakın.
 Burada yalnızca gizli dosyalar var.
 1 öğe
  · %1 öğe gösterilmiyor
-Önce indirilecekleri seçin.
-İndirme konumu
-İndiriliyor…
-Yükleniyor…
+Başka bir klasöre kopyala…
+Yolu kopyala
+İzinler…
+Yeni klasör…
+Gösterilecek taraf
+Diğeri
+Kopyalamalar
+İlerleme
+Durum
+Seçili kopyalamaları durdur. Daha sonra kaldıkları yerden sürebilirler.
+Yinele
+Seçilenleri bir kez daha kopyala veya kaldıkları yerden sürdür
+Listeyi temizle
+Biten veya durdurulanları bu listeden kaldır
+Açılıyor…
+Bu bilgisayarda böyle bir klasör yok.
+Bu bilgisayar FluxDesk'in bu klasöre bakmasına izin vermiyor.
+Durduruldu. Buradan sürebilir.
+1 dosya, %1
+%1 dosya, %2
+%1 öğe atlandı: %2
+%1, diğer bilgisayardaki %2 klasörüne
+%1, bu bilgisayardaki %2 klasörüne
+Bağlantı geri gelince sürer
+saniyede %1
+Bu dosya tamamlanıyor…
+Bir ad eğik çizgi içeremez.
 %1 silinsin mi?
 Bu %1 öğe silinsin mi?
  Klasörlerin içindeki her şey de silinir.
 Diğer bilgisayarda bunun için çöp kutusu yok, bu yüzden geri alınamaz.
+Bu bilgisayarda çöp kutusunun bulunduğu yerlerde oraya taşınırlar.
 Siliniyor…
-Yeniden adlandır
+Çöp kutusuna taşınamadı: %1
+Önce ne kopyalanacağını seçin.
+Dosya yükle
+Şuraya kopyala
+Yeniden adlandırmak için tek bir öğe seçin.
 Yeni ad
-Bir ad eğik çizgi içeremez.
 Yeniden adlandırılıyor…
+Bu bilgisayar buna izin vermiyor.
 Klasör oluşturuluyor…
 Rakamlarla izinler; örneğin dosya için 644, klasör veya program için 755
 0 ile 7 arasında üç veya dört rakam girin.
 İzinler değiştiriliyor…
-Aç
-İndirme konumu seç…
-Yolu kopyala
-İzinler…
-Sil…
-Yeni klasör…
 Match %1
 Bilgisayarın adını veya adresini girin.
 1 ile 65535 arasında bir bağlantı noktası girin.
@@ -1857,6 +2601,7 @@ Oradaki hesabınızın adını girin.
 Yol üzerindeki her bilgisayarı kullanıcı@ana-bilgisayar veya kullanıcı@ana-bilgisayar:bağlantı-noktası biçiminde girin.
 OpenSSH yapılandırmanız bu bilgisayara bir ProxyCommand ile ulaşıyor ve FluxDesk bunu çalıştırmaz. Buraya kaydetmek için Düzenle'yi seçin ve yol üzerindeki bilgisayarları Üzerinden alanına girin.
 Her değişkeni NAME=value biçiminde girin.
+%1 bu bilgisayara terminal, dosya ve bağlantı noktası sunmuyor. Oradaki biri buna Ayarlar, Erişim altında izin verebilir. Ardından bir kez masaüstüne bağlanın.
 %1 bilgisayarının masaüstüne klavye ve fare izniyle bir kez bağlanın. Ardından SSH kendiliğinden çalışır.
 Bu bilgisayarları yeniden eşleştirmek için yeni bir davet isteyin.
 %1 yalnızca kendi ağında erişilebilir. O ağa katılın.
@@ -1896,7 +2641,6 @@ Seç…
 Yeni anahtar…
 Özel anahtarları seçin
 Diğer ayarlar
-Grup
 Üzerinden
 me@gateway.example.org, next:2222
 Komut
@@ -1920,32 +2664,25 @@ Yalnızca yavaş bağlantılarda yardımcı olur.
 Bu bağlantı kaydedilemedi.
 Bu bağlantı açılamıyor.
 SSH · %1
-Terminal
 Bu bağlantıda başka bir terminal aç
 Oradaki dosyalara göz atın ve kopyalayın
+Bağlantı noktaları
 Bu bağlantı üzerinden hizmetlere ulaşın
 Bul, yazı tipi, anahtarlar ve ayrıntılar
 Ayarları değiştir…
 Yeniden bağlan
 Bu terminalde bul
-Bul
-Önceki
 Daha eski çıktıya doğru
-Sonraki
 Daha yeni çıktıya doğru
 Yeni terminal
 Terminali kapat
 Sonraki terminal
 Önceki terminal
-Bul…
 Çıktıyı kaydet…
 Çıktıyı kaydet
 Metin (*.txt)
 Terminali sıfırla
 Takılmış gibi göründüğünde veya tuhaf karakterler gösterdiğinde. Oradaki program çalışmayı sürdürür.
-Daha büyük metin
-Daha küçük metin
-Yazı tipi
 Option'ı Meta tuşu olarak kullan
 Programlar panoma kopyalayabilsin
 tmux ve vim gibi oradaki kendiliğinden kopyalayan programlar için. Panoyu asla okuyamazlar.
@@ -1996,7 +2733,7 @@ Bu bilgisayarda hatırla
 Saklandığı yer: %1.
 Kilidi aç
 Bu anahtar olmadan
-Değiştirilsin mi, yoksa ikisi de saklansın mı?
+Zaten orada: %1\nKopyalanacak: %2
 İkisini de sakla
 Atla
 Kalanlar için de aynısını yap
@@ -2013,6 +2750,7 @@ Anahtar eklendi.
 Bilgisayar: %1
 %1, FluxDesk üzerinden
 Hesap: %1
+Hesap: %1, oradaki birinin izin verdiği gibi parolasız
 Üzerinden: %1
 Bilgisayarın anahtarı: %1
 Anahtar değişimi: %1
@@ -2025,35 +2763,45 @@ Parola unutuldu.
 %1 konumuna yazılsın mı?
 %1 tarayıcınızda açılsın mı?
 Bağlantıyı aç
+Diğer bilgisayarda bir dosya değiştiriliyor. Bu şimdi sona ererse orada dosyanın yalnızca bir kısmı kalır.
 Dosyalar hâlâ kopyalanıyor.
-Tünelleri de kapanır.
+Bağlantı noktaları da kapanır.
 %1 terminal açık.
 Bu bağlantıyı kapat
 %1 Bağlantı kapatılsın mı?
-Buradan diğer ağdaki hizmetlere ulaşın veya sunucunun sizinkilerden birine ulaşmasına izin verin.
-Tünel
-Durum
-Ekle…
-Tüneli kapat
+Diğer bilgisayardaki ve ağındaki hizmetlere buradan ulaşın veya onun sizin hizmetlerinizden birine ulaşmasına izin verin.
+Bağlantı noktası aç…
+Bağlantı noktasını kapat
 Tarayıcıda aç
 Bağlantı bekleniyor
 Açık · %1 kullanımda
-Tünel ekle
-Tür
+Bağlantı noktası aç
 Bu bilgisayardan oradaki bir hizmete ulaş
-Sunucu buradaki bir hizmete ulaşabilsin
+Diğer bilgisayarın buradaki bir hizmete ulaşmasına izin ver
 SOCKS proxy: oradan gezin
 Boş olan herhangi bir bağlantı noktası
+Hizmet
+Başka bir hizmet
+Web sitesi, şifreli
+Bir programın web sitesi, 8080
+Bir programın web sitesi, 3000
+Ekran Paylaşma (VNC)
+Windows dosya paylaşımı (SMB)
+Yazıcı
 Bu ağdaki diğer bilgisayarlar için de
 Bu olmadan yalnızca bu bilgisayardaki programlar kullanabilir.
-Dinlenecek bağlantı noktası
-Hedef
-Hedefin bağlantı noktası
+O bilgisayardaki bağlantı noktası
+Veya onun ulaşabildiği bir bilgisayarda
+Buradaki bağlantı noktası
+Onun ulaşabildiği bilgisayar
+Bu bilgisayarın bağlantı noktası
+Veya bunun ulaşabildiği bir bilgisayarın
+Oradaki bağlantı noktası
 O ağdaki diğer bilgisayarlar için de
 Bir programı bu bağlantı noktasıyla 127.0.0.1 SOCKS5 proxy'sini kullanacak şekilde ayarlayın. Bağlantıları o zaman sunucudan başlar.
-Bağlantı noktası sunucuda açılır. Ona gelen bağlantılar buraya girdiğiniz adrese ulaşır.
-127.0.0.1 sunucunun kendisi demektir. Ulaşabildiği başka herhangi bir bilgisayar da olur.
-Tüneli aç
+Bağlantı noktası diğer bilgisayarda açılır. Ona yapılan bağlantılar buraya girdiğiniz adrese ulaşır.
+127.0.0.1 o bilgisayarın kendisidir. Onun ulaşabildiği başka bir bilgisayarın adı veya adresi de olur.
+Bağlantı noktasını aç
 URL olmadan bir ad veya adres girin.
 Kapat
 Kurulamadı. FluxDesk klasörünün tamamını kullanın ve Windows istemini yönetici olarak onaylayın.
@@ -2065,9 +2813,13 @@ izin verdiğiniz %1 aygıt
 adresle bağlanabilen herkes
 %1 içinde seçtiğiniz kişiler
 Oturum açma öncesi erişimi kur
+Oturum açma öncesi erişim bu bilgisayarda kurulu, ancak hizmeti yanıt vermiyor. Kaldırılmış aygıtları ve parolaları hâlâ kabul ediyor olabilir. Kapatın ya da yeniden kurun.
+Oturum açma öncesi erişim bu bilgisayarda kurulu, ancak hizmeti çalışmıyor. Çalıştığında son listesine göre davranır. Kapatın ya da yeniden kurun.
+Yeniden kur
 Oturum açma öncesi erişim %1 için açık. Bu bilgisayara yeniden başlatmadan sonra, oturum açma ekranında ve kilitliyken ulaşılabilir. Windows orada yine de parola ister.
 Oturum açma öncesi erişim %1 için açık. Bu Mac'e oturum açma penceresi görünürken, örneğin oturumu kapattıktan sonra ulaşılabilir. macOS orada yine de parola ister.
 Oturum açma öncesi erişim %1 için açık. Bu bilgisayara yeniden başlatmadan sonra ve oturum açma ekranında ulaşılabilir; o ekran yine de parola ister.
+Bir yönetici bu bilgisayarın tamamı için oturum açma öncesi erişim kurdu. Belirlediği parolayı bilen herkes istediği zaman bağlanabilir ve biri bağlandığında bunu görürsünüz.
 Bu bilgisayarda FluxDesk'in başka bir hesabı veya sürümü oturum açma öncesi erişim için kurulu. Yalnızca biri olabilir.
 Bunun yerine bu hesabı kullan
 Kimse oturum açmadan önce bu bilgisayara ulaşmak için önce birinin sormadan bağlanmasına izin verin: bir aygıta izin verin, Ayarlar, Erişim altında kalıcı bir parola belirleyin veya Teams'te gözetimsiz desteği açın.
@@ -2078,7 +2830,7 @@ Sormadan kimin bağlanabileceği değişti. Uyması için oturum açma öncesi e
 Sormadan bağlanabilen herkes, yeniden başlatmadan sonra, oturum açma ekranında ve kilitliyken de bu bilgisayara ulaşabilir. Tüm ekranları görür. Windows bir kez yönetici ister.
 Sormadan bağlanabilen herkes, oturum açma penceresi görünürken de (örneğin oturumu kapattıktan veya FileVault olmadan yeniden başlattıktan sonra) bu Mac'e ulaşabilir. Tüm ekranları görür. macOS bir kez yönetici ister.
 Sormadan bağlanabilen herkes, yeniden başlatmadan sonra ve oturum açma ekranında da bu bilgisayara ulaşabilir. Tüm ekranları görür. Bunun için bir kez yönetici gerekir.
-Bu Wayland masaüstünde siz oturum açmışken de yanıt verir; o durumda FluxDesk'in kendisi birinden ekran seçmesini istemek zorunda kalırdı. Ekranlar, fare ve klavye vardır, ancak pano ve dosyalar yoktur.
+Bu Wayland masaüstünde siz oturum açmışken de yanıt verir ve kimseden ekran seçmesini istemez. Ekranlar, fare ve klavye vardır, ancak pano ve dosyalar yoktur.
 Gizlilik modu kuruldu. 
 Çalışılıyor. Sistem bir yönetici isteyebilir.
 Hiçbir şey değişmedi. Yönetici istemi iptal edildi.
@@ -2114,6 +2866,20 @@ Asla gönderilmeyenler: adlar, aygıt kimlikleri veya oturumlarınızla ilgili h
 Bunu Ayarlar'dan değiştirebilirsiniz.
 İstatistikleri paylaş
 Hayır, teşekkürler
+Sekmeyi kapat
+Açık bilgisayarlar
+Oturum sona erdi
+Yanıt vermiyor
+Mikrofonunuz orada açık
+Kameranız orada açık
+Burada bir şey oldu
+Kapat: %1
+Tüm sekmeler kapatılsın mı?
+Şu bilgisayarlarla olan oturumlar sona erer: %1
+Tümünü kapat
+Diğer sekmeleri kapat
+Kendi penceresinde göster
+Bağlantı koptu.
 Yönetilen HTTPS çalışma alanı adresini yöneticinizle birlikte denetleyin.
 Bir HTTPS sunucu kaynağı ve geçerli bir çalışma alanı anahtarı girin.
 Aygıt sertifikaları HTTPS gerektirir.
@@ -2154,7 +2920,7 @@ Bu bilgisayarda gözetimsiz destek kapatıldı.
 Bu bilgisayar artık bu ziyarete izin vermiyor.
 Bu bilgisayarda sonlandırıldı.
 %1 artık bu bilgisayarı tanımıyor. Gözetimsiz destek için burada onda yeniden oturum açın.
-Wayland, birinden ekranı seçmesini ister.
+Oradaki masaüstü birinden ekranı seçmesini istiyor.
 Paylaşılabilecek ekran yok.
 Ekip yerel bir ağ gerektiriyor.
 İzin eksik.
@@ -2178,13 +2944,14 @@ Ekip ilkesi yalnızca görüntülemeye izin veriyor.
 Ekip ilkesi buna izin vermiyor.
 Bunu kullanmak için Teams sunucusunu güncelleyin.
 Panoyu onlarla paylaş
+Gördüklerini kaydetmelerine izin ver
 Bu hesapla diğer bilgisayarlarımdan bağlanmama izin ver
 Bu Wayland masaüstünde oturum açma öncesi erişim yanıt verir; ekranları gösterir, fare ve klavyeyi alır, ancak pano ve dosyalar yoktur.
 FluxDesk burada açıkken, çalışma alanında kimse oturum açmamış olsa da seçtiğiniz kişiler sormadan bağlanabilir. Adı verilen kişiler ayrıca seçili bir grupta olmalıdır. Bir bildirim bağlanan kişinin adını gösterir ve ziyareti bitirebilir. Bunu kapatmak süren ziyareti hemen bitirir.
 Bu bilgisayara ad verin ve grupları veya kendi bilgisayarlarınızı seçin.
-Gözetimsiz destek X11 gerektirir. Wayland ekran seçicisi her seferinde birine sorar.
+Bu masaüstü her seferinde hangi ekranın paylaşılacağını sorar. Bu bilgisayarı bir kez paylaşın ve masaüstünün seçiminizi hatırlamasına izin verin.
 Kaydedildi. Oturum açma öncesi erişim hâlâ önceki listeye göre çalışıyor. Başlangıç ve oturum açma bölümünden güncelleyin.
-Kaydedildi. Bu Wayland masaüstünde oturum açma öncesi erişimi de kurun. O, ekran seçecek biri olmadan yanıt verir.
+Kaydedildi. Bu masaüstü hâlâ hangi ekranın paylaşılacağını soruyor. Oturum açma öncesi erişimi kurun veya bu bilgisayarı bir kez paylaşıp masaüstünün seçiminizi hatırlamasına izin verin.
 Açık. FluxDesk açıkken çalışma alanı bu bilgisayarı listeler.
 Oturum açma öncesi erişim kurulduğundan beri buraya kimin bağlanabileceği değişti. Güncelleyin; yoksa yeniden başlatmadan sonra biri oturum açana kadar bu bilgisayara ulaşılamaz.
 Yeniden başlatmadan sonra, kimse oturum açmadan bu bilgisayara ulaşmak için önce bunu kaydedin, sonra oturum açma öncesi erişimi kurun.
@@ -2236,7 +3003,6 @@ Kısmi dosya hazırlanamadı.
 Bağlantı sona erdi.
 Önizleme boyut sınırının dışında.
 Aktarım iptal edildi.
-Duraklatıldı
 Alınıyor
 Gönderiliyor
 %1 ve %2 öğe daha
@@ -2251,8 +3017,6 @@ Alındı ve doğrulandı.
 Dosya kaydedildi ve doğrulandı.
 Kaydedildi
 %2 konumunda %1 öğe
-Diğer bilgisayarda 1 dosya okunamadı.
-Diğer bilgisayarda %1 dosya okunamadı.
 Yeni hedefe kaydedilemedi.
 Dosya kaydedilemedi.
 Önceki bir güncelleme yarıda kaldı ve dosyaları geri konamadı: %1
@@ -2262,6 +3026,7 @@ Paket, bir %1 paketine benzemiyor.
 Bu kopya bir sürüm paketinden kurulmadığı için kendini değiştiremez.
 Windows bu kopyayı bir uygulama paketi olarak yönetiyor.
 Önce %1 uygulamasını Uygulamalar klasörüne taşıyın. Orada aynı adı taşıyan başka bir uygulama var.
+Bu kopya, yalnızca bir yöneticinin değiştirebildiği bir klasörde.
 Bu kopyayı bu sistemin paketleri veya bir yönetici yönetiyor.
 GitHub en yeni sürümün hangisi olduğunu bildirmedi. Daha sonra yeniden deneyin.
 GitHub'a ulaşılamadı. İnternet bağlantısını denetleyip yeniden deneyin.
@@ -2305,6 +3070,7 @@ Sürümün sağlama toplamıyla karşılaştırılıyor.
 Yeni sürüm hazırlanıyor
 Paket açılıyor ve bu bilgisayarda başlayıp başlamadığı deneniyor.
 İndirme kaldığı yerden kendiliğinden sürer.
+İndiriliyor
 %1 / %2 MB
 %1 MB
  · %1 MB/sn
@@ -2437,6 +3203,7 @@ Paylaşılırken bu bilgisayar onu kullanamaz.
 Paylaş
 İlk kare bekleniyor…
 Oturum %1
+Telefon
 Ekranlar
 Pano, dosyalar ve mesajlar
 Sanal ekran kullanılamıyor
@@ -2461,6 +3228,16 @@ FluxDesk  /  Oturum %1  /  %2  ·  %3 × %4  ·  %5
   ·  %1 oturuma giriş
   ·  Mikrofon açık
   ·  Kamera açık
+Görüntü  ·  %1
+Tam boyut
+%1 Mbps
+Sağ fare düğmesi
+Orta fare düğmesi
+Son uygulamalar
+Bildirimler
+Sesi aç
+Sesi kıs
+Telefonu kilitle
 Yeni sanal ekranlar monitörünüze uyar
 Aksi halde 1920 × 1080 piksel olurlar; bu, yavaş bir bilgisayar için daha az iştir.
 Bu sanal ekranı kaldır
@@ -2470,8 +3247,14 @@ Diğer bilgisayarın ekranlarının birbirine göre yerini ve hangisinin ana ekr
 Bu pencereyi taşı
 Ekranları göster veya gizle
 Odaklan: %1
+Orada takip et
+Tek bir ekran görünürken bir şeyin olduğu ekrana geçer.
+Hiçbir şey
+İşaretçi
+Etkin pencere
 Bu ekranda döşe	%1
 Monitörlere dağıt
+Tek bir pencerenin sekmeleri olarak göster
 Çözünürlük
 Bu pencereye uydur
 Ana bilgisayardan bu pencereyi ölçeklemeden dolduran çözünürlüğü ister.
@@ -2479,11 +3262,14 @@ Ana bilgisayardan bu pencereyi ölçeklemeden dolduran çözünürlüğü ister.
 Bağlı bilgisayar
 Oturum %1  /  %2  ·  %3
 Monitör %1%2   ·   %3   ·   %4 × %5
+Sekme olarak göster
+Birkaç ekran, her biri kendi sekmesinde olmak üzere tek bir pencereyi paylaşabilir.
 Yeni ekranın açılacağı yer
 Yeri olan bir monitör
 En az FluxDesk penceresi olan monitör. Açık pencereler yerinde kalır.
 %1 pencere
 1 pencere
+Çalışma alanınız ortak kodu kapattı.
 Ana bilgisayar, bağlanmadan önce Paylaş bölümünde Dosya paylaşımını açabilir.
 Bu oturum için Dosyalar'ı aç (%1)
 Giriş × %1  ·  Durdur
@@ -2498,6 +3284,7 @@ Kamera açık
 Diğer bilgisayar yanıt vermiyor. Bu görüntü canlı değil.
  Tam ekrandan çıkmak için Esc tuşuna basın.
 Ana bilgisayar bu oturumu yalnızca görüntülemeye aldı.
+VP9, oradaki işlemci üretiyor
 Fareniz diğer bilgisayarda. Geri almak için %1 tuşlarına basın.
 Uzak ekranı işaretlemek için sürükleyin. Dönmek için Escape tuşuna basın.
 Oyun kumandalarımı orada kullan
@@ -2527,11 +3314,20 @@ Windows / Mac Control
 Diğer bilgisayarda Windows güvenliği açılsın mı? Masaüstünün kilidi açılana kadar ekran paylaşımı durabilir.
 Windows güvenliği
 Bazı renkler olduğu gibi kalır. Diğer bilgisayar her ekran için renk profili bildirmiyor.
+Oradaki klavye ve fare engellendi. Oradakiler ekranı görmeye devam eder.
+Oradaki klavye ve fare engellenemedi. O Mac'te Erişilebilirlik ve Ekran Kaydı altında FluxDesk'e izin verilmesi gerekir.
+Oradaki klavye ve fare engellenemedi. Nedeni o bilgisayarın günlüğünde yazıyor.
+Oradaki klavye ve fare engellenemedi. Bunu o bilgisayarda Ayarlar, Başlangıç ve oturum açma altında yeniden kurun.
+Oradaki biri klavyeyi ve fareyi geri aldı.
+Oradaki klavye ve fare yeniden çalışıyor.
+Oradaki masaüstü birine hangi ekranın paylaşılacağını soruyor. Görüntü, yanıt verildiğinde gelir.
 Gizlilik modu açık. Oradaki ekranlar karanlık, klavye ve fare engellenmiş durumda.
 Gizlilik modu başlamadı. Oradaki kişiler ekranı görebilir. O Mac'in Erişilebilirlik ve Ekran Kaydı bölümlerinde FluxDesk'e izin vermesi gerekir.
+Gizlilik modu başlamadı. Oradaki kişiler ekranı görebilir. Nedeni o bilgisayarın günlüğünde yazıyor.
 Gizlilik modu başlamadı. Oradaki kişiler ekranı görebilir. O bilgisayarda Ayarlar, Başlangıç ve oturum açma bölümünden yeniden kurun.
 Gizlilik modu sona erdi. Oradaki kişiler ekranı görebilir.
 Gizlilik modu kapalı. Oradaki kişiler ekranı görebilir.
+Bu telefonu yalnızca izleyebilirsiniz. Kullanabilmeniz için sahibinin oradaki FluxDesk'te denetimi açması gerekir.
 Diğer bilgisayar kapatılsın mı?
 Diğer bilgisayar ağ destekli güvenli modda yeniden başlatılsın mı?
 Diğer bilgisayar yeniden başlatılsın mı?
@@ -2547,6 +3343,8 @@ Bu ekranı işaretle
 Lazer işaretçi
 Solan kalem
 Oradaki ekranları karartır, oradaki klavye ve fareyi engeller. Bu oturum bittiğinde bilgisayar kilitlenir.
+Oradaki klavyeyi ve fareyi engelle
+Oradakiler ekranı görmeye devam eder. Esc tuşunu üç saniye basılı tutarak klavye ve farelerini geri alabilirler.
 HDR renk
 Orada HDR gösteren ekranlar 10 bit renkle gelir. Bu bilgisayar mümkün olan yerde bunu HDR olarak gösterir.
 Ana bilgisayarın renklerini eşleştir
@@ -2555,6 +3353,7 @@ Güç
 Yeniden başlat…
 Kapat…
 Ağ destekli Güvenli Modda yeniden başlat…
+Bunun yerine bu bilgisayarı oradaki kişiye göster.
 %1, bu Mac'teki diğer programlar için bir mikrofon ekler.
 %1, diğer programlar için olan mikrofonunu bu Mac'ten kaldırır.
 Bilgisayar VNC el sıkışmasını %1 saniye içinde tamamlamadı.
@@ -2685,6 +3484,8 @@ Kopyalandı. FluxDesk panoyu 30 saniye içinde temizler.
 İşbirliği
 Bir sonraki paylaşımda neye izin verileceğini seçin. Dosyalar bırakıldıkları yere veya İndirilenler > FluxDesk klasörüne kaydedilir. Görüntüler kabul gerektirir. Pano açıkken kopyalanan metin ve görüntüler iki yönde de aktarılır.
 Kamera yardımı · herkes kendi kamerasını başlatır
+Oturum sona erdiğinde bu bilgisayarı kilitle
+O zaman burada oturan kişinin yeniden oturum açması gerekir. Bağlantı koparsa bilgisayar 20 saniye sonra kilitlenir.
  dk
 Yerel sınır yok
 İsteğe bağlı görünür metin
@@ -2794,7 +3595,6 @@ Kaydedildi. Bu oturum için durum bildirimleri açık.
  Aygıt envanteri toplanıyor.
 Durum bildirimini durdur
 Listelemeyi kaldır
-Aygıtı kaldır
 Durum bildirimleri bitirilip seçili listeleme kaldırılsın mı?
 Destek · %1
 %1 · %2 · %3\nİlk yanıt hedefi %4   ·   Randevu %5
@@ -2895,6 +3695,7 @@ Bu dönemde onay yok.
 Saniyeler, onay ile son başarılı yetki denetimi arasında ölçülür.
 Denetim kaydını yükle
 FluxDesk üzerinden
+FluxDesk üzerinden, bir hesapla
 OpenSSH yapılandırması
 Burada kayıtlı
 Korumalı
@@ -2914,14 +3715,12 @@ Tüm yerel etkinlik ve notlar silinsin mi?
 Geçmiş temizlenemiyor.
 Bu aygıttaki son 500 yeni kaydı dizine ekle
 Unut, yerel girdiyi kaldırır ve dosyayı saklar. Temizliği incele; korumalı, eksik veya değişmiş dosyaları atlar.
-Biçim
 Yerel dosya
 Saklama
 Dizine ekleme açıkken yeni kayıtlar burada görünür.
 Tarih, dosya, biçim veya korumaya göre filtrele
 Klasörü göster
 Kayıt taşınmış, değişmiş veya kullanılamıyor.
-Yerel klasör açılamadı.
 Kayıtlar değişti. Dosyayı yeniden seçin.
 Kayıt dizini güncellenemedi.
 Koru
@@ -2952,7 +3751,7 @@ Bu %1 kayıt sistem çöp kutusuna taşınsın mı? Buna arama filtresinin gizle
 Kayıtlar değişti. Temizliği yeniden inceleyin.
 Çöp kutusuna taşınan: %1. Atlanan: %2.
 Dizin güncellenemedi.
-SSH sunucusu olan her bilgisayarda terminaller, dosyalar ve tüneller. Kayıtlı FluxDesk bilgisayarları için adres gerekmez.
+SSH sunucusu olan her bilgisayarda terminaller, dosyalar ve bağlantı noktaları. Kayıtlı FluxDesk bilgisayarları için adres gerekmez; izin verildiği yerlerde sunucu veya hesap da gerekmez.
 Adres
 ssh me@server.example.org
 SSH adresi veya komutu

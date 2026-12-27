@@ -66,7 +66,7 @@ cp team/*.py team/*.{html,css,js,woff2} "$app/Contents/Resources/team/"
 deploy=(-always-overwrite -no-strip)
 if [[ "$(macdeployqt 2>&1 || true)" == *-no-codesign* ]]; then deploy+=(-no-codesign); fi
 macdeployqt "$app" "${deploy[@]}"
-python3 -B packaging/mac-bundle.py "$app" "$arch"
+python3 -B packaging/mac-bundle.py "$app" "$arch" "$build/$program.app/Contents/MacOS/$program" "$ssl/lib" "$qt/lib"
 bash packaging/mac-sign.sh sign "$app" "$stage"
 env -u DYLD_FALLBACK_LIBRARY_PATH -u DYLD_LIBRARY_PATH -u QT_PLUGIN_PATH -u QT_QPA_PLATFORM_PLUGIN_PATH \
     "$app/Contents/MacOS/$program" --check-runtime

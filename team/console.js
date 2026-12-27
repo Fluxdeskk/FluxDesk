@@ -147,7 +147,7 @@ function rotate(entry) {
     });
     return button;
 }
-// AVI, APNG and WAV play in this page with player.js. It spends one download link and checks the archived digest.
+// Recordings of every kind play in this page with player.js. It spends one download link and checks the archived digest.
 const playable = item => typeof FluxPlayer !== "undefined" && FluxPlayer.playable(item.kind);
 function play(item) {
     const button = element("button", "Play");

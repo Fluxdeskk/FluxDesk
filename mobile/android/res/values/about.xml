@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about" translatable="false">FluxDesk connects to your other computers. Made by TLK Industries.</string>
+    <string name="about" translatable="false">FluxDesk connects to your other computers, and lets you share this phone. Made by TLK Industries.</string>
+    <!-- Shown in Android's settings, beside the switch for mobile/android/src/.../Control.java. -->
+    <string name="control" translatable="false">Lets someone you have let in tap, scroll and type on this phone, only while you share it in FluxDesk. FluxDesk does nothing here by itself. To type, it looks at the text field you are in, and at nothing else. You can take control back at any time in FluxDesk or turn this off here.</string>
+    <string name="control_short" translatable="false">Lets people you share this phone with use it</string>
 </resources>

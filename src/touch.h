@@ -17,6 +17,8 @@ public:
     enum class Use { Control, Mark, Look };
     virtual ~TouchView()=default;
     virtual Use touchUse() const=0;
+    // Whether the other computer ignores less than a whole notch of the wheel.
+    virtual bool wholeNotches() const {return false;}
     // Where the remote display is drawn. Zoomed in, it reaches past the widget.
     virtual QRectF picture() const=0;
     // Where the pointer of the other computer is, if this side knows.
@@ -43,6 +45,9 @@ public:
     static bool available();
     Mode mode() const {return current;}
     void setMode(Mode mode);
+    // The other side is a touch screen itself. A finger there does what it does
+    // here, whatever the mode is, and one held still is a long touch.
+    void setPlain(bool on);
     // Takes touch events from a touch screen.
     bool handle(QEvent *event);
     static constexpr int holdMs=500;
@@ -75,6 +80,7 @@ private:
     qint64 began=0,pairedAt=0,tappedAt=-1000000;
     QPointF start,last,tapped;
     QPointF spot{-1,-1};    // The trackpad pointer, as a fraction of the picture.
+    bool plain=false;
     bool beyond=false;      // Moved before a second finger could still come.
     bool down=false;        // The left button is held over there.
     bool moved=false;
@@ -95,6 +101,7 @@ public:
     // Everything the viewer passed on, including this bar's keys.
     void sent(const flux::Input &event);
     void setMode(int mode);
+    void dropModes(); // The other side is a touch screen, so only one makes sense.
     bool keyboard() const;
     void setKeyboard(bool shown);
     void place();

@@ -2,10 +2,10 @@
 #include "toolchannel.h"
 #include "transfer.h"
 #include "filelist.h"
+#include "copiedfiles.h"
 #include <QPointer>
 #include <QFuture>
 #include <QHash>
-#include "recording.h"
 #include "clipboard.h"
 #include "davshare.h"
 #include <QDialog>
@@ -22,10 +22,14 @@ class QVBoxLayout;
 namespace flux {
 class BoardCanvas;
 class CameraPane;
+class DocLine;
+// `channel` carries what the two ends of `line` say to each other.
+void carry(ToolChannel *channel,DocLine *line);
 class DragCatcher;
 class InkOverlay;
 class FileList;
 class PrintPanel;
+class SessionRecorder;
 class UsbPanel;
 class Collaboration final : public QDialog {
     Q_OBJECT
@@ -36,14 +40,28 @@ public:
     ~Collaboration() override;
     void present();
     void sendFile();
+    // Code that everyone in this session writes together, in a window of its own.
+    void openCode();
+    bool canCode() const;
+    bool codeNews() const; // Someone shares code that nobody has looked at here.
+    void setPeer(const QString &name,bool known); // Who is at the other end.
     bool canBrowseFiles() const {return (flags&Files) && listing;}
     void browseFiles();
     QString fileAction() const;
     void openTools(int mask);
     void deliver(QByteArray data);
     void frame(int id,const Picture &picture);
-    // Draws the host's pointer where its pictures leave it out.
-    std::function<void(int id,QImage &image)> addPointer;
+    // Where the host's pointer is and how it looks, for recordings of
+    // displays whose pictures leave it out. Outside of the picture for none.
+    void pointer(int id,QPoint at,int system,const QImage &image,QPoint hot);
+    // Viewer: the videos, clips and sound of this session that are recorded.
+    SessionRecorder *recordings() const {return recorder;}
+    void setComputer(const QString &name); // For the names of the files.
+    // Host: the viewer may no longer record. The other tools stay, unless it
+    // is an earlier version, which knows only the end of all of them.
+    void withdrawRecording();
+    // Whether nobody wanted more than that, so what the viewer may do on its next visits stays.
+    bool endedRecordingOnly() const {return onlyRecording;}
     void attachDropTarget(QWidget *target);
     // The session that files dropped on this window go to, if any.
     static Collaboration *of(const QWidget *window);
@@ -58,6 +76,14 @@ public:
     void takeDrag(const QString &folder);
     void takeDrag(QPoint at);
     void takeDrag(Collaboration *to,quint8 place);
+    // Viewer: files that were copied on the other computer, for this one or for
+    // another session. See copiedfiles.h.
+    bool canPasteFiles() const;
+    bool copiesUnderway() const;
+    QString copiesAction() const; // What the menu says about them, if anything.
+    void fetchCopies(bool chosen=true);
+    void stopCopies();
+    void setFetchLimit(qint64 bytes,qint64 spare) {copies.limit=bytes;copies.spare=spare;} // For tests.
     // A drop on the remote screen. The viewer numbers it and sends its
     // position at once. The host looks up the folder there, then each file of
     // that drop refers to the number. Zero means no particular place.
@@ -71,6 +97,8 @@ public:
     void mark(int id,int mode,quint16 x,quint16 y);
     // Viewer: a window of this session came to the front, or none is.
     void setFront(bool on);
+    // Viewer: someone clicks in its picture, so they did not only pass by.
+    void clicked() {if (passing) shareClipboard(false);}
     // Viewer: a paste shortcut is on its way to `window`. Sends what was
     // copied here first. True means wait for pasteReady() before the key.
     enum class Paste { Now, Wait, Taken };
@@ -78,10 +106,13 @@ public:
     // Viewer: a copy shortcut is on its way. A paste right after it means that copy.
     void expectCopy();
 signals:
+    void codeArrived(); // Someone shares code here.
+    void codeChanged(); // Whether there is any, or news.
     void pasteReady();
     void fileActionChanged(QString action);
     void available(bool on);
-    void recorded(int display); // Another picture of it went into a clip.
+    void recorded(int display); // A recording needs pictures of it, also from a hidden window.
+    void recordingWithdrawn();  // Host: nobody records this visit anymore, nor whoever comes with the same permission.
     void notice(QString message);
     void outgoing(QByteArray data);
     // How many files are being dragged there, and the name of the first.
@@ -102,11 +133,12 @@ private:
     bool eventFilter(QObject *,QEvent *) override;
     bool canOffer() const;
     bool handleDrop(QDropEvent *event,bool commit,QWidget *target);
-    bool sendPaths(const QStringList &paths,quint8 place=0);
+    bool sendPaths(const QStringList &paths,quint8 place=0,const std::shared_ptr<void> &hold={});
     void sendNext();
     // What was chosen in one go, or a file on its way to another session.
-    // `kept` is where files are that came from one, until all have gone.
-    struct Outgoing {QStringList paths;quint8 place=0;ForwardCopy copy,kept;};
+    // `kept` is where files are that came from one, until all have gone, and so
+    // is `hold`. `asked`: the viewer fetches what was copied here.
+    struct Outgoing {QStringList paths;quint8 place=0;ForwardCopy copy,kept;std::shared_ptr<void> hold;bool asked=false;};
     bool offerNext(Outgoing next);
     void chooseFolder();
     void replaceFile(const QString &path,bool keep,const QString &partial);
@@ -134,6 +166,25 @@ private:
     QHash<quint8,Fetch> fetches;
     quint8 dragNumber=0,lastFetch=0,passingPlace=0;
     int dragCount=0;
+    // See copiedfiles.cpp.
+    LentFiles lent;
+    bool mayLend() const;
+    void lend(quint32 serial,const QMimeData *source);
+    void lendFiles(const QByteArray &body);
+    void refuseFiles(quint8 place,LentFiles::Refusal why);
+    void endLending();
+    FileCopies copies;
+    void expectFiles(quint32 serial);
+    bool makeRoom();
+    void askForCopies(FileCopies::Request request);
+    void forgetCopies(bool all=false);
+    void endCopies();
+    void copiesFront(bool on);
+    bool passCopies(Collaboration *to,QWidget *window,QPoint at);
+    bool copiesOffered();
+    void copiesRefused(quint8 place,int why);
+    QString copiesStatus(const QString &text,int percent);
+    void copiesEnded(bool arrived);
     bool confirmForward();
     QPointer<Collaboration> destination;
     FileList::Selection requested;
@@ -141,8 +192,7 @@ private:
     quint64 forwardTicket=0;
     void buildBoard();
     void buildRecorder();
-    void endRecording();
-    void endAudio();
+    void showRecordings();
     void tell(QString message);
     // A folder of the viewer shown on the host as a network drive.
     std::unique_ptr<DriveShare> driveShare;
@@ -155,8 +205,8 @@ private:
     PrintPanel *printing=nullptr;
     // USB devices of the viewer attached on the host, see usbshare.h.
     UsbPanel *usb=nullptr;
+    std::unique_ptr<DocLine> documents;
     ToolChannel *channel;
-    Link *transport=nullptr; // For recording what the other computer plays.
     bool hosting;
     int flags=0;
     bool negotiating=false,extended=false;
@@ -165,7 +215,7 @@ private:
     QWidget *filesPage=nullptr;
     QLabel *status;
     QPlainTextEdit *log=nullptr;
-    QPushButton *copy=nullptr,*record=nullptr;
+    QPushButton *copy=nullptr;
     QComboBox *target=nullptr;
     BoardCanvas *board=nullptr;
     CameraPane *camera=nullptr;
@@ -175,6 +225,9 @@ private:
     QCheckBox *sync=nullptr,*format=nullptr;
     // Both sides copy by themselves. See LocalClipboard for who copied what.
     bool peerSync=false,peerModern=false,front=false;
+    bool onlyRecording=false; // Host: see endedRecordingOnly().
+    bool passing=false;    // The window came to the front a moment ago, maybe on the way to another one.
+    quint64 refused=0;     // The revision here with files that cannot go there, once the person knows.
     quint64 agreed=0;      // The revision here that the other side has, or made.
     quint64 before=0;      // What was here when syncing began. Only a paste sends that.
     quint32 clipSerial=0,awaited=0;
@@ -205,18 +258,10 @@ private:
     Transfer images;
     QImage lastImage;
     bool preparingPrint=false,packing=false;
-    ClipWriter clip;
-    WaveWriter wave;
-    MovieWriter movie;
-    QTimer movieTimer;
-    qint64 movieStart=0;
-    QPushButton *movieButton=nullptr;
-    void endMovie();
-    QPushButton *audioButton=nullptr;
-    quint64 audioId=0;
-    QTimer audioLimit;
+    SessionRecorder *recorder=nullptr;
+    QPushButton *filmButton=nullptr,*clipButton=nullptr,*soundButton=nullptr,*showButton=nullptr;
+    QLabel *recordingState=nullptr;
     std::array<Picture,maxDisplays> latest;
     QImage shot() const; // The chosen display as a recording shows it.
-    QTimer capture;
 };
 }

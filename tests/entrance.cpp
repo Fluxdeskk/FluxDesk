@@ -1,11 +1,14 @@
 // Coming in by address, without anyone at the other computer: the limit on
 // wrong passwords, both sides of the meeting (knock.h and reception.h), what
 // Tailscale says, and a session that starts with the access someone earned.
+#include "qr.h"
+#include "totp.h"
 #include "entrance.h"
 #include "home.h"
 #include "knock.h"
 #include "reception.h"
 #include "tailscale.h"
+#include <QCryptographicHash>
 #include <QApplication>
 #include <QCheckBox>
 #include <QDialog>
@@ -197,12 +200,46 @@ struct Visit {
         knock.start(*Places::typed("127.0.0.1:"+QString::number(port)));
         return until(8000,[this]{return answered || problem;}) && answered;
     }
-    bool enter(const QString &password,bool remember=true) {
+    bool enter(const QString &password,bool remember=true,const QString &code={}) {
         problem.reset();device.reset();
-        knock.enter(password,remember);
+        knock.enter(password,remember,code);
         return until(9000,[this]{return device || problem;}) && device;
     }
 };
+// The codes of authenticator apps, with the examples of RFC 6238, and the
+// picture that a phone reads them from.
+static void codes() {
+    const QByteArray key("12345678901234567890");
+    for (const auto &[at,code]:QList<std::pair<qint64,QString>>{{59,"287082"},{1111111109,"081804"},{1111111111,"050471"},{1234567890,"005924"},{2000000000,"279037"}})
+        check(Totp::code(key,at/30)==code,"A code is not what every authenticator app makes of the key");
+    check(Totp::text(key)=="GEZD GNBV GY3T QOJQ GEZD GNBV GY3T QOJQ" && Totp::parse(Totp::text(key).toLower())==key && Totp::parse("GEZD-GNBV-GY3TQOJQGEZDGNBVGY3TQOJQ")==key,"A key that someone types");
+    check(Totp::parse("").isEmpty() && Totp::parse("GEZD").isEmpty() && Totp::parse("GEZD GNBV GY3T QOJ1").isEmpty() && Totp::parse(QString(400,'A')).isEmpty(),"What is no key");
+    const qint64 now=1234567890;
+    check(Totp::check(key,"005924",now,0)==now/30 && Totp::check(key,"005924",now+29,0) && Totp::check(key,"005924",now-30,0) && !Totp::check(key,"005924",now+90,0),"How long a code works");
+    check(!Totp::check(key,"005924",now,now/30) && !Totp::check(key,"",now,0) && !Totp::check(key,"5924",now,0) && !Totp::check({},"005924",now,0) && !Totp::check(key,QString(6,QChar(0x661)),now,0),"A code works twice, or something else is one");
+    const auto one=Totp::create();
+    check(one.size()==Totp::size && one!=Totp::create() && Totp::parse(Totp::text(one))==one,"A new key");
+    // Read with a camera's software once, and the same ever since.
+    // A long name in any script still gives a picture.
+    for (const auto &name:{QString(80,QChar(0x0416)),QString(40,QChar(0x4e2d)),QString::fromUtf8("🖥").repeated(30),QString()})
+        check(!Qr::modules(Totp::address(key,name).toUtf8()).isNull() && Totp::address(key,name).startsWith("otpauth://totp/FluxDesk:"),"A long name leaves no picture");
+    const auto drawn=Qr::modules(Totp::address(key,"DESK-1 (café)").toUtf8());
+    check(drawn.width()==41 && Qr::modules("a").width()==21 && Qr::modules(QByteArray(213,'x')).width()==57 && Qr::modules(QByteArray(214,'x')).isNull(),"The size of a picture");
+    QByteArray bits;
+    for (int y=0;y<drawn.height();++y) for (int x=0;x<drawn.width();++x) bits+=drawn.pixelColor(x,y).lightness()<128?'1':'0';
+    const auto sum=QCryptographicHash::hash(bits,QCryptographicHash::Sha256).toHex().left(16);
+    if (qEnvironmentVariableIsSet("FLUX_QR")) {
+        for (const auto &t:{Totp::address(key,"DESK-1 (café)").toUtf8(),QByteArray("a"),QByteArray(60,'z'),QByteArray(150,'q'),QByteArray(180,'w'),QByteArray(213,'x')})
+            Qr::picture(t,600).save(qEnvironmentVariable("FLUX_QR")+QString("/qr-%1.png").arg(t.size()));
+        qInfo()<<"QR"<<sum;
+    }
+    check(sum=="f7599a0f1b2ec3dd","The picture for the phone is another one");
+    // In the settings. A key that is damaged closes this way instead of opening it wider.
+    Entrance::Settings s;s.password=Pake::record("olive-train-49 moon");s.second=one;
+    check(Entrance::Settings::unpack(s.pack()).second==one && Entrance::Settings::unpack(s.pack()).password.valid(),"The key is not kept");
+    auto broken=s.pack();broken.replace(one.toBase64(),"AAAA");
+    check(!Entrance::Settings::unpack(broken).password.valid(),"A damaged key turned the codes off");
+}
 static void meeting() {
     const auto host=Saved::publicKey(Saved::seed(Saved::Identity::LocalHost,true)),internet=Saved::publicKey(Saved::seed(Saved::Identity::InternetHost,true));
     QTcpServer free;check(free.listen(QHostAddress::LocalHost),"A port");const auto port=free.serverPort();free.close();
@@ -250,6 +287,37 @@ static void meeting() {
     reception.admit=[](const Saved::Device &){return false;};
     check(!v.enter(right) && v.problem==Knock::Problem::Failed,"The computer could not take it");
     reception.admit=[&](const Saved::Device &d){let.append(d);return true;};
+    // With a code of an authenticator app beside the password.
+    house.rules.second=Totp::create();reception.update(house);later+=4000;
+    const auto now=[&](int steps=0){return Totp::code(house.rules.second,reception.clock()/30+steps);};
+    check(v.start(port) && v.knock.wantsPassword() && v.knock.wantsSecond(),"It does not ask for a code");
+    const auto had=let.size();
+    wrong=0;
+    check(!v.enter(right,true,"000000") && v.problem==Knock::Problem::Code && !v.enter(right) && v.problem==Knock::Problem::Code && let.size()==had,"The password alone was enough");
+    check(until(3000,[&]{return wrong==2;}),"Nobody hears that someone has the password");
+    check(!v.enter("wrong password",true,now()) && v.problem==Knock::Problem::Wrong,"The code alone was enough");
+    const auto used=now();
+    check(v.enter(right,true,used) && let.size()==had+1,"The password and the code");
+    check(!v.enter(right,true,used) && v.problem==Knock::Problem::Code,"A code worked twice");
+    later+=60;
+    check(v.enter(right,true,now(-1)),"A clock that is half a minute late");
+    // Guessing codes has the same limit as guessing passwords.
+    later+=60;
+    int tries=0;
+    while (tries<20 && !v.enter(right,true,"000000") && v.problem==Knock::Problem::Code) ++tries;
+    check(tries==Entrance::Tries::free && v.problem==Knock::Problem::Wait,"No limit on wrong codes");
+    later+=4000;
+    // An earlier version only sends its card, and hears that this way is closed.
+    {
+        Knock old;
+        std::optional<Knock::Problem> said;
+        QObject::connect(&old,&Knock::failed,&old,[&](Knock::Problem p){said=p;});
+        QObject::connect(&old,&Knock::answered,&old,[&]{old.forgetSecond();old.enter(right,true);});
+        old.start(*Places::typed("127.0.0.1:"+QString::number(port)));
+        check(until(9000,[&]{return bool(said);}) && said==Knock::Problem::Nothing,"An earlier version got in without a code, or waits for ever");
+    }
+    house.rules.second.clear();reception.update(house);later+=4000;
+    check(v.start(port) && !v.knock.wantsSecond() && v.enter(right),"Without the codes again");
     // Tailscale says whose computer it is, each time anew.
     house.rules.password={};house.rules.accounts={"ana@example.com"};reception.update(house);
     QString whose="ana@example.com";
@@ -370,7 +438,7 @@ int main(int argc,char **argv) {
     int result=0;
     try {
         if (!app.arguments().contains("--session")) {
-            limits();words();saved();answers();meeting();
+            limits();words();saved();answers();codes();meeting();
             qInfo()<<"Coming in by address passed";
         } else session();
     } catch (const std::exception &e) {

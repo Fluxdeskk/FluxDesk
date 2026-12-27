@@ -3,6 +3,7 @@
 #include "parts.h"
 #include "virtualmic.h"
 #include "webcam.h"
+#include "whenshown.h"
 #include <QApplication>
 #include <QDesktopServices>
 #include <QFutureWatcher>
@@ -55,7 +56,7 @@ MediaPage::MediaPage(QVBoxLayout *c):QObject(c->parentWidget()) {
     connect(qApp,&QGuiApplication::applicationStateChanged,this,[this](Qt::ApplicationState now){
         if (now==Qt::ApplicationActive && first->isVisible()) look();
     });
-    QTimer::singleShot(0,this,&MediaPage::look);
+    new WhenShown(first,this,[this]{look();});
 }
 void MediaPage::look() {
     if (camera.busy || microphone.busy) return;

@@ -5,10 +5,18 @@
 // from exactly that process once it proved the token, and ends with it, with
 // the pipe, or at the first message FluxDesk would never send. Windows
 // prompts on the secure desktop stay out of reach.
+//   FluxScreen <pid> <token> input [account]    What serves the pipe.
+//   FluxScreen <pid> <token> account <window> [account]
+//     Started with the password of an administrator that the viewer typed. It
+//     starts the other one, for which Windows asks once more. See startInput().
 #include <windows.h>
 #include <sddl.h>
+#include <shellapi.h>
+#include <objbase.h>
 #include <string>
 #include "screeninput.h"
+#include "screentask.h"
+#include "signintoken.h"
 
 namespace {
 namespace S=screeninput;
@@ -40,6 +48,23 @@ std::wstring account(HANDLE process) {
         ConvertSidToStringSidW(reinterpret_cast<TOKEN_USER *>(user)->User.Sid,&text)) {result=text;LocalFree(text);}
     CloseHandle(token);
     return result;
+}
+// Whether this names a person or a computer's account, and none of the groups
+// that Windows has everywhere, such as everyone.
+bool person(const std::wstring &sid) {
+    return (!sid.compare(0,9,L"S-1-5-21-") || !sid.compare(0,9,L"S-1-12-1-")) && sid.size()<190 &&
+           sid.find_first_not_of(L"0123456789-",2)==std::wstring::npos;
+}
+// The service of FluxDesk started this. Only the system can give a process
+// this right, and the service made sure itself that a FluxDesk asks which only
+// administrators can change. See installedForAll() in service.cpp.
+bool fromService() {
+    HANDLE token=nullptr;
+    DWORD yes=0,size=0;
+    if (!OpenProcessToken(GetCurrentProcess(),TOKEN_QUERY,&token)) return false;
+    const bool ok=GetTokenInformation(token,TokenUIAccess,&yes,sizeof(yes),&size) && yes;
+    CloseHandle(token);
+    return ok;
 }
 // Both paths come from the same call, so they compare whatever form Windows uses.
 std::wstring folder(HANDLE process) {
@@ -143,7 +168,8 @@ int serve(HANDLE pipe,HANDLE event,HANDLE parent,DWORD pid,const std::wstring &t
 }
 }
 
-int injectInput(unsigned long pid,const std::wstring &token) {
+// `asker` is the account that FluxDesk says it runs as.
+int injectInput(unsigned long pid,const std::wstring &token,const std::wstring &asker) {
     // Pens arrive in the pixels FluxDesk sees, which knows each display's scale.
     using Aware=BOOL(WINAPI *)(DPI_AWARENESS_CONTEXT);
     if (const auto user=GetModuleHandleW(L"user32.dll"))
@@ -151,9 +177,13 @@ int injectInput(unsigned long pid,const std::wstring &token) {
             aware(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     const Handle parent(OpenProcess(SYNCHRONIZE|PROCESS_QUERY_LIMITED_INFORMATION,FALSE,pid));
     if (!parent || token.size()!=S::tokenChars) return 1;
-    // Only FluxDesk from this folder, and the pipe only for the account it runs as.
-    const auto user=account(parent),here=folder(GetCurrentProcess());
-    if (user.empty() || here.empty() || _wcsicmp(folder(parent).c_str(),here.c_str())) return 1;
+    // Only FluxDesk from this folder, and the pipe only for the account it runs
+    // as. Windows may keep that from another administrator. Then what FluxDesk
+    // says has to do, as only that one process gets in anyway.
+    auto user=account(parent);
+    if (user.empty() && person(asker)) user=asker;
+    const auto here=folder(GetCurrentProcess());
+    if (user.empty() || here.empty() || (!fromService() && _wcsicmp(folder(parent).c_str(),here.c_str()))) return 1;
     PSECURITY_DESCRIPTOR acl=nullptr;
     if (!ConvertStringSecurityDescriptorToSecurityDescriptorW((L"D:P(A;;GA;;;"+user+L")S:(ML;;NW;;;ME)").c_str(),
                                                               SDDL_REVISION_1,&acl,nullptr)) return 1;
@@ -166,4 +196,50 @@ int injectInput(unsigned long pid,const std::wstring &token) {
     const Handle event(CreateEventW(nullptr,TRUE,FALSE,nullptr));
     if (!pipe || !event) return 1;
     return serve(pipe,event,parent,pid,token);
+}
+// The first of the two steps with the account of an administrator. Windows
+// checked the password and gave this process the everyday rights of that
+// account, so it can do nothing here but ask for the others. The person at
+// this computer sees the prompt and only has to say yes.
+int startInput(unsigned long pid,const std::wstring &token,const std::wstring &rest) {
+    const auto say=[](S::Step step,DWORD process) {
+        uint8_t message[S::toldBytes];
+        DWORD done=0;
+        S::pack({step,process},message);
+        return WriteFile(GetStdHandle(STD_OUTPUT_HANDLE),message,DWORD(sizeof(message)),&done,nullptr) && done==sizeof(message);
+    };
+    // Without a way to tell, FluxDesk would wait for nothing.
+    if (GetFileType(GetStdHandle(STD_OUTPUT_HANDLE))!=FILE_TYPE_PIPE) return 2;
+    const auto space=rest.find(L' ');
+    const auto asker=space==std::wstring::npos ? std::wstring() : rest.substr(space+1);
+    HANDLE own=nullptr;
+    const Handle mine(OpenProcessToken(GetCurrentProcess(),TOKEN_QUERY,&own) ? own : nullptr);
+    // Without this, Windows would ask the person here for a password after all.
+    if (!mine || !signin::administrator(mine)) {say(S::Step::NoAdministrator,0);return 1;}
+    // Nothing to ask for where User Account Control is off, or for the administrator that Windows brings along.
+    if (screentask::administrator()) return say(S::Step::Serves,GetCurrentProcessId()) ? injectInput(pid,token,asker) : 1;
+    static wchar_t self[32768];
+    const auto length=GetModuleFileNameW(nullptr,self,32768);
+    if (!length || length>=32768) {say(S::Step::Failed,0);return 1;}
+    // Extensions of the shell expect this kind of thread.
+    CoUninitialize();
+    const bool com=SUCCEEDED(CoInitializeEx(nullptr,COINIT_APARTMENTTHREADED|COINIT_DISABLE_OLE1DDE));
+    const auto params=std::to_wstring(pid)+L" "+token+L" input"+(person(asker) ? L" "+asker : L"");
+    SHELLEXECUTEINFOW start{};
+    start.cbSize=sizeof(start);
+    start.fMask=SEE_MASK_NOCLOSEPROCESS|SEE_MASK_NOASYNC|SEE_MASK_FLAG_NO_UI;
+    start.lpVerb=L"runas";start.lpFile=self;start.lpParameters=params.c_str();start.nShow=SW_HIDE;
+    // The prompt comes to the front if the window that asks for it is there.
+    start.hwnd=reinterpret_cast<HWND>(UINT_PTR(wcstoul(rest.c_str(),nullptr,10)));
+    const bool started=ShellExecuteExW(&start) && start.hProcess;
+    const auto error=GetLastError();
+    if (com) CoUninitialize(); // This waits for long, and must not hold up messages to every window.
+    const Handle helper(started ? start.hProcess : nullptr);
+    if (!helper) {say(error==ERROR_CANCELLED ? S::Step::Cancelled : S::Step::Failed,0);return 1;}
+    // Nobody listens anymore if the request was taken back. The other process leaves by itself then.
+    say(S::Step::Serves,GetProcessId(helper));
+    DWORD code=1;
+    WaitForSingleObject(helper,INFINITE);
+    GetExitCodeProcess(helper,&code);
+    return int(code);
 }

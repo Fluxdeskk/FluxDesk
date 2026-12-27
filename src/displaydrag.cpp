@@ -1,4 +1,5 @@
 #include "arrangedialog.h"
+#include "shortcuts.h"
 #ifndef FLUX_MOBILE
 #include "filedrag.h"
 #endif
@@ -72,7 +73,7 @@ QVector<int> ViewingSession::unseen(const Viewer *from) const {
         const int id=spot.display;
         if (id<0 || id==from->displayIndex() || id>=config.screens.size() || config.screens[id].removed) continue;
         const Viewer *v=views.value(id);
-        if (!v || v->isHidden() || v->isMinimized() || from->frameGeometry().contains(v->frameGeometry())) result.append(id);
+        if (!v || v->isHidden() || v->window()->isMinimized() || from->window()->frameGeometry().contains(v->window()->frameGeometry())) result.append(id);
     }
     return result;
 }
@@ -139,7 +140,7 @@ bool ViewingSession::carry(int id,Action action,QPoint global,QPointF part,int b
             // It is out of sight there, so say where it went.
             if (taken && unseen(from).contains(drag.on)) {
                 auto text=tr("Dropped on %1.").arg(config.displayName(drag.on));
-                if (drag.on<9) text+=tr(" %1 shows it.").arg(SessionMenu::shortcut(Qt::Key(Qt::Key_1+drag.on)));
+                if (drag.on<9) text+=tr(" %1 shows it.").arg(Shortcuts::text(Shortcuts::Display,drag.on+1));
                 tell(text);
             }
             if (pushing) pushing->stop();
@@ -148,7 +149,7 @@ bool ViewingSession::carry(int id,Action action,QPoint global,QPointF part,int b
         return taken;
     };
     const bool inside=part.x()>=0 && part.x()<=1 && part.y()>=0 && part.y()<=1;
-    auto *over=qobject_cast<Viewer *>(QApplication::topLevelAt(global));
+    auto *over=Viewer::at(global);
     // In full screen the pointer cannot leave the window. Holding it against
     // the edge of the monitor for a moment goes on to the display beyond.
     QPoint push;

@@ -1,8 +1,10 @@
 #include "winhelper.h"
+#include "elevation.h"
 #include "log.h"
 #include "virtualscreen.h"
 #include "screenhash.h"
 #include "../packaging/screentask.h"
+#include <aclapi.h>
 #include <shellapi.h>
 #include <QCoreApplication>
 #include <QCryptographicHash>
@@ -27,6 +29,42 @@ HANDLE verified(const std::wstring &exe,const char *expected=screenHelperHash) {
     CloseHandle(file);SetLastError(ERROR_INVALID_DATA);
     return INVALID_HANDLE_VALUE;
 }
+std::wstring beside(const wchar_t *program) {
+    return QDir::toNativeSeparators(QCoreApplication::applicationDirPath()+"/").toStdWString()+program;
+}
+// The same with a word in the log. The error stays, as callers tell a
+// cancelled prompt from a missing file by it.
+HANDLE checked(const std::wstring &exe,const wchar_t *program,const char *hash) {
+    auto file=verified(exe,hash);
+    if (file!=INVALID_HANDLE_VALUE) return file;
+    const auto error=GetLastError();
+    if (error==ERROR_INVALID_DATA)
+        qCWarning(lcAccess).noquote()<<QString::fromWCharArray(program)<<"beside this app does not match this build, so it was not started.";
+    else qCWarning(lcAccess).noquote()<<"Could not open"<<QString::fromStdWString(exe)+":"<<Log::systemError(error);
+    SetLastError(error);
+    return file;
+}
+// Windows starts a program for another account only if that account can read
+// it, and nobody else reads what is in someone's own folder. The program is
+// the same for everyone and holds no secrets, so this one file may be read.
+bool letOthersRead(std::wstring exe) {
+    PACL now=nullptr,next=nullptr;
+    PSECURITY_DESCRIPTOR all=nullptr;
+    BYTE sid[SECURITY_MAX_SID_SIZE];
+    DWORD size=sizeof(sid);
+    EXPLICIT_ACCESSW entry{};
+    entry.grfAccessPermissions=FILE_GENERIC_READ|FILE_GENERIC_EXECUTE;
+    entry.grfAccessMode=GRANT_ACCESS;
+    entry.Trustee.TrusteeForm=TRUSTEE_IS_SID;entry.Trustee.TrusteeType=TRUSTEE_IS_WELL_KNOWN_GROUP;
+    entry.Trustee.ptstrName=reinterpret_cast<LPWSTR>(sid);
+    const bool ok=CreateWellKnownSid(WinAuthenticatedUserSid,nullptr,sid,&size) &&
+        GetNamedSecurityInfoW(exe.c_str(),SE_FILE_OBJECT,DACL_SECURITY_INFORMATION,nullptr,nullptr,&now,nullptr,&all)==ERROR_SUCCESS &&
+        SetEntriesInAclW(1,&entry,now,&next)==ERROR_SUCCESS &&
+        SetNamedSecurityInfoW(exe.data(),SE_FILE_OBJECT,DACL_SECURITY_INFORMATION,nullptr,nullptr,next,nullptr)==ERROR_SUCCESS;
+    if (next) LocalFree(next);
+    if (all) LocalFree(all);
+    return ok;
+}
 bool elevate(const std::wstring &params,HANDLE &process) {
     return startElevated(L"FluxScreen.exe",screenHelperHash,params,process);
 }
@@ -45,17 +83,9 @@ ComPtr<IRegisteredTask> remembered() {
 }
 
 bool startElevated(const wchar_t *program,const char *hash,const std::wstring &params,HANDLE &process,HWND owner) {
-    const auto exe=QDir::toNativeSeparators(QCoreApplication::applicationDirPath()+"/").toStdWString()+program;
-    auto file=verified(exe,hash);
-    if (file==INVALID_HANDLE_VALUE) {
-        // Callers tell a cancelled prompt from a missing file by the error, so it stays.
-        const auto error=GetLastError();
-        if (error==ERROR_INVALID_DATA)
-            qCWarning(lcAccess).noquote()<<QString::fromWCharArray(program)<<"beside this app does not match this build, so it was not started.";
-        else qCWarning(lcAccess).noquote()<<"Could not open"<<QString::fromStdWString(exe)+":"<<Log::systemError(error);
-        SetLastError(error);
-        return false;
-    }
+    const auto exe=beside(program);
+    auto file=checked(exe,program,hash);
+    if (file==INVALID_HANDLE_VALUE) return false;
     bool launched=false;
     if (screentask::administrator()) {
         // Nothing to ask. This also works without a shell, before sign-in.
@@ -79,6 +109,42 @@ bool startElevated(const wchar_t *program,const char *hash,const std::wstring &p
     if (!launched) {
         if (error==ERROR_CANCELLED) qCInfo(lcAccess).noquote()<<"The administrator prompt for"<<QString::fromWCharArray(program)<<"was declined.";
         else qCWarning(lcAccess).noquote()<<"Could not start"<<QString::fromWCharArray(program)<<"as administrator:"<<Log::systemError(error);
+        SetLastError(error);
+    }
+    return launched;
+}
+
+bool startAs(const wchar_t *program,const char *hash,const std::wstring &params,const AdminAccount &account,HANDLE output,
+             PROCESS_INFORMATION &info,HANDLE &file) {
+    QString user,domain;
+    const auto exe=beside(program),line=L"\""+exe+L"\" "+params;
+    file=INVALID_HANDLE_VALUE;
+    // Windows takes no longer line for this.
+    if (!account.valid() || !AdminAccount::split(account.name,user,domain) || line.size()>=1024) {SetLastError(ERROR_INVALID_PARAMETER);return false;}
+    file=checked(exe,program,hash);
+    if (file==INVALID_HANDLE_VALUE) return false;
+    // The folder it starts in has to be one that every account can open.
+    wchar_t folder[MAX_PATH]{};
+    GetSystemDirectoryW(folder,MAX_PATH);
+    STARTUPINFOW start{};
+    start.cb=sizeof(start);start.dwFlags=STARTF_USESTDHANDLES;start.hStdOutput=output;
+    const auto wide=[](const QString &text){return reinterpret_cast<const wchar_t *>(text.utf16());};
+    const auto begin=[&] {
+        auto text=line; // Windows may write into it.
+        return CreateProcessWithLogonW(wide(user),domain.isEmpty()?nullptr:wide(domain),wide(account.password),LOGON_WITH_PROFILE,
+                                       exe.c_str(),text.data(),CREATE_SUSPENDED,nullptr,folder,&start,&info)!=FALSE;
+    };
+    bool launched=begin();
+    // The password was right if it got as far as the file.
+    if (!launched && GetLastError()==ERROR_ACCESS_DENIED && letOthersRead(exe)) {
+        qCInfo(lcAccess).noquote()<<"Other accounts of this computer can read"<<QString::fromWCharArray(program)<<"now, so that Windows can start it for one of them.";
+        launched=begin();
+    }
+    if (!launched) {
+        const auto error=GetLastError();
+        // Without the name of the account, which is the viewer's.
+        qCInfo(lcAccess).noquote()<<"Windows did not start"<<QString::fromWCharArray(program)<<"with the account that the viewer typed:"<<Log::systemError(error);
+        CloseHandle(std::exchange(file,INVALID_HANDLE_VALUE));
         SetLastError(error);
     }
     return launched;

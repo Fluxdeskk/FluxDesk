@@ -1,8 +1,10 @@
 #include "home.h"
+#include "participants.h"
 #include "language.h"
 #include "log.h"
 #include "managed.h"
 #include "startup.h"
+#include "tabwindow.h"
 #include "teamvisit.h"
 #include "viewer.h"
 #include "viewingsession.h"
@@ -31,12 +33,14 @@ namespace flux {
 namespace {
 constexpr auto openKey="openSessions";
 QJsonObject write(const WindowPlace &p) {
-    return {{"x",p.area.x()},{"y",p.area.y()},{"w",p.area.width()},{"h",p.area.height()},{"shown",p.shown},{"full",p.full},{"max",p.maximized},
+    QJsonObject o{{"x",p.area.x()},{"y",p.area.y()},{"w",p.area.width()},{"h",p.area.height()},{"shown",p.shown},{"full",p.full},{"max",p.maximized},
             {"extra",p.extra},{"pw",p.pixels.width()},{"ph",p.pixels.height()}};
+    if (p.tab>=0) {o["tab"]=p.tab;o["front"]=p.front;}
+    return o;
 }
 WindowPlace read(const QJsonObject &o) {
     return {{o["x"].toInt(),o["y"].toInt(),qBound(160,o["w"].toInt(),20000),qBound(120,o["h"].toInt(),20000)},o["shown"].toBool(true),o["full"].toBool(),
-            o["max"].toBool(),o["extra"].toBool(),{o["pw"].toInt(),o["ph"].toInt()}};
+            o["max"].toBool(),o["extra"].toBool(),{o["pw"].toInt(),o["ph"].toInt()},qBound(-1,o["tab"].toInt(-1),100000),o["front"].toBool()};
 }
 }
 bool Home::reopens() {return QSettings().value("reopenSessions",true).toBool();}
@@ -61,12 +65,17 @@ void Home::watchSessions() {
     connect(rejoining,&QTimer::timeout,this,&Home::rejoin);
     connect(qApp,&QGuiApplication::screenAdded,this,[this]{
         // Once Qt knows where the new monitor lies.
-        QTimer::singleShot(600,this,[this]{for (auto *client:sessions) for (auto *w:client->windows()) w->lookForMonitor();});
+        QTimer::singleShot(600,this,[this]{
+            for (auto *client:sessions) for (auto *w:client->windows()) w->lookForMonitor();
+            // Its computers may all be away at the moment.
+            if (auto *tabs=TabWindow::here()) tabs->lookForMonitor();
+        });
     });
 }
 void Home::beforeQuit() {
     if (going) return;
     keepSessions();going=true;
+    TabWindow::quits();
     // Something may still object to it, or the person changes their mind.
     QTimer::singleShot(10000,this,[this]{going=false;});
 }
@@ -77,8 +86,10 @@ void Home::farewell() {
     if (!Startup::systemQuits()) return; // Someone chose Quit here.
 #endif
     if (link && hosting && sharing && comesBack()) QMetaObject::invokeMethod(link,&Link::leave);
+    if (participants) participants->leave();
 }
 void Home::keepSessions() {
+    settleTabs();
     if (going || !reopens()) return;
     QJsonArray list;
     const auto add=[&](const QByteArray &key,const QList<WindowPlace> &windows,bool privacy){

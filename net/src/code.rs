@@ -10,12 +10,12 @@
 //! Relays only see a public key that is gone a few minutes later. It does not
 //! tell them the code: every guess costs a slow, memory hungry derivation.
 use crate::{
-    DETAIL, Directory, LOCAL_ONLY, NOTE, Result, TICKET, WRONG_TOKEN, cause, directory, note,
-    places, relay_routes,
+    DETAIL, Directory, LOCAL_ONLY, NOTE, Result, TICKET, WRONG_TOKEN, cause, directory, guard,
+    nearest_open, note, places, relay_routes, warm,
 };
 use iroh::{
     Endpoint, EndpointAddr, SecretKey,
-    endpoint::{Connection, Incoming, NetReportConfig, PortmapperConfig, presets},
+    endpoint::{Connection, Incoming},
 };
 use std::{
     cell::Cell,
@@ -31,7 +31,7 @@ use subtle::ConstantTimeEq;
 use tokio::{
     sync::{oneshot, watch},
     task::JoinSet,
-    time::{interval, sleep, timeout},
+    time::{sleep, timeout},
 };
 
 const CODE: &[u8] = b"fluxdesk/code/1";
@@ -59,17 +59,15 @@ fn identity(secret: &Secret) -> SecretKey {
 }
 
 async fn bind(dir: &Directory, relay_only: bool, host: Option<SecretKey>) -> Result<Endpoint> {
-    let mut b = Endpoint::builder(presets::Minimal)
-        .relay_mode(dir.mode.clone())
-        .portmapper_config(PortmapperConfig::Disabled);
-    if dir.entries.is_empty() {
-        b = b.net_report_config(NetReportConfig::minimal());
-    }
+    let mut b = dir.builder();
+    let hosts = host.is_some();
     if let Some(key) = host {
         b = b.secret_key(key).alpns(vec![CODE.to_vec()]);
     }
     if relay_only {
         b = b.clear_ip_transports();
+    } else if hosts {
+        b = guard::bind(b, 0).map_err(|e| cause("Could not start the connection.", e))?;
     }
     b.bind()
         .await
@@ -87,6 +85,10 @@ pub struct Desk {
 }
 
 async fn answer(incoming: Incoming, proof: [u8; 16], mut words: watch::Receiver<Vec<u8>>) {
+    // Whoever comes through a relay is checked when the session starts.
+    if guard::refuses(&incoming) {
+        return incoming.refuse();
+    }
     let visit = async {
         let conn = timeout(Duration::from_secs(5), incoming)
             .await
@@ -137,9 +139,12 @@ async fn tend(
     }
     let proof: [u8; 16] = secret[32..].try_into().unwrap();
     let mut visits = JoinSet::new();
+    let nearby = nearest_open(&ep, &dir, None);
+    tokio::pin!(nearby);
     loop {
         tokio::select! {
             _ = &mut stop => break,
+            never = &mut nearby => match never {},
             Some(_) = visits.join_next(), if !visits.is_empty() => {}
             next = ep.accept(), if visits.len() < VISITS => match next {
                 Some(incoming) => {visits.spawn(answer(incoming, proof, words.clone()));}
@@ -261,16 +266,18 @@ fn whereabouts(secret: &Secret, dir: &Directory, routes: &[u8]) -> Result<Endpoi
     relay_routes(addr, dir, LOCAL_ONLY, true)
 }
 
+/// `left` gets the endpoint, which still has to say goodbye.
 async fn find(
     secrets: Vec<Secret>,
     routes: Vec<u8>,
     options: i32,
+    left: &mut Option<Endpoint>,
 ) -> std::result::Result<Vec<u8>, i32> {
     let mut ticket = vec![0; TICKET];
     ticket.extend_from_slice(&routes);
     let (dir, relay_only) =
         directory(false, &mut ticket, options | 1, true).map_err(|_| NO_ROUTE)?;
-    let ep = bind(&dir, relay_only, None).await.map_err(|_| OFFLINE)?;
+    let ep = &*left.insert(bind(&dir, relay_only, None).await.map_err(|_| OFFLINE)?);
     let mut tries = JoinSet::new();
     for secret in &secrets {
         let addr = whereabouts(secret, &dir, &routes).map_err(|_| NO_ROUTE)?;
@@ -300,8 +307,6 @@ async fn find(
             _ = connected => None,
         }
     };
-    tries.abort_all();
-    let _ = timeout(Duration::from_millis(250), ep.close()).await;
     answer.ok_or(if dir.entries.is_empty() || online.get() {
         NOTHING
     } else {
@@ -343,27 +348,40 @@ pub unsafe extern "C" fn fx_code_find(
         unsafe { slice::from_raw_parts(routes, len) }.to_vec()
     };
     let cancel = unsafe { &*cancel };
-    let Ok(rt) = tokio::runtime::Builder::new_current_thread()
-        .enable_all()
-        .build()
-    else {
-        return OFFLINE;
-    };
-    let answer = rt.block_on(async {
-        let mut tick = interval(Duration::from_millis(25));
-        let stopped = async {
-            while cancel.load(Relaxed) == 0 {
-                tick.tick().await;
+    // A thread of its own, so that nobody waits for its goodbye.
+    let (_waiting, dropped) = oneshot::channel::<()>();
+    let (answer, said) = std::sync::mpsc::channel();
+    let search = thread::Builder::new()
+        .name("FluxDesk search".into())
+        .spawn(move || {
+            let Ok(rt) = warm::runtime() else { return };
+            let mut left = None;
+            let found = rt.block_on(async {
+                tokio::select! {
+                    biased;
+                    _ = dropped => Err(STOPPED),
+                    found = find(secrets, routes, options, &mut left) => found,
+                }
+            });
+            let _ = answer.send(found);
+            if let Some(ep) = left {
+                rt.block_on(warm::farewell(ep));
             }
-        };
-        tokio::select! {
-            biased;
-            _ = stopped => Err(STOPPED),
-            found = find(secrets, routes, options) => found,
+            rt.shutdown_timeout(Duration::from_millis(100));
+        });
+    let Ok(search) = search else { return OFFLINE };
+    warm::leave(search);
+    let found = loop {
+        if cancel.load(Relaxed) != 0 {
+            break Err(STOPPED);
         }
-    });
-    rt.shutdown_timeout(Duration::from_millis(100));
-    match answer {
+        match said.recv_timeout(Duration::from_millis(10)) {
+            Ok(found) => break found,
+            Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {}
+            Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => break Err(OFFLINE),
+        }
+    };
+    match found {
         Ok(text) if text.len() <= room => {
             unsafe { std::ptr::copy_nonoverlapping(text.as_ptr(), out, text.len()) };
             text.len() as i32

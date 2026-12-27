@@ -132,6 +132,13 @@ void parsing() {
     check(list.valid() && list.admits(7,"IT") && !list.admits(7,"it") && !list.admits(7,"Sales") && !list.admits(0,"IT"),"group check");
     list.members={9};
     check(!list.admits(7,"IT") && list.admits(9,"IT") && !list.admits(9,"Sales"),"named members narrow the groups");
+    // Recording is agreed to or not. A list from before this was asked does not have it.
+    check(!list.pack().contains("recording") && !UnattendedConsent::unpack(list.pack())->recording,"a list from before allows recording");
+    auto more=list;more.recording=true;
+    const auto again=UnattendedConsent::unpack(more.pack());
+    check(again && again->recording && again->groups==list.groups && again->members==list.members && !again->control,"what was agreed to got lost");
+    auto odd=more.pack();odd.replace("\"recording\":true","\"recording\":\"yes\"");
+    check(odd!=more.pack() && UnattendedConsent::unpack(odd) && !UnattendedConsent::unpack(odd)->recording,"another kind of value allows recording");
     for (auto change:std::initializer_list<std::function<void(UnattendedConsent &)>>{
              [](UnattendedConsent &c){c.groups.clear();},[](UnattendedConsent &c){c.groups={"IT","IT"};},
              [](UnattendedConsent &c){c.groups={"I/T"};},[](UnattendedConsent &c){c.name="";},
@@ -176,6 +183,9 @@ void run(const QString &root) {
         auto wider=QJsonDocument::fromJson(original).object();wider["groups"]=QJsonArray{"IT","Sales"};
         prefs.setValue(key,QJsonDocument(wider).toJson(QJsonDocument::Compact));
         check(!key.isEmpty() && !UnattendedConsent::load(host.origin()),"a changed list was accepted");
+        auto recorded=QJsonDocument::fromJson(original).object();recorded["recording"]=true;
+        prefs.setValue(key,QJsonDocument(recorded).toJson(QJsonDocument::Compact));
+        check(!UnattendedConsent::load(host.origin()),"a list that was changed to allow recording was accepted");
         prefs.setValue(key,original);
         check(UnattendedConsent::load(host.origin()).has_value(),"saved list");
     }
@@ -355,7 +365,7 @@ void comeback(const QString &root) {
     const auto key=hana["key"].toString().toLatin1();
     login(desk,server.url,key);
     UnattendedConsent list;
-    list.name="Hana PC";list.own=list.control=list.clipboard=list.files=true;list.owner=request(desk,"directory")["me"].toInt();
+    list.name="Hana PC";list.own=list.control=list.clipboard=list.files=list.recording=true;list.owner=request(desk,"directory")["me"].toInt();
     TeamUnattended consent(&desk);
     bool told=false;
     QObject::connect(&consent,&TeamUnattended::enrolled,&keep,[&](bool on){told|=on;});
@@ -408,6 +418,7 @@ void comeback(const QString &root) {
     connects()->click();
     check(until([&]{return live;},20000),"the visit did not start");
     check(shared.control && (shared.options.tools&Clipboard) && (shared.options.tools&Files) && shared.options.managed,"what the visit may do");
+    check((shared.options.tools&Recording) && host.tools&Recording,"the visitor may not record although this computer agreed");
     const auto windows=[&]{
         int n=0;
         for (auto *w:QApplication::topLevelWidgets()) if (qobject_cast<Viewer *>(w) && w->isVisible()) ++n;
@@ -416,6 +427,14 @@ void comeback(const QString &root) {
     check(until([&]{return windows()==1;}),"no window for the visit");
     check(actions(owner).contains("unattended started"),"the workspace does not know");
 
+    // Someone there ends recording. The visit goes on, and the list says so from now on.
+    link->withdrawRecording();
+    const auto less=host.endRecording();
+    check(less && !less->consent.recording && less->consent.files && less->mark()!=computer->mark() && host.same(*less) && !host.same(*computer) && !host.endRecording(),
+          "the list still allows recording");
+    until([]{return false;},500);
+    check(live && windows()==1,"the visit ended with its recording");
+
     // It restarts. That takes a moment, in which it answers nobody.
     link->leave();
     check(until([&]{return !link;}) && until([&]{return windows()==0;}),"the visit goes on");
@@ -423,6 +442,7 @@ void comeback(const QString &root) {
     check(until(waits),"it does not wait for the computer");
     check(until([&]{return visits==2 && live;},30000),"the session did not come back");
     check(until([&]{return windows()==1;}) && shared.control,"the window did not come back");
+    check(!(shared.options.tools&Recording),"the visitor may record again although someone here ended that");
 
     // Ended by a person there, it stays ended.
     link->stop();

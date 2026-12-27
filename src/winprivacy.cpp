@@ -13,7 +13,7 @@ namespace {
 // Windows lets only that stay above the taskbar and the Start menu.
 class WindowsCover final : public Cover {
 public:
-    WindowsCover(const QString &who,std::function<void(Event)> tell) {
+    WindowsCover(const QString &who,Style style,std::function<void(Event)> tell):clear(style==Clear) {
         token=QUuid::createUuid().toString(QUuid::Id128).toStdWString();
         const auto base=L"Local\\FluxDesk.Curtain."+token;
         const wchar_t *names[]{L".lift",L".lock",L".up",L".ended",L".pen",L".signin"};
@@ -36,7 +36,7 @@ public:
 private:
     enum { Lift, Lock, Shown, Ended, Pen, SignIn, count };
     void watch(const std::wstring &who,const std::function<void(Event)> &tell) {
-        const auto reply=fluxservice::ask(L"curtain "+token+who);
+        const auto reply=fluxservice::ask((clear?L"block ":L"curtain ")+token+who); // A service of an earlier version knows only the first one.
         const DWORD asked=reply.empty()?GetLastError():ERROR_SUCCESS;
         const auto answer=QString::fromStdWString(reply);
         // One process for each desktop that this session can show.
@@ -66,7 +66,7 @@ private:
                 qCWarning(lcInput).noquote()<<"Privacy mode lost its cover: the cover process"<<words.value(int(which)-1)<<"ended.";
             // Someone can end it from the security screen too. The ordinary
             // desktop behind that must lock all the same.
-            if (event==EndedHere) locked=true;
+            if (event==EndedHere && !clear) locked=true;
             if (which) SetEvent(events[locked?Lock:Lift]); // Nothing stays half covered.
         } else {
             if (total==1+words.size() && total>2 && WaitForSingleObject(quit,0)!=WAIT_OBJECT_0)
@@ -76,14 +76,15 @@ private:
         for (int i=2;i<total;++i) CloseHandle(waits[i]);
         if (WaitForSingleObject(quit,0)!=WAIT_OBJECT_0) tell(event);
     }
+    const bool clear; // Only the input here is ignored. Nothing is hidden, so nothing gets locked.
     std::wstring token;
     HANDLE events[count]{},quit=nullptr;
     std::atomic_bool locked{false};
     std::thread worker;
 };
 }
-std::unique_ptr<Cover> coverDisplays(const QString &who,std::function<void(Cover::Event)> tell) {
-    try {return std::make_unique<WindowsCover>(who,std::move(tell));}
+std::unique_ptr<Cover> coverDisplays(const QString &who,Cover::Style style,std::function<void(Cover::Event)> tell) {
+    try {return std::make_unique<WindowsCover>(who,style,std::move(tell));}
     catch (const std::system_error &) {return {};} // Windows has no more threads.
 }
 bool coverSupported() {

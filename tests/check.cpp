@@ -248,8 +248,17 @@ void testRGB() {
     expected.setPixel(394,258,qRgb(0,1,2));
     src.img.setPixel(394,258,expected.pixel(394,258));
     auto current=dec.decode(enc.encode(src));
-    verify(current.surface==previous.surface && current.surface->changed==QRect(384,256,11,3)
+    verify(current.surface==previous.surface && current.surface->changed.bounds()==QRect(384,256,11,3)
            && current.image()==expected,"RGB partial repaint failed");
+    // A clock in a far corner does not make everything between them change.
+    Patches apart(QRect(10,10,20,20));
+    apart.add(QRect());apart.add({3000,2000,60,20});apart.add({25,12,20,20});
+    verify(apart.end()-apart.begin()==2 && apart.bounds()==QRect(10,10,3050,2010),"Areas apart from each other were joined");
+    QRegion wanted(apart.bounds()&QRect(10,10,35,22));
+    for (int i=0;i<40;++i) {const QRect one(i*90,i*50,12,9);apart.add(one);wanted|=one;}
+    QRegion kept;
+    for (const QRect &one:apart) kept|=one;
+    verify(apart.end()-apart.begin()<=6 && (wanted-kept).isEmpty(),"A changed area was lost");
     verify(enc.encode(src).data.isEmpty(),"Unchanged damage resent");
     src.areas={{394,258,2,1}};
     rejected=false;
@@ -350,8 +359,9 @@ void loopback(Mode mode,bool real) {
         verify(!list.isEmpty(),"No local display");
         if (list.first().portal) {
             QString why;
-            verify(list.size()==1 && !requestPermissions(true,why) && !why.isEmpty(),
-                   "A portal display must be view only");
+            // Whether others can work there depends on the desktop. One that only shows its screen says so.
+            verify(list.size()==1 && (requestPermissions(true,why) || !why.isEmpty()),
+                   "A desktop that only shows its screen does not say so");
         }
         cfg.screens << list.first();
     } else cfg.screens << flux::Display{"fake","Test",{0,0,800,600},{800,600}};

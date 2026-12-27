@@ -3,7 +3,8 @@
 // mode or command from a viewer.
 //   FluxScreen <pid> <token> <n>   Keep the nth virtual monitor until the event is set.
 //   FluxScreen <pid> <token> pads  Keep the gamepad bus for as long.
-//   FluxScreen <pid> <token> input Inject that process's input for one session. See screeninput.cpp.
+//   FluxScreen <pid> <token> input Inject that process's input for one session. See screeninput.cpp,
+//                                  also for how it starts with an account that the viewer typed.
 //   FluxScreen setup <pid>         Approve this account once, for unattended use.
 //   FluxScreen remove              Withdraw that approval.
 //   FluxScreen camera | nocamera   Set up the camera for programs here, or remove it. See screencamera.cpp.
@@ -167,7 +168,8 @@ void WINAPI onCreated(HSWDEVICE,HRESULT result,void *,PCWSTR instance) {
     SetEvent(created);
 }
 }
-int injectInput(unsigned long pid,const std::wstring &token); // screeninput.cpp
+int injectInput(unsigned long pid,const std::wstring &token,const std::wstring &asker); // screeninput.cpp
+int startInput(unsigned long pid,const std::wstring &token,const std::wstring &rest);
 bool unpackResource(int number,const std::wstring &path) {return unpack(number,path);}
 
 int WINAPI wWinMain(HINSTANCE,HINSTANCE,PWSTR args,int) {
@@ -194,12 +196,14 @@ int WINAPI wWinMain(HINSTANCE,HINSTANCE,PWSTR args,int) {
     if (!pid || *end!=L' ') return 1;
     std::wstring token(end+1);
     if (token.size()<34 || token[32]!=L' ') return 1;
-    if (!wcscmp(token.c_str()+33,L"input")) {
+    const auto what=token.substr(33);
+    const bool input=what==L"input" || !what.compare(0,6,L"input ");
+    if (input || !what.compare(0,8,L"account ")) {
         token.resize(32);
         // The remembered task starts this without a prompt. Administrator
         // input needs one every time.
         if (remembered || token.find_first_not_of(L"0123456789abcdef")!=std::wstring::npos) return 1;
-        return injectInput(pid,token);
+        return input ? injectInput(pid,token,what.size()>6 ? what.substr(6) : L"") : startInput(pid,token,what.substr(8));
     }
     const bool pads=!wcscmp(token.c_str()+33,L"pads");
     if (!pads) {

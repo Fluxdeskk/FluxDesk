@@ -10,6 +10,7 @@
 #ifdef _WIN32
 #include <windows.h>
 #include <shlobj.h>
+#include <winsvc.h>
 #endif
 
 namespace fluxservice {
@@ -30,15 +31,62 @@ inline std::wstring folder() {
     return path;
 }
 inline constexpr size_t longest=24576; // Characters in an answer.
-// The answer of the service, or nothing if it does not run.
+// What Windows itself knows of the service: whether it is there at all, and its
+// process while it runs. One that is there and does not answer is not the same
+// as none, as it still lets in whom it knows. A test that plays the service puts
+// its own number into `played`, which counts only within that test.
+inline DWORD played=0;
+struct Known {bool installed=false;DWORD process=0;};
+inline Known known() {
+    if (played) return {true,played};
+    Known now;
+    if (auto manager=OpenSCManagerW(nullptr,nullptr,SC_MANAGER_CONNECT)) {
+        if (auto service=OpenServiceW(manager,name,SERVICE_QUERY_STATUS)) {
+            SERVICE_STATUS_PROCESS state{};
+            DWORD size=0;
+            now.installed=true;
+            if (QueryServiceStatusEx(service,SC_STATUS_PROCESS_INFO,reinterpret_cast<BYTE *>(&state),sizeof(state),&size) &&
+                (state.dwCurrentState==SERVICE_RUNNING || state.dwCurrentState==SERVICE_START_PENDING)) now.process=state.dwProcessId;
+            CloseServiceHandle(service);
+        } else now.installed=GetLastError()!=ERROR_SERVICE_DOES_NOT_EXIST;
+        CloseServiceHandle(manager);
+    }
+    return now;
+}
+// The answer of the service, or nothing if it does not run. While it does not,
+// any program could take the name of its pipe and answer in its place, and
+// even learn a password. So this looks first which process is at the other end.
 inline std::wstring ask(const std::wstring &request,DWORD ms=3000) {
-    std::wstring answer(longest,L'\0');
-    DWORD size=0;
-    if (!CallNamedPipeW(pipe,const_cast<wchar_t *>(request.data()),DWORD(request.size()*sizeof(wchar_t)),
-                        answer.data(),DWORD(answer.size()*sizeof(wchar_t)),&size,ms)) return {};
-    answer.resize(size/sizeof(wchar_t));
+    std::wstring answer;
+    const DWORD expected=known().process;
+    if (!expected) {SetLastError(ERROR_SERVICE_NOT_ACTIVE);return answer;}
+    HANDLE end=INVALID_HANDLE_VALUE;
+    // It listens to a few at a time. These are the rights that people at this
+    // computer have there, and it cannot act for whoever asks.
+    for (const auto until=GetTickCount64()+ms;;) {
+        end=CreateFileW(pipe,FILE_GENERIC_READ|FILE_WRITE_DATA|FILE_WRITE_ATTRIBUTES,0,nullptr,OPEN_EXISTING,
+                        SECURITY_SQOS_PRESENT|SECURITY_IDENTIFICATION,nullptr);
+        if (end!=INVALID_HANDLE_VALUE || GetTickCount64()>=until) break;
+        if (GetLastError()!=ERROR_PIPE_BUSY || !WaitNamedPipeW(pipe,20)) Sleep(5);
+    }
+    if (end==INVALID_HANDLE_VALUE) return answer;
+    ULONG server=0;
+    DWORD mode=PIPE_READMODE_MESSAGE,size=0;
+    answer.resize(longest);
+    bool ok=GetNamedPipeServerProcessId(end,&server)!=FALSE;
+    if (ok && server!=expected) {ok=false;SetLastError(ERROR_ACCESS_DENIED);}
+    ok=ok && SetNamedPipeHandleState(end,&mode,nullptr,nullptr) &&
+        TransactNamedPipe(end,const_cast<wchar_t *>(request.data()),DWORD(request.size()*sizeof(wchar_t)),
+                          answer.data(),DWORD(answer.size()*sizeof(wchar_t)),&size,nullptr);
+    const DWORD error=GetLastError();
+    CloseHandle(end);
+    answer.resize(ok?size/sizeof(wchar_t):0);
+    if (!ok) SetLastError(error);
     return answer;
 }
+// A line of the status from a service that checks the account of an
+// administrator, so that an earlier one never gets to see a password.
+inline constexpr wchar_t accounts[]=L"accounts";
 inline bool hex(const std::wstring &text,size_t size) {
     return text.size()==size && text.find_first_not_of(L"0123456789abcdef")==std::wstring::npos;
 }
@@ -50,13 +98,22 @@ struct Record {WORD name;DWORD value;};
 struct Grant {BYTE version;WORD flags;DWORD duration,idle;LONGLONG until;WORD name,watermark;};
 #pragma pack(pop)
 enum : WORD {Control=1,Files=2,Gamepads=4,Privacy=8,Local=16,DisplayChanges=32,PowerControls=64,Clipboard=128,
-             EveryDisplay=256,ByItself=512}; // See Saved::Device.
+             EveryDisplay=256,ByItself=512,Terminal=1024,Recording=2048,LockAfter=4096,EverySession=8192}; // See Saved::Device.
 inline constexpr BYTE grantVersion=2;
 // A workspace for which this computer answers with its own key. See src/teamhost.h.
 inline constexpr wchar_t teamKey[]=L"TeamKey",teamInfo[]=L"TeamInfo",teamMark[]=L"TeamMark";
+// The relays and the proxy of the person who set it up, sealed. See src/relays.h.
+inline constexpr wchar_t ways[]=L"Ways";
+// The way to the terminal, files and ports that this person's own FluxDesk offers. See src/shelldoor.h.
+inline constexpr wchar_t doors[]=L"Doors";
+// From which addresses visitors may come: as it was when an administrator set
+// this up, and as this person wants it by now. Both count. See src/guard.h.
+inline constexpr wchar_t guard[]=L"Guard",guardNow[]=L"GuardNow";
 // The permanent password and the Tailscale accounts, sealed, and a digest that
 // tells the application whether they are the present ones. See src/entrance.h.
 inline constexpr wchar_t entrance[]=L"Entrance",entranceMark[]=L"EntranceMark";
+// Who controls this computer through the service now. See src/loopguard.h.
+inline constexpr wchar_t visitors[]=L"Visitors";
 // Without an administrator someone took a way in away, and may want the new one there.
 inline constexpr wchar_t lessened[]=L"Lessened";
 #endif

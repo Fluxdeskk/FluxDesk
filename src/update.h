@@ -26,8 +26,10 @@ class Update final : public QObject {
 public:
     enum class State { Idle, Checking, Current, Available, Downloading, Verifying, Preparing, Ready, Installing, Restarting, Failed };
     // How this copy can be replaced: a folder of files (Windows and Linux), a
-    // Mac app, a Flatpak bundle that the software center installs, or only by hand.
-    enum class Way { Files, App, Flatpak, ByHand };
+    // Mac app, an AppImage, which is one file, a Flatpak bundle that the software
+    // center installs, the next Windows installer, or only by hand. Files that
+    // belong to an installer or a package are never changed one by one.
+    enum class Way { Files, App, Image, Flatpak, Installer, ByHand };
     struct Place {
         Way way=Way::ByHand;
         QString root;        // The folder, or the .app, where the new version goes.
@@ -36,13 +38,16 @@ public:
         QString why;         // For ByHand, for people.
         bool writable=true;  // Without it, the system asks for an administrator.
         bool held=false;     // The new version failed, and this one runs from where it was put aside.
-        QString path() const {return root+"/"+program;}
+        QString package;     // For ByHand: what else looks after this copy, in one word.
+        QString path() const {return program.isEmpty()?root:root+"/"+program;}
+        bool whole() const {return way==Way::App || way==Way::Image;} // One thing that changes places as it is.
+        QString kind() const; // One word for tools, see commands.h.
         QString stage() const; // Where the new version waits, on the same volume if possible.
         Place owned() const {auto p=*this;p.writable=true;return p;} // As the administrator's step sees it.
         static Place find();
     };
     struct Build {
-        QString program,system,arch; // windows, mac, linux or flatpak.
+        QString program,system,arch; // windows, mac, linux, flatpak, installer or appimage.
         bool lite=false,rdp=false;
         static Build current(Way way);
         // Names of this build's package in a release, the best first.

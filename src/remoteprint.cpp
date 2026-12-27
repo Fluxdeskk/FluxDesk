@@ -435,7 +435,7 @@ PrintPanel::PrintPanel(bool host,ToolChannel *channel,QWidget *parent) : QWidget
     } else if (channel) {
         // Offer only to a host that states the ability. Older ones never
         // see a printing message.
-        auto update=[this](quint32 abilities){shared=abilities&RemotePrinting;refresh();};
+        auto update=[this](Abilities abilities){shared=abilities&RemotePrinting;refresh();};
         update(channel->abilities());
         connect(channel,&ToolChannel::abilitiesChanged,this,update);
     }

@@ -1,10 +1,10 @@
 #include "linuxscreen.h"
+#include "linuxhands.h"
 #include "log.h"
 #include <QDir>
 #include <QFile>
 #include <QHash>
 #include <QRectF>
-#include <QSet>
 #include <QThread>
 #include <QTransform>
 #include <algorithm>
@@ -17,7 +17,6 @@
 #include <drm/drm_mode.h>
 #include <fcntl.h>
 #include <linux/dma-buf.h>
-#include <linux/uinput.h>
 #include <mutex>
 #include <stdexcept>
 #include <sys/ioctl.h>
@@ -525,266 +524,21 @@ public:
 };
 
 // ----------------------------------------------------------------- the keyboard
-// Keys by what they do. They are at the same place in every layout.
-int special(int key) {
-    if (key&keypadFlag) {
-        key&=~keypadFlag;
-        static constexpr int digits[]{KEY_KP0,KEY_KP1,KEY_KP2,KEY_KP3,KEY_KP4,KEY_KP5,KEY_KP6,KEY_KP7,KEY_KP8,KEY_KP9};
-        if (key>=Qt::Key_0 && key<=Qt::Key_9) return digits[key-Qt::Key_0];
-        switch (key) {
-        case '+':return KEY_KPPLUS;case '-':return KEY_KPMINUS;case '*':return KEY_KPASTERISK;case '/':return KEY_KPSLASH;
-        case '.':case ',':return KEY_KPDOT;case '=':return KEY_KPEQUAL;
-        case Qt::Key_Return:case Qt::Key_Enter:return KEY_KPENTER;
-        }
-    }
-    if (key>=Qt::Key_F1 && key<=Qt::Key_F10) return KEY_F1+key-Qt::Key_F1;
-    if (key==Qt::Key_F11 || key==Qt::Key_F12) return KEY_F11+key-Qt::Key_F11;
-    if (key>=Qt::Key_F13 && key<=Qt::Key_F24) return KEY_F13+key-Qt::Key_F13;
-    switch (key) {
-    case Qt::Key_Control:return KEY_LEFTCTRL;case Qt::Key_Meta:return KEY_LEFTMETA;case Qt::Key_Alt:return KEY_LEFTALT;
-    case Qt::Key_Shift:return KEY_LEFTSHIFT;case Qt::Key_AltGr:return KEY_RIGHTALT;
-    case Qt::Key_Return:return KEY_ENTER;case Qt::Key_Enter:return KEY_KPENTER;case Qt::Key_Insert:return KEY_INSERT;
-    case Qt::Key_NumLock:return KEY_NUMLOCK;case Qt::Key_ScrollLock:return KEY_SCROLLLOCK;case Qt::Key_CapsLock:return KEY_CAPSLOCK;
-    case Qt::Key_Print:return KEY_SYSRQ;case Qt::Key_Pause:return KEY_PAUSE;case Qt::Key_Menu:return KEY_COMPOSE;
-    case Qt::Key_Escape:return KEY_ESC;case Qt::Key_Delete:return KEY_DELETE;case Qt::Key_Backspace:return KEY_BACKSPACE;
-    case Qt::Key_Tab:case Qt::Key_Backtab:return KEY_TAB;case Qt::Key_Home:return KEY_HOME;case Qt::Key_End:return KEY_END;
-    case Qt::Key_PageUp:return KEY_PAGEUP;case Qt::Key_PageDown:return KEY_PAGEDOWN;
-    case Qt::Key_Left:return KEY_LEFT;case Qt::Key_Right:return KEY_RIGHT;case Qt::Key_Up:return KEY_UP;case Qt::Key_Down:return KEY_DOWN;
-    case Qt::Key_Space:return KEY_SPACE;
-    default:return 0;
-    }
-}
-// Which character each key makes: alone, with Shift, with AltGr and with both.
-struct Keys {
-    QHash<int,std::array<char32_t,4>> makes;
-    QHash<char32_t,Stroke> letters,accents; // An accent waits for its letter.
-    void put(int key,int level,char32_t letter,bool accent=false) {
-        if (!letter || level>3) return;
-        auto &to=accent?accents:letters;
-        const Stroke stroke{key,bool(level&1),bool(level&2)};
-        // The simplest way to type it, and the main row before the numeric keypad.
-        const auto cost=[](const Stroke &s){return int(s.shift)+2*int(s.third);};
-        if (const auto old=to.constFind(letter);old==to.constEnd() || cost(stroke)<cost(*old)) to.insert(letter,stroke);
-        if (!accent) makes[key][size_t(level)]=letter;
-    }
-};
-Keys american() {
-    Keys keys;
-    static const std::pair<int,std::pair<const char *,const char *>> rows[]{
-        {KEY_1,{"1234567890-=","!@#$%^&*()_+"}},{KEY_Q,{"qwertyuiop[]","QWERTYUIOP{}"}},
-        {KEY_A,{"asdfghjkl;'`","ASDFGHJKL:\"~"}},{KEY_BACKSLASH,{"\\zxcvbnm,./","|ZXCVBNM<>?"}}};
-    for (const auto &[first,row]:rows) for (int i=0;row.first[i];++i) {
-        keys.put(first+i,0,char32_t(row.first[i]));keys.put(first+i,1,char32_t(row.second[i]));
-    }
-    keys.put(KEY_SPACE,0,U' ');keys.put(KEY_SPACE,1,U' ');
-    return keys;
-}
-const Keys &physical() {static const auto keys=american();return keys;}
-QString setting(const QString &path,const QByteArray &name) {
-    QFile file(path);
-    if (!file.open(QIODevice::ReadOnly)) return {};
-    for (auto line:file.read(65536).split('\n')) {
-        line=line.trimmed();
-        if (!line.startsWith(name+"=")) continue;
-        line=line.mid(name.size()+1).trimmed();
-        if (line.size()>1 && (line[0]=='"' || line[0]=='\'') && line.endsWith(line[0])) line=line.mid(1,line.size()-2);
-        return QString::fromUtf8(line);
-    }
-    return {};
-}
-// What the system uses before anyone signs in: Debian's file, that of localectl, or that of the console.
-Layout systemLayout() {
-    for (const char *path:{"/etc/default/keyboard","/etc/vconsole.conf"})
-        if (const auto layout=setting(path,"XKBLAYOUT");!layout.isEmpty()) return {layout,setting(path,"XKBVARIANT")};
-    QFile file("/etc/X11/xorg.conf.d/00-keyboard.conf");
-    Layout found;
-    if (file.open(QIODevice::ReadOnly)) for (const auto &line:QString::fromUtf8(file.read(65536)).split('\n')) {
-        const auto value=line.section('"',3,3);
-        if (line.contains("\"XkbLayout\"")) found.layout=value;
-        if (line.contains("\"XkbVariant\"")) found.variant=value;
-    }
-    return found;
-}
-// Asks libxkbcommon, which every desktop has.
-std::optional<Keys> compile(const Layout &layout) {
-    static auto *library=dlopen("libxkbcommon.so.0",RTLD_NOW|RTLD_LOCAL);
-    if (!library) return {};
-    struct Names {const char *rules,*model,*layout,*variant,*options;};
-    using Handle=void *;
-    const auto get=[&](const char *name){return dlsym(library,name);};
-    const auto context=reinterpret_cast<Handle(*)(int)>(get("xkb_context_new"));
-    const auto drop=reinterpret_cast<void(*)(Handle)>(get("xkb_context_unref"));
-    const auto map=reinterpret_cast<Handle(*)(Handle,const Names *,int)>(get("xkb_keymap_new_from_names"));
-    const auto unmap=reinterpret_cast<void(*)(Handle)>(get("xkb_keymap_unref"));
-    const auto levels=reinterpret_cast<quint32(*)(Handle,quint32,quint32)>(get("xkb_keymap_num_levels_for_key"));
-    const auto syms=reinterpret_cast<int(*)(Handle,quint32,quint32,quint32,const quint32 **)>(get("xkb_keymap_key_get_syms_by_level"));
-    const auto letter=reinterpret_cast<quint32(*)(quint32)>(get("xkb_keysym_to_utf32"));
-    if (!context || !drop || !map || !unmap || !levels || !syms || !letter) return {};
-    auto *c=context(0);
-    if (!c) return {};
-    // The first layout is the one that a sign-in screen starts with.
-    const auto name=layout.layout.section(',',0,0).toUtf8(),variant=layout.variant.section(',',0,0).toUtf8();
-    const Names names{nullptr,nullptr,name.constData(),variant.constData(),nullptr};
-    auto *m=map(c,&names,0);
-    std::optional<Keys> result;
-    if (m) {
-        result.emplace();
-        // Dead keys, by the mark that they put on the next letter.
-        static const QHash<quint32,char32_t> marks{{0xfe50,0x300},{0xfe51,0x301},{0xfe52,0x302},{0xfe53,0x303},{0xfe54,0x304},{0xfe55,0x306},
-            {0xfe56,0x307},{0xfe57,0x308},{0xfe58,0x30a},{0xfe59,0x30b},{0xfe5a,0x30c},{0xfe5b,0x327},{0xfe5c,0x328}};
-        for (int key=KEY_1;key<=KEY_RO;++key) {
-            if (key>=KEY_F1 && key<=KEY_KPDOT) continue; // Not for writing.
-            const auto count=std::min<quint32>(4,levels(m,quint32(key+8),0));
-            for (quint32 level=0;level<count;++level) {
-                const quint32 *list=nullptr;
-                if (syms(m,quint32(key+8),0,level,&list)!=1) continue;
-                if (const auto mark=marks.value(list[0])) result->put(key,int(level),mark,true);
-                else if (const auto c=letter(list[0]);c>=0x20 && c!=0x7f) result->put(key,int(level),char32_t(c));
-            }
-        }
-        unmap(m);
-    }
-    drop(c);
-    if (result && result->letters.isEmpty()) return {};
-    return result;
-}
 std::mutex typing; // For everything below: the layout and the devices.
 Layout wished;
-std::optional<Keys> current;
-const Keys &keys() {
+std::optional<Keyboard::Keys> current;
+const Keyboard::Keys &keys() {
     if (!current) {
-        const auto use=wished.layout.isEmpty()?systemLayout():wished;
-        if (!use.layout.isEmpty()) current=compile(use);
-        if (!current) current=american();
+        const auto use=wished.layout.isEmpty()?Keyboard::systemLayout():wished;
+        if (!use.layout.isEmpty()) current=Keyboard::compile(use);
+        if (!current) current=Keyboard::american();
         qCInfo(lcInput).noquote()<<"Keys at the screen follow the layout"<<(use.layout.isEmpty()?QString("us"):use.layout+(use.variant.isEmpty()?QString():" ("+use.variant+")"))+".";
     }
     return *current;
 }
-int keyFor(int code) {
-    if (const int key=special(code)) return key;
-    if (code<=32 || code>126) return 0;
-    const auto letter=char32_t(code>='A' && code<='Z'?code+32:code);
-    // Where another script is in use, a shortcut still means the key at that place.
-    for (const auto *from:{&keys(),&physical()}) if (const auto s=from->letters.constFind(letter);s!=from->letters.constEnd()) return s->key;
-    return 0;
-}
-QList<Stroke> strokesFor(char32_t letter) {
-    const auto &now=keys();
-    if (letter=='\n' || letter=='\r') return {{KEY_ENTER}};
-    if (letter=='\t') return {{KEY_TAB}};
-    if (const auto s=now.letters.constFind(letter);s!=now.letters.constEnd()) return {*s};
-    // An accent on its own key first, and then the letter.
-    const auto parts=QString::fromUcs4(&letter,1).normalized(QString::NormalizationForm_D).toUcs4();
-    if (parts.size()==2) {
-        const auto mark=now.accents.constFind(char32_t(parts[1])),base=now.letters.constFind(char32_t(parts[0]));
-        if (mark!=now.accents.constEnd() && base!=now.letters.constEnd()) return {*mark,*base};
-    }
-    return {};
-}
 
 // ------------------------------------------------------------------- the hands
-constexpr int span=65535;
-struct Hands {
-    int keyboard=-1,pointer=-1,mouse=-1;
-    qint64 ready=0;
-    QSet<int> held,buttons;
-    int wheel[2]{};
-    bool failed=false;
-    static bool put(int fd,int type,int code,int value) {
-        input_event e{};
-        e.type=__u16(type);e.code=__u16(code);e.value=value;
-        return ::write(fd,&e,sizeof(e))==sizeof(e);
-    }
-    static void flush(int fd) {put(fd,EV_SYN,SYN_REPORT,0);}
-    static int make(const char *name,const std::function<void(int)> &abilities) {
-        const int fd=::open("/dev/uinput",O_RDWR|O_NONBLOCK|O_CLOEXEC);
-        if (fd<0) return -1;
-        abilities(fd);
-        uinput_setup setup{};
-        setup.id={BUS_VIRTUAL,0x464c,0x5558,1};
-        qstrncpy(setup.name,name,sizeof(setup.name));
-        if (ioctl(fd,UI_DEV_SETUP,&setup)<0 || ioctl(fd,UI_DEV_CREATE)<0) {::close(fd);return -1;}
-        return fd;
-    }
-    // Devices of its own, so that keys that someone holds here are not mixed up with these.
-    bool open() {
-        if (keyboard>=0) {
-            // Whatever draws the screen has to notice them first.
-            if (const auto wait=ready-micros();wait>0) QThread::usleep(ulong(wait));
-            return true;
-        }
-        if (failed) return false;
-        keyboard=make("FluxDesk keyboard",[](int fd){
-            for (const int type:{EV_KEY,EV_REP,EV_LED}) ioctl(fd,UI_SET_EVBIT,type);
-            for (int key=KEY_ESC;key<=KEY_MICMUTE;++key) ioctl(fd,UI_SET_KEYBIT,key);
-            for (const int led:{LED_NUML,LED_CAPSL,LED_SCROLLL}) ioctl(fd,UI_SET_LEDBIT,led);
-        });
-        const auto wheels=[](int fd){
-            for (const int type:{EV_KEY,EV_REL}) ioctl(fd,UI_SET_EVBIT,type);
-            for (const int button:{BTN_LEFT,BTN_RIGHT,BTN_MIDDLE,BTN_SIDE,BTN_EXTRA}) ioctl(fd,UI_SET_KEYBIT,button);
-            for (const int axis:{REL_WHEEL,REL_HWHEEL,REL_WHEEL_HI_RES,REL_HWHEEL_HI_RES}) ioctl(fd,UI_SET_RELBIT,axis);
-        };
-        pointer=make("FluxDesk pointer",[&](int fd){
-            wheels(fd);
-            ioctl(fd,UI_SET_EVBIT,EV_ABS);
-            for (const int axis:{ABS_X,ABS_Y}) {
-                uinput_abs_setup setup{};
-                setup.code=__u16(axis);setup.absinfo.maximum=span;
-                ioctl(fd,UI_SET_ABSBIT,axis);ioctl(fd,UI_ABS_SETUP,&setup);
-            }
-        });
-        mouse=make("FluxDesk mouse",[&](int fd){
-            wheels(fd);
-            for (const int axis:{REL_X,REL_Y}) ioctl(fd,UI_SET_RELBIT,axis);
-        });
-        if (keyboard<0 || pointer<0 || mouse<0) {
-            const int error=errno;
-            for (int *fd:{&keyboard,&pointer,&mouse}) if (*fd>=0) ::close(std::exchange(*fd,-1));
-            failed=true;
-            qCWarning(lcInput).noquote()<<"No keyboard and mouse for the visitor, as /dev/uinput is not available:"<<Log::systemError(error);
-            return false;
-        }
-        ready=micros()+600000;
-        QThread::usleep(600000);
-        return true;
-    }
-    void press(int key,bool down) {
-        if (down) held.insert(key);else held.remove(key);
-        put(keyboard,EV_KEY,key,down);flush(keyboard);
-    }
-    void tap(const Stroke &s) {
-        // Shift and AltGr as this letter needs them, whatever is held.
-        const std::pair<int,bool> with[]{{KEY_LEFTSHIFT,s.shift},{KEY_RIGHTALT,s.third}};
-        const auto before=held;
-        for (const auto &[key,on]:with) if (held.contains(key)!=on) press(key,on);
-        press(s.key,true);press(s.key,false);
-        for (const auto &[key,on]:with) if (held.contains(key)!=before.contains(key)) press(key,before.contains(key));
-    }
-    // Which locks are on. The screen's owner tells every keyboard, also this one.
-    int locks() {
-        input_event e{};
-        while (::read(keyboard,&e,sizeof(e))==sizeof(e)) if (e.type==EV_LED) {
-            const int bit=e.code==LED_CAPSL?int(CapsLock):e.code==LED_NUML?int(NumLock):0;
-            lit=e.value?lit|bit:lit&~bit;
-        }
-        return lit;
-    }
-    int lit=0;
-    void lift() {
-        if (keyboard<0) return;
-        const auto keysDown=held,buttonsDown=buttons;
-        for (const int key:keysDown) press(key,false);
-        for (const int button:buttonsDown) for (const int fd:{pointer,mouse}) {put(fd,EV_KEY,button,0);flush(fd);}
-        held.clear();buttons.clear();wheel[0]=wheel[1]=0;
-    }
-    void go(const QPointF &share) {
-        // A position means the middle of its pixel, which the width of the desktop decides.
-        put(pointer,EV_ABS,ABS_X,qBound(0,qRound(share.x()*(span+1)),span));
-        put(pointer,EV_ABS,ABS_Y,qBound(0,qRound(share.y()*(span+1)),span));
-        flush(pointer);
-    }
-};
-Hands &hands() {static auto &one=*new Hands;return one;}
+KernelHands &hands() {static auto &one=*new KernelHands;return one;}
 
 // A desktop with Wayland tells nobody how its monitors are arranged. The
 // pointer shows it: move it across everything and see on which monitor it
@@ -855,7 +609,7 @@ bool wake(int timeout) {
     do {
         {
             std::lock_guard lock(typing);
-            if (hands().open()) for (const int step:{3,-3}) {Hands::put(hands().mouse,EV_REL,REL_X,step);Hands::flush(hands().mouse);}
+            if (hands().open()) for (const int step:{3,-3}) hands().nudge(step);
         }
         QThread::msleep(200);
         if (on()) return true;
@@ -872,23 +626,23 @@ void useLayout(const Layout &layout) {
 }
 int nativeKey(int code) {
     std::lock_guard lock(typing);
-    const int key=keyFor(code);
+    const int key=Keyboard::place(keys(),code);
     return key?key:-1;
 }
 std::optional<char32_t> keyMakes(int code,bool shift) {
     std::lock_guard lock(typing);
-    const int key=keyFor(code);
+    const int key=Keyboard::place(keys(),code);
     if (!key) return {};
     const auto made=keys().makes.constFind(key);
     if (made==keys().makes.constEnd()) return char32_t(0);
     // Caps Lock turns letters only.
     const auto plain=(*made)[0],large=(*made)[1];
-    const bool turned=hands().keyboard>=0 && (hands().locks()&CapsLock) && plain!=large && QChar::toUpper(plain)==large;
+    const bool turned=hands().isOpen() && (hands().locks()&CapsLock) && plain!=large && QChar::toUpper(plain)==large;
     return shift!=turned?large:plain;
 }
 QList<Stroke> strokes(char32_t letter) {
     std::lock_guard lock(typing);
-    return strokesFor(letter);
+    return Keyboard::strokes(keys(),letter);
 }
 void releaseInput() {
     std::lock_guard lock(typing);
@@ -900,32 +654,8 @@ void inject(const Display &display,Input e) {
     auto &h=hands();
     if (e.action==Action::Release) return h.lift();
     if (!h.open()) return;
-    if (const auto when=due.load();when && micros()>=when && h.buttons.isEmpty()) {due=0;arrange();}
-    if (e.action==Action::Text) {
-        const auto letter=char32_t(e.code);
-        const auto list=strokesFor(letter);
-        static bool told=false;
-        if (list.isEmpty() && !std::exchange(told,true)) qCInfo(lcInput)<<"A character that the layout at the screen does not have was left out.";
-        for (const auto &s:list) h.tap(s);
-        return;
-    }
-    if (e.action==Action::Locks) {
-        const int now=h.locks();
-        for (const auto &[bit,key]:{std::pair{int(CapsLock),KEY_CAPSLOCK},{int(NumLock),KEY_NUMLOCK}})
-            if ((e.code>>8&bit) && bool(e.code&bit)!=bool(now&bit)) {h.press(key,true);h.press(key,false);}
-        return;
-    }
-    if (e.action==Action::KeyDown || e.action==Action::KeyUp) {
-        const bool down=e.action==Action::KeyDown;
-        // A key goes up as it went down, also when the layout changed meanwhile.
-        static QHash<int,int> pressed;
-        int key=down?0:pressed.take(e.code);
-        if (!key) key=keyFor(e.code);
-        if (!key || (!down && !h.held.contains(key))) return;
-        if (down) pressed.insert(e.code,key);
-        return h.press(key,down);
-    }
-    if (!e.free) {
+    if (const auto when=due.load();when && micros()>=when && !h.pressing()) {due=0;arrange();}
+    h.act(e,keys(),[&]{
         QRectF reach(0,0,1,1);
         {
             // Looked up at most twice a second, as this is asked for every motion.
@@ -938,30 +668,7 @@ void inject(const Display &display,Input e) {
             for (const auto &s:list) if (s.display.id==display.id) reach=s.reach;
         }
         const auto spot=spotOn({{},display.pixels},e.x,e.y);
-        h.go({reach.x()+(spot.x()+.5)/display.pixels.width()*reach.width(),reach.y()+(spot.y()+.5)/display.pixels.height()*reach.height()});
-    } else if (e.action==Action::Move) {
-        const auto by=e.distance();
-        Hands::put(h.mouse,EV_REL,REL_X,by.x());Hands::put(h.mouse,EV_REL,REL_Y,by.y());Hands::flush(h.mouse);
-    }
-    const int fd=e.free?h.mouse:h.pointer;
-    if ((e.action==Action::Scroll || e.action==Action::Pan) && e.code) {
-        const bool side=e.action==Action::Pan;
-        const int amount=(side?-1:1)*qBound(-2400,e.code,2400);
-        // Whole notches for programs that know nothing finer.
-        auto &rest=h.wheel[side];
-        rest+=amount;
-        const int notches=rest/120;
-        rest-=notches*120;
-        Hands::put(fd,EV_REL,side?REL_HWHEEL_HI_RES:REL_WHEEL_HI_RES,amount);
-        if (notches) Hands::put(fd,EV_REL,side?REL_HWHEEL:REL_WHEEL,notches);
-        Hands::flush(fd);
-    }
-    if ((e.action==Action::Down || e.action==Action::Up) && e.code>=1 && e.code<=mouseButtons) {
-        static constexpr int codes[]{0,BTN_LEFT,BTN_RIGHT,BTN_MIDDLE,BTN_SIDE,BTN_EXTRA};
-        const bool down=e.action==Action::Down;
-        const int button=codes[e.code];
-        if (down) h.buttons.insert(button);else if (!h.buttons.remove(button)) return;
-        Hands::put(fd,EV_KEY,button,down);Hands::flush(fd);
-    }
+        return QPointF(reach.x()+(spot.x()+.5)/display.pixels.width()*reach.width(),reach.y()+(spot.y()+.5)/display.pixels.height()*reach.height());
+    });
 }
 }

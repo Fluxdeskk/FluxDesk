@@ -2,6 +2,7 @@
 #include "language.h"
 #include "collaboration.h"
 #include "phonewidgets.h"
+#include "sheet.h"
 #include <QClipboard>
 #include <QDialog>
 #include <QGridLayout>
@@ -41,7 +42,7 @@ QuickKeys::QuickKeys(KeyboardHost host,bool security,bool types,QWidget *parent)
     constexpr int main=Qt::Key_Control,meta=Qt::Key_Meta,alt=Qt::Key_Alt,shift=Qt::Key_Shift;
     struct Entry {QString text,name;QList<int> keys;};
     QList<Entry> list{{tr("Copy"),"copy",{main,Qt::Key_C}},{tr("Paste"),"paste",{}},{tr("Cut"),"cut",{main,Qt::Key_X}},{tr("Undo"),"undo",{main,Qt::Key_Z}},
-                      {tr("Select all"),"all",{main,Qt::Key_A}},{tr("Esc"),"escape",{Qt::Key_Escape}},{tr("Enter"),"enter",{Qt::Key_Return}},{tr("Delete"),"delete",{Qt::Key_Delete}}};
+                      {tr("Select all"),"all",{main,Qt::Key_A}},{tr("Esc"),"escape",{Qt::Key_Escape}},{tr("Enter"),"enter",{Qt::Key_Return}},{tr("Del"),"delete",{Qt::Key_Delete}}};
     if (mac) list+={{"Spotlight","search",{main,Qt::Key_Space}},{tr("Switch app"),"switch",{main,Qt::Key_Tab}},
                     {tr("Close"),"close",{main,Qt::Key_W}},{tr("Quit app"),"quit",{main,Qt::Key_Q}}};
     else {
@@ -110,6 +111,6 @@ void QuickKeys::compose() {
     const auto room=window()->size();
     d->resize(qMin(520,room.width()-16),qMin(300,room.height()/2+60));
     d->move(window()->mapToGlobal(QPoint((room.width()-d->width())/2,8)));
-    d->open();field->setFocus();
+    d->open();writeIn(field);
 }
 }

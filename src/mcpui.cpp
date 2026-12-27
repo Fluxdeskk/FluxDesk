@@ -1,5 +1,6 @@
 #include "mcptools.h"
 #include "home.h"
+#include "tabwindow.h"
 #include "viewingsession.h"
 #include <QAbstractItemView>
 #include <QAbstractSlider>
@@ -157,7 +158,7 @@ QList<QWidget *> McpTools::windows(const QString &filter) const {
             type=="QComboBoxPrivateContainer" || type=="QRubberBand" || type.startsWith("QShaped")) continue;
         if (qobject_cast<QMenu *>(w)) popups<<w;
         else if (w==home) main<<w;
-        else if (qobject_cast<Viewer *>(w)) sessions<<w;
+        else if (qobject_cast<Viewer *>(w) || qobject_cast<TabWindow *>(w)) sessions<<w;
         else if (qobject_cast<QDialog *>(w)) dialogs<<w;
         else others<<w;
     }
@@ -178,6 +179,7 @@ QString McpTools::windowLine(QWidget *w) {
     QString kind="Window";
     if (w==home) kind="Main window";
     else if (qobject_cast<Viewer *>(w)) kind="Session window";
+    else if (qobject_cast<TabWindow *>(w)) kind="Window with sessions in tabs";
     else if (qobject_cast<QMenu *>(w)) kind="Open menu";
     else if (qobject_cast<QMessageBox *>(w)) kind="Question";
     else if (qobject_cast<QDialog *>(w)) kind="Dialog";
@@ -255,7 +257,7 @@ void McpTools::walk(QWidget *w,QStringList &lines,int depth) {
     const auto disabled=w->isEnabled()?QString():QString(" (disabled)");
     if (w->objectName()=="desktop") {
         QString where;
-        for (auto *s:home->sessions) for (int i=0;i<s->views.size();++i) if (s->views[i]==w->window())
+        for (auto *s:home->sessions) for (int i=0;i<s->views.size();++i) if (s->views[i]==w->parentWidget())
             where=QString("session %1, display %2, %3 × %4").arg(s->number).arg(i+1).arg(s->config.screens.value(i).pixels.width())
                       .arg(s->config.screens.value(i).pixels.height());
         lines<<pad+QString("[%1] remote display (%2). Use screenshot, mouse, type_text and press_keys for it.").arg(ref(w),where);

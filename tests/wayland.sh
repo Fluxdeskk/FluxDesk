@@ -77,7 +77,7 @@ if [[ "$2" == allow ]]; then
         echo "Wayland streamed four modes on the virtual display"
         exit 0
     fi
-elif [[ $status == 1 ]] && grep -q 'Screen sharing stopped' check.log &&
+elif [[ $status == 1 ]] && grep -q 'turned down sharing the screen' check.log &&
      ! grep -q 'First local desktop frame QSize(1920, 1080)' check.log; then
     echo "Wayland picker cancellation ended the share without a frame"
     exit 0

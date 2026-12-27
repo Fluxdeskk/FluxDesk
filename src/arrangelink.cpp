@@ -44,6 +44,7 @@ void Link::watchDisplays() {
 void Link::lookAtDisplays() {
     auto &c=*controls;
     if (phase!=Phase::Live) return lookout->stop();
+    for (int i=0;i<cfg.screens.size();++i) if (!c.screens[i].lost.isEmpty() && micros()>c.screens[i].lostUntil) return giveUpDisplay(i);
     if (c.looking || c.placing) return;
     c.looking=true;
     auto *work=new QFutureWatcher<QVector<Display>>(this);
@@ -55,6 +56,25 @@ void Link::lookAtDisplays() {
         if (phase==Phase::Live && round==c.round) followDisplays(work->result());
     });
     work->setFuture(QtConcurrent::run([look=c.look]{return look();}));
+}
+// The capture of a display ended. Perhaps it only has another size, because of
+// another viewer or someone there. The next look at the displays tells.
+bool Link::lookAgain(int i,quint64 serial,const QString &reason) {
+    auto &c=*controls;
+    if (phase!=Phase::Live || !lookout || cfg.screens[i].portal || cfg.screens[i].virtualScreen || !takesSizes()) return false;
+    if (serial!=places[i].serial) return true; // It has a new one already.
+    c.screens[i].lost=reason.isEmpty()?QString("?"):reason;c.screens[i].lostUntil=micros()+5000000;
+    ++c.round; // An answer on its way may be from before.
+    lookAtDisplays();
+    return true;
+}
+void Link::giveUpDisplay(int i) {
+    const auto reason=std::exchange(controls->screens[i].lost,{});
+    // The viewer comes back at once, to whatever displays there are then.
+    const bool returns=cfg.unattended || ((saved || cfg.resumable) && cfg.control);
+    qCWarning(lcSession).noquote()<<tag()<<"lost"<<cfg.displayName(i)+":"<<reason
+                                  <<(returns?"The visit ends, and the viewer may come back by itself.":"The session ends.");
+    if (returns) leave();else stop(reason);
 }
 void Link::moveTo(int i,QRect bounds) {
     auto &d=cfg.screens[i];
@@ -73,10 +93,22 @@ void Link::followDisplays(const QVector<Display> &found) {
     for (int i=0;i<cfg.screens.size() && phase==Phase::Live;++i) {
         const auto &d=cfg.screens[i];
         if (d.removed || d.portal) continue;
-        const auto same=std::find_if(now.begin(),now.end(),[&](const Display &n){
-            return n.id==d.id && n.hardwareId==d.hardwareId && n.pixels==d.pixels;
-        });
+        const auto same=std::find_if(now.begin(),now.end(),[&](const Display &n){return n.id==d.id && n.hardwareId==d.hardwareId;});
+        auto &s=c.screens[i];
+        const bool lost=!s.lost.isEmpty();
+        if (same!=now.end() && same->pixels!=d.pixels) {
+            // It goes on at its new size, once that stays for two looks or
+            // its capture ended. A change this viewer asked for has its own way.
+            if (d.virtualScreen || c.applying || !takesSizes()) continue;
+            if (!lost && std::exchange(s.next,same->pixels)!=same->pixels) continue;
+            const auto wanted=*same;
+            refitDisplay(i,wanted);
+            if (phase==Phase::Live && can(DisplayModes)) sendModes(i);
+            continue;
+        }
+        s.next={};
         if (same!=now.end()) moveTo(i,same->bounds);
+        if (lost && !c.applying) giveUpDisplay(i);
     }
     if (phase!=Phase::Live) return;
     // What the system does while a screen comes or goes is not an arrangement

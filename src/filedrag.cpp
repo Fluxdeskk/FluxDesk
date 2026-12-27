@@ -5,6 +5,7 @@
 #include "language.h"
 #include "log.h"
 #include "screenmap.h"
+#include "tabwindow.h"
 #include "viewer.h"
 #include "viewingsession.h"
 #include <QApplication>
@@ -157,20 +158,29 @@ FileDrag::Drop FileDrag::dropped(QPoint global,bool outside) {
     end();
     return Drop::No;
 }
-ViewingSession *FileDrag::sessionAt(QPoint global,QPoint spot) {
-    auto *window=qobject_cast<Viewer *>(QApplication::topLevelAt(global));
+// The display there. The tab of another computer stands for it as well.
+Viewer *FileDrag::displayAt(QPoint global) const {
+    if (auto *there=Viewer::at(global)) return there;
+    const auto *tabs=qobject_cast<TabWindow *>(QApplication::topLevelAt(global));
+    auto *tab=tabs?tabs->tabAt(global):nullptr;
+    return tab && Collaboration::of(tab)!=source?tab:nullptr;
+}
+ViewingSession *FileDrag::sessionAt(QPoint global,QPoint spot) const {
+    auto *window=displayAt(global);
     if (!window || !ownWindowAt(spot)) return nullptr;
     for (auto *session:ScreenMap::here().sessions()) if (session->windows().contains(window)) return session;
     return nullptr;
 }
 void FileDrag::deliver(QPoint global) {
     if (!source) return;
-    auto *window=edge?nullptr:qobject_cast<Viewer *>(QApplication::topLevelAt(global));
+    auto *window=edge?nullptr:displayAt(global);
     auto *session=edge?nullptr:sessionAt(global,spot);
     auto *other=session?Collaboration::of(window):nullptr;
     if (session) {
         // The picture there shows the folder, so that computer looks what it is.
-        if (other && other!=source && other->takesFiles()) source->takeDrag(other,other->placeAt(window,window->mapFromGlobal(global)));
+        // A tab stands for the whole computer, and in full screen it lies over the picture.
+        const bool picture=Viewer::at(global)==window;
+        if (other && other!=source && other->takesFiles()) source->takeDrag(other,picture?other->placeAt(window,window->mapFromGlobal(global)):quint8(0));
         else source->say(tr("%1 does not accept files in this session.").arg(session->name()));
     } else if (edge) source->takeDrag(QStandardPaths::writableLocation(QStandardPaths::DesktopLocation));
     else source->takeDrag(spot);
@@ -182,7 +192,7 @@ void FileDrag::show(QPoint global) {
     QString target;
     if (edge) target=tr("Release to copy to the desktop of this computer");
     else if (auto *session=sessionAt(global,desktopPoint(global))) {
-        const auto *other=Collaboration::of(QApplication::topLevelAt(global));
+        const auto *other=Collaboration::of(displayAt(global));
         target=(other && other->takesFiles()?tr("Copy to %1"):tr("%1 does not accept files")).arg(session->name());
     } else target=tr("Copy to this computer");
     static_cast<Note *>(note.data())->put(what,target,global);

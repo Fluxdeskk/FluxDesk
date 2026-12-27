@@ -345,7 +345,8 @@ void malformed() {
     verify(refused({QByteArray(4096,'\x5a')}),"Noise passed as H.265 4:4:4");
     verify(refused({QByteArray("\x00\x00\x00\x01\x40\x01",6)+QByteArray(64,'\xff')}),"A broken parameter set passed");
     verify(refused({good[0].left(40)}),"Parameter sets without a picture passed");
-    verify(refused(good,Codec(quint8(Codec::HEVC444)+1)),"An unknown kind of video passed");
+    verify(refused(good,Codec::VP9) && refused(good,Codec::AV1),"H.265 passed as VP9 or AV1");
+    verify(refused(good,Codec(quint8(Codec::AV1)+1)),"An unknown kind of video passed");
     // Damaged pictures may fail or show damage. Nothing else may happen.
     std::mt19937 random(444);
     int failed=0;

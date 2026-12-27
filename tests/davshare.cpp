@@ -418,7 +418,20 @@ int main(int argc,char **argv) {
         auto put=http(net,"PUT",at("upload.bin"),upload,{{"Content-Type","application/octet-stream"}});
         check(put.status==201 && load(root+"/upload.bin")==upload,"PUT of 8 MiB, status "+QString::number(put.status));
         check(pair.pieces>=upload.size()/drive::piece,"Upload pieces "+QString::number(pair.pieces));
-        check(pair.maxUnacked<=qint64(drive::window)*drive::piece,"Upload outran the window: "+QString::number(pair.maxUnacked));
+        check(pair.maxUnacked<=qint64(drive::Pace().window)*drive::piece,"Upload outran the window: "+QString::number(pair.maxUnacked));
+        // Between two new versions it goes as fast as files do.
+        const auto film=noise(24*1024*1024,12);
+        pair.share->setPace(drive::wide);pair.server->setPace(drive::wide);pair.maxUnacked=0;
+        QElapsedTimer took;took.start();
+        check(http(net,"PUT",at("film.bin"),film,{{"Content-Type","application/octet-stream"}}).status==201 && load(root+"/film.bin")==film,"PUT at full speed");
+        const auto there=took.restart();
+        check(http(net,"GET",at("film.bin")).body==film,"GET at full speed");
+        const auto back=took.elapsed();
+        check(pair.maxUnacked<=qint64(drive::wide.window)*drive::piece,"A fast upload outran its window: "+QString::number(pair.maxUnacked));
+        qInfo().noquote()<<QString("24 MiB took %1 ms there and %2 ms back").arg(there).arg(back);
+        check(there<2600 && back<2600,"The drive is no faster than 300 messages a second");
+        check(QFile::remove(root+"/film.bin"),"The film stays");
+        pair.share->setPace({});pair.server->setPace({});
         check(http(net,"PUT",at("upload.bin"),"replaced").status==204 && load(root+"/upload.bin")=="replaced","Replace");
         check(http(net,"PUT",at("empty.txt"),"").status==201 && QFileInfo(root+"/empty.txt").size()==0,"Empty file");
         check(http(net,"PUT",at("sub"),"x").status==405,"PUT over a folder");
@@ -530,7 +543,9 @@ int main(int argc,char **argv) {
             QObject::connect(&flooded,&DriveShare::ended,&flooded,[&](QString text){why=text;});
             flooded.start();
             flooded.receive(QByteArray("A\1",2));
-            for (quint32 id=1;id<=5000 && flooded.active();++id) flooded.receive(request('Q',id,1,{{"path",""}}));
+            check(until([&]{return flooded.active();}),"The flooded drive did not begin");
+            for (quint32 id=1;id<=5000 && why.isEmpty();++id) flooded.receive(request('Q',id,1,{{"path",""}}));
+            check(until([&]{return !why.isEmpty();}),"A flood of requests went on");
             check(!flooded.active() && !why.isEmpty() && !sent.empty() && sent.back()=="Z" && sent.size()<1000,
                   "A flood of requests was queued: "+QString::number(sent.size())+" messages sent");
         }
@@ -738,6 +753,7 @@ int main(int argc,char **argv) {
         QString why;
         QObject::connect(&missing,&DriveShare::ended,&missing,[&](QString text){why=text;});
         missing.start();
+        until([&]{return !why.isEmpty();});
         check(!why.isEmpty() && !missing.active(),"Missing folder");
         check(!DriveServer::readOffer("H",nullptr,nullptr) && !DriveServer::readOffer("X\1\1a",nullptr,nullptr),"Offer parsing");
         check(DriveServer::decline()=="N","Decline");

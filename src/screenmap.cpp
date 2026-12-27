@@ -8,6 +8,7 @@
 #include "parts.h"
 #include "pointershape.h"
 #include "saveddevices.h"
+#include "tabwindow.h"
 #include "viewingsession.h"
 #include <QApplication>
 #include <QCheckBox>
@@ -81,7 +82,7 @@ void ScreenMap::measure() {
     const double ms=beat.isValid()?double(beat.nsecsElapsed())/1e6:0;
     beat.start();
     // One display alone gets all there is. After sleep nothing can be told.
-    const auto seen=std::count_if(order.begin(),order.end(),[](const QPointer<Viewer> &w){return w && w->isVisible() && !w->isMinimized() && !w->covered();});
+    const auto seen=std::count_if(order.begin(),order.end(),[](const QPointer<Viewer> &w){return w && w->isVisible() && !w->window()->isMinimized() && !w->covered();});
     if (seen<2 && !load.level()) {beat.invalidate();return pulse.stop();}
     if (ms<=0 || ms>5000) return;
     if (!load.look((worked-before)*1000/ms/weave::Crew::processors(),ms-pulse.interval())) return;
@@ -90,7 +91,7 @@ void ScreenMap::measure() {
     limit();
 }
 void ScreenMap::limit() {
-    for (const auto &w:std::as_const(order)) if (w) w->setCeiling(ViewLoad::ceiling(load.level(),w->isActiveWindow() || w==order.last()));
+    for (const auto &w:std::as_const(order)) if (w) w->setCeiling(ViewLoad::ceiling(load.level(),w->inFront() || w==order.last()));
 }
 void ScreenMap::setCrossing(bool on) {
     roams=on;QSettings().setValue("pointerCrossing",on);
@@ -281,7 +282,7 @@ void ScreenMap::moved(Viewer *from,QPoint global,bool pressed) {
     moment.start();
     const auto stop=[&]{stay();};
     // Wayland lets no program move the pointer or its windows to the front.
-    if (!roams || wayland() || pressed || !from->isFullScreen() || from->menuOpen() || (since.isValid() && since.elapsed()<250)) return stop();
+    if (!roams || wayland() || pressed || !from->window()->isFullScreen() || from->menuOpen() || (since.isValid() && since.elapsed()<250)) return stop();
     const auto *screen=QApplication::screenAt(global);
     if (!screen) return stop();
     const auto edge=screen->geometry();
@@ -298,27 +299,34 @@ void ScreenMap::moved(Viewer *from,QPoint global,bool pressed) {
 }
 void ScreenMap::go(Viewer *from,QPoint push,QPointF part) {
     waiting.stop();at.clear();pushed={};
-    if (!from || !from->isFullScreen()) return;
+    if (!from || !from->window()->isFullScreen()) return;
     const auto [to,along]=behind(from,push,push.x()?part.y():part.x());
     if (!to || to==from) return;
     since.start();
+    // A tab of a window that is in view on another monitor only has to come forward there.
+    if (auto *tabs=TabWindow::of(to);tabs && tabs->screen()!=from->screen() && tabs->isVisible() && !tabs->isMinimized()) TabWindow::showTab(to);
     // In view on another monitor it is only a step away. Otherwise it takes the
     // place of this one.
-    const bool seen=to->isVisible() && !to->isMinimized() && to->screen()!=from->screen() && order.lastIndexOf(to)>=0 && !to->covered();
+    const bool seen=to->isVisible() && !to->window()->isMinimized() && to->screen()!=from->screen() && order.lastIndexOf(to)>=0 && !to->covered();
     if (!seen) {
-        if (to->screen()!=from->screen() || !to->isFullScreen()) to->openOn(from->screen(),true);
+        if (to->tabbed || to->screen()!=from->screen() || !to->isFullScreen()) to->openOn(from->screen(),true);
         else to->show();
     }
     to->raise();to->activateWindow();
     raised(to);
     // Just inside, so that it is seen and does not go back at once.
-    const auto area=seen && !to->isFullScreen()?QRect(to->mapToGlobal(QPoint()),to->size()):to->screen()->geometry();
+    const auto area=seen && !to->window()->isFullScreen()?QRect(to->mapToGlobal(QPoint()),to->size()):to->screen()->geometry();
     const auto on=[](int start,int size,int way,double along){
         return way>0?start+3:way<0?start+size-4:start+qBound(3,int(along*size),size-4);
     };
     movePointerHere({on(area.x(),area.width(),push.x(),along),on(area.y(),area.height(),push.y(),along)});
     last=QCursor::pos();
     qCDebug(lcSession)<<"The pointer went on to display"<<to->displayIndex()+1;
+}
+void ScreenMap::turned(Viewer *from,Viewer *to) {
+    order.removeIf([&](const QPointer<Viewer> &w){return !w || w==to;});
+    order.insert(order.indexOf(from)+1,to);
+    settle();
 }
 void ScreenMap::raised(Viewer *window) {
     order.removeIf([&](const QPointer<Viewer> &w){return !w || w==window;});
@@ -333,9 +341,9 @@ void ScreenMap::settle() {
     for (int i=0;i<order.size();++i) {
         bool under=false;
         for (int k=i+1;k<order.size() && !under;++k)
-            under=order[k]->isFullScreen() && order[k]->isVisible() && !order[k]->isMinimized() && order[k]->screen()==order[i]->screen() &&
-                  order[k]->screen() && order[k]->screen()->geometry().contains(order[i]->frameGeometry());
-        order[i]->setCovered(under && front && !order[i]->isActiveWindow());
+            under=order[k]->window()->isFullScreen() && order[k]->isVisible() && !order[k]->window()->isMinimized() && order[k]->screen()==order[i]->screen() &&
+                  order[k]->screen() && order[k]->screen()->geometry().contains(order[i]->window()->frameGeometry());
+        order[i]->setCovered(under && front && !order[i]->inFront());
     }
     if (order.size()>1 && !pulse.isActive()) {worked=processorSeconds();beat.start();pulse.start();}
     limit();

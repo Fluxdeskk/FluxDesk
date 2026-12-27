@@ -46,7 +46,7 @@ cp CMakeLists.txt README.md LICENSE NOTICE TRADEMARKS.md "$src/"
 cp docs/mark.svg "$src/docs/"
 cp -R src guides lib packaging tests "$src/"
 cp -R net/{Cargo.toml,Cargo.lock,src} "$src/net/"
-cp -R third_party/{lz4,miniaudio,russh} "$src/third_party/"
+cp -R third_party/{alacritty_terminal,lz4,miniaudio,russh} "$src/third_party/"
 (
     cd "$src"
     cargo vendor --locked --versioned-dirs --manifest-path net/Cargo.toml vendor > cargo-config.toml
@@ -83,8 +83,11 @@ appstreamcli validate --no-net "$app/files/share/metainfo/$id.metainfo.xml"
 appstreamcli compose --no-net --prefix=/ --origin="$id" \
     --data-dir="$app/files/share/app-info/xmls" --icons-dir="$app/files/share/app-info/icons/flatpak" \
     "$app/files"
+# The two names let it lock this computer, also at the end of privacy mode.
 flatpak build-finish --command="$program" --share=network --share=ipc --socket=wayland \
-    --socket=fallback-x11 --socket=pulseaudio --filesystem=xdg-run/pipewire-0 --device=all "$app"
+    --socket=fallback-x11 --socket=pulseaudio --filesystem=xdg-run/pipewire-0 --device=all \
+    --talk-name=org.freedesktop.ScreenSaver --talk-name=org.gnome.ScreenSaver \
+    --filesystem="xdg-videos/$program:create" "$app"
 flatpak build --runtime --env=QT_QPA_PLATFORM=offscreen "$app" "/app/bin/$program" --check-runtime
 flatpak build --runtime --env=QT_QPA_PLATFORM=offscreen --bind-mount="/run/fluxdesk=$src" \
     "$app" /run/fluxdesk/build/FluxCheck

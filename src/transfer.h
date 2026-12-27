@@ -28,6 +28,8 @@ enum FileSkill {
     DragsOut=1,     // Files can be dragged out of the session, see filedrag.h.
     WideWindow=2,   // Takes more data at once, and files of any size.
     Bundles=4,      // Several files and folders in one go, see bundle.h.
+    CopiesOut=8,    // Files that were copied there can be asked for, see copiedfiles.h.
+    WideDrive=16,   // A shared folder may send as fast as files do, see davshare.h.
 };
 
 // One explicit offer at a time. Peer-provided names are display labels only.
@@ -82,6 +84,8 @@ signals:
     void yielded();
     void receivedBytes(QByteArray bytes);
     void verifiedCopy(quint64 ticket,flux::ForwardCopy copy);
+    // Right before complete(): so many could not be read on the other computer.
+    void damaged(int files);
     void consumed();
     void snapshot(QString message,int percent,bool active,bool offeredFile,bool pauseEnabled,
                   bool held,quint64 number,QString label,qint64 length,int items);
@@ -162,6 +166,8 @@ public:
     void acceptResumable(QString path,QString partial);
     void acceptBytes(int limit);
     void cancel();
+    // Ends the offer with this ticket. The next one may have come in meanwhile.
+    void decline(quint64 ticket);
     void interrupt();
     void pause(bool enabled);
     bool busy() const {return active;}
@@ -183,6 +189,7 @@ signals:
     void yielded();
     void receivedBytes(QByteArray bytes);
     void verifiedCopy(quint64 ticket,flux::ForwardCopy copy);
+    void damaged(int files);
     void consumed();
 private:
     Transfer *start();

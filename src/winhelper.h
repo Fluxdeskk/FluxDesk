@@ -26,6 +26,13 @@ struct HelperLease {
 // Starts a program beside this one as an administrator, but only if it is the
 // one this build came with. Windows shows its prompt in front of `owner`.
 bool startElevated(const wchar_t *program,const char *hash,const std::wstring &params,HANDLE &process,HWND owner=nullptr);
+// Starts it as another account, with the password that Windows checks. It does
+// not run before the caller resumes its thread, and `output` is where it
+// writes. Until the caller closes `file`, nothing can take the place of the
+// program. False with GetLastError, as for the other one.
+struct AdminAccount;
+bool startAs(const wchar_t *program,const char *hash,const std::wstring &params,const AdminAccount &account,HANDLE output,
+             PROCESS_INFORMATION &info,HANDLE &file);
 // Has the helper set up the camera for programs here ("camera") or remove it
 // ("nocamera"), and waits for it. False, with GetLastError, when it did not
 // run. An approval remembered for virtual screens covers it. Needs COM.

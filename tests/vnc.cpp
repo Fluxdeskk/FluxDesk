@@ -183,6 +183,18 @@ public:
         expect(bool(m.body[0])==incremental,incremental?"an incremental request":"a full request after a size change");
         expect(qFromBigEndian<quint16>(m.body.constData()+5)==w && qFromBigEndian<quint16>(m.body.constData()+7)==h,"request size");
     }
+    // The viewer may have asked with the old size when the change arrived.
+    void requestAll(int w,int h) {
+        for (int i=0;i<2;++i) {
+            const auto m=next();
+            expect(m.type==3 && m.body.size()==9,"an update request");
+            if (m.type!=3 || m.body.size()!=9) return;
+            if (m.body[0] && !i) continue;
+            expect(!m.body[0] && qFromBigEndian<quint16>(m.body.constData()+5)==w && qFromBigEndian<quint16>(m.body.constData()+7)==h,
+                   "a full request after a size change");
+            return;
+        }
+    }
     void hangUp() {if (s->state()!=QAbstractSocket::UnconnectedState) s->waitForDisconnected(5000);}
 protected:
     void run() override {
@@ -741,10 +753,16 @@ void everything() {
         s.stage(expected);
         s.request(true,200,140);
 #endif
+        // The next request must not wait until an update has arrived whole.
+        const auto slow=update(1)+rawRect(expected,0,0,200,140,rng);
+        s.write(slow.first(slow.size()/2));
+        s.request(true,200,140);
+        s.write(slow.mid(slow.size()/2));
+        s.stage(expected);
         s.write(update(1)+header(0,0,240,160,-223));
         expected=black(240,160);
         s.stage(expected);
-        s.request(false,240,160);
+        s.requestAll(240,160);
         s.write(update(1)+rawRect(expected,0,0,240,160,rng));
         s.stage(expected);
         // Input until the viewer's last clipboard message.
@@ -764,7 +782,7 @@ void everything() {
     Outcome o;
     watch(session,o,{},"secret12 and some more");
     session.open("127.0.0.1",server.port);
-    const int stages=4
+    const int stages=5
 #ifdef FLUX_VNC_ZLIB
         +2
 #endif

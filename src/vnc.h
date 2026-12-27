@@ -159,7 +159,7 @@ private:
     void consume(qsizetype n) {at+=n;}
     QSslSocket *socket;
     QTimer handshake,pace;
-    QElapsedTimer sinceRequest;
+    QElapsedTimer sinceRequest,arriving;
     int handshakeMs=15000;
     Stage stage=Stage::Idle;
     int version=8;
@@ -168,6 +168,7 @@ private:
     bool extended=false;
     quint32 unasked=0;     // Bytes of text that it takes without asking.
     QString offered;
+    bool quick=true; // The last update was here within a moment.
     bool sharing=false,paused=false,waiting=false,fullNext=false,localCursor=true,busy=false,yielding=false;
     // What the viewer accepts, and how this session turned out.
     Protection minimum=Protection::None,reached=Protection::None;

@@ -6,8 +6,8 @@ OpenSSL and FFmpeg. Check the actual libraries before redistribution.
 
 fluxnet uses iroh 1.7.0 with Tokio, subtle and their dependencies.
 See Internet.txt for versions, source links, notices and license texts.
-On a desktop it also contains russh 0.66.2 (Apache 2.0, changed for FluxDesk),
-russh-sftp 4.0.0 and alacritty_terminal 0.26.0 (both Apache 2.0) for SSH.
+On a desktop it also contains russh 0.66.2 and alacritty_terminal 0.26.0
+(both Apache 2.0, changed for FluxDesk) and russh-sftp 4.0.0 (Apache 2.0) for SSH.
 
 Qt 6.8.3, dynamically linked under LGPL version 3
 Copyright The Qt Company Ltd. and other contributors
@@ -18,6 +18,11 @@ https://download.qt.io/archive/qt/6.8/6.8.3/submodules/qtimageformats-everywhere
 
 OpenSSL 3.6.4, dynamically linked, Apache 2.0
 https://github.com/openssl/openssl/releases/tag/openssl-3.6.4
+
+zlib 1.3.2 or 1.4, dynamically linked on Windows, for pictures and text from VNC servers, zlib License
+Copyright 1995-2026 Jean-loup Gailly and Mark Adler
+https://github.com/madler/zlib
+https://zlib.net/zlib_license.html
 
 AndroidX Core 1.13.1, in the Android app only, Apache 2.0 (the text is in OpenSSL.txt)
 https://developer.android.com/jetpack/androidx/releases/core
@@ -44,16 +49,47 @@ https://github.com/libusb/libusb
 See libusb.txt for the license and notices.
 
 Full edition only
-FFmpeg n8.1.4-42-g989534991c-20261217, shared LGPL version 3 build
+FFmpeg n8.1.3-1018-g945159fc5b-20261130, shared LGPL version 3 build
 Copyright FFmpeg developers and contributors
-https://github.com/FFmpeg/FFmpeg/tree/989534991c
+https://github.com/FFmpeg/FFmpeg/tree/945159fc5b
 https://github.com/FFmpeg-Builds/FFmpeg-Builds
-https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/tag/autobuild-2026-12-17-12-44
-win64 shared LGPL 8.1 archive SHA-256 330d6bb675635c53b0299469906856aa063ee1fc353b285898003f571ee6d2db
-winarm64 shared LGPL 8.1 archive SHA-256 bcd1042f07abc3dc2f829f97f5e09cd9ac10ab0905799e15cfa4d0b0d4953b04
-This build contains Opus, BSD 3-Clause, which carries system sound on slow connections.
+https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/tag/autobuild-2026-11-30-12-45
+win64 shared LGPL 8.1 archive SHA-256 ee25bbe9f737686b2184ff119cada3f3db3371e73d9a5839c63feaee84537d4e
+winarm64 shared LGPL 8.1 archive SHA-256 dde12c5d3b03a9c1d6aa1084fd792f3071da7009b4b518e51c34e5cddaaee503
+This build contains Opus, BSD 3-Clause, which carries system sound on slow connections and in WebM recordings.
 Copyright Xiph.Org, Skype Limited and other contributors
 https://opus-codec.org/license/
+It also contains these, which FluxDesk uses for video, and more that it does not use.
+FFmpeg-libraries.txt names all of them, with their sources and license texts.
+libvpx, BSD 3-Clause, with an additional patent grant. VP9.
+Copyright (c) 2010, The WebM Project authors
+https://chromium.googlesource.com/webm/libvpx/+/refs/heads/main/LICENSE
+dav1d, BSD 2-Clause. Decodes AV1.
+Copyright (c) 2018-2026, VideoLAN and dav1d authors
+https://code.videolan.org/videolan/dav1d/-/blob/master/COPYING
+SVT-AV1, BSD 3-Clause Clear, with the Alliance for Open Media Patent License 1.0. AV1 in recordings.
+Copyright (c) 2019, Alliance for Open Media
+https://gitlab.com/AOMediaCodec/SVT-AV1/-/blob/master/LICENSE.md
+OpenH264, BSD 2-Clause. H.264 in recordings where neither the graphics card nor Windows makes it.
+Copyright (c) 2013, Cisco Systems
+https://github.com/cisco/openh264/blob/master/LICENSE
+
+The AppImage brings libraries of Ubuntu along, and the Mac app libraries of Homebrew. Libraries.txt
+there has the project, version, license and source of each file, and libraries/ the license texts.
+In the Full edition, x264 and x265 are among them, which puts the FFmpeg there under the GPL.
+
+FFmpeg 7.1 of the Qt kit, which Qt Multimedia uses in the AppImage and the Mac app, LGPL 2.1 or later
+Copyright FFmpeg developers and contributors
+https://github.com/FFmpeg/FFmpeg/tree/n7.1
+https://doc.qt.io/qt-6.8/qtmultimedia-attribution-ffmpeg.html
+The text of LGPL 2.1 is in libusb.txt.
+
+Qt PDF 6.8.3, in the AppImage, LGPL version 3, with PDFium by The PDFium Authors, BSD 3-Clause
+https://doc.qt.io/qt-6.8/qtpdf-licensing.html
+
+ICU 73.2, in the AppImage, ICU License. See ICU.txt.
+The program that an AppImage starts with, MIT, with libfuse, LGPL 2.1, and others inside.
+See AppImage-runtime.txt.
 
 Virtual Display Driver 26.12.3, Windows x64 and ARM64, MIT
 Copyright (c) 2024 Virtual Display

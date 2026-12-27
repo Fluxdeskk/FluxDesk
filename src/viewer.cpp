@@ -1,4 +1,5 @@
 #include "viewer.h"
+#include "shortcuts.h"
 #include "language.h"
 #include "systemkeys.h"
 #include "design.h"
@@ -8,6 +9,7 @@
 #include "pointershape.h"
 #ifndef FLUX_MOBILE
 #include "screenmap.h"
+#include "tabwindow.h"
 #endif
 #include "touch.h"
 #include "shrink.h"
@@ -207,6 +209,7 @@ class Canvas final : public QWidget, public TouchView {
     std::shared_ptr<Surface> surface;
 #ifdef FLUX_DESKTOP_GL
     Planes *planes=nullptr;
+    Picture last;               // What they or the HDR window show, for new ones.
 #elif defined(FLUX_PHONE_VIDEO)
     PhonePlanes *planes=nullptr;
 #else
@@ -289,6 +292,9 @@ class Canvas final : public QWidget, public TouchView {
     int ink=0;
     bool drawing=false;
     int pressed=0;          // Buttons that went down in the picture, as bits.
+    MouseFeel feel=MouseFeel::saved();
+    double restX=0,restY=0; // Of the wheel, too little to send yet.
+    QHash<Qt::MouseButton,int> sentAs;
     qint64 sent=0;
     int scale=0;
     QCursor remote{Qt::ArrowCursor};
@@ -353,6 +359,7 @@ public:
     Canvas(Viewer *v,QSize size,bool c) : QWidget(v),owner(v),source(size),pointer(new Pointer(this)),control(c),still(new QTimer(this)),settle(new QTimer(this)),landed(new QTimer(this)),
         lock(new PointerLock(this)) {
         connect(lock,&PointerLock::moved,this,[this](QPoint distance){emit owner->input(Input::moveBy(distance));});
+        connect(&Shortcuts::here(),&Shortcuts::changed,this,[this]{feel=MouseFeel::saved();restX=restY=0;});
         setTabletTracking(true);
         qApp->installEventFilter(this);
         still->setInterval(2500);still->setSingleShot(true);
@@ -385,6 +392,9 @@ public:
 #endif
     void submit(const Picture &p) {
         settleColors();
+#ifdef FLUX_DESKTOP_GL
+        last=p.yuv?p:Picture();
+#endif
 #ifdef FLUX_HDR_WINDOW
         if (showHdr(p)) return;
 #endif
@@ -402,7 +412,8 @@ public:
                 .arg(owner->displayIndex()+1).arg(probe.isOpenGLES()?"OpenGL ES":"OpenGL")
                 .arg(probe.format().majorVersion()).arg(probe.format().minorVersion());
         }
-        if (planes && (planes->failed || !p.yuv)) { delete planes; planes=nullptr; canGL=false; }
+        // Other pictures end it, and video may come back.
+        if (planes && (planes->failed || !p.yuv)) { canGL=!planes->failed; delete planes; planes=nullptr; }
         if (planes) { planes->submit(p.yuv); return; }
 #endif
 #ifdef FLUX_PHONE_VIDEO
@@ -416,7 +427,8 @@ public:
         surface=p.surface;
         if (surface) {
             std::lock_guard lock(surface->guard);
-            QRect change=std::exchange(surface->changed,QRect());
+            const auto changes=std::exchange(surface->changed,Patches());
+            const auto change=changes.bounds();
             matchSurface(change);
             outdated|=change;
             // Half an update says nothing about the key that caused it.
@@ -425,20 +437,36 @@ public:
                 if (watching()) repaint(foresight.observe(shown(),unseen,p.inputs,micros()));
                 unseen={};
             }
-            if (!change.isEmpty()) {
-                // Neighbouring samples also depend on a changed pixel when enlarged.
-                change.adjust(-1,-1,1,1);
-                double sx=double(dest.width())/source.width(),sy=double(dest.height())/source.height();
-                update(QRectF(dest.x()+change.x()*sx,dest.y()+change.y()*sy,change.width()*sx,change.height()*sy)
-                        .toAlignedRect().adjusted(-2,-2,2,2));
-            }
+            // Neighbouring samples also depend on a changed pixel when enlarged.
+            for (const auto &one:changes) update(placed(one.adjusted(-1,-1,1,1)).toAlignedRect().adjusted(-2,-2,2,2));
         } else { image=p.image();deep=p.codec==Codec::Deep;matchImage();update(); }
+    }
+    // Drawing with the graphics card is made for one window. In the next one it
+    // starts over with the same picture, since the host may not send another.
+    void leaveWindow() {
+        lock->release();
+        disconnect(screenMoved);screenMoved={};
+#ifdef FLUX_HDR_WINDOW
+        if (hdr) {hdr.reset();settleOverlay();}
+        hdrAfter=0;
+#endif
+#ifdef FLUX_DESKTOP_GL
+        delete std::exchange(planes,nullptr);
+#endif
+    }
+    void enterWindow() {
+        settleColors(true);
+#ifdef FLUX_DESKTOP_GL
+        if (last.yuv) submit(Picture(last));
+#endif
     }
     // Follow the screen closely only while somebody is typing.
     bool watching() const {return typedAt && micros()-typedAt<15000000;}
+    bool wholeNotches() const override {return owner->wholeNotches();}
     void typed(const QString &text,quint32 number) {
         const auto now=micros();
-        if (!surface) return;
+        // On a quick connection the letter is there before a guess could show.
+        if (!surface || !slowAt || now-slowAt>60000000) return;
         const bool start=!watching();
         typedAt=now;
         if (start) {
@@ -449,7 +477,11 @@ public:
         settle->start();
     }
     void interrupt() {if (typedAt) repaint(foresight.interrupt());}
-    void setDelay(double ms) {foresight.setDelay(ms);}
+    void setDelay(double ms) {
+        if (ms>=25) slowAt=micros();
+        foresight.setDelay(ms);
+    }
+    qint64 slowAt=0; // When the connection last took long enough for guesses.
     void setRemote(int system,const QImage &image,QPoint at) {
         // Hidden there, it keeps the shape it had. That one shows as soon as the
         // mouse moves, without waiting for the other computer.
@@ -628,26 +660,51 @@ public:
         } else matchImage();
         update();
     }
-    void paintEvent(QPaintEvent *) override {
-#ifdef FLUX_MOBILE
-        QPainter p(this);p.fillRect(rect(),QColor(8,11,15)); // Dark in every theme, like the edge of the phone.
-#else
-        QPainter p(this);p.fillRect(rect(),ui::colors().canvas);
+    // Each area by itself. With one clip of several pieces, Qt goes through
+    // everything between them.
+    template<class Draw> void inPieces(const QRegion &region,Draw draw) {
+        const bool apart=region.rectCount()>1 && region.rectCount()<=12;
+        for (const QRect &r:apart?region:QRegion(region.boundingRect())) {
+            QPainter p(this);
+            if (apart) p.setClipRect(r);
+            draw(p);
+        }
+    }
+    void paintEvent(QPaintEvent *event) override {
+        {
+            // The picture covers its own place. Its edge can lie between two pixels.
+            auto bare=event->region();
+            if (!planes && (surface || !image.isNull())) bare-=dest.adjusted(1,1,-1,-1);
+#ifdef FLUX_HDR_WINDOW
+            if (hdr) bare=event->region();
 #endif
+            QPainter p(this);
+            for (const QRect &r:bare)
+#ifdef FLUX_MOBILE
+                p.fillRect(r,QColor(8,11,15)); // Dark in every theme, like the edge of the phone.
+#else
+                p.fillRect(r,ui::colors().canvas);
+#endif
+        }
 #ifdef FLUX_HDR_WINDOW
         if (hdr) return;
 #endif
         if (planes) return;
         if (colors.active() && !matched.isNull()) {
-            drawFrame(p,matched);
-            if (surface) drawGhosts(p);
+            inPieces(event->region(),[&](QPainter &p){
+                drawFrame(p,matched);
+                if (surface) drawGhosts(p);
+            });
         } else if (surface) {
             std::lock_guard lock(surface->guard);
-            drawFrame(p,surface->image);
-            drawGhosts(p);
+            inPieces(event->region(),[&](QPainter &p){
+                drawFrame(p,surface->image);
+                drawGhosts(p);
+            });
         } else if (!image.isNull()) {
-            drawFrame(p,image);
+            inPieces(event->region(),[&](QPainter &p){drawFrame(p,image);});
         } else {
+            QPainter p(this);
             p.setPen(ui::colors().muted);p.drawText(rect(),Qt::AlignCenter,tr("Waiting for the first frame…"));
         }
     }
@@ -698,7 +755,13 @@ public:
               emit owner->input({a,x,y,code});
           }
     }
-    int button(QMouseEvent *e) const {
+    // A button goes up as it went down, whatever was chosen meanwhile.
+    int button(QMouseEvent *e,bool down) {
+        const int code=plainButton(e);
+        if (down) return sentAs[e->button()]=control && !pan && !ink ? feel.button(code) : code;
+        return sentAs.take(e->button());
+    }
+    int plainButton(QMouseEvent *e) const {
         switch (e->button()) {
         case Qt::LeftButton: return 1;
         case Qt::RightButton: return 2;
@@ -767,17 +830,22 @@ public:
             dragging=true; anchor=e->pos();setCursor(Qt::ClosedHandCursor);return;
         }
         moved(e->position());
-        if (const int which=button(e)) mouse(Action::Down,e->position(),which);
+        if (const int which=button(e,true)) mouse(Action::Down,e->position(),which);
     }
     void mouseDoubleClickEvent(QMouseEvent *e) override { mousePressEvent(e); }
     void mouseReleaseEvent(QMouseEvent *e) override {
         if (dragging && e->button()==Qt::LeftButton) {setPan(true);return;}
-        if (const int which=button(e)) mouse(Action::Up,e->position(),which);
+        if (const int which=button(e,false)) mouse(Action::Up,e->position(),which);
     }
     void wheelEvent(QWheelEvent *e) override {
         auto turn=e->angleDelta();
         // Qt turns the wheel sideways with Alt down. The other computer decides about that itself.
         if (e->modifiers()&Qt::AltModifier && !turn.y()) turn=turn.transposed();
+        if (control && !pan && !ink && !turn.isNull()) {
+            const bool whole=owner->wholeNotches();
+            turn={feel.turn(turn.x(),restX,whole),feel.turn(turn.y(),restY,whole)};
+            if (turn.isNull()) return; // Too little yet.
+        }
         if (turn.y() || !turn.x()) mouse(Action::Scroll,e->position(),turn.y());
         if (turn.x() && (owner->allowed()&SmartKeys)) mouse(Action::Pan,e->position(),turn.x());
     }
@@ -864,15 +932,21 @@ Viewer::Viewer(int id,const Config &cfg,int sessionNumber)
         sessions->clear();emit sessionsRequested(sessions);
         if (sessions->isEmpty()) sessions->addAction(tr("Session %1").arg(session))->setEnabled(false);
     });
+    phone=controls->addMenu("phone",tr("Phone"),Icon::Phone);
+    phone->parentWidget()->hide(); // Until the host says that it is one.
     displayMenu=controls->addMenu("displays",tr("Displays"),Icon::MonitorPair,[this](QMenu *){
         listMonitors();emit displaysRequested();
     });
 #ifdef FLUX_MOBILE
     connect(controls->addButton("tools",tr("Clipboard, files and messages"),Icon::Clipboard),&QPushButton::clicked,this,&Viewer::toolsRequested);
 #endif
-    files=controls->addButton("sendFile",tr("File sharing off"),Icon::Folder,SessionMenu::shortcut(Qt::Key_F));
+    files=controls->addButton("sendFile",tr("File sharing off"),Icon::Folder,Shortcuts::Files);
     setFileAction({});
     connect(files,&QPushButton::clicked,this,&Viewer::fileRequested);
+#ifndef FLUX_MOBILE
+    code=controls->addButton("code",tr("Shared code"),Icon::Code,Shortcuts::Code);
+    connect(code,&QPushButton::clicked,this,&Viewer::codeRequested);
+#endif
     virtualAction=new QAction(this);
     virtualAction->setObjectName("virtualScreen");
     setVirtualAction(tr("Virtual screen unavailable"),false);
@@ -882,7 +956,7 @@ Viewer::Viewer(int id,const Config &cfg,int sessionNumber)
         else emit virtualScreenRequested(nullptr);
     });
     setDisplays(cfg);
-    full=controls->addButton("fullscreen",tr("Full screen"),Icon::Full,"F11");
+    full=controls->addButton("fullscreen",tr("Full screen"),Icon::Full,Shortcuts::FullScreen);
     connect(full,&QPushButton::clicked,this,&Viewer::toggle);
 #ifdef FLUX_MOBILE
     full->hide(); // A phone shows nothing else anyway.
@@ -964,10 +1038,12 @@ Viewer::Viewer(int id,const Config &cfg,int sessionNumber)
             if (n>cfg.fps || (n==cfg.fps && !limits->actions().isEmpty())) continue;
             auto *a=rate->addAction(tr("%1 fps").arg(n)+(n==cfg.fps ? "    "+tr("Host limit") : QString()));
             limits->addAction(a);a->setCheckable(true);a->setChecked(n==fps);a->setObjectName(QString("fps%1").arg(n));
-            connect(a,&QAction::triggered,this,[this,n]{fps=n;rate->setTitle(tr("Frame rate  ·  %1 fps").arg(n));updateRate();});
+            connect(a,&QAction::triggered,this,[this,n]{fps=n;rate->setTitle(tr("Frame rate  ·  %1 fps").arg(n));updateRate();emit rateChosen(n);});
         }
     }
-    metrics=controls->addButton("stats",tr("Performance"),Icon::Stats,SessionMenu::shortcut(Qt::Key_S));
+    picture=controls->addMenu("picture",tr("Picture"),Icon::Monitor,[this](QMenu *){fillPicture();});
+    picture->parentWidget()->hide();
+    metrics=controls->addButton("stats",tr("Performance"),Icon::Stats,Shortcuts::Statistics);
     metrics->setCheckable(true);metrics->setAccessibleName(tr("Stream statistics"));
     connect(metrics,&QPushButton::toggled,this,[this](bool on){
         panel->setVisible(on);layoutParts();
@@ -1017,7 +1093,70 @@ void Viewer::setVirtualAction(const QString &text,bool enabled) {
     virtualAction->setIcon(ui::glyph(text==tr("Remove virtual screen") ? ui::Icon::Minus : ui::Icon::Plus,ui::Tone::Accent));
 }
 Viewer::~Viewer() {ui::silenceDialogs(this);SystemKeys::give(this);}
-void Viewer::setAbilities(quint32 allowed) {
+static QString modeName(Mode mode) {
+    return mode==Mode::Motion?tr("Smooth"):mode==Mode::Studio?tr("Fine detail"):mode==Mode::Exact?tr("Exact colors"):tr("Balanced");
+}
+void Viewer::setPicture(const PictureOffer &offer) {
+    pictures=offer;
+    if (!offer.modes) picture->close();
+    picture->parentWidget()->setVisible(offer.modes);
+    if (offer.modes) picture->setTitle(tr("Picture  ·  %1").arg(modeName(offer.now.mode)));
+}
+void Viewer::setRate(int perSecond) {
+    if (!rate) return;
+    for (auto *a:rate->actions()) if (a->objectName()==QString("fps%1").arg(perSecond)) return a->trigger();
+}
+// The host never sends more than it would by itself, so only less is here.
+void Viewer::fillPicture() {
+    picture->clear();
+    const auto now=pictures.now;
+    const auto choose=[this](PictureChoiceNow next){emit pictureChosen(pictures.within(next));};
+    QActionGroup *one=nullptr; // Of each kind, which a phone shows with a mark and not with switches.
+    const auto head=[&](const QString &text){auto *a=picture->addAction(text);a->setEnabled(false);one=new QActionGroup(a);};
+    const auto entry=[&](const QString &text,const QString &name,bool on,PictureChoiceNow next) {
+        auto *a=one->addAction(picture->addAction(text));a->setObjectName(name);a->setCheckable(true);a->setChecked(on);
+        connect(a,&QAction::triggered,this,[choose,next]{choose(next);});
+    };
+    head(tr("What matters most?"));
+    for (const auto mode:{Mode::Weave,Mode::Motion,Mode::Studio,Mode::Exact}) if (pictures.offers(mode)) {
+        auto next=now;next.mode=mode;
+        entry(modeName(mode),QString("mode%1").arg(int(mode)),mode==now.mode,next);
+    }
+    picture->addSeparator();head(tr("Picture size"));
+    for (int height:{0,2160,1440,1080,720,540}) if (!pictures.height || (height && height<=pictures.height)) {
+        auto next=now;next.height=height;
+        entry((height?QString("%1p").arg(height):tr("Full size"))+(height==pictures.height?"    "+tr("Host limit"):QString()),QString("height%1").arg(height),height==now.height,next);
+    }
+    if (now.mode==Mode::Exact) return; // Nothing limits it.
+    picture->addSeparator();head(tr("Speed limit for each screen"));
+    QList<int> speeds{pictures.mbps};
+    for (int n:{100,50,30,20,10,5,2}) if (n<pictures.mbps) speeds.append(n);
+    if (!speeds.contains(now.mbps)) speeds.append(now.mbps);
+    for (int n:speeds) {
+        auto next=now;next.mbps=n;
+        entry(tr("%1 Mbps").arg(n)+(n==pictures.mbps?"    "+tr("Host limit"):QString()),QString("mbps%1").arg(n),n==now.mbps,next);
+    }
+}
+// What someone who holds the phone does with its edges and its side buttons.
+void Viewer::setPhone(const PhoneState &state) {
+    using ui::Icon;
+    phone->clear();
+    const QList<std::tuple<PhoneAct,QString,Icon,QString>> buttons{
+        {PhoneAct::Back,tr("Back"),Icon::Arrow,tr("Right mouse button")},{PhoneAct::Home,tr("Home screen"),Icon::Home,tr("Middle mouse button")},
+        {PhoneAct::Recents,tr("Recent apps"),Icon::Window,{}},{PhoneAct::Notifications,tr("Notifications"),Icon::Alert,{}},
+        {PhoneAct::VolumeUp,tr("Louder"),Icon::Audio,{}},{PhoneAct::VolumeDown,tr("Quieter"),Icon::Muted,{}},{PhoneAct::Lock,tr("Lock the phone"),Icon::Lock,{}}};
+    for (const auto &[act,text,icon,hint]:buttons) {
+        if (!sample.control || !(state.acts&phoneBit(act))) continue;
+        auto *a=phone->addAction(ui::glyph(icon),text,this,[this,act=act]{emit phonePressed(act);});
+        a->setObjectName(QString("phone%1").arg(int(act)));a->setToolTip(hint.isEmpty()?text:hint);
+    }
+    phone->setToolTipsVisible(true);
+    phone->parentWidget()->setVisible(!phone->isEmpty());
+    // A finger there is a finger here, wherever the choice for computers stands.
+    if (auto *touch=canvas->touchControl()) touch->setPlain(abilities&PhoneHost);
+    if (touchBar && (abilities&PhoneHost)) touchBar->dropModes();
+}
+void Viewer::setAbilities(Abilities allowed) {
     if (abilities==allowed) return;
     abilities=allowed;
     setDisplays(Config(config));
@@ -1069,6 +1208,14 @@ void Viewer::setDisplays(const Config &cfg) {
     fillModes(menu);
     monitors=menu->addMenu(ui::glyph(Icon::Window),tr("Move this window to"));
     monitors->setObjectName("monitorMenu");
+#ifndef FLUX_MOBILE
+    // The menu goes along, so it has to be closed first.
+    tabAction=menu->addAction(QString(),this,[this]{QTimer::singleShot(0,this,[this]{
+        if (auto *tabs=TabWindow::of(this)) tabs->takeOut(this);
+        else {TabWindow::add(this,TabWindow::Front);comeForward();}
+    });});
+    tabAction->setObjectName("asTab");
+#endif
     if (count>1) {
         visibility=menu->addMenu(tr("Show or hide displays"));
         visibility->setObjectName("visibilityMenu");
@@ -1089,7 +1236,7 @@ void Viewer::setDisplays(const Config &cfg) {
             toggle->setCheckable(true);toggle->setChecked(true);toggle->setObjectName(QString("showDisplay%1").arg(i+1));
             toggle->setData(i);
         }
-        if (i<9) name+="\t"+SessionMenu::shortcut(Qt::Key(Qt::Key_1+i));
+        if (i<9) name+="\t"+Shortcuts::text(Shortcuts::Display,i+1);
 #ifdef FLUX_MOBILE
         auto *action=menu->addAction(name);
         which->addAction(action);action->setCheckable(true);action->setChecked(i==index);
@@ -1100,13 +1247,26 @@ void Viewer::setDisplays(const Config &cfg) {
         action->setObjectName(QString("display%1").arg(i+1));
         connect(action,&QAction::triggered,this,[this,i]{emit layoutRequested(Focus,i);});
     }
+    if (count>1 && (abilities&PointerPlace)) {
+        auto *follow=menu->addMenu(tr("Follow there"));follow->setObjectName("followMenu");
+        follow->setToolTip(tr("With one display in view, changes to the one where something happens."));
+        auto *group=new QActionGroup(follow);
+        const int now=QSettings().value("followDisplay",0).toInt();
+        const QStringList names{tr("Nothing"),tr("The pointer"),tr("The active window")};
+        for (int i=0;i<names.size();++i) {
+            auto *one=follow->addAction(names[i],this,[this,i]{QSettings().setValue("followDisplay",i);emit followChanged();});
+            one->setObjectName(QString("follow%1").arg(i));one->setCheckable(true);one->setChecked(i==now);group->addAction(one);
+        }
+    }
 #ifndef FLUX_MOBILE
     if (count>1) {
         menu->addSeparator();
-        menu->addAction(tr("Tile on this screen\t%1").arg(SessionMenu::shortcut(Qt::Key_0)),this,[this]{emit layoutRequested(Tile,0);})->setObjectName("tile");
+        menu->addAction(tr("Tile on this screen\t%1").arg(Shortcuts::text(Shortcuts::Tile)),this,[this]{emit layoutRequested(Tile,0);})->setObjectName("tile");
         menu->addAction(tr("Spread across monitors"),this,[this]{emit layoutRequested(Spread,0);})->setObjectName("spread");
+        menu->addAction(tr("Show as tabs of one window"),this,[this]{emit layoutRequested(Tabs,0);})->setObjectName("asTabs");
     }
 #endif
+    emit described();
 }
 // The host's resolutions for this display. Each choice waits for the person
 // there to allow it, so the menu only asks.
@@ -1172,6 +1332,10 @@ QString Viewer::screenLabel(QScreen *s,int number) {
 void Viewer::listMonitors() {
     monitors->clear();
     const auto screens=QApplication::screens();
+#ifndef FLUX_MOBILE
+    tabAction->setText(TabWindow::of(this)?tr("Show in a window of its own"):tr("Show as a tab"));
+    tabAction->setToolTip(tr("Several displays can share one window, each in a tab."));
+#endif
     // With several monitors, a new virtual screen asks where its window opens.
     const bool choose=screens.size()>1 && virtualAction->isEnabled() && virtualAction->text()==tr("Add virtual screen");
     if (!choose) virtualAction->setMenu(static_cast<QMenu *>(nullptr));
@@ -1208,6 +1372,10 @@ int Viewer::windowsOn(QScreen *screen,const QList<Viewer *> &except) {
     for (auto *widget:QApplication::topLevelWidgets()) {
         auto *v=qobject_cast<Viewer *>(widget);
         if (v && v->screen()==screen && !except.contains(v) && v->isVisible() && !v->isMinimized()) ++shown;
+#ifndef FLUX_MOBILE
+        const auto *tabs=qobject_cast<TabWindow *>(widget);
+        if (tabs && tabs->screen()==screen && tabs->isVisible() && !tabs->isMinimized() && !tabs->onlyHas(except)) ++shown;
+#endif
     }
     return shown;
 }
@@ -1221,6 +1389,9 @@ QList<QScreen *> Viewer::freeMonitors(const QList<Viewer *> &moving,QScreen *gon
     return screens;
 }
 void Viewer::openOn(QScreen *s,bool fullScreen) {
+#ifndef FLUX_MOBILE
+    if (tabbed) return TabWindow::openOn(this,s,fullScreen);
+#endif
     if (!s || !QApplication::screens().contains(s)) {
         if (s) qCDebug(lcSession)<<"The monitor chosen for display"<<index+1<<"is gone. Its window opens where the system puts it.";
         if (fullScreen) showFullScreen();else show();
@@ -1230,11 +1401,15 @@ void Viewer::openOn(QScreen *s,bool fullScreen) {
     if (fullScreen) showFullScreen();
 }
 WindowPlace Viewer::place() const {
+#ifndef FLUX_MOBILE
+    if (tabbed) return TabWindow::placeOf(this);
+#endif
     WindowPlace p{normalGeometry(),!isHidden() && !isMinimized(),isFullScreen(),isMaximized(),false,{}};
     if (!p.area.isValid()) p.area=geometry();
     return p;
 }
 WindowPlace Viewer::home() const {
+    if (tabbed) return place();
     const auto now=place();
     if (!awaited || now.area!=stand.area || now.full!=stand.full || now.maximized!=stand.maximized) return now;
     auto back=*awaited;
@@ -1243,6 +1418,10 @@ WindowPlace Viewer::home() const {
 }
 void Viewer::restore(const WindowPlace &p) {
     awaited.reset();
+#ifndef FLUX_MOBILE
+    if (p.tab>=0) return TabWindow::restore(this,p);
+    TabWindow::release(this);
+#endif
     const auto screens=QApplication::screens();
     const bool there=std::any_of(screens.begin(),screens.end(),[&](QScreen *s){return s->geometry().contains(p.area.center());});
     setWindowState(Qt::WindowNoState);
@@ -1260,6 +1439,9 @@ void Viewer::restore(const WindowPlace &p) {
     if (!there) {awaited=p;stand=place();}
 }
 void Viewer::leaveMonitor(QScreen *gone) {
+#ifndef FLUX_MOBILE
+    if (auto *tabs=TabWindow::of(this)) return tabs->leaveMonitor(gone);
+#endif
     if (screen()!=gone || isHidden() || isMinimized()) return;
     // The first place counts if one monitor after the other goes.
     if (!awaited) awaited=place();
@@ -1267,6 +1449,9 @@ void Viewer::leaveMonitor(QScreen *gone) {
     stand=place();
 }
 void Viewer::lookForMonitor() {
+#ifndef FLUX_MOBILE
+    if (auto *tabs=TabWindow::of(this)) return tabs->lookForMonitor();
+#endif
     if (!awaited) return;
     const auto now=place();
     if (now.area!=stand.area || now.full!=stand.full || now.maximized!=stand.maximized) return awaited.reset();
@@ -1282,6 +1467,9 @@ void Viewer::moveToMonitor(QScreen *s) {
         return;
     }
     releaseKeys();
+#ifndef FLUX_MOBILE
+    if (auto *tabs=TabWindow::of(this)) return tabs->moveToMonitor(s);
+#endif
     const bool fullScreen=isFullScreen(),maximized=isMaximized();
     const auto area=s->availableGeometry();
     setWindowState(Qt::WindowNoState);
@@ -1316,11 +1504,21 @@ void Viewer::setCarry(Carry carry) {canvas->carry=std::move(carry);}
 void Viewer::setArrangeable(bool on) {
     if (std::exchange(arrangeable,on)!=on) setDisplays(Config(config));
 }
+void Viewer::setCode(bool offered,bool news) {
+#ifdef FLUX_MOBILE
+    Q_UNUSED(offered) Q_UNUSED(news) // Phones have no window for shared code yet.
+#else
+    code->setEnabled(offered);
+    code->setToolTip(offered?QString():tr("Your workspace keeps shared code off."));
+    code->setAccessibleDescription(code->toolTip());
+    controls->setNews("code",offered && news);
+#endif
+}
 void Viewer::setFileAction(const QString &action) {
     files->setEnabled(!action.isEmpty());
     files->setText(action.isEmpty()?tr("File sharing off"):action);
     files->setToolTip(action.isEmpty()?tr("The host can enable File sharing in Share before connecting."):
-                     tr("Open Files for this session (%1)").arg(SessionMenu::shortcut(Qt::Key_F)));
+                     tr("Open Files for this session (%1)").arg(Shortcuts::text(Shortcuts::Files)));
     files->setAccessibleDescription(files->toolTip());
 }
 void Viewer::setMirrored(int peers) {
@@ -1342,6 +1540,7 @@ void Viewer::setMicrophones(MicSelection state,bool revoked) {
     }
     micBadge->setVisible(microphones.send);
     updateTitle();layoutParts();
+    emit described();
 }
 void Viewer::setWebcam(bool offered,bool on,bool live) {
     if (!offered) camMenu->close();
@@ -1349,25 +1548,43 @@ void Viewer::setWebcam(bool offered,bool on,bool live) {
     camMenu->setTitle(live?tr("Camera  ·  In use"):on?tr("Camera  ·  Ready"):tr("Camera"));
     camBadge->setVisible(live);
     updateTitle();layoutParts();
+    emit described();
 }
-void Viewer::arrange(const QList<Viewer *> &windows,Viewer *origin,Layout layout,int target,QScreen *screen) {
+void Viewer::arrange(const QList<Viewer *> &windows,Viewer *origin,Layout layout,int target,QScreen *screen,bool quietly) {
     if (!origin || windows.isEmpty() || target<0 || target>=windows.size()) return;
     if (layout==ToggleDisplay) {
         auto *selected=windows[target];
-        if (selected->isHidden() || selected->isMinimized()) {
-            selected->showNormal();selected->raise();selected->activateWindow();selected->setFocus();
-        } else {
-            for (auto *w:windows) if (w!=selected && !w->isHidden() && !w->isMinimized()) {
-                selected->hide();
-                if (selected==origin) {w->raise();w->activateWindow();w->setFocus();}
+        const auto shown=[](const Viewer *w){return w->isOpen() && !w->window()->isMinimized();};
+        if (!shown(selected)) selected->comeForward();
+        else {
+            for (auto *w:windows) if (w!=selected && shown(w)) {
+                selected->putAway();
+                if (selected==origin) w->comeForward();
                 break;
             }
         }
         return;
     }
+#ifndef FLUX_MOBILE
+    if (layout==Tabs) {
+        TabWindow::add(origin,TabWindow::Front);
+        for (auto *w:windows) if (w!=origin) TabWindow::add(w,TabWindow::Behind);
+        TabWindow::of(origin)->sort(windows);
+        return origin->comeForward();
+    }
+#endif
     if (layout==Focus) {
         auto *selected=windows[target];
-        if (selected!=origin) {
+        // Tabs are one behind the other already, and a window beside them stays.
+        if (selected->tabbed && quietly) {
+#ifndef FLUX_MOBILE
+            TabWindow::turnTo(selected);
+#endif
+            return;
+        }
+        if (!quietly && (selected->tabbed || origin->tabbed)) return selected->comeForward();
+        selected->setAttribute(Qt::WA_ShowWithoutActivating,quietly);
+        if (selected!=origin && !origin->tabbed) {
             const auto bounds=origin->geometry();
             const bool full=origin->isFullScreen();
             selected->setWindowState(Qt::WindowNoState);
@@ -1375,8 +1592,9 @@ void Viewer::arrange(const QList<Viewer *> &windows,Viewer *origin,Layout layout
             if (full) selected->showFullScreen();
             else selected->showNormal();
         } else selected->show();
-        for (auto *w:windows) if (w!=selected) w->hide();
-        selected->raise();selected->activateWindow();selected->setFocus();
+        for (auto *w:windows) if (w!=selected && !w->tabbed) w->hide();
+        selected->setAttribute(Qt::WA_ShowWithoutActivating,false);
+        if (!quietly) {selected->raise();selected->activateWindow();selected->setFocus();}
         return;
     }
     // Spreading starts on the monitors that other windows leave free, so that
@@ -1384,6 +1602,10 @@ void Viewer::arrange(const QList<Viewer *> &windows,Viewer *origin,Layout layout
     auto monitors=layout==Spread?freeMonitors(windows):QApplication::screens();
     if (monitors.isEmpty()) return;
     if (layout==Tile) monitors={screen && monitors.contains(screen)?screen:origin->screen()};
+#ifndef FLUX_MOBILE
+    // To be seen at the same time, each needs a window of its own.
+    for (auto *w:windows) TabWindow::release(w);
+#endif
     const int total=int(windows.size()),places=int(monitors.size());
     for (int i=0;i<total;++i) {
         auto *w=windows[i];
@@ -1413,9 +1635,9 @@ void Viewer::arrange(const QList<Viewer *> &windows,Viewer *origin,Layout layout
     origin->activateWindow();origin->setFocus();
 }
 void Viewer::layoutParts() {
-    full->setText(isFullScreen()?tr("Exit full screen"):tr("Full screen"));
+    full->setText(window()->isFullScreen()?tr("Exit full screen"):tr("Full screen"));
     static const QIcon windowIcon=ui::glyph(ui::Icon::Window),expandIcon=ui::glyph(ui::Icon::Full);
-    full->setIcon(isFullScreen()?windowIcon:expandIcon);
+    full->setIcon(window()->isFullScreen()?windowIcon:expandIcon);
 #ifdef FLUX_MOBILE
     // The touch keys and the on-screen keyboard cover much of a phone, and the
     // task bar over there is at the bottom. The picture stays above both.
@@ -1447,7 +1669,7 @@ void Viewer::layoutParts() {
     if (stallNotice && !stallNotice->isHidden()) {
         QString text=tr("The other computer does not answer. This picture is not live.");
 #ifndef FLUX_MOBILE
-        if (isFullScreen()) text+=tr(" Press Esc to leave full screen.");
+        if (window()->isFullScreen()) text+=tr(" Press Esc to leave full screen.");
 #endif
         stallText->setText(text);
         const int across=qMin(440,width()-16);
@@ -1478,6 +1700,7 @@ void Viewer::setStalled(bool on,bool returns) {
     }
     if (stallNotice) {stallAgain->setVisible(returns);stallNotice->setVisible(on);}
     canvas->settleLock();canvas->settleCursor();settleSystemKeys();layoutParts();
+    emit described();
 }
 void Viewer::resizeEvent(QResizeEvent *) {layoutParts();}
 void Viewer::showEvent(QShowEvent *) {layoutParts();updateRate();meter->start(1000);}
@@ -1492,21 +1715,27 @@ void Viewer::changeEvent(QEvent *event) {
     if (event->type()==QEvent::ActivationChange && !isActiveWindow() && !QApplication::activePopupWidget()) controls->dismiss();
     if (event->type()==QEvent::ActivationChange && canvas) canvas->settleLock();
 #ifndef FLUX_MOBILE
-    if (event->type()==QEvent::ActivationChange && isActiveWindow()) ScreenMap::here().raised(this);
+    if (event->type()==QEvent::ActivationChange && inFront()) ScreenMap::here().raised(this);
     else if (event->type()==QEvent::WindowStateChange) ScreenMap::here().settle();
 #endif
 }
 bool Viewer::attend(int seconds) {
-    const bool rested=hidden && micros()>=attended;
+    const bool unseen=hidden || away || window()->isMinimized() || !isVisible(),rested=unseen && micros()>=attended;
     attended=micros()+seconds*1000000LL;
     if (rested) updateRate();
-    if (hidden) QTimer::singleShot(seconds*1000+100,this,[this]{updateRate();});
-    return rested && isVisible() && !isMinimized();
+    if (unseen) QTimer::singleShot(seconds*1000+100,this,[this]{updateRate();});
+    return rested;
 }
 void Viewer::updateRate() {
     if (!rate) return;
-    const bool rests=hidden && micros()>=attended;
-    int next=isVisible() && !isMinimized() && !away && !rests ? ceiling?qMin(fps,ceiling):fps : 0;
+    // Whoever only listens in, such as a recording, needs no more than thirty.
+    const bool seen=isVisible() && !window()->isMinimized() && !away && !hidden;
+    int most=ceiling?qMin(fps,ceiling):fps;
+#ifdef FLUX_MOBILE
+    // More than the screen shows would only cost battery.
+    if (const auto *on=screen();on && on->refreshRate()>=30) most=qMin(most,int(std::ceil(on->refreshRate())));
+#endif
+    const int next=seen ? most : micros()<attended ? qMin(most,30) : 0;
     if (next==requested) return;
     requested=next;emit frameRate(next);
     sample.median=sample.p95=-1;sample.pace=0;sample.fps=0;sample.mbps=0;
@@ -1514,6 +1743,9 @@ void Viewer::updateRate() {
     frames=0;bytes=0;encode=decode=0;clock.restart();
 }
 void Viewer::toggle() {
+#ifndef FLUX_MOBILE
+    if (auto *tabs=TabWindow::of(this)) return tabs->toggleFull();
+#endif
     if (isFullScreen()) showNormal();
     else showFullScreen();
     layoutParts();
@@ -1544,8 +1776,9 @@ void Viewer::receive(Picture p) {
     // Several packets can make up one picture on a slow connection.
     if (p.whole) ++frames;
     bytes+=p.bytes;encode+=p.encodeUs;decode+=p.decodeUs;
-    static const QStringList formats{"RGB","4:2:0","4:4:4","Weave RGB","Weave 2","HDR 10-bit","H.265 4:4:4"};
-    sample.format=formats[int(p.codec)];sample.decoder=p.decoder;
+    static const QStringList formats{"RGB","4:2:0","4:4:4","Weave RGB","Weave 2","HDR 10-bit","H.265 4:4:4","VP9","AV1"};
+    // Only a processor makes VP9 here, as graphics cards make H.264 or AV1.
+    sample.format=p.codec==Codec::VP9?tr("VP9, made by the processor there"):formats.value(int(p.codec));sample.decoder=p.decoder;
     canvas->submit(p);
     emit displayed(p.sequence);
 }
@@ -1555,7 +1788,7 @@ void Viewer::refreshStats() {
     sample.mbps=bytes*0.008/elapsed;
     sample.encode=frames ? encode/1000/frames : -1;
     sample.decode=frames ? decode/1000/frames : -1;
-    if (isVisible() && !isMinimized()) {
+    if (isVisible() && !window()->isMinimized()) {
         if (controls->isVisible()) updateMenu();
         panel->record(sample);
     }
@@ -1577,13 +1810,64 @@ void Viewer::tellHeld() {
     // Once in a while is enough for someone who plays.
     if (toldHeld.isValid() && toldHeld.elapsed()<60000) return;
     toldHeld.start();
-    QToolTip::showText(mapToGlobal(QPoint(32,44)),tr("The other computer holds your mouse. Press %1 to get it back.").arg(SessionMenu::shortcut(Qt::Key_G)),this,{},4500);
+    QToolTip::showText(mapToGlobal(QPoint(32,44)),tr("The other computer holds your mouse. Press %1 to get it back.").arg(Shortcuts::text(Shortcuts::HoldMouse)),this,{},4500);
 }
 void Viewer::setPing(double value) {sample.rtt=value;canvas->setDelay(value);}
 void Viewer::keySent(quint32 count) {
     if (instant && !mirrored) canvas->typed(std::exchange(typing,QString()),count);
 }
-void Viewer::closeEvent(QCloseEvent *e) {emit ended();e->accept();}
+void Viewer::closeEvent(QCloseEvent *e) {
+    emit ended();e->accept();
+#ifndef FLUX_MOBILE
+    TabWindow::release(this);
+#endif
+}
+bool Viewer::isOpen() const {
+#ifndef FLUX_MOBILE
+    if (TabWindow::of(this)) return true;
+#endif
+    return !isHidden();
+}
+void Viewer::comeForward() {
+#ifndef FLUX_MOBILE
+    if (tabbed) return TabWindow::showTab(this);
+#endif
+    if (isHidden() || isMinimized()) showNormal();
+    raise();activateWindow();setFocus();
+}
+void Viewer::putAway() {
+#ifndef FLUX_MOBILE
+    if (auto *tabs=TabWindow::of(this)) return tabs->shut(this);
+#endif
+    hide();
+}
+Viewer *Viewer::at(QPoint global) {
+    auto *top=QApplication::topLevelAt(global);
+#ifndef FLUX_MOBILE
+    if (const auto *tabs=qobject_cast<TabWindow *>(top)) return tabs->pictureAt(global);
+#endif
+    return qobject_cast<Viewer *>(top);
+}
+void Viewer::leaveWindow() {
+    controls->dismiss();releaseKeys();
+    SystemKeys::give(this);
+    canvas->leaveWindow();
+    // It got a handle of its own as a window. As a tab it draws into the one of that window.
+    if (!canvas->testAttribute(Qt::WA_NativeWindow)) setAttribute(Qt::WA_NativeWindow,false);
+}
+void Viewer::enterWindow() {canvas->enterWindow();}
+void Viewer::say(const QString &text,int ms) {
+#ifndef FLUX_MOBILE
+    if (auto *tabs=TabWindow::of(this);tabs && !isVisible()) {tabs->say(this,text,ms);emit happened();return;}
+#endif
+    QToolTip::showText(mapToGlobal(QPoint(32,44)),ui::plainTip(text),this,{},ms);
+    emit happened();
+}
+bool Viewer::watched() const {return !camBadge->isHidden();}
+QString Viewer::displayName() const {
+    const auto there=std::count_if(config.screens.begin(),config.screens.end(),[](const Display &d){return !d.removed;});
+    return there>1?config.displayName(index):QString();
+}
 void Viewer::releaseKeys() {
     keys.clear();canvas->interrupt();
     if (sample.control) emit input({Action::Release});
@@ -1627,6 +1911,7 @@ void Viewer::inputMenu(QMenu *menu) {
             if (!on) touchBar->setKeyboard(false);
             touchBar->setVisible(on);
         });
+        if (!(abilities&PhoneHost)) {
         auto *pad=menu->addAction(tr("Touch moves the pointer"));
         pad->setObjectName("touchTrackpad");
         pad->setToolTip(tr("Like a trackpad: drag to move the pointer and tap to click where it is. Off: tap where you want to click."));
@@ -1634,6 +1919,7 @@ void Viewer::inputMenu(QMenu *menu) {
         connect(pad,&QAction::toggled,this,[this](bool on){
             canvas->touchControl()->setMode(on?TouchControl::Trackpad:TouchControl::Direct);
         });
+        }
     }
 #ifndef FLUX_MOBILE // A phone has no mouse to hold.
     if (abilities&FreePointer) {
@@ -1645,7 +1931,7 @@ void Viewer::inputMenu(QMenu *menu) {
             holdMouse=on;QSettings().setValue("holdMouse",on);
             canvas->settleLock();
         });
-        auto *now=menu->addAction(tr("Hold the mouse now\t%1").arg(SessionMenu::shortcut(Qt::Key_G)));
+        auto *now=menu->addAction(tr("Hold the mouse now\t%1").arg(Shortcuts::text(Shortcuts::HoldMouse)));
         now->setObjectName("holdNow");
         // The menu has to be gone before the window can hold the mouse.
         connect(now,&QAction::triggered,this,[this]{
@@ -1736,38 +2022,67 @@ bool Viewer::sendText(const QString &text) {
     }
     return true;
 }
+// Whether these keys are for this window and not for the other computer.
+bool Viewer::shortcut(QKeyEvent *e,bool down) {
+    int digit=0;
+    const auto action=Shortcuts::match(e,&digit);
+    // The menu knows its own.
+    if (!action || *action==Shortcuts::Menu) return false;
+    if (*action==Shortcuts::HoldMouse && !(sample.control && (abilities&FreePointer))) return false;
+    if (*action==Shortcuts::Display && digit>count) return false;
+    const int turn=*action==Shortcuts::NextTab?1:*action==Shortcuts::PreviousTab?-1:0;
+#ifdef FLUX_MOBILE
+    if (turn) return false;
+#else
+    auto *tabs=TabWindow::of(this);
+    if (turn && (!tabs || tabs->count()<2)) return false; // Nothing to turn to, so they are not for this window.
+#endif
+    const bool step=*action==Shortcuts::NextComputer || *action==Shortcuts::PreviousComputer;
+    if (step) {
+        // With one computer open there is nowhere to go, so that one gets the keys.
+        bool any=false;
+        emit computerStep(0,&any);
+        if (!any) return false;
+    }
+    if (!down || e->isAutoRepeat()) return true;
+    controls->dismiss();
+    if (*action==Shortcuts::FullScreen) {toggle();return true;}
+    releaseKeys();
+    switch (*action) {
+    case Shortcuts::Statistics: metrics->toggle();break;
+    case Shortcuts::HoldMouse: canvas->toggleLock();break;
+    case Shortcuts::Files:
+        if (files->isEnabled()) emit fileRequested();
+        else QToolTip::showText(mapToGlobal(QPoint(32,44)),files->toolTip(),this,{},4500);
+        break;
+    case Shortcuts::Code:
+        if (code && !code->isEnabled()) say(code->toolTip(),3000);else emit codeRequested();
+        break;
+    case Shortcuts::Tile: emit layoutRequested(Tile,0);break;
+    case Shortcuts::Display: emit layoutRequested(Focus,digit-1);break;
+    case Shortcuts::NextComputer: emit computerStep(1,nullptr);break;
+    case Shortcuts::PreviousComputer: emit computerStep(-1,nullptr);break;
+#ifndef FLUX_MOBILE
+    case Shortcuts::NextTab: case Shortcuts::PreviousTab: tabs->step(turn);break;
+#endif
+    case Shortcuts::Disconnect: emit ended();break;
+    default: break;
+    }
+    return true;
+}
 void Viewer::key(QKeyEvent *e,bool down) {
     if (down) keepCursorWhileTyping();
     int k=e->key();
     if (inkMode() && k==Qt::Key_Escape) {if (down) setInk(0);return;}
 #ifndef FLUX_MOBILE
-    if (stalled && k==Qt::Key_Escape && isFullScreen()) {
+    if (stalled && k==Qt::Key_Escape && window()->isFullScreen()) {
         if (down && !e->isAutoRepeat()) toggle();
         return;
     }
 #endif
-    // Escape belongs to the remote computer, in full screen too. F11 and the
-    // session menu leave full screen.
-    if (k==Qt::Key_F11) {
-        if (down && !e->isAutoRepeat()) {controls->dismiss();toggle();}
-        return;
-    }
-    if (e->modifiers()==(Qt::ControlModifier|Qt::AltModifier) &&
-        ((k>=Qt::Key_0 && k<=Qt::Key_0+qMin(count,9)) || k==Qt::Key_S || k==Qt::Key_F ||
-         (k==Qt::Key_G && sample.control && (abilities&FreePointer)))) {
-        if (down && !e->isAutoRepeat()) {
-            controls->dismiss();releaseKeys();
-            if (k==Qt::Key_S) metrics->toggle();
-            else if (k==Qt::Key_G) canvas->toggleLock();
-            else if (k==Qt::Key_F) {
-                if (files->isEnabled()) emit fileRequested();
-                else QToolTip::showText(mapToGlobal(QPoint(32,44)),files->toolTip(),this,{},4500);
-            }
-            else if (k==Qt::Key_0) emit layoutRequested(Tile,0);
-            else emit layoutRequested(Focus,k-Qt::Key_1);
-        }
-        return;
-    }
+    // Escape belongs to the remote computer, in full screen too. A shortcut
+    // and the session menu leave full screen.
+    if (shortcut(e,down)) return;
     if (controls->handleKey(e,down) || !sample.control || canvas->panning() || inkMode() || (!down && e->isAutoRepeat())) return;
 #ifdef Q_OS_MACOS
     // macOS reports Caps Lock turning on as a press and turning off as a
@@ -1841,7 +2156,7 @@ void Viewer::sendLocks() {
 void Viewer::settleSystemKeys() {
     const int choice=QSettings().value("systemKeys",0).toInt();
     if (!sample.control || stalled || !isActiveWindow() || !isVisible()) return SystemKeys::give(this);
-    SystemKeys::take(this,[this](int key,quint32 scan,bool down){systemKey(key,scan,down);},choice==1 || (!choice && isFullScreen()));
+    SystemKeys::take(this,[this](int key,quint32 scan,bool down){systemKey(key,scan,down);},choice==1 || (!choice && window()->isFullScreen()));
 }
 void Viewer::systemKey(int k,quint32 scan,bool down) {
     if (controls->isVisible() || !sample.control || canvas->panning() || inkMode()) return;

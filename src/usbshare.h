@@ -21,6 +21,10 @@ constexpr int piece=32000;
 // and file transfers use up to 24 of them.
 constexpr int window=8;
 constexpr int maxDevices=8;            // Shared at once in one session.
+// Messages of one side in a tenth of a second. The other side ends a session
+// that brings more than 65536 in one, and a fast device with small requests
+// would get there on a quick network.
+constexpr int hurry=4500;
 constexpr int maxPending=256;          // Requests the host lets wait for the viewer. More wait in the socket.
 constexpr qint64 maxPendingBytes=16<<20;
 constexpr int maxServed=512;           // Requests a viewer runs at once for one device.
@@ -68,7 +72,8 @@ public:
     virtual QString open()=0;
     virtual void submit(usbip::Request request)=0;
     virtual void unlink(const usbip::Request &request)=0;
-    // Gives the device back to this computer. Nothing is answered after this.
+    // Gives the device back to this computer, which may take a while after this
+    // returns. Nothing is answered any more.
     virtual void close()=0;
 signals:
     void reply(flux::usbip::Reply reply);

@@ -1,11 +1,12 @@
 "use strict";
-// Plays archived recordings in the console under its strict content security policy: no media
-// elements, blob URLs or plug-ins. FluxDesk writes AVI with Motion JPEG pictures and 16-bit PCM
-// sound, silent APNG and WAV. Another member uploaded these bytes, so every size and field is
-// checked before use, and anything this player does not expect is refused instead of guessed.
+// Plays archived recordings in the console under its strict content security policy. The browser
+// itself plays MP4 and WebM, from memory and only after the digest was checked. FluxDesk also
+// writes AVI with Motion JPEG pictures and 16-bit PCM sound, silent APNG and WAV, which play here
+// on a canvas. Another member uploaded these bytes, so every size and field is checked before
+// use, and anything this player does not expect is refused instead of guessed.
 var FluxPlayer = (() => {
-    const LIMIT = 1024 ** 3, MAX_FRAMES = 36000, MAX_PICTURE = 16 * 1048576;
-    const TYPES = {avi: "video/x-msvideo", apng: "image/apng", wav: "audio/wav"};
+    const LIMIT = 1024 ** 3, MAX_FRAMES = 2 ** 20, MAX_SIDE = 8192, MAX_PICTURE = 16 * 1048576;
+    const TYPES = {mp4: "video/mp4", webm: "video/webm", avi: "video/x-msvideo", apng: "image/apng", wav: "audio/wav"};
     const SIGNATURE = [137, 80, 78, 71, 13, 10, 26, 10];
     // Chunks that change how a PNG frame decodes. They are copied into every frame.
     const COPIED = ["PLTE", "tRNS", "gAMA", "cHRM", "sRGB", "iCCP", "sBIT"];
@@ -44,14 +45,20 @@ var FluxPlayer = (() => {
     }
     function avi(b) {
         const d = view(b);
-        if (b.length < 12 || ascii(b, 0) !== "RIFF" || ascii(b, 8) !== "AVI " || d.getUint32(4, true) + 8 !== b.length) fail();
-        let media, movi = false;
-        for (const c of riff(b, 12, b.length)) {
-            if (kind(b, c, "hdrl") && !media) media = header(b, d, c);
-            else if (kind(b, c, "movi") && media && !movi) movi = stream(b, c, media);
-            else if (!(c.id === "idx1" && movi) && c.id !== "JUNK") fail();
+        if (b.length < 12) fail();
+        let media;
+        // Long recordings have several parts. The first describes the streams, the others go on with them.
+        for (const part of riff(b, 0, b.length)) {
+            let movi = false;
+            if (part.id !== "RIFF" || part.size < 4 || ascii(b, part.data) !== (part.data === 8 ? "AVI " : "AVIX")) fail();
+            for (const c of riff(b, part.data + 4, part.data + part.size)) {
+                if (kind(b, c, "hdrl") && !media) media = header(b, d, c);
+                else if (kind(b, c, "movi") && media && !movi) movi = stream(b, c, media);
+                else if (!(c.id === "idx1" && movi) && c.id !== "JUNK") fail();
+            }
+            if (!movi) fail();
         }
-        if (!movi || !media.frames.length) fail();
+        if (!media || !media.frames.length || !media.frames[1]) fail();
         const sound = media.audio;
         if (sound) sound.samples = sound.chunks.reduce((n, c) => n + c.size / sound.align, 0);
         media.duration = Math.max(media.frames.length / 2 / media.fps, sound ? sound.samples / sound.rate : 0);
@@ -62,9 +69,9 @@ var FluxPlayer = (() => {
         const main = parts[0];
         if (!main || main.id !== "avih" || main.size < 56) fail();
         const count = d.getUint32(main.data + 24, true), width = d.getUint32(main.data + 32, true), height = d.getUint32(main.data + 36, true);
-        if (count < 1 || count > 2 || width < 1 || width > 4096 || height < 1 || height > 4096) fail();
+        if (count < 1 || count > 2 || width < 1 || width > MAX_SIDE || height < 1 || height > MAX_SIDE) fail();
         for (const c of parts.slice(1)) {
-            if (c.id === "JUNK") continue;
+            if (c.id === "JUNK" || kind(b, c, "odml")) continue;
             if (!kind(b, c, "strl")) fail();
             const [info, format] = riff(b, c.data + 4, c.data + c.size);
             if (!info || info.id !== "strh" || info.size < 48 || !format || format.id !== "strf") fail();
@@ -80,16 +87,17 @@ var FluxPlayer = (() => {
     }
     function stream(b, list, media) {
         const sound = media.audio;
-        let samples = 0;
+        let samples = sound?.chunks.length ? sound.chunks.at(-1).start + sound.chunks.at(-1).size / sound.align : 0;
         for (const c of riff(b, list.data + 4, list.data + list.size)) {
             if (c.id === "00dc") {
-                picture(b, c.data, c.size, media);
+                // An empty one stands for the picture before it.
+                if (c.size) picture(b, c.data, c.size, media);
                 if (media.frames.push(c.data, c.size) > 2 * MAX_FRAMES) fail();
             } else if (c.id === "01wb" && sound) {
                 if (c.size % sound.align || c.size > MAX_PICTURE || sound.chunks.length >= 4 * MAX_FRAMES) fail();
                 sound.chunks.push({offset: c.data, size: c.size, start: samples});
                 samples += c.size / sound.align;
-            } else if (c.id !== "JUNK") fail();
+            } else if (c.id !== "JUNK" && c.id !== "ix00" && c.id !== "ix01") fail();
         }
         return true;
     }
@@ -130,7 +138,7 @@ var FluxPlayer = (() => {
             if (!png) {
                 if (type !== "IHDR" || size !== 13) fail();
                 png = {width: d.getUint32(data), height: d.getUint32(data + 4), ihdr: b.subarray(at, next)};
-                if (!png.width || png.width > 4096 || !png.height || png.height > 4096) fail();
+                if (!png.width || png.width > MAX_SIDE || !png.height || png.height > MAX_SIDE) fail();
                 alpha = b[data + 9] === 4 || b[data + 9] === 6;
             } else if (type === "acTL") {
                 if (size !== 8 || control || pictures) fail();
@@ -247,7 +255,11 @@ var FluxPlayer = (() => {
             return Math.min(media.duration, origin + Math.max(0, elapsed));
         };
         function index(t) {
-            if (media.kind === "avi") return Math.min(media.frames.length / 2 - 1, Math.floor(t * media.fps));
+            if (media.kind === "avi") {
+                let i = Math.min(media.frames.length / 2 - 1, Math.floor(t * media.fps));
+                while (i && !media.frames[2 * i + 1]) i--;
+                return i;
+            }
             let low = 0, high = media.frames.length - 1;
             while (low < high) {
                 const mid = (low + high + 1) >> 1;
@@ -355,6 +367,44 @@ var FluxPlayer = (() => {
         tick();
         return {play, pause, seek, close, get playing() { return playing; }};
     }
+    // The browser plays MP4 and WebM by itself, once they passed the checks of every download.
+    function film(kind, bytes, video, update) {
+        if (bytes.length < 12 || (kind === "mp4" ? ascii(bytes, 4) !== "ftyp" : view(bytes).getUint32(0) !== 0x1a45dfa3)) fail();
+        const link = URL.createObjectURL(new Blob([bytes], {type: TYPES[kind]}));
+        const length = () => Number.isFinite(video.duration) ? video.duration : video.currentTime;
+        let closed = false, ready = false, broken = false;
+        const tell = () => {
+            if (!closed && ready) update({playing: !video.paused && !video.ended, position: video.currentTime, duration: length(),
+                                          text: clock(video.currentTime) + " / " + clock(length()), broken});
+        };
+        const player = {
+            kind, play: () => video.play().catch(() => {}), pause: () => video.pause(), seek(t) { video.currentTime = t; },
+            close() {
+                closed = true;
+                video.pause();
+                video.removeAttribute("src");
+                video.load();
+                video.hidden = true;
+                URL.revokeObjectURL(link);
+            },
+            get playing() { return !video.paused && !video.ended; }, get duration() { return length(); }};
+        return new Promise((resolve, reject) => {
+            for (const name of ["onplay", "onpause", "onended", "ontimeupdate", "onseeked", "ondurationchange"]) video[name] = tell;
+            video.onloadedmetadata = () => {
+                ready = true;
+                video.hidden = false;
+                resolve(player);
+                tell();
+            };
+            video.onerror = () => {
+                if (closed) return;
+                if (ready) { broken = true; return tell(); }
+                player.close();
+                reject(Error("This browser cannot play this recording. Download it instead."));
+            };
+            video.src = link;
+        });
+    }
     let active;
     function close() {
         active?.close();
@@ -366,21 +416,22 @@ var FluxPlayer = (() => {
     async function open(item, href, notice) {
         close();
         const bytes = await download(href, item, share => { notice.textContent = "Loading the recording · " + Math.floor(share * 100) + "%"; });
-        const media = parse(item.kind, bytes);
-        notice.textContent = "";
         const $ = id => document.getElementById(id);
-        $("playing").textContent = item.name;
-        $("screen").hidden = media.kind === "wav";
         const toggle = $("playback"), seek = $("position");
-        seek.max = String(media.duration);
         // A closed controller stops calling back, so only the current one updates these.
-        const player = active = controller(media, bytes, $("screen"), state => {
+        const show = state => {
             toggle.textContent = state.playing ? "Pause" : "Play";
+            seek.max = String(state.duration);
             seek.value = String(state.position);
             $("clock").textContent = state.text;
             $("playnote").textContent = state.broken ? "Some pictures could not be decoded and were skipped." :
                 "Plays in this browser only. Nothing is saved.";
-        });
+        };
+        const native = item.kind === "mp4" || item.kind === "webm", media = native ? await film(item.kind, bytes, $("film"), show) : parse(item.kind, bytes);
+        notice.textContent = "";
+        $("playing").textContent = item.name;
+        $("screen").hidden = native || media.kind === "wav";
+        const player = active = native ? media : controller(media, bytes, $("screen"), show);
         toggle.onclick = () => player.playing ? player.pause() : player.play();
         seek.oninput = () => player.seek(Number(seek.value));
         $("eject").onclick = close;

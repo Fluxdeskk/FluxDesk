@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds the Android viewer as an APK: bash packaging/android.sh [ABI]
+# Builds the Android app as an APK: bash packaging/android.sh [ABI]
 #
 # Needs ANDROID_SDK_ROOT, ANDROID_NDK_ROOT, a JDK 17 (JAVA_HOME), QT_ANDROID (the
 # Qt 6.8 kit for the ABI), QT_DIR (the same Qt for this computer), Rust with the
@@ -61,8 +61,13 @@ rm -f -- "$out/$name.apk.idsig"
 "$tools/apksigner" verify --min-sdk-version 28 "$out/$name.apk"
 # What has to be inside, for a phone to start it.
 listing=$("$tools/aapt2" dump badging "$out/$name.apk")
-for want in "package: name='io.github.fluxdeskk.FluxDesk'" "minSdkVersion:'28'" "native-code: '$abi'" "launchable-activity"; do
+for want in "package: name='io.github.fluxdeskk.FluxDesk'" "minSdkVersion:'28'" "native-code: '$abi'"; do
     grep -qF "$want" <<<"$listing" || { echo "The APK lacks $want" >&2; exit 1; }
+done
+# The icon on the home screen starts an alias, which the listing leaves out. What is behind it takes nothing from other apps.
+manifest=$("$tools/aapt2" dump xmltree --file AndroidManifest.xml "$out/$name.apk")
+for want in "android.intent.category.LAUNCHER" "io.github.fluxdeskk.FluxDesk.Main"; do
+    grep -qF "$want" <<<"$manifest" || { echo "The manifest of the APK lacks $want" >&2; exit 1; }
 done
 files=$(unzip -Z1 "$out/$name.apk")
 for want in "libFluxDeskMobile_$abi.so" libssl_3.so libcrypto_3.so libc++_shared.so "libplugins_platforms_qtforandroid_$abi.so" \

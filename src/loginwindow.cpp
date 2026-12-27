@@ -1,10 +1,15 @@
 #include "loginwindow.h"
+#include "guard.h"
 #include "awake.h"
 #include "managed.h"
 #include "brandinfo.h"
+#include "halls.h"
 #include "log.h"
+#include "loopguard.h"
 #include "reception.h"
+#include "relays.h"
 #include "sharedinput.h"
+#include "shelldoor.h"
 #include "teamhost.h"
 #include "hostcontrol.h"
 #include <QCoreApplication>
@@ -61,7 +66,7 @@ QString ownerTag() {
 }
 QJsonObject deviceJson(const Saved::Device &d) {
     return {{"key",hex(d.key)},{"name",d.name.left(64)},{"flags",int(flags(d))},
-            {"duration",d.duration},{"idle",d.idle},{"watermark",d.watermark.left(256)},{"byItself",d.byItself}};
+            {"duration",d.duration},{"idle",d.idle},{"watermark",d.watermark.left(256)},{"byItself",d.byItself},{"more",int(more(d))}};
 }
 bool hexKey(const QJsonValue &v,QByteArray &out) {
     const auto text=v.toString();
@@ -170,25 +175,29 @@ QString label() {
     return QString::fromUtf8(brand::id);
 #endif
 }
+// Later permissions. An earlier installed copy takes no larger flags, and does
+// not look for these. A terminal needs someone's own process, so never here.
+quint8 more(const Saved::Device &d) {return quint8((d.recording?1:0)|(d.lockAfter?2:0));}
 quint8 flags(const Saved::Device &d) {
     return quint8((d.control?Control:0)|(d.files?Files:0)|(d.gamepads?Gamepads:0)|(d.privacy && d.control?Privacy:0)|
                   (d.local?Local:0)|(d.displayChanges?DisplayChanges:0)|(d.powerControls?PowerControls:0));
 }
 
-QByteArray request(const Unattended::Settings &s,const QList<Saved::Device> &allowed) {
+QByteArray request(const Unattended::Settings &s,const QList<Saved::Device> &allowed,bool others) {
     if (Saved::seed(Saved::Identity::GrantIntegrity,true).isEmpty()) return {};
-    const auto entrance=Entrance::settings();
+    const auto entrance=others?Entrance::settings():Entrance::Settings();
     QJsonArray devices;
     // Access for one visit never becomes more than that by asking an administrator.
     for (const auto &d:allowed) if (d.key.size()==32 && !d.until) devices.append(deviceJson(d));
-    const auto relay=qEnvironmentVariable("FLUXDESK_RELAY_URL").left(500);
     QJsonObject o{{"format",format},{"version",QString(FLUX_VERSION)},{"owner",ownerTag()},
         {"local",QString::fromLatin1(Saved::seed(Saved::Identity::LocalHost,entrance.open()).toBase64())},
         {"internet",QString::fromLatin1(Saved::seed(Saved::Identity::InternetHost).toBase64())},
-        {"settings",QJsonObject{{"mode",int(s.mode)},{"fps",s.fps},{"mbps",s.mbps},{"resolution",s.resolution},{"relays",int(s.relays)},{"awake",s.awake}}},
-        {"relayUrl",relay},{"devices",devices}};
+        {"settings",QJsonObject{{"mode",int(s.mode)},{"fps",s.fps},{"mbps",s.mbps},{"resolution",s.resolution},{"relays",int(s.relays)},{"awake",s.awake && others},{"picture",s.picture}}},
+        {"ways",QString::fromUtf8(Relays::carried().pack())},{"doors",others?QString::fromLatin1(ShellDoor::keys().toHex()):QString()},
+        {"guard",QString::fromUtf8(Guard::kept().text())},{"devices",devices}};
+    if (!others) o.insert("hold",true);
     if (entrance.open()) o.insert("entrance",QString::fromLatin1(entrance.pack().toBase64()));
-    if (const auto computer=TeamUnattended::enrollment())
+    if (const auto computer=others?TeamUnattended::enrollment():std::nullopt)
         o.insert("team",QJsonObject{{"key",QString::fromLatin1(computer->key)},{"info",QString::fromUtf8(computer->pack())}});
     return QJsonDocument(o).toJson(QJsonDocument::Compact);
 }
@@ -209,14 +218,20 @@ std::optional<Store> parse(const QByteArray &json,bool store) {
     s.settings={Mode(bounded(settings.value("mode"),0,3,3)),bounded(settings.value("fps"),1,60,120),
                 bounded(settings.value("mbps"),5,80,500),bounded(settings.value("resolution"),0,0,2160),
                 RelayAccess(bounded(settings.value("relays"),0,2,2)),settings.value("awake").toBool(true)};
-    s.relayUrl=o.value("relayUrl").toString();
-    if (s.relayUrl.size()>500) return {};
+    s.settings.picture=settings.value("picture").toBool(true);
+    s.hold=o.value("hold").toBool();
+    s.ways=o.value("ways").toString().toUtf8();
+    if (s.ways.size()>8192) return {};
+    s.doors=QByteArray::fromHex(o.value("doors").toString().left(129).toLatin1());
+    if (!s.doors.isEmpty() && s.doors.size()!=64) return {};
+    s.guard=o.value("guard").toString().toUtf8();
+    if (s.guard.size()>8192 || !Guard::Rules::read(s.guard)) return {};
     if (const auto entrance=o.value("entrance").toString();!entrance.isEmpty())
         s.entrance=Entrance::Settings::unpack(QByteArray::fromBase64(entrance.toLatin1(),QByteArray::AbortOnBase64DecodingErrors));
     const auto team=o.value("team").toObject();
     s.teamKey=team.value("key").toString().toLatin1();s.teamInfo=team.value("info").toString().toUtf8();
     if (!TeamUnattended::Enrolled::unpack(s.teamInfo,s.teamKey)) {s.teamKey.clear();s.teamInfo.clear();}
-    if (s.local.isEmpty() && s.internet.isEmpty() && s.teamKey.isEmpty()) return {};
+    if (s.local.isEmpty() && s.internet.isEmpty() && s.teamKey.isEmpty() && !s.hold) return {};
     const auto list=o.value("devices").toArray();
     if (list.size()>64) return {};
     for (const auto &item:list) {
@@ -231,6 +246,8 @@ std::optional<Store> parse(const QByteArray &json,bool store) {
         device.idle=bounded(d.value("idle"),0,0,0x7fffffff);
         device.local=f&Local;device.control=f&Control;device.files=f&Files;device.gamepads=f&Gamepads;
         device.byItself=d.value("byItself").toBool();
+        const int m=bounded(d.value("more"),0,0,255);
+        device.recording=m&1;device.lockAfter=m&2;
         device.privacy=device.control && (f&Privacy);device.displayChanges=f&DisplayChanges;device.powerControls=f&PowerControls;
         s.devices.append(device);
     }
@@ -252,8 +269,10 @@ bool install(const Store &s,const Places &places,const QString &program,uid_t ow
     QJsonObject store{{"format",format},{"version",s.version},{"owner",s.owner},
         {"local",QString::fromLatin1(s.local.toBase64())},{"internet",QString::fromLatin1(s.internet.toBase64())},
         {"settings",QJsonObject{{"mode",int(s.settings.mode)},{"fps",s.settings.fps},{"mbps",s.settings.mbps},
-                                {"resolution",s.settings.resolution},{"relays",int(s.settings.relays)},{"awake",s.settings.awake}}},
-        {"relayUrl",s.relayUrl},{"devices",devices},{"uid",int(s.uid)},{"home",s.home}};
+                                {"resolution",s.settings.resolution},{"relays",int(s.settings.relays)},{"awake",s.settings.awake},{"picture",s.settings.picture}}},
+        {"ways",QString::fromUtf8(s.ways)},{"doors",QString::fromLatin1(s.doors.toHex())},
+        {"guard",QString::fromUtf8(s.guard)},{"devices",devices},{"uid",int(s.uid)},{"home",s.home}};
+    if (s.hold) store.insert("hold",true);
     QJsonObject status{{"format",format},{"version",s.version},{"owner",s.owner},{"devices",keys},{"grants",grants}};
     if (s.entrance.open()) {
         store.insert("entrance",QString::fromLatin1(s.entrance.pack().toBase64()));
@@ -293,7 +312,7 @@ std::optional<QHash<QByteArray,int>> listed(const Store &store) {
         QByteArray key;
         const int f=bounded(o.value("flags"),0,-1,127);
         const auto until=o.value("until").toInteger();
-        if (hexKey(o.value("key"),key) && f>=0 && (!until || until>now)) granted.insert(key,f);
+        if (hexKey(o.value("key"),key) && f>=0 && (!until || until>now)) granted.insert(key,f|bounded(o.value("more"),0,0,255)<<8);
     }
     return granted;
 }
@@ -302,6 +321,8 @@ void narrow(Saved::Device &d,int f) {
     d.control=d.control && (f&Control);d.files=d.files && (f&Files);d.gamepads=d.gamepads && (f&Gamepads);
     d.privacy=d.privacy && d.control && (f&Privacy);
     d.displayChanges=d.displayChanges && (f&DisplayChanges);d.powerControls=d.powerControls && (f&PowerControls);
+    d.recording=d.recording && (f&1<<8);
+    d.lockAfter=d.lockAfter || (f&2<<8); // This one protects.
 }
 }
 QList<Saved::Device> effective(const Store &store) {
@@ -322,6 +343,10 @@ bool teamHolds(const Store &store) {
     const auto data=readOwned(allowedPath(store.home),store.uid,false,maxList);
     const auto computer=TeamUnattended::Enrolled::unpack(store.teamInfo,store.teamKey);
     return data && computer && QJsonDocument::fromJson(*data).object().value("team").toString().toLatin1()==computer->mark();
+}
+QByteArray guardOf(const Store &store) {
+    const auto data=readOwned(allowedPath(store.home),store.uid,false,maxList);
+    return data?QJsonDocument::fromJson(*data).object().value("guard").toString().toUtf8():QByteArray();
 }
 bool entranceHolds(const Store &store) {
     const auto data=readOwned(allowedPath(store.home),store.uid,false,maxList);
@@ -399,6 +424,7 @@ Status status() {
     now.current=o.value("version").toString()==QLatin1String(FLUX_VERSION);
     now.runs=serviceRuns(places);
     now.entrance=o.value("entrance").toString().toLatin1();now.team=o.value("team").toString().toLatin1();
+    now.visitors=QByteArray::fromHex(o.value("visitors").toString().toLatin1());
     for (const auto &key:o.value("devices").toArray()) {
         QByteArray k;
         if (!hexKey(key,k)) continue;
@@ -412,12 +438,13 @@ QByteArray allowedList(const QList<Saved::Device> &allowed) {
     QJsonArray devices;
     // Under management, nobody comes in but people of the workspace.
     if (Managed::personalAccess()) for (const auto &d:allowed) if (d.key.size()==32) {
-        QJsonObject one{{"key",hex(d.key)},{"flags",int(flags(d))}};
+        QJsonObject one{{"key",hex(d.key)},{"flags",int(flags(d))},{"more",int(more(d))}};
         if (d.until) one.insert("until",d.until);
         devices.append(one);
     }
     return QJsonDocument(QJsonObject{{"devices",devices},{"entrance",QString::fromLatin1(Unattended::mark(Entrance::settings()))},
-                                     {"team",QString::fromLatin1(TeamUnattended::mark())}}).toJson(QJsonDocument::Compact);
+                                     {"team",QString::fromLatin1(TeamUnattended::mark())},
+                                     {"guard",QString::fromUtf8(Guard::kept().text())}}).toJson(QJsonDocument::Compact);
 }
 }
 bool publish(const QList<Saved::Device> &allowed) {
@@ -428,8 +455,8 @@ bool publish(const QList<Saved::Device> &allowed) {
 namespace {
 // What the person allows, in their own folder. It goes first, so that the
 // agent never serves more than that. Then what the administrator's step reads.
-bool writeRequest(const Unattended::Settings &settings,const QList<Saved::Device> &allowed) {
-    const auto data=request(settings,allowed);
+bool writeRequest(const Unattended::Settings &settings,const QList<Saved::Device> &allowed,bool others) {
+    const auto data=request(settings,allowed,others);
     const auto path=requestPath(QDir::homePath()),folder=QFileInfo(path).path();
     // Without the key that protects allowed devices there is no request. Saved::seed() says why.
     if (data.isEmpty()) return false;
@@ -443,8 +470,8 @@ bool writeRequest(const Unattended::Settings &settings,const QList<Saved::Device
     return true;
 }
 }
-Outcome setUp(const Unattended::Settings &settings,const QList<Saved::Device> &allowed) {
-    if (!writeRequest(settings,allowed)) return Outcome::Failed;
+Outcome setUp(const Unattended::Settings &settings,const QList<Saved::Device> &allowed,bool others) {
+    if (!writeRequest(settings,allowed,others)) return Outcome::Failed;
     const auto path=requestPath(QDir::homePath());
     const auto result=elevated({"--login-window-setup",path},
         QString::fromUtf8(brand::name)+" wants to answer your allowed devices at the login window.");
@@ -459,31 +486,54 @@ Outcome turnOff() {
 }
 
 Agent::Agent(Places where,uid_t user,CaptureFactory source,Link::InputSink input)
-    : reception(new Reception(this)),places(std::move(where)),owner(user),capture(std::move(source)),sink(std::move(input)),screens(&usable) {
+    : reception(new Reception(this)),places(std::move(where)),owner(user),capture(std::move(source)),sink(std::move(input)),screens(&usable),halls(new Halls(this)) {
     // Access can be narrowed or removed at any time. Looking twice a second
     // costs nothing and needs no notification from the person's folder.
     reception->admit=[this](const Saved::Device &device){return admit(device);};
+    connect(halls,&Halls::arrived,this,&Agent::arrived);
+    connect(halls,&Halls::ended,this,[this](int way,const QString &error){
+        if (!error.isEmpty()) qCWarning(lcAccess).noquote()<<"Saved access over the"<<(way==0?"local network":"internet")
+                                                          <<"is unavailable. Listening again in 5 s:"<<error;
+        // Someone signed in with fast user switching may still hold the port.
+        QTimer::singleShot(error.isEmpty()?0:5000,this,&Agent::listen);
+    });
     auto *look=new QTimer(this);
     look->setInterval(500);
     connect(look,&QTimer::timeout,this,&Agent::reload);
     look->start();
 }
 Agent::~Agent() {
-    closeListeners();
-    if (link) {
-        link->disconnect(this);
-        QMetaObject::invokeMethod(link,[l=link]{l->leave();l->deleteLater();},Qt::QueuedConnection);
+    for (const auto &v:std::exchange(visits,{})) {
+        v.link->disconnect(this);
+        QMetaObject::invokeMethod(v.link,[l=v.link]{l->leave();l->deleteLater();},Qt::QueuedConnection);
     }
-    for (auto *thread:findChildren<QThread *>(QString(),Qt::FindDirectChildrenOnly)) thread->wait();
+    halls->close();
+    finishTransports(this);
+}
+Agent::Visit *Agent::visitOf(const Link *l) {
+    const auto it=std::find_if(visits.begin(),visits.end(),[l](const Visit &v){return v.link==l;});
+    return it==visits.end()?nullptr:&*it;
+}
+bool Agent::full() const {
+    if (visits.size()<=3) return false;
+    qint64 pixels=0;
+    for (const auto &screen:displays()) pixels+=qint64(screen.pixels.width())*screen.pixels.height();
+    return visits.size()>Halls::most(pixels);
+}
+// The first one gets every picture, and the others share what this computer makes beside that.
+void Agent::shareOut() {
+    const int most=Halls::share(int(visits.size())-1);
+    bool first=true;
+    for (const auto &v:std::as_const(visits)) QMetaObject::invokeMethod(v.link,[l=v.link,rate=std::exchange(first,false)?0:most]{l->limitRate(rate);});
 }
 // The person's own FluxDesk answers while they are signed in to a desktop with
 // X11: it has the clipboard, files and sound, which take someone signed in.
-// With Wayland it would have to ask someone to pick a screen each time, so this
+// With Wayland its desktop asks someone to pick a screen, at least once, so this
 // process goes on, as it does at the sign-in screen and for everyone else.
 void Agent::follow() {
 #ifdef Q_OS_LINUX
     // A visit must not go on to another person's desktop, so then it looks each time.
-    if (!Kernel::serving() || leaving || (!link && micros()-followed<1500000)) return;
+    if (!Kernel::serving() || leaving || (visits.isEmpty() && micros()-followed<1500000)) return;
     followed=micros();
     const auto now=Seat::now();
     const auto store=load(places,owner);
@@ -492,6 +542,7 @@ void Agent::follow() {
         Kernel::useLayout(Seat::layout(now));Kernel::newDesktop();
         qCInfo(lcAccess).noquote()<<"At the screen now:"<<(now.id.isEmpty()?QByteArray("nobody"):now.kind+" ("+now.type+")");
         if (!away) QTimer::singleShot(0,this,&Agent::receive);
+        QTimer::singleShot(0,this,&Agent::offerShells);
     }
     // At a sign-in screen nobody else keeps it awake, and most of them send it to sleep after a while.
     Awake::keep(settings.awake && store && !now.desktop());
@@ -506,12 +557,14 @@ void Agent::follow() {
     qCInfo(lcAccess)<<(others?"Someone else is signed in at the screen, so nobody is let in until they leave.":
                        away?"The person's own app is open and answers from now on.":"This service answers again.");
     if (!away) return QTimer::singleShot(0,this,&Agent::listen);
-    closeListeners();
+    halls->close();
     delete std::exchange(workspace,nullptr);
     receive();
     // Whoever is here now comes back to that app, which takes a moment.
-    if (link && theirs) QMetaObject::invokeMethod(link,&Link::leave);
-    else if (link) QMetaObject::invokeMethod(link,[l=link]{l->stop("Someone else signed in at that computer.");});
+    for (const auto &v:std::as_const(visits)) {
+        if (theirs) QMetaObject::invokeMethod(v.link,&Link::leave);
+        else QMetaObject::invokeMethod(v.link,[l=v.link]{l->stop("Someone else signed in at that computer.");});
+    }
 #endif
 }
 // Tells the app which version answers. After an update of a package it is another one.
@@ -522,13 +575,24 @@ void Agent::tellVersion() {
     o.insert("version",QString(FLUX_VERSION));
     writeFile(places.status(),QJsonDocument(o).toJson(QJsonDocument::Compact),0644,owner,0);
 }
+// The person's own app compares them with where it connects, see loopguard.h.
+void Agent::tellVisitors() {
+    const auto now=LoopGuard::visitors();
+    if (now==told) return;
+    told=now;
+    const auto data=readOwned(places.status(),owner,false,maxStore);
+    auto o=data?QJsonDocument::fromJson(*data).object():QJsonObject();
+    if (o.isEmpty() || (now.isEmpty() && !o.contains("visitors"))) return;
+    if (now.isEmpty()) o.remove("visitors");else o.insert("visitors",QString::fromLatin1(now.toHex()));
+    writeFile(places.status(),QJsonDocument(o).toJson(QJsonDocument::Compact),0644,owner,0);
+}
 // Also while someone is connected, to say so.
 void Agent::receive() {
     Reception::House house;
     if (const auto store=leaving || away?std::nullopt:load(places,owner)) {
         if (entranceHolds(*store)) house.rules=store->entrance;
         house.local=Saved::publicKey(store->local);house.internet=Saved::publicKey(store->internet);
-        house.known=!effective(*store).isEmpty();house.busy=link!=nullptr;house.trusted=true;
+        house.known=!effective(*store).isEmpty();house.busy=full();house.trusted=true;
 #ifdef Q_OS_LINUX
         // Someone who is signed in may show a code in the app, which leads there and not here.
         house.code=session.signedIn();
@@ -538,15 +602,14 @@ void Agent::receive() {
 }
 bool Agent::admit(const Saved::Device &device) {
     const auto store=load(places,owner);
-    if (link || leaving || !listeners[0] || !store) return false;
+    if (full() || leaving || !halls->open(0) || !store) return false;
     // Whoever someone allowed here keeps that, whatever they come with now.
     const auto before=effective(*store);
     const bool byHand=std::any_of(before.begin(),before.end(),[&](const Saved::Device &d){return d.key==device.key && d.local && !d.byItself;});
     if (!byHand && !welcome(device,*store,places,owner)) return false;
     QByteArray keys;
     for (const auto &d:effective(*store)+welcomed(*store,places,owner)) if (d.local) keys+=d.key;
-    QMetaObject::invokeMethod(listeners[0],[l=listeners[0],keys]{l->allowSaved(keys);},Qt::BlockingQueuedConnection);
-    return true;
+    return halls->allow(0,keys);
 }
 void Agent::answerWorkspace(const Store &store) {
     const auto computer=!leaving && teamHolds(store)?TeamUnattended::Enrolled::unpack(store.teamInfo,store.teamKey):std::nullopt;
@@ -554,18 +617,11 @@ void Agent::answerWorkspace(const Store &store) {
     delete std::exchange(workspace,nullptr);
     if (!computer) return;
     workspace=new TeamHost(*computer,store.settings,this);
-    workspace->tools=0; // Nobody is signed in who could chat or take a file.
+    workspace->tools=Recording; // Nobody is signed in who could chat or take a file.
     workspace->screens=[this](Link *,std::function<void(QVector<Display>)> ready){findScreens(std::move(ready));};
     workspace->take=[this](const Saved::Device &device)->Link * {
-        if (link || leaving) return nullptr;
-        auto participant=std::make_shared<SharedInput>(sink);
-        auto *l=new Link(capture,{},participant->participant());
-        auto *io=new QThread(this);io->setObjectName("Login window transport");
-        l->moveToThread(io);
-        connect(l,&QObject::destroyed,io,&QThread::quit,Qt::DirectConnection);
-        connect(io,&QThread::finished,io,&QObject::deleteLater);
-        connect(l,&Link::finished,this,[this,l,participant](QString error){if (link==l) finished(error);});
-        io->start(QThread::HighestPriority);
+        if (full() || leaving) return nullptr;
+        auto *l=enter(device);
         begin(l,device);
         return l;
     };
@@ -584,12 +640,6 @@ void Agent::findScreens(std::function<void(QVector<Display>)> then) {
     });
     work->setFuture(QtConcurrent::run([]{wakeDisplays();}));
 }
-void Agent::closeListeners() {
-    for (auto &item:listeners) if (auto *l=std::exchange(item,nullptr)) {
-        l->disconnect(this);
-        QMetaObject::invokeMethod(l,[l]{l->stop();l->deleteLater();},Qt::QueuedConnection);
-    }
-}
 // What the store and the person's list hold now, or that the store is
 // broken or gone, so that a change shows and nothing else repeats.
 static QByteArray state(const Places &places,uid_t owner,const std::optional<Store> &store) {
@@ -599,19 +649,21 @@ static QByteArray state(const Places &places,uid_t owner,const std::optional<Sto
 }
 void Agent::listen() {
     follow();
-    if (link || leaving || away) return;
+    if (leaving || away) return;
     QString why;
     const auto store=load(places,owner,&why);
     seen=state(places,owner,store);
     if (!store) {
+        halls->close();
         if (!QFileInfo::exists(places.store())) {
+            if (!visits.isEmpty()) return; // They are asked to leave.
             qCInfo(lcAccess)<<"Access at the login window was turned off.";
             QCoreApplication::exit(0);
         } else qCWarning(lcAccess).noquote()<<"Access at the login window is unavailable:"<<why;
         return;
     }
     settings=store->settings;
-    receive();answerWorkspace(*store);
+    tellVisitors();receive();answerWorkspace(*store);
     const bool open=entranceHolds(*store);
     const auto allowed=effective(*store)+welcomed(*store,places,owner);
     if (allowed.isEmpty() && !open && !workspace) {
@@ -621,76 +673,82 @@ void Agent::listen() {
             qCWarning(lcAccess).noquote()<<"No device is served at the login window, because the list of allowed devices can't be read:"<<unreadable;
         else qCInfo(lcAccess)<<"No device set up for the login window is still allowed by its owner.";
     }
-    if (!store->relayUrl.isEmpty()) qputenv("FLUXDESK_RELAY_URL",store->relayUrl.toUtf8());
-    for (int index=0;index<2;++index) {
-        if (listeners[index]) continue;
-        const bool local=index==0;
-        auto secret=local?store->local:store->internet;
-        const auto port=Saved::port(Saved::publicKey(secret));
+    Relays::Carried::unpack(store->ways).use();
+    Guard::enforce({store->guard,guardOf(*store)});
+    for (int way=0;way<2;++way) {
+        const bool local=way==0;
         QByteArray keys;
         for (const auto &d:allowed) if (d.local==local) keys+=d.key;
-        if (!keys.isEmpty() && !port)
+        if (!halls->use(way,!keys.isEmpty() || (local && open),keys,local?RelayAccess::Disabled:settings.relays,
+                        [&]{return local?store->local:store->internet;}) && !keys.isEmpty())
             qCWarning(lcAccess)<<"Saved access over the"<<(local?"local network":"internet")<<"is unavailable: the store has no usable host key for it.";
-        if ((keys.isEmpty() && !(local && open)) || !port) continue;
-        auto participant=std::make_shared<SharedInput>(sink);
-        auto *l=new Link(capture,{},participant->participant());
-        listeners[index]=l;
-        auto *io=new QThread(this);io->setObjectName("Login window transport");
-        l->moveToThread(io);
-        connect(l,&QObject::destroyed,io,&QThread::quit,Qt::DirectConnection);
-        connect(io,&QThread::finished,io,&QObject::deleteLater);
-        io->start(QThread::HighestPriority);
-        connect(l,&Link::finished,this,[this,l,index](QString error){
-            if (link==l) return finished(error);
-            if (listeners[index]!=l) return;
-            listeners[index]=nullptr;
-            l->deleteLater();
-            if (!error.isEmpty()) qCWarning(lcAccess).noquote()<<"Saved access over the"<<(index==0?"local network":"internet")
-                                                              <<"is unavailable. Listening again in 5 s:"<<error;
-            // Someone signed in with fast user switching may still hold the port.
-            QTimer::singleShot(error.isEmpty()?0:5000,this,&Agent::listen);
-        });
-        connect(l,&Link::returning,this,[this,l,index,local](QByteArray peer){
-            if (listeners[index]!=l) return;
-            // Look again. Access may have ended since this connection began.
-            const auto now=load(places,owner);
-            std::optional<Saved::Device> device;
-            if (now && !link && !leaving && !away) device=find(*now,peer,local);
-            if (!device) {
-                if (now && !link && !leaving && !away) qCInfo(lcAccess).noquote()<<"Turned away device"<<Log::fingerprint(peer)<<"because it is no longer allowed here.";
-                QMetaObject::invokeMethod(l,[l]{l->stop();});
-                return;
-            }
-            listeners[index]=nullptr;
-            begin(l,*device);
-            findScreens([this,device,s=now->settings,l=QPointer<Link>(l)](QVector<Display> found){
-            if (!l || link!=l) return;
-            if (found.isEmpty()) {
-                qCWarning(lcAccess).noquote()<<"No display at the login window for the visit from"<<device->name+".";
-                QMetaObject::invokeMethod(l,[l=l.data()]{l->stop();});
-                return;
-            }
-            Config cfg;
-            cfg.screens=std::move(found);
-            cfg.mode=s.mode;cfg.fps=s.fps;cfg.mbps=s.mbps;cfg.resolution=s.resolution;
-#ifdef FLUX_LITE
-            if (cfg.mode<Mode::Exact) cfg.mode=Mode::Weave;
-#endif
-            cfg.relays=device->local?RelayAccess::Disabled:s.relays;
-            // Nobody is signed in: no files, no gamepads, and no cover, which
-            // would need a window here.
-            cfg.control=device->control;cfg.gamepads=false;cfg.privacy=false;
-            cfg.options.tools=0;
-            cfg.options.durationSeconds=device->duration;cfg.options.idleSeconds=device->idle;
-            cfg.options.watermark=device->watermark;
-            cfg.unattended=true;
-            QMetaObject::invokeMethod(l,[l=l.data(),cfg]{l->acceptSaved(cfg);});
-            });
-        });
-        QMetaObject::invokeMethod(l,[l,port,secret,keys,relays=local?RelayAccess::Disabled:store->settings.relays]() mutable {
-            l->openSaved(port,std::move(secret),keys,relays);
-        });
     }
+}
+// Everyone who comes gets a session of their own, on a thread of its own.
+Link *Agent::enter(const Saved::Device &device) {
+    if (!input) input=std::make_shared<SharedInput>(sink);
+    std::function<QString(const Display &)> others;
+    auto *l=new Link(capture,{},input->participant(Saved::nameOf(device),&others));
+    l->displayUsers=std::move(others);
+    startTransport(l,this);
+    connect(l,&Link::finished,this,[this,l](const QString &error){finished(l,error);});
+    connect(l,&Link::visitorIntroduced,this,&Agent::tellVisitors);
+    visits.append({l,device});shareOut();
+    return l;
+}
+void Agent::arrived(int way,quint64 visitor,const QByteArray &peer) {
+    const bool local=way==0;
+    const auto allowed=[this,local](const QByteArray &key,Unattended::Settings *stream)->std::optional<Saved::Device> {
+        const auto store=load(places,owner);
+        if (!store || leaving || away) return {};
+        if (stream) *stream=store->settings;
+        auto device=find(*store,key,local);
+        if (!device) qCInfo(lcAccess).noquote()<<"Turned away device"<<Log::fingerprint(key)<<"because it is no longer allowed here.";
+        return device;
+    };
+    const auto device=allowed(peer,nullptr);
+    if (!device) return Link::turnAway(visitor);
+    if (full()) {
+        qCInfo(lcAccess).noquote()<<"Turned away device"<<Log::fingerprint(peer)<<"because"<<visits.size()<<"others are connected.";
+        return Link::turnAway(visitor,true);
+    }
+    auto *l=enter(*device);
+    halls->enter(way,l);
+    connect(l,&Link::returning,this,[this,l,allowed](const QByteArray &peer){
+        if (!visitOf(l)) return;
+        // Look again. Access may have ended since this connection began.
+        Unattended::Settings stream;
+        const auto device=allowed(peer,&stream);
+        if (!device) return void(QMetaObject::invokeMethod(l,[l]{l->stop();}));
+        begin(l,*device);
+        show(l,*device,stream);
+    });
+    QMetaObject::invokeMethod(l,[l,visitor,peer]{l->adoptSaved(visitor,peer);});
+}
+void Agent::show(Link *l,const Saved::Device &device,const Unattended::Settings &s) {
+    findScreens([this,device,s,l=QPointer<Link>(l)](QVector<Display> found){
+        if (!l || !visitOf(l)) return;
+        if (found.isEmpty()) {
+            qCWarning(lcAccess).noquote()<<"No display at the login window for the visit from"<<device.name+".";
+            QMetaObject::invokeMethod(l,[l=l.data()]{l->stop();});
+            return;
+        }
+        Config cfg;
+        cfg.screens=std::move(found);
+        cfg.mode=s.mode;cfg.fps=s.fps;cfg.mbps=s.mbps;cfg.resolution=s.resolution;cfg.pictureChoice=s.picture;
+#ifdef FLUX_LITE
+        if (cfg.mode<Mode::Exact) cfg.mode=Mode::Weave;
+#endif
+        cfg.relays=device.local?RelayAccess::Disabled:s.relays;
+        // Nobody is signed in: no files, no gamepads, and no cover, which
+        // would need a window here.
+        cfg.control=device.control;cfg.gamepads=false;cfg.privacy=false;
+        cfg.options.tools=device.recording?Recording:0;
+        cfg.options.durationSeconds=device.duration;cfg.options.idleSeconds=device.idle;
+        cfg.options.watermark=device.watermark;
+        cfg.unattended=true;cfg.lockAfter=device.lockAfter;
+        QMetaObject::invokeMethod(l,[l=l.data(),cfg]{l->acceptSaved(cfg);});
+    });
 }
 void Agent::reload() {
     if (leaving) return;
@@ -699,39 +757,40 @@ void Agent::reload() {
     const auto store=load(places,owner);
     const auto now=state(places,owner,store);
     if (now==seen) return;
-    if (link) {
-        // The visit ends at once when its device or one of its permissions is taken away.
-        const auto device=store?find(*store,visitor.key,visitor.local):std::nullopt;
+    for (const auto &v:std::as_const(visits)) if (v.begun) {
+        // A visit ends at once when its device or one of its permissions is taken away.
+        const auto device=store?find(*store,v.visitor.key,v.visitor.local):std::nullopt;
         // Someone from the workspace has no key here. The workspace and its list decide.
-        const bool still=TeamHost::visits(visitor)?store && teamHolds(*store):device && flags(*device)==flags(visitor);
-        if (!still) {
-            qCInfo(lcAccess).noquote()<<"Access for"<<visitor.name<<"("+Log::fingerprint(visitor.key)+")"<<"changed. The visit ends.";
-            QMetaObject::invokeMethod(link,[l=link]{l->stop("Access at the login window changed.");});
-        }
-        seen=now;
-        return;
+        const bool still=TeamHost::visits(v.visitor)?store && teamHolds(*store):device && flags(*device)==flags(v.visitor) && more(*device)==more(v.visitor);
+        if (still) continue;
+        qCInfo(lcAccess).noquote()<<"Access for"<<v.visitor.name<<"("+Log::fingerprint(v.visitor.key)+")"<<"changed. The visit ends.";
+        QMetaObject::invokeMethod(v.link,[l=v.link]{l->stop("Access at the login window changed.");});
     }
-    closeListeners();
-    if (!store && !QFileInfo::exists(places.store())) {
-        qCInfo(lcAccess)<<"Access at the login window was turned off.";
-        QCoreApplication::exit(0);
-        return;
-    }
+    halls->close(); // With other keys they start anew, once nobody is inside.
     listen();
 }
 void Agent::begin(Link *l,const Saved::Device &device) {
-    closeListeners();
-    link=l;visitor=device;
+    auto *visit=visitOf(l);
+    if (!visit) return;
+    visit->visitor=device;visit->begun=true;
     receive();
-    if (const auto store=load(places,owner);visitor.until && store) {
+    if (const auto store=load(places,owner);device.until && store) {
         // For one visit, however long. A week, in case this process ends before it can say more.
-        visitor.until=QDateTime::currentSecsSinceEpoch()+7*86400;
-        welcome(visitor,*store,places,owner);
+        visit->visitor.until=QDateTime::currentSecsSinceEpoch()+7*86400;
+        welcome(visit->visitor,*store,places,owner);
     }
     qCInfo(lcAccess).noquote()<<"Visit from"<<device.name<<"("+Log::fingerprint(device.key)+")"<<(device.control?"with control":"view only")
                               <<(device.local?"over the local network.":"over the internet.");
+    // Only news of its recordings comes that way here.
+    connect(l,&Link::toolReceived,l,[l](const QByteArray &message){
+        if (message==char(Recording)+QByteArray("R")) qCInfo(lcAccess)<<"The visitor started recording.";
+        if (message==char(Recording)+QByteArray("E")) qCInfo(lcAccess)<<"The visitor stopped recording.";
+        l->toolConsumed();
+    });
     connect(l,&Link::started,this,[this,l](const Config &cfg,bool){
-        if (link!=l) return;
+        auto *visit=visitOf(l);
+        if (!visit) return;
+        visit->live=true;
 #ifdef Q_OS_MACOS
         // Keep the displays on, and wake them for the first picture.
         IOPMAssertionID keep=0,woken=0;
@@ -745,30 +804,61 @@ void Agent::begin(Link *l,const Saved::Device &device) {
 #endif
         if (!cfg.screens.isEmpty()) for (int step:{1,-1}) sink(cfg.screens.first(),Input::moveBy({step,0}));
         // Nobody is here to answer, so only what the owner allowed in advance.
-        QMetaObject::invokeMethod(l,[l,modes=visitor.displayChanges,power=visitor.powerControls]{
-            if (modes) l->enableDisplayModes(resolutions(),true);
+        QMetaObject::invokeMethod(l,[l,power=visit->visitor.powerControls]{
             if (power) l->enablePower(powerControl(),true);
             l->enableArranging(arranger());
         });
+        lead();offerShells();
     });
 }
-void Agent::finished(const QString &error) {
-    awake.reset();
-    std::exchange(link,nullptr)->deleteLater();
-    // A visit that is not remembered may come back for a while.
-    if (const auto store=load(places,owner);visitor.until && store && find(*store,visitor.key,visitor.local)) {
-        visitor.until=QDateTime::currentSecsSinceEpoch()+Saved::comeBackSeconds;
-        welcome(visitor,*store,places,owner);
+// Whoever set this up is at a desktop of their own, where their app has a
+// terminal, files and ports for those who may use them. This process only
+// tells the way, and answers none of it itself.
+void Agent::offerShells() {
+#ifdef Q_OS_LINUX
+    const auto store=load(places,owner);
+    const bool theirs=store && store->doors.size()==64 && session.desktop() && session.person==store->uid;
+    const auto *person=theirs?::getpwuid(store->uid):nullptr;
+    const auto account=person?QString::fromLocal8Bit(person->pw_name):QString();
+    for (const auto &v:std::as_const(visits)) if (v.live && v.visitor.control) {
+        const auto key=theirs && v.visitor.terminal?store->doors.mid(v.visitor.local?0:32,32):QByteArray();
+        QMetaObject::invokeMethod(v.link,[l=v.link,key,account]{l->offerOwnShell(key,account);});
     }
-    qCInfo(lcAccess).noquote()<<"Visit from"<<visitor.name<<"ended"+(error.isEmpty()?QString("."):": "+error);
-    if (leaving) return QCoreApplication::quit();
+#endif
+}
+// One visitor at a time changes the size of displays, so that they end up as they were.
+void Agent::lead() {
+    if (std::any_of(visits.begin(),visits.end(),[](const Visit &v){return v.leads;})) return;
+    const auto next=std::find_if(visits.begin(),visits.end(),[](const Visit &v){return v.live && v.visitor.displayChanges;});
+    if (next==visits.end()) return;
+    next->leads=true;
+    QMetaObject::invokeMethod(next->link,[l=next->link]{l->enableDisplayModes(resolutions(),true);});
+}
+void Agent::finished(Link *l,const QString &error) {
+    const auto *visit=visitOf(l);
+    if (!visit) return;
+    auto done=*visit;
+    visits.removeIf([l](const Visit &v){return v.link==l;});shareOut();
+    l->deleteLater();
+    if (visits.isEmpty()) {awake.reset();input.reset();}
+    tellVisitors();
+    if (done.begun) {
+        // A visit that is not remembered may come back for a while.
+        if (const auto store=load(places,owner);done.visitor.until && store && find(*store,done.visitor.key,done.visitor.local)) {
+            done.visitor.until=QDateTime::currentSecsSinceEpoch()+Saved::comeBackSeconds;
+            welcome(done.visitor,*store,places,owner);
+        }
+        qCInfo(lcAccess).noquote()<<"Visit from"<<done.visitor.name<<"ended"+(error.isEmpty()?QString("."):": "+error);
+    }
+    if (leaving) {if (visits.isEmpty()) QCoreApplication::quit();return;}
+    lead();
     QTimer::singleShot(0,this,&Agent::listen);
 }
 void Agent::leave() {
     if (std::exchange(leaving,true)) return;
-    closeListeners();receive();
-    if (!link) return QCoreApplication::quit();
-    QMetaObject::invokeMethod(link,&Link::leave);
+    halls->close();receive();
+    if (visits.isEmpty()) return QCoreApplication::quit();
+    for (const auto &v:std::as_const(visits)) QMetaObject::invokeMethod(v.link,&Link::leave);
     QTimer::singleShot(3000,qApp,&QCoreApplication::quit);
 }
 
@@ -792,7 +882,7 @@ int setupMain(int argc,char **argv) {
     const auto *person=getpwuid(st.st_uid);
     if (!person || !person->pw_dir) return fail("Unknown person.");
     store->uid=st.st_uid;store->home=QDir::cleanPath(QString::fromLocal8Bit(person->pw_dir));
-    if (store->devices.isEmpty() && !store->entrance.open() && store->teamKey.isEmpty()) return fail("No allowed devices. Allow a device in FluxDesk first.");
+    if (store->devices.isEmpty() && !store->entrance.open() && store->teamKey.isEmpty() && !store->hold) return fail("No allowed devices. Allow a device in FluxDesk first.");
     const auto places=Places::system();
     if (!makeFolder(places.base,0)) return fail("Could not prepare "+places.base+".");
     // What runs now ends first, as it may be the very copy that this one replaces.
@@ -842,7 +932,7 @@ int requestMain(int argc,char **argv) {
         return 1;
     }
     const auto path=requestPath(QDir::homePath());
-    if (!writeRequest({},allowed)) {std::fprintf(stderr,"Could not write %s\n",qPrintable(path));return 1;}
+    if (!writeRequest({},allowed,true)) {std::fprintf(stderr,"Could not write %s\n",qPrintable(path));return 1;}
     std::printf("%s\n",qPrintable(path));
     return 0;
 }

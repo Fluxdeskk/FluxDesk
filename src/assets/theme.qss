@@ -52,6 +52,34 @@ QFrame#notice { background:@dangerTint; border:1px solid @red; border-left:4px s
 QFrame#notice[calm="true"] { background:@picked; border-color:@accent; }
 QFrame#sshNotice, QFrame#stallNotice { background:@top; border:1px solid @warning; border-left:4px solid @warning; }
 QFrame#sshNotice QLabel, QFrame#stallNotice QLabel { color:@ink; font-size:13px; font-weight:500; }
+/* The window for shared code. Its side is dark in every theme, as in the main window. */
+QWidget#codeWindow, QWidget#codeWork { background:@surface; }
+QWidget#codeHeader { background:@top; border-bottom:1px solid @border; }
+QWidget#codeFoot { background:@well; border-top:1px solid @border; }
+QLabel#codeSideTitle { color:#ffffff; font-size:16px; font-weight:700; letter-spacing:-0.2px; }
+QLabel#codeMaker { color:@sideMuted; font-size:11px; font-weight:600; }
+QLabel#codeAbout { color:@muted; font-size:12px; font-weight:500; padding-left:3px; }
+QLabel#codePlace { color:@muted; font-size:12px; font-weight:500; }
+QListView#codeList { background:transparent; border:0; outline:none; }
+QLineEdit#codeFilter { background:@sideHover; color:#ffffff; border:1px solid @sideLine; padding:6px 9px; placeholder-text-color:@sideMuted; }
+QLineEdit#codeFilter:focus { border:2px solid @sideAccent; padding:5px 8px; }
+QLineEdit#codeTitle { background:transparent; border:1px solid transparent; font-size:17px; font-weight:700; letter-spacing:-0.3px; padding:1px 2px; }
+QLineEdit#codeTitle:hover { border-color:@border; }
+QLineEdit#codeTitle:focus { background:@field; border:1px solid @accent; padding:1px 2px; }
+QLineEdit#codeTitle:read-only { border-color:transparent; }
+QPushButton#codeSideButton { background:transparent; border:1px solid @sideLine; padding:5px; }
+QPushButton#codeSideButton:hover { background:@sideHover; border-color:@sideAccent; }
+QPushButton#codeTool { background:transparent; border:1px solid transparent; padding:6px; }
+QPushButton#codeTool:hover { background:@rollover; border-color:@accent; }
+QPushButton#codeTool:pressed { background:@selected; }
+QPushButton#codeShare { color:@onAccent; background:@primary; border:1px solid @primaryEdge; padding:7px 13px; font-size:14px; font-weight:600; }
+QPushButton#codeShare:hover { background:@hover; }
+QPushButton#codeQuiet { background:transparent; border:1px solid transparent; padding:2px 8px; font-size:12px; font-weight:600; color:@text; }
+QPushButton#codeQuiet:hover { background:@rollover; border-color:@accent; color:@accent; }
+QPushButton#codeQuiet:disabled { color:@muted; background:transparent; border-color:transparent; }
+QPushButton#codeOption { background:transparent; border:1px solid @border; padding:6px 8px; font-size:13px; font-weight:600; }
+QPushButton#codeOption:checked { background:@tint; color:@onTint; border-color:@tint; }
+QFrame#codePopup { background:@surface; border:1px solid @outline; }
 QFrame#sshCard { background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 @top,stop:1 @surface); border:1px solid @border; }
 QLabel#glyphTile { background:@tint; border:1px solid @tintEdge; }
 QLabel#deviceTile { background:@well; border:1px solid @outline; }
@@ -64,12 +92,13 @@ QPushButton:hover { color:@accent; border-color:@accent; background:@rollover; }
 QPushButton:pressed { background:@selected; color:@ink; border:1px solid @accent; padding:10px 14px 8px; }
 QPushButton:disabled { color:@disabled; border:1px solid @border; background:@well; padding:9px 14px; }
 QPushButton::menu-indicator { subcontrol-origin:padding; subcontrol-position:center right; right:6px; }
-QPushButton#nav, QPushButton#help, QPushButton#library, QPushButton#teamSpace {
+QPushButton#nav, QPushButton#help, QPushButton#library, QPushButton#teamSpace, QPushButton#codeSpace {
     color:@sideText; background:transparent; font-size:14px; text-align:left; padding:0 9px; border:1px solid transparent; border-left:3px solid transparent;
 }
-QPushButton#nav:hover, QPushButton#help:hover, QPushButton#library:hover, QPushButton#teamSpace:hover { color:#ffffff; background:@sideHover; }
+QWidget#root[compact="true"] QPushButton#nav, QWidget#root[compact="true"] QPushButton#help, QWidget#root[compact="true"] QPushButton#library, QWidget#root[compact="true"] QPushButton#teamSpace, QWidget#root[compact="true"] QPushButton#codeSpace { padding:0 4px; }
+QPushButton#nav:hover, QPushButton#help:hover, QPushButton#library:hover, QPushButton#teamSpace:hover, QPushButton#codeSpace:hover { color:#ffffff; background:@sideHover; }
 QPushButton#nav:checked, QPushButton#library:checked { color:#ffffff; background:@sideTint; border-left-color:@sideAccent; }
-QPushButton#nav:disabled, QPushButton#library:disabled, QPushButton#teamSpace:disabled { color:@disabled; background:transparent; }
+QPushButton#nav:disabled, QPushButton#library:disabled, QPushButton#teamSpace:disabled, QPushButton#codeSpace:disabled { color:@disabled; background:transparent; }
 QFrame#side QFrame#rule { background:@sideLine; }
 QFrame#side QLabel#maker, QFrame#side QLabel#footText { color:@sideMuted; }
 QFrame#side QLabel#device { color:@sideText; }
@@ -119,7 +148,7 @@ QPushButton#choice:checked, QCheckBox#display:checked { background:@picked; bord
 QPushButton#choice:disabled, QCheckBox#display:disabled { background:@well; border:1px solid @border; }
 QPushButton#section { background:transparent; color:@text; text-align:left; padding:10px 11px; border:1px solid transparent; border-left:3px solid transparent; }
 QPushButton#section:hover { background:@rollover; color:@accent; }
-QPushButton#nav:pressed, QPushButton#help:pressed, QPushButton#library:pressed, QPushButton#teamSpace:pressed { background:@sideLine; }
+QPushButton#nav:pressed, QPushButton#help:pressed, QPushButton#library:pressed, QPushButton#teamSpace:pressed, QPushButton#codeSpace:pressed { background:@sideLine; }
 QPushButton#finder:pressed, QPushButton#theme:pressed, QPushButton#segment:pressed, QPushButton#section:pressed, QPushButton#choice:pressed,
 QPushButton#workspace:pressed, QPushButton#agents:pressed, QPushButton#updates:pressed { background:@selected; color:@ink; }
 QPushButton#paste:pressed { background:@tint; }
@@ -196,6 +225,14 @@ QTabBar::tab:selected { color:@accent; background:transparent; border-bottom:3px
 QTabBar::tab:hover { color:@accent; background:@rollover; }
 QTabBar QToolButton { background:@raised; border:1px solid @outline; }
 QTabBar QToolButton:hover { background:@rollover; border-color:@accent; }
+/* The window with several computers. Its bar is dark in every theme, like the title above it. */
+QFrame#sessionStrip { background:@side; border:0; }
+QTabBar#sessionTabs::tab { color:@sideMuted; background:transparent; padding:8px 7px 7px 10px; border:0; border-right:1px solid @sideLine; border-bottom:3px solid transparent; font-size:13px; font-weight:600; }
+QTabBar#sessionTabs::tab:hover { color:@sideText; background:@sideHover; }
+QTabBar#sessionTabs::tab:selected { color:@sideText; background:@sideTint; border-bottom:3px solid @sideAccent; padding:8px 7px 7px 10px; }
+QTabBar#sessionTabs QToolButton { background:@side; color:@sideText; border:1px solid @sideLine; }
+QTabBar#sessionTabs QToolButton:hover { background:@sideHover; border-color:@sideAccent; }
+QLabel#tabNote { background:@raised; color:@ink; border:1px solid @edge; padding:7px 12px; font-size:13px; font-weight:600; }
 QTableWidget, QPlainTextEdit, QTextEdit { background:@field; color:@ink; alternate-background-color:@hoverRow; border:1px solid @outline; selection-color:@onTint; selection-background-color:@tint; }
 QPlainTextEdit:focus, QTextEdit:focus, QTableWidget:focus { border-color:@accent; }
 QTableWidget { gridline-color:@grid; }

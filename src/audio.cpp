@@ -1,5 +1,9 @@
 #include "model.h"
 #include "log.h"
+#include "playout.h"
+#if defined(__linux__) && !defined(__ANDROID__)
+#include "linuxsound.h"
+#endif
 #include <QSemaphore>
 #include <mutex>
 #include <thread>
@@ -101,22 +105,22 @@ public:
 MicrophoneInput input;
 }
 struct Audio::Impl {
+#ifdef MA_ENABLE_PULSEAUDIO
+    std::unique_ptr<SystemSound> system; // What this computer plays, instead of the device below.
+#endif
     ma_device device{};
     bool ready = false, subscribed = false;
     int stride=4;
     Sound send;
     std::mutex mutex;
-    QByteArray queue;
+    std::unique_ptr<Playout> queue=std::make_unique<Playout>(2);
     static void callback(ma_device *device, void *out, const void *in, ma_uint32 frames) {
         auto &a = *static_cast<Impl *>(device->pUserData);
         if (in && a.send) {
             a.send(QByteArray(static_cast<const char *>(in), frames * 4));
         } else if (out) {
             std::lock_guard lock(a.mutex);
-            const auto count = qMin<qsizetype>(frames * a.stride, a.queue.size());
-            memcpy(out, a.queue.constData(), count);
-            memset(static_cast<char *>(out) + count, 0, frames * a.stride - count);
-            a.queue.remove(0, count);
+            a.queue->take(static_cast<char *>(out),int(frames));
         }
     }
     ~Impl() {
@@ -147,6 +151,10 @@ struct Audio::Impl {
         cfg.capture.channels=cfg.playback.channels=stride/2;
         cfg.dataCallback=callback;
         cfg.pUserData=this;
+#ifdef MA_ENABLE_PULSEAUDIO
+        // Whoever hears this computer does not need to hear themselves.
+        if (stride==2 && !send) cfg.pulse.pStreamNamePlayback=SystemSound::voice();
+#endif
         // System sound here, the other computer's sound, or its microphone.
         const char *use=send?"system sound capture":stride==2?"received microphone":"sound output";
         if (const auto r=ma_device_init(nullptr,&cfg,&device);r!=MA_SUCCESS) {
@@ -165,9 +173,22 @@ struct Audio::Impl {
         return true;
     }
 };
+bool soundSupported() {
+#ifdef MA_ENABLE_PULSEAUDIO
+    return SystemSound::possible();
+#else
+    return true;
+#endif
+}
 Audio::Audio() : p(std::make_unique<Impl>()) {}
 Audio::~Audio() = default;
 bool Audio::start(Sound send) {
+#ifdef MA_ENABLE_PULSEAUDIO
+    if (send) {
+        p->system=std::make_unique<SystemSound>(std::move(send));
+        return p->system->start();
+    }
+#endif
     p->send = std::move(send);
     return p->open();
 }
@@ -178,6 +199,7 @@ bool Audio::microphone(Sound send) {
 }
 bool Audio::output(const QByteArray &id) {
     p->stride=2;
+    p->queue=std::make_unique<Playout>(1);
     return p->open(id);
 }
 QList<Audio::Output> Audio::outputs() {
@@ -199,7 +221,6 @@ QList<Audio::Output> Audio::outputs() {
 }
 void Audio::play(const QByteArray &pcm) {
     std::lock_guard lock(p->mutex);
-    if (p->queue.size()+pcm.size() > 48000 * p->stride / 20) p->queue.clear();
-    p->queue.append(pcm);
+    p->queue->add(pcm.constData(),size_t(pcm.size()));
 }
 }

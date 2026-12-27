@@ -1,6 +1,7 @@
 // The shared clipboard: what may leave a computer, how a copy is noticed when
 // the system does not tell, and which session gets it. `--pair` runs a whole
-// session between two processes, each with a clipboard of its own. Offscreen
+// session between two processes, each with a clipboard of its own, and `--files`
+// what happens to copied files, see sharedfiles.h and copiedfiles.h. Offscreen
 // only, so the clipboard and input of this computer are never touched.
 #include "clipboard.h"
 #include "collaboration.h"
@@ -156,6 +157,20 @@ void watcher() {
     check(told==2 && !clip.author(),"a copy here after that");
     clip.unwatch(&session);++count;rest(300);
     check(told==2,"looked after the session ended");
+    // Unless files are there that have to go with the next copy, also when no session is left.
+    clip.setCounter([&]{return count;},150);
+    auto folder=std::make_shared<int>(1);const std::weak_ptr<int> files=folder;
+    clip.watch(&session);
+    clip.place(ClipboardText{"theirs",{}}.mime(),&session);++count;clip.look();
+    clip.keep(std::move(folder));clip.unwatch(&session);rest(500);
+    check(!files.expired(),"the files went without a newer copy");
+    // Another program copies something, and nobody tells: only the counter does.
+    qApp->clipboard()->setText("mine again");
+    check(!files.expired(),"noticed without the counter");
+    ++count;
+    check(until(3000,[&]{return files.expired();}),"the files stay after the last session");
+    const int heard=told;++count;rest(500);
+    check(told==heard,"looks although nothing is left to wait for");
     clip.setCounter({});QObject::disconnect(link);
 }
 // One side of a session, with the messages of the other made here.
@@ -279,14 +294,29 @@ void sessions() {
         one.tools.setFront(true);rest(50);
         clip->setText("alpha");rest(200);
         check(Side::text(one.last('P'))=="alpha" && two.sent.isEmpty(),"a copy reached the wrong computer");
-        one.tools.setFront(false);two.tools.setFront(true);rest(50);
-        check(Side::text(two.last('P'))=="alpha","the other session lacks the copy");
+        // Only passed by on the way to another one, as with tabs: it gets nothing.
+        one.tools.setFront(false);two.tools.setFront(true);rest(300);two.tools.setFront(false);
+        rest(900);check(two.sent.isEmpty(),"a copy reached a computer that was only passed by");
+        two.tools.setFront(true);rest(60);two.tools.setFront(false);rest(500);
+        two.tools.setFront(true);rest(250);two.tools.setFront(false);
+        rest(900);check(two.sent.isEmpty(),"a copy reached a computer that was passed by twice");
+        two.tools.setFront(true);
+        check(until(3000,[&]{return Side::text(two.last('P'))=="alpha";}),"the other session lacks the copy");
         // Copy on one computer, paste on the other.
         one.sent.clear();two.sent.clear();
         two.get(Side::put(1,text("beta")));
         check(clip->text()=="beta" && one.sent.isEmpty(),"passed on by itself");
-        two.tools.setFront(false);one.tools.setFront(true);rest(50);
-        check(Side::text(one.last('P'))=="beta" && !two.last('P').size(),"cannot paste between two computers");
+        // Nobody waits for the moment that it takes: a paste and a click are for this computer.
+        two.tools.setFront(false);one.tools.setFront(true);
+        check(one.tools.preparePaste(nullptr,{})==Collaboration::Paste::Wait && Side::text(one.last('P'))=="beta" && !two.last('P').size(),"cannot paste between two computers");
+        one.placed(one.last('P'));one.tools.setFront(false);one.sent.clear();
+        two.get(Side::put(2,text("delta")));
+        one.tools.clicked();check(one.sent.isEmpty(),"a click in a window behind");
+        one.tools.setFront(true);one.tools.setFront(true); // Another window of the same computer.
+        one.tools.clicked();
+        check(Side::text(one.last('P'))=="delta","a click gets what was copied elsewhere");
+        one.placed(one.last('P'));one.sent.clear();rest(900);one.tools.clicked();
+        check(one.sent.isEmpty(),"sent twice after a click");
         // The first one to end does not turn off the second.
         one.tools.openTools(0);two.sent.clear();clip->setText("gamma");
         check(until(400,[&]{return Side::text(two.last('P'))=="gamma";}),"the end of one session stopped the other");
@@ -310,6 +340,7 @@ void sessions() {
     }
 }
 }
+#include "sharedfiles.h"
 #include "sharedpair.h"
 int main(int argc,char **argv) {
     QApplication app(argc,argv);
@@ -318,11 +349,14 @@ int main(int argc,char **argv) {
     QStandardPaths::setTestModeEnabled(true);
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,temp.path());
-    app.setOrganizationName("FluxDesk");app.setApplicationName("SharedTest");
+    // The folder for copied files is under the name of the app. Several of these tests run at the same time.
+    app.setOrganizationName("FluxDesk");app.setApplicationName(QString("SharedTest%1").arg(app.applicationPid()));
+    const auto gone=qScopeGuard([]{QDir(QStandardPaths::writableLocation(QStandardPaths::CacheLocation)).removeRecursively();});
     const auto args=app.arguments();
     try {
         if (args.contains("--host")) return pairHost();
         if (args.contains("--pair")) {pairs(args.contains("--quic"));return 0;}
+        if (args.contains("--files")) {copiedFiles();return 0;}
         contents();watcher();sessions();
     } catch (const std::exception &e) {qCritical()<<e.what();return 1;}
     return 0;

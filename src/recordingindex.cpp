@@ -56,7 +56,7 @@ QString archive(const QJsonObject &entry,const QString &directory) {
                                        <<"to"<<QDir::toNativeSeparators(directory)+":"<<why;
         return QString();
     };
-    if ((format!="AVI" && format!="APNG" && format!="WAV") || !folder.isAbsolute() ||
+    if (!QStringList{"MP4","WebM","AVI","APNG","WAV"}.contains(format) || !folder.isAbsolute() ||
         !folder.isDir() || folder.isSymLink() || !unchanged(entry))
         return refuse(!unchanged(entry)?"it changed or moved since it was indexed.":"the folder or the index entry is not usable.");
     const auto root=folder.canonicalFilePath();

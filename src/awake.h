@@ -9,4 +9,13 @@ void setWanted(bool on);
 void keep(bool on);
 bool active();
 bool pluggedIn();
+// While one of these is there, the computer stays awake on battery as well.
+// For a recording, which nobody has to look after. Only for the main thread.
+class Vigil {
+public:
+    Vigil();
+    ~Vigil();
+    Vigil(const Vigil &)=delete;
+    Vigil &operator=(const Vigil &)=delete;
+};
 }

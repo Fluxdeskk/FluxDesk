@@ -77,7 +77,7 @@ void Home::offerElevation(const Config &cfg) {
     if (!link || !cfg.control || !elevationSupported()) return;
 #ifdef Q_OS_WIN
     QMetaObject::invokeMethod(link,[l=link,owner=quintptr(winId())]{
-        l->enableElevation([owner](std::function<void(Elevation::Event)> tell){return elevateInput(owner,std::move(tell));});
+        l->enableElevation([owner](std::function<void(Elevation::Event)> tell,AdminAccountPtr account){return elevateInput(owner,std::move(tell),std::move(account));},true);
     });
 #endif
     if (participants) connect(participants.get(),&Participants::changed,this,[this,l=link](int others){
@@ -85,7 +85,7 @@ void Home::offerElevation(const Config &cfg) {
     });
 }
 void Home::watchElevation() {
-    connect(link,&Link::elevationRequested,this,[this,l=link]{
+    connect(link,&Link::elevationRequested,this,[this,l=link](const QString &account){
         if (disconnecting || l!=link) return;
         if (participants && participants->count()) {
             alert->setText(tr("A viewer asked for administrator access. It is not allowed while other viewers are connected."));
@@ -104,7 +104,11 @@ void Home::watchElevation() {
         box->setDefaultButton(QMessageBox::No);
         box->button(QMessageBox::Yes)->setText(tr("Allow"));
         box->button(QMessageBox::No)->setText(tr("Don’t allow"));
-        box->setInformativeText(tr("Windows asks for an administrator next. Until you end it, %1 can also use programs here "
+        // The name of an account comes from the viewer. The whole one, unless it is longer than any that people have.
+        const auto shown=account.size()>120?account.left(60)+QChar(0x2026)+account.right(59):account;
+        const auto next=account.isEmpty()?tr("Windows asks for an administrator next."):
+            tr("%1 typed the password of this administrator account: %2\nWindows may ask you once more. Choose Yes there. It needs no password from you.").arg(who,shown);
+        box->setInformativeText(next+"\n\n"+tr("Until you end it, %1 can also use programs here "
             "that run as administrator, such as installers and system settings. Windows prompts stay out of reach. It ends with "
             "the session.\n\nWithout an answer within 30 seconds, it is not allowed.").arg(who));
         // The name comes from the viewer.
@@ -123,6 +127,10 @@ void Home::watchElevation() {
     });
     connect(link,&Link::elevationChanged,this,[this,l=link](int answer){
         if (l!=link || answer==W::Asking || answer==W::Busy || answer==W::Unavailable) return;
+        if (answer==W::Checking) {
+            alert->setText(tr("Windows checks the account that %1 typed. If it asks you, choose Yes.").arg(viewerName(false)));
+            return;
+        }
         if (answer==W::Starting) {
             alert->setText(tr("Approve the Windows prompt as an administrator to give %1 administrator access.").arg(viewerName(false)));
             return;
@@ -145,6 +153,11 @@ void Home::watchElevation() {
             answer==W::Failed?tr("Administrator access could not start. Keep FluxScreen.exe beside FluxDesk."):
             answer==W::Released?tr("%1 ended administrator access.").arg(viewerName(true)):
             answer==W::Lost?tr("Administrator access ended because its helper stopped."):
+            answer==W::Wrong?tr("The account that %1 typed was wrong. Administrator access is off.").arg(viewerName(false)):
+            answer==W::NoAdministrator?tr("The account that %1 typed is not an administrator here. Administrator access is off.").arg(viewerName(false)):
+            answer==W::Refused?tr("Windows does not let the account that %1 typed sign in here. Administrator access is off.").arg(viewerName(false)):
+            answer==W::ServiceOff?tr("The Windows service Secondary Logon is off, so other accounts can't be used here. Administrator access is off."):
+            answer==W::Later?tr("There were too many wrong accounts. Administrator access is off."):
             tr("Administrator access has ended."));
     });
     connect(link,&Link::finished,this,[this,l=link]{dismiss(elevationNotice,l);});

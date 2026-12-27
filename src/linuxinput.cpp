@@ -10,6 +10,8 @@
 #include <sys/ioctl.h>
 #include <unistd.h>
 #include <X11/Xlib.h>
+#include <X11/XKBlib.h>
+#include <X11/keysym.h>
 #include <X11/extensions/XTest.h>
 
 namespace flux {
@@ -21,6 +23,10 @@ struct Typing {
     ScratchKeys keys;
     TextBudget budget;
     qint64 looked=0;
+    // The keyboard map of a moment ago, for the next characters of the same text.
+    std::vector<KeySym> map;
+    int low=0,per=0;
+    qint64 mapped=0;
 };
 Typing &typing() {static Typing one;return one;}
 void look(::Display *x,Typing &t) {
@@ -35,6 +41,31 @@ void look(::Display *x,Typing &t) {
     XFree(map);
     if (had && t.keys.empty())
         qCInfo(lcInput)<<"Typing characters that the keyboard layout lacks is off: none of the key codes"<<low<<"to"<<high<<"is free.";
+}
+// A key of the layout that makes the character changes nothing for anyone, so any
+// number of them arrives, also at a program that is late. Not while something is
+// held or locked that would make another character of it, or in a second layout.
+bool pressPlain(::Display *x,Typing &t,KeySym sym) {
+    XkbStateRec state{};
+    if (XkbGetState(x,XkbUseCoreKbd,&state)!=Success || state.group || (state.mods&~XkbKeysymToModifiers(x,XK_Num_Lock))) return false;
+    if (const auto now=micros();!t.mapped || now-t.mapped>250000) {
+        int high=0;
+        XDisplayKeycodes(x,&t.low,&high);
+        KeySym *map=high<t.low?nullptr:XGetKeyboardMapping(x,KeyCode(t.low),high-t.low+1,&t.per);
+        t.map.clear();
+        if (map) {t.map.assign(map,map+(high-t.low+1)*t.per);XFree(map);}
+        t.mapped=now;
+    }
+    const int count=t.per>0?int(t.map.size())/t.per:0;
+    const auto use=plainKey(t.map.data(),t.low,count,t.per,sym);
+    const int shift=use.shift?plainKey(t.map.data(),t.low,count,t.per,KeySym(XK_Shift_L)).key:0;
+    if (!use.key || (use.shift && !shift)) return false;
+    if (shift) XTestFakeKeyEvent(x,unsigned(shift),True,0);
+    XTestFakeKeyEvent(x,unsigned(use.key),True,0);
+    XTestFakeKeyEvent(x,unsigned(use.key),False,0);
+    if (shift) XTestFakeKeyEvent(x,unsigned(shift),False,0);
+    XFlush(x);
+    return true;
 }
 void bind(::Display *x,int key,KeySym sym) {
     KeySym both[2]{sym,sym}; // Shift and Caps Lock change nothing.
@@ -52,14 +83,15 @@ void typeText(::Display *x,qint32 scalar) {
     if (!x || !textScalar(scalar)) return;
     auto &t=typing();
     std::lock_guard guard(t.lock);
+    const auto sym=keysymFor(char32_t(scalar));
+    if (!t.keys.has(sym) && pressPlain(x,t,sym)) return;
     const auto now=micros();
     // Someone may switch the layout. Look again between bursts.
     if (!t.looked || (t.keys.idle() && now-t.looked>10000000)) look(x,t);
     if (t.keys.empty() || !t.budget.take(now)) return;
-    const auto sym=keysymFor(char32_t(scalar));
     const auto use=t.keys.pick(sym,now);
     if (use.wait) std::this_thread::sleep_for(std::chrono::microseconds(use.wait));
-    if (use.remap) {bind(x,use.key,sym);XSync(x,False);}
+    if (use.remap) {bind(x,use.key,sym);XSync(x,False);t.mapped=0;}
     XTestFakeKeyEvent(x,unsigned(use.key),True,0);
     XTestFakeKeyEvent(x,unsigned(use.key),False,0);
     XFlush(x);
@@ -73,7 +105,7 @@ void settleText(::Display *x,bool all) {
     if (wait>0) std::this_thread::sleep_for(std::chrono::microseconds(wait));
     const auto keys=t.keys.expired(micros(),all);
     for (int key:keys) bind(x,key,NoSymbol);
-    if (!keys.empty()) XFlush(x);
+    if (!keys.empty()) {XFlush(x);t.mapped=0;}
 }
 
 namespace {

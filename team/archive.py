@@ -27,9 +27,9 @@ else:
     from operations import integer, text
 
 CHUNK = 1048576
-MAXIMUM = 8 * 1024 ** 3
+MAXIMUM = 64 * 1024 ** 3
 ENCODED = 4 * ((CHUNK + 2) // 3)
-KINDS = {"avi": "video/x-msvideo", "apng": "image/apng", "wav": "audio/wav", "mp4": "video/mp4"}
+KINDS = {"avi": "video/x-msvideo", "apng": "image/apng", "wav": "audio/wav", "mp4": "video/mp4", "webm": "video/webm"}
 LINK_SECONDS = 300
 IDLE_SECONDS = 3600
 IDENTIFIER = re.compile(r"[0-9a-f]{24}")

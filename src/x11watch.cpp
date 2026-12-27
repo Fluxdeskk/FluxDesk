@@ -256,7 +256,7 @@ bool X11Screen::read(const QRect &area,int ms) {
                 // Whatever draws there does so again at once. Don't ask for each.
                 const auto rest=(until-micros())/1000;
                 if (rest<=0) return false;
-                poll(nullptr,0,int(qMin<qint64>(rest,8)));
+                poll(nullptr,0,int(qMin<qint64>(rest,3)));
                 continue;
             }
             if (!s->read(changed)) throw std::runtime_error("Unable to capture the selected X11 display.");

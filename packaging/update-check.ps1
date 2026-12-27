@@ -1,4 +1,4 @@
-# update-check.ps1 -From 1.0.0 -To 1.0.1 -Package FluxDesk-Lite-win64.zip
+# update-check.ps1 -From 1.0.1 -To 1.0.2 -Package FluxDesk-Lite-win64.zip
 # The published app of an earlier version updates itself to the newest release, by
 # the same clicks as a person. With the same version twice it only looks around.
 param([Parameter(Mandatory)][string]$From,[Parameter(Mandatory)][string]$To,[Parameter(Mandatory)][string]$Package,[string]$Pictures='pictures')

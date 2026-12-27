@@ -8,7 +8,11 @@
 //   FluxService update <pid> <token>     Replace its settings.
 //   FluxService remove                   Take everything away again.
 //   FluxService curtain <pid> <token> [name]  Cover the displays for that process.
+//   FluxService block <pid> <token> [name]    Only ignore the input here, with a notice.
 #include "servicelink.h"
+#include "serviceplace.h"
+#include "signin.h"
+#include "signintoken.h"
 #include "curtain.h"
 #include <winsvc.h>
 #include <wincrypt.h>
@@ -19,7 +23,12 @@
 #include <wrl/client.h>
 #include <algorithm>
 #include <atomic>
+#include <map>
+#include <memory>
+#include <mutex>
 #include <string>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 // A branded build (packaging/brand.py) renames the program the service starts.
@@ -150,16 +159,23 @@ std::vector<BYTE> received(DWORD parent,const std::wstring &token) {
         if (!ReadFile(pipe,data.data()+done,total-done,&size,nullptr) || !size) return {};
     return data;
 }
-bool writeStore(const std::vector<BYTE> &data) {
+bool createStore(HKEY &key,HKEY &devices) {
     PSECURITY_DESCRIPTOR access=nullptr;
     if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(systemOnly,SDDL_REVISION_1,&access,nullptr)) return false;
     SECURITY_ATTRIBUTES security{sizeof(security),access,FALSE};
+    bool ok=RegCreateKeyExW(HKEY_LOCAL_MACHINE,fluxservice::store,0,nullptr,0,KEY_ALL_ACCESS|KEY_WOW64_64KEY,&security,&key,nullptr)==ERROR_SUCCESS;
+    if (ok && RegCreateKeyExW(key,L"Devices",0,nullptr,0,KEY_ALL_ACCESS,&security,&devices,nullptr)!=ERROR_SUCCESS) {
+        RegCloseKey(key);
+        key=nullptr;ok=false;
+    }
+    LocalFree(access);
+    return ok;
+}
+bool writeStore(const std::vector<BYTE> &data) {
     // Start over, so that nothing of an earlier setup or its access remains.
     RegDeleteTreeW(HKEY_LOCAL_MACHINE,fluxservice::store);
     HKEY key=nullptr,devices=nullptr;
-    bool ok=RegCreateKeyExW(HKEY_LOCAL_MACHINE,fluxservice::store,0,nullptr,0,KEY_ALL_ACCESS|KEY_WOW64_64KEY,&security,&key,nullptr)==ERROR_SUCCESS &&
-            RegCreateKeyExW(key,L"Devices",0,nullptr,0,KEY_ALL_ACCESS,&security,&devices,nullptr)==ERROR_SUCCESS;
-    LocalFree(access);
+    bool ok=createStore(key,devices);
     for (size_t at=0;ok && at<data.size();) {
         fluxservice::Record head;
         if (data.size()-at<sizeof(head)) {ok=false;break;}
@@ -173,9 +189,10 @@ bool writeStore(const std::vector<BYTE> &data) {
             return std::any_of(names.begin(),names.end(),[&](const wchar_t *n){return name==n;});
         };
         if (is({L"Local",L"Internet"})) ok=head.value==32 && seal(key,name.c_str(),value,32);
-        else if (is({L"Mode",L"Fps",L"Mbps",L"Resolution",L"Relays",L"Awake",L"Lend"})) ok=head.value==4 && set(key,name.c_str(),REG_DWORD,value,4);
-        else if (is({fluxservice::entrance,fluxservice::teamKey,fluxservice::teamInfo})) ok=head.value && seal(key,name.c_str(),value,head.value);
-        else if (is({L"RelayUrl",L"Owner",fluxservice::entranceMark,fluxservice::teamMark})) {
+        else if (is({L"Mode",L"Fps",L"Mbps",L"Resolution",L"Relays",L"Awake",L"Lend",L"Picture"})) ok=head.value==4 && set(key,name.c_str(),REG_DWORD,value,4);
+        else if (is({fluxservice::entrance,fluxservice::teamKey,fluxservice::teamInfo,fluxservice::ways,fluxservice::doors})) ok=head.value && seal(key,name.c_str(),value,head.value);
+        else if (is({fluxservice::guard})) ok=head.value && set(key,name.c_str(),REG_BINARY,value,head.value);
+        else if (is({L"Owner",L"Edition",fluxservice::entranceMark,fluxservice::teamMark})) {
             std::wstring text(reinterpret_cast<const wchar_t *>(value),head.value/2);
             ok=set(key,name.c_str(),REG_SZ,text.c_str(),DWORD((text.size()+1)*2));
         } else if (name.size()==71 && name.compare(0,7,L"Device.")==0 && fluxservice::hex(name.substr(7),64))
@@ -222,11 +239,62 @@ void removeFolder(const std::wstring &path) {
     }
     RemoveDirectoryW(path.c_str());
 }
+// The files of one folder and those below it into another one. A program that
+// runs can't be deleted or written to, but Windows lets it move.
+bool moveFiles(const std::wstring &from,const std::wstring &to) {
+    WIN32_FIND_DATAW found{};
+    CreateDirectoryW(to.c_str(),nullptr);
+    auto search=FindFirstFileW((from+L"\\*").c_str(),&found);
+    if (search==INVALID_HANDLE_VALUE) return GetLastError()==ERROR_FILE_NOT_FOUND || GetLastError()==ERROR_PATH_NOT_FOUND;
+    bool ok=true;
+    do {
+        const std::wstring name=found.cFileName;
+        if (name==L"." || name==L".." || (found.dwFileAttributes&FILE_ATTRIBUTE_REPARSE_POINT)) continue;
+        if (found.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY) {ok=moveFiles(from+L"\\"+name,to+L"\\"+name);continue;}
+        // A scanner may look at a new file for a moment.
+        for (int i=0;i<30;++i) {
+            ok=MoveFileExW((from+L"\\"+name).c_str(),(to+L"\\"+name).c_str(),MOVEFILE_REPLACE_EXISTING)!=FALSE;
+            if (ok) break;
+            Sleep(100);
+        }
+    } while (ok && FindNextFileW(search,&found));
+    FindClose(search);
+    return ok;
+}
+// Deletes a copy that nobody needs anymore. What still runs from it goes with the next start of Windows.
+void deleteLater(const std::wstring &path,bool files=true) {
+    WIN32_FIND_DATAW found{};
+    auto search=FindFirstFileW((path+L"\\*").c_str(),&found);
+    if (search!=INVALID_HANDLE_VALUE) {
+        do {
+            const std::wstring name=found.cFileName;
+            if (name==L"." || name==L"..") continue;
+            if (found.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY) deleteLater(path+L"\\"+name,files);
+            else if (files) MoveFileExW((path+L"\\"+name).c_str(),nullptr,MOVEFILE_DELAY_UNTIL_REBOOT);
+        } while (FindNextFileW(search,&found));
+        FindClose(search);
+    }
+    MoveFileExW(path.c_str(),nullptr,MOVEFILE_DELAY_UNTIL_REBOOT);
+}
+void discard(const std::wstring &path) {
+    removeFolder(path);
+    if (GetFileAttributesW(path.c_str())!=INVALID_FILE_ATTRIBUTES) deleteLater(path);
+}
+// Copies beside the one that the service uses.
+std::wstring beside(const wchar_t *what) {return folder()+L" "+what;}
+std::wstring retired() {
+    for (int i=1;i<20;++i) {
+        const auto path=beside((L"old "+std::to_wstring(i)).c_str());
+        removeFolder(path);
+        if (GetFileAttributesW(path.c_str())==INVALID_FILE_ATTRIBUTES) return path;
+    }
+    return {};
+}
 // The application with the libraries beside it, as in the portable package.
-bool copyProgram() {
+bool copyProgram(const std::wstring &to) {
     const auto self=selfPath();
-    const auto from=self.substr(0,self.rfind(L'\\')),to=folder();
-    if (to.empty() || !_wcsicmp(from.c_str(),to.c_str())) return false;
+    const auto from=self.substr(0,self.rfind(L'\\'));
+    if (folder().empty() || !_wcsicmp(from.c_str(),folder().c_str())) return false;
     removeFolder(to);
     const auto made=SHCreateDirectoryExW(nullptr,to.c_str(),nullptr);
     if (made!=ERROR_SUCCESS && made!=ERROR_ALREADY_EXISTS) return false;
@@ -239,10 +307,9 @@ bool copyProgram() {
     return true;
 }
 // A build without its libraries would otherwise fail where nobody sees it.
-bool runs() {
+bool runs(const std::wstring &path) {
     SetErrorMode(SEM_FAILCRITICALERRORS|SEM_NOOPENFILEERRORBOX);
-    auto line=L"\""+folder()+L"\\" FLUX_PROGRAM L"\" --check-runtime";
-    const auto path=folder();
+    auto line=L"\""+path+L"\\" FLUX_PROGRAM L"\" --check-runtime";
     STARTUPINFOW start{};
     start.cb=sizeof(start);
     PROCESS_INFORMATION info{};
@@ -318,30 +385,88 @@ bool startService() {
     CloseServiceHandle(service);
     return running;
 }
-void stopExisting(bool forget) {
+bool installed() {
     Manager manager;
-    if (auto service=OpenServiceW(manager.value,fluxservice::name,SERVICE_ALL_ACCESS)) {
-        stopService(service);
-        if (forget) DeleteService(service);
-        CloseServiceHandle(service);
-    }
+    const auto service=OpenServiceW(manager.value,fluxservice::name,SERVICE_QUERY_STATUS);
+    if (service) CloseServiceHandle(service);
+    return service;
 }
+// True if it does not run, and with `forget` will not again.
+bool stopExisting(bool forget) {
+    Manager manager;
+    const auto service=OpenServiceW(manager.value,fluxservice::name,SERVICE_ALL_ACCESS);
+    if (!service) return GetLastError()==ERROR_SERVICE_DOES_NOT_EXIST;
+    bool ok=stopService(service);
+    if (forget) ok=(DeleteService(service) || GetLastError()==ERROR_SERVICE_MARKED_FOR_DELETE) && ok;
+    CloseServiceHandle(service);
+    return ok;
+}
+// What is in the store, as it is, to put it back.
+struct Kept {bool device;std::wstring name;DWORD type;std::vector<BYTE> data;};
+std::vector<Kept> readStore() {
+    std::vector<Kept> list;
+    for (const bool device:{false,true}) {
+        const auto key=openStore(KEY_QUERY_VALUE,device ? L"Devices" : L"");
+        for (DWORD i=0;key && i<4096;++i) {
+            wchar_t name[512]{};
+            DWORD size=512,type=0,length=0;
+            if (RegEnumValueW(key,i,name,&size,nullptr,&type,nullptr,&length)!=ERROR_SUCCESS) break;
+            Kept one{device,name,type,std::vector<BYTE>(length)};
+            if (RegQueryValueExW(key,name,nullptr,&type,one.data.data(),&length)==ERROR_SUCCESS) list.push_back(std::move(one));
+        }
+        if (key) RegCloseKey(key);
+    }
+    return list;
+}
+void putBack(const std::vector<Kept> &list) {
+    RegDeleteTreeW(HKEY_LOCAL_MACHINE,fluxservice::store);
+    HKEY key=nullptr,devices=nullptr;
+    if (list.empty() || !createStore(key,devices)) return;
+    for (const auto &one:list) set(one.device ? devices : key,one.name.c_str(),one.type,one.data.data(),DWORD(one.data.size()));
+    RegCloseKey(devices);RegCloseKey(key);
+}
+// The copy that people use until now goes on until the new one was tried. If
+// a step fails after that, everything is as it was before, so that whoever
+// could come in before anyone signs in still can.
 int install(DWORD parent,const std::wstring &token,bool files) {
     const auto settings=received(parent,token);
     if (settings.empty()) return 2;
+    const auto fresh=beside(L"new");
+    std::wstring old;
+    if (files) {
+        old=retired();
+        const int problem=old.empty() || !copyProgram(fresh) ? 3 : !runs(fresh) ? 7 : 0;
+        if (problem) {discard(fresh);return problem;}
+    }
+    const bool before=installed();
+    const auto kept=readStore();
     stopExisting(false);
-    if (files && !copyProgram()) return 3;
-    if (files && !runs()) {removeFolder(folder());return 7;}
-    if (!writeStore(settings)) return 4;
-    if (files) firewall(true); // A relay still connects if this fails.
-    return startService() ? 0 : 5;
+    int problem=0;
+    if (files) {
+        // Back again if not all of them move.
+        if (!moveFiles(folder(),old)) {moveFiles(old,folder());problem=3;}
+        else if (!moveFiles(fresh,folder())) {moveFiles(folder(),fresh);moveFiles(old,folder());problem=3;}
+    }
+    if (!problem && !writeStore(settings)) problem=4;
+    if (!problem && files) firewall(true); // A relay still connects if this fails.
+    if (!problem && !startService()) problem=5;
+    if (problem) {
+        stopExisting(!before);
+        if (files && problem!=3) {moveFiles(folder(),fresh);moveFiles(old,folder());}
+        putBack(kept);
+        if (before) startService();
+        else if (files) {firewall(false);removeFolder(folder());}
+    }
+    if (files) {discard(fresh);discard(old);}
+    return problem;
 }
 int remove() {
-    stopExisting(true);
+    bool off=stopExisting(true);
     firewall(false);
     // Safe mode without the service would leave nobody a way back in.
     fluxservice::endSafeBoot(fluxservice::bootStore());
-    RegDeleteTreeW(HKEY_LOCAL_MACHINE,fluxservice::store);
+    const auto cleared=RegDeleteTreeW(HKEY_LOCAL_MACHINE,fluxservice::store);
+    off=off && (cleared==ERROR_SUCCESS || cleared==ERROR_FILE_NOT_FOUND || cleared==ERROR_PATH_NOT_FOUND);
     // The key around it goes too, unless something else is in there.
     std::wstring around=fluxservice::store;
     around.resize(around.rfind(L'\\'));
@@ -352,12 +477,18 @@ int remove() {
         RegCloseKey(key);
     }
     if (!keys && !values) RegDeleteKeyExW(HKEY_LOCAL_MACHINE,around.c_str(),KEY_WOW64_64KEY,0);
-    for (int i=0;i<30;++i) {
-        removeFolder(folder());
-        if (GetFileAttributesW(folder().c_str())==INVALID_FILE_ATTRIBUTES) return 0;
-        Sleep(100); // A program that just ended can hold its files a moment longer.
+    // A window with a shared text may still run from the folder. Its files move away as with an update, so that they
+    // can go with the next start of Windows, and someone can still set this up again before that.
+    if (const auto old=retired();!old.empty()) moveFiles(folder(),old);
+    std::vector<std::wstring> copies{folder(),beside(L"new")};
+    for (int i=1;i<20;++i) copies.push_back(beside((L"old "+std::to_wstring(i)).c_str()));
+    for (int i=0;i<30 && !copies.empty();++i) {
+        if (i) Sleep(100); // A program that just ended can hold its files a moment longer.
+        std::erase_if(copies,[](const std::wstring &path){removeFolder(path);return GetFileAttributesW(path.c_str())==INVALID_FILE_ATTRIBUTES;});
     }
-    return 6;
+    // Of the folder of the service itself only the empty ones. Windows leaves them alone if there is something in them by then.
+    for (const auto &path:copies) deleteLater(path,path!=folder());
+    return off ? 0 : 6;
 }
 
 // ----------------------------------------------------------------- service
@@ -410,6 +541,15 @@ bool launch(HANDLE owner,std::wstring line,const wchar_t *desktop,bool above,PRO
     if (environment) DestroyEnvironmentBlock(environment);
     return ok;
 }
+// What is in it ends when nobody holds it anymore, so with this service at the latest. Windows ties a job to the
+// session of the first process in it, so there is one for each.
+HANDLE makeJob(DWORD more=0) {
+    const auto job=CreateJobObjectW(nullptr,nullptr);
+    JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits{};
+    limits.BasicLimitInformation.LimitFlags=JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE|more;
+    if (job) SetInformationJobObject(job,JobObjectExtendedLimitInformation,&limits,sizeof(limits));
+    return job;
+}
 // The FluxDesk process that answers allowed devices, on one session's screen.
 struct Host {
     HANDLE process=nullptr,leave=nullptr,job=nullptr;
@@ -423,25 +563,20 @@ struct Host {
         const auto name=std::wstring(L"Global\\FluxDesk.Leave.")+text;
         leave=CreateEventW(nullptr,TRUE,FALSE,name.c_str());
         PROCESS_INFORMATION info{};
-        const auto line=L"\""+folder()+L"\\" FLUX_PROGRAM L"\" --agent "+text;
+        // On another screen than that of the computer, it lets only those in who may see it.
+        const auto line=L"\""+folder()+L"\\" FLUX_PROGRAM L"\" --agent "+text+(where==WTSGetActiveConsoleSessionId() ? L"" : L" other");
         if (!leave || !launch(own,line,L"winsta0\\default",true,info,&where)) {clear();return false;}
         // It ends with this service, however that happens.
-        if (!job) {
-            job=CreateJobObjectW(nullptr,nullptr);
-            JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits{};
-            limits.BasicLimitInformation.LimitFlags=JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE|JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK;
-            SetInformationJobObject(job,JobObjectExtendedLimitInformation,&limits,sizeof(limits));
-        }
-        AssignProcessToJobObject(job,info.hProcess);
+        job=makeJob(JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK);
+        if (job) AssignProcessToJobObject(job,info.hProcess);
         CloseHandle(info.hThread);
         process=info.hProcess;session=where;since=GetTickCount64();hostProcess=info.dwProcessId;
         return true;
     }
     void clear() {
         hostProcess=0;
-        if (process) CloseHandle(process);
-        if (leave) CloseHandle(leave);
-        process=leave=nullptr;session=0xffffffff;
+        for (auto *held:{&process,&leave,&job}) if (*held) CloseHandle(std::exchange(*held,nullptr));
+        session=0xffffffff;
     }
     // It tells a viewer that this computer comes back, then ends.
     void end() {
@@ -451,9 +586,186 @@ struct Host {
         clear();
     }
 };
+// Whether that session is on a screen, at this computer or over Remote Desktop.
+bool shown(DWORD session) {
+    WTS_CONNECTSTATE_CLASS *state=nullptr;
+    DWORD size=0;
+    const bool active=WTSQuerySessionInformationW(WTS_CURRENT_SERVER_HANDLE,session,WTSConnectState,reinterpret_cast<LPWSTR *>(&state),&size) &&
+                      size>=sizeof(*state) && *state==WTSActive;
+    if (state) WTSFreeMemory(state);
+    return active;
+}
+// Whether someone is signed in there.
+bool inUse(DWORD session) {
+    LPWSTR name=nullptr;
+    DWORD size=0;
+    const bool some=WTSQuerySessionInformationW(WTS_CURRENT_SERVER_HANDLE,session,WTSUserName,&name,&size) && name && *name;
+    if (name) WTSFreeMemory(name);
+    return some;
+}
+// Whether this device has all of these permissions now.
+bool allowed(const std::wstring &device,WORD flags) {
+    fluxservice::Grant grant{};
+    const auto devices=fluxservice::hex(device,64) ? openStore(KEY_QUERY_VALUE,L"Devices") : nullptr;
+    const bool yes=devices && grantOf(devices,device,grant) && (grant.flags&flags)==flags;
+    if (devices) RegCloseKey(devices);
+    return yes;
+}
+// Which screen the host process is on. Requests come on another thread than
+// the one that moves it.
+std::mutex placing;
+fluxservice::Place place;
+DWORD placed(DWORD screen,ULONGLONG now) {
+    std::lock_guard lock(placing);
+    const DWORD other=place.chosen();
+    if (other==fluxservice::Place::nowhere) return screen;
+    return place.settle(screen,shown(other),allowed(place.device(),fluxservice::EverySession),now);
+}
+// The host asks for this, for a device that may see everyone who is signed in:
+// "screen" is what people see at the computer itself, a number is the session
+// of someone over Remote Desktop, and "signin" the sign-in screen, where
+// someone who is signed in but on no screen types their password. This never
+// puts a session on the screen by itself, as that would open it without one.
+std::wstring show(const std::wstring &rest) {
+    const auto gap=rest.find(L' ');
+    const auto where=rest.substr(0,gap),device=gap==std::wstring::npos ? L"" : rest.substr(gap+1);
+    const auto screen=WTSGetActiveConsoleSessionId();
+    const auto go=[&](DWORD session) {
+        std::lock_guard lock(placing);
+        if (!session) place.back();
+        else if (!place.choose(session,device,GetTickCount64())) return false;
+        SetEvent(wake);
+        return true;
+    };
+    if (where==L"screen") return go(0) ? L"ok" : L"error";
+    if (where==L"signin") {
+        if (!allowed(device,fluxservice::EverySession|fluxservice::Control)) return L"refused";
+        // Whoever is signed in there keeps their programs, and signs in again to come back to them.
+        if (screen==fluxservice::Place::nowhere || (inUse(screen) && !WTSDisconnectSession(WTS_CURRENT_SERVER_HANDLE,screen,FALSE))) return L"error";
+        return go(0) ? L"ok" : L"error";
+    }
+    if (!allowed(device,fluxservice::EverySession)) return L"refused";
+    const DWORD session=where.empty() || where.size()>9 || where.find_first_not_of(L"0123456789")!=std::wstring::npos ? 0 : wcstoul(where.c_str(),nullptr,10);
+    if (session==screen) return go(0) ? L"ok" : L"error";
+    return session && shown(session) && go(session) ? L"ok" : L"gone";
+}
+
+// ---------------------------------------------------- administrator access
+// Someone at this computer let a viewer use programs that run as administrator,
+// and the viewer typed the account of one. This checks that account, so that
+// Windows need not ask here, and then starts the helper of FluxDesk for exactly
+// the process that asked. The helper gets the rights of that person and, as
+// for privacy mode, that of reaching every window. It never runs as the
+// administrator. Only the FluxDesk that is installed for everyone gets this,
+// as it asked the person here first. For any other program, and for a copy in
+// someone's own folder, which others could have changed, Windows itself has to
+// ask. One account at a time, and after a wrong one whoever asked waits longer
+// each time, so that this is no quicker way to guess than Windows itself.
+void wipe(std::wstring &text) {if (!text.empty()) SecureZeroMemory(text.data(),text.size()*sizeof(wchar_t));text.clear();}
+struct Proof {
+    DWORD client=0;
+    std::wstring who; // Whose process asked.
+    std::wstring token,domain,name,password;
+    Handle user; // Of whoever asked.
+    HANDLE job=nullptr;
+    ~Proof() {wipe(password);}
+};
+struct {
+    std::mutex mutex;
+    DWORD client=0;
+    std::wstring token,reply;
+    bool busy=false;
+    std::map<std::wstring,signin::Tries> tries; // By who asked, so that nobody makes others wait.
+    HANDLE asker=nullptr,helper=nullptr; // Held, so that their numbers stay theirs.
+    std::map<DWORD,HANDLE> jobs; // By session. A helper ends with this service, however that happens.
+} proof;
+// Whether this process is the FluxDesk that an administrator installed for
+// everyone. Nobody else can put a program there.
+bool installedForAll(HANDLE process) {
+    static wchar_t path[32768];
+    DWORD size=32768;
+    PWSTR base=nullptr;
+    std::wstring programs;
+    if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_ProgramFiles,0,nullptr,&base))) programs=std::wstring(base)+L"\\";
+    CoTaskMemFree(base);
+    if (programs.empty() || !QueryFullProcessImageNameW(process,0,path,&size)) return false;
+    const std::wstring exe(path,size);
+    const auto slash=exe.rfind(L'\\');
+    return exe.size()>programs.size() && !_wcsnicmp(exe.c_str(),programs.c_str(),programs.size()) &&
+           !_wcsicmp(exe.c_str()+slash+1,FLUX_PROGRAM);
+}
+std::wstring personOf(HANDLE token) {
+    BYTE user[SECURITY_MAX_SID_SIZE+sizeof(TOKEN_USER)]{};
+    DWORD size=0;
+    LPWSTR text=nullptr;
+    std::wstring result;
+    if (GetTokenInformation(token,TokenUser,user,sizeof(user),&size) &&
+        ConvertSidToStringSidW(reinterpret_cast<TOKEN_USER *>(user)->User.Sid,&text)) {result=text;LocalFree(text);}
+    return result;
+}
+DWORD WINAPI prove(void *given) {
+    const std::unique_ptr<Proof> p(static_cast<Proof *>(given));
+    Handle account;
+    HANDLE helper=nullptr;
+    std::wstring reply=L"error";
+    const bool known=LogonUserW(p->name.c_str(),p->domain.empty() ? nullptr : p->domain.c_str(),p->password.c_str(),
+                                LOGON32_LOGON_INTERACTIVE,LOGON32_PROVIDER_DEFAULT,&account);
+    const auto problem=GetLastError();
+    wipe(p->password);
+    if (!known) {
+        const auto no=signin::why(problem);
+        reply=no==signin::No::Wrong ? L"wrong" : no==signin::No::Here ? L"refused" : L"error";
+    } else if (!signin::administrator(account)) reply=L"member";
+    else {
+        PROCESS_INFORMATION info{};
+        const auto line=L"\""+folder()+L"\\FluxScreen.exe\" "+std::to_wstring(p->client)+L" "+p->token+L" input";
+        if (launch(p->user,line,L"winsta0\\default",true,info)) {
+            CloseHandle(info.hThread);
+            helper=info.hProcess;
+            if (p->job) AssignProcessToJobObject(p->job,helper);
+            reply=L"ok "+std::to_wstring(info.dwProcessId);
+        }
+    }
+    std::lock_guard lock(proof.mutex);
+    if (helper) proof.tries.erase(p->who);
+    else if (reply!=L"error") proof.tries[p->who].failed(GetTickCount64());
+    proof.reply=reply;proof.helper=helper;proof.busy=false;
+    return 0;
+}
+// "administer <token> <domain>\n<name>\n<password>" begins, and "administered
+// <token>" tells what came of it.
+std::wstring administer(DWORD client,std::wstring_view rest) {
+    const auto first=rest.find(L'\n'),second=first==rest.npos ? rest.npos : rest.find(L'\n',first+1);
+    if (second==rest.npos || first<33 || rest[32]!=L' ') return L"error";
+    auto p=std::make_unique<Proof>();
+    p->client=client;p->token=rest.substr(0,32);p->domain=rest.substr(33,first-33);p->name=rest.substr(first+1,second-first-1);
+    p->password=rest.substr(second+1);
+    const auto fits=[](const std::wstring &text){return text.size()<=256 && text.find_first_of(std::wstring_view(L"\0\r\n",3))==std::wstring::npos;};
+    if (!fluxservice::hex(p->token,32) || p->name.empty() || !fits(p->name) || !fits(p->domain) || !fits(p->password)) return L"error";
+    Handle process(OpenProcess(SYNCHRONIZE|PROCESS_QUERY_LIMITED_INFORMATION,FALSE,client));
+    if (!process || !installedForAll(process) || !OpenProcessToken(process,TOKEN_DUPLICATE|TOKEN_QUERY|TOKEN_ASSIGN_PRIMARY,&p->user)) return L"error";
+    p->who=personOf(p->user);
+    std::lock_guard lock(proof.mutex);
+    if (p->who.empty() || proof.busy) return L"busy";
+    if (const auto it=proof.tries.find(p->who);it!=proof.tries.end() && it->second.wait(GetTickCount64())) return L"later";
+    DWORD session=0;
+    if (!ProcessIdToSessionId(client,&session)) return L"error";
+    auto &job=proof.jobs[session];
+    if (!job) job=makeJob();
+    p->job=job;
+    for (auto *held:{&proof.asker,&proof.helper}) if (*held) CloseHandle(std::exchange(*held,nullptr));
+    proof.asker=std::exchange(process.value,nullptr);
+    proof.client=client;proof.token=p->token;proof.reply=L"wait";
+    Handle thread(CreateThread(nullptr,0,&prove,p.get(),0,nullptr));
+    if (!thread) return L"error";
+    p.release();
+    proof.busy=true;
+    return L"wait";
+}
 // Windows lets a service open its security screen if policy agrees. Where
-// nobody set that policy, allow it for this one request.
-DWORD WINAPI attention(void *) {
+// nobody set that policy, allow it for this one request. `other`: it belongs
+// into the session of the host, which is not on the screen of this computer.
+DWORD WINAPI attention(void *other) {
     HKEY key=nullptr;
     if (RegOpenKeyExW(HKEY_LOCAL_MACHINE,L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",0,
                       KEY_QUERY_VALUE|KEY_SET_VALUE|KEY_WOW64_64KEY,&key)!=ERROR_SUCCESS) return 1;
@@ -465,7 +777,11 @@ DWORD WINAPI attention(void *) {
         if (!decided) RegSetValueExW(key,policy,0,REG_DWORD,reinterpret_cast<const BYTE *>(&value),sizeof(value));
         auto library=LoadLibraryExW(L"sas.dll",nullptr,LOAD_LIBRARY_SEARCH_SYSTEM32);
         const auto send=library ? reinterpret_cast<void(WINAPI *)(BOOL)>(GetProcAddress(library,"SendSAS")) : nullptr;
-        if (send) send(FALSE);
+        // Windows then takes the session from whoever this thread acts for.
+        Handle process(other ? OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION,FALSE,hostProcess) : nullptr),token;
+        const bool acts=process && OpenProcessToken(process,TOKEN_QUERY|TOKEN_DUPLICATE,&token) && ImpersonateLoggedOnUser(token);
+        if (send && (acts || !other)) send(FALSE);
+        if (acts) RevertToSelf();
         if (!decided) {Sleep(1000);RegDeleteValueW(key,policy);}
         if (library) FreeLibrary(library);
     }
@@ -479,14 +795,10 @@ std::wstring answer(HANDLE pipe,const std::wstring &request) {
     if (!GetNamedPipeClientProcessId(pipe,&client) || !ProcessIdToSessionId(client,&session)) return L"error";
     const bool here=session==WTSGetActiveConsoleSessionId(),host=client && client==hostProcess;
     // Also over Remote Desktop, someone can end what lets others in.
-    const auto present=[&] {
-        WTS_CONNECTSTATE_CLASS *state=nullptr;
-        DWORD size=0;
-        const bool active=here || host || (WTSQuerySessionInformationW(WTS_CURRENT_SERVER_HANDLE,session,WTSConnectState,reinterpret_cast<LPWSTR *>(&state),&size) &&
-                                           size>=sizeof(*state) && *state==WTSActive);
-        if (state) WTSFreeMemory(state);
-        return active;
-    };
+    const auto present=[&]{return here || host || shown(session);};
+    // First, as this one brings a password, which stays in no other text.
+    if (constexpr std::wstring_view ask=L"administer ";!request.compare(0,ask.size(),ask))
+        return present() && !host ? administer(client,std::wstring_view(request).substr(ask.size())) : L"error";
     // The app asks for an administrator again while something that was set up is missing.
     const auto lessened=[] {
         if (auto key=openStore(KEY_SET_VALUE)) {
@@ -513,6 +825,9 @@ std::wstring answer(HANDLE pipe,const std::wstring &request) {
         DWORD less=0,size=sizeof(less);
         if (RegGetValueW(HKEY_LOCAL_MACHINE,fluxservice::store,fluxservice::lessened,RRF_RT_REG_DWORD|RRF_SUBKEY_WOW6464KEY,nullptr,&less,&size)==ERROR_SUCCESS && less)
             text+=L"\nlessened";
+        if (const auto now=storedText(fluxservice::visitors);!now.empty()) text+=L"\nvisitors:"+now;
+        if (const auto edition=storedText(L"Edition");!edition.empty()) text+=L"\nedition:"+edition;
+        text+=std::wstring(L"\n")+fluxservice::accounts;
         return text;
     }
     // The password is another one now, or it is off. Whoever came in with it goes too.
@@ -579,27 +894,56 @@ std::wstring answer(HANDLE pipe,const std::wstring &request) {
     }
     if (word==L"settings" && here) {
         // An app from before sends five.
-        DWORD v[7]{};
-        const int count=swscanf_s(rest.c_str(),L"%lu %lu %lu %lu %lu %lu %lu",&v[0],&v[1],&v[2],&v[3],&v[4],&v[5],&v[6]);
-        if (count<5 || v[5]>1 || v[6]>1 || v[0]>3 || v[1]<1 || v[1]>120 ||
+        DWORD v[8]{};
+        const int count=swscanf_s(rest.c_str(),L"%lu %lu %lu %lu %lu %lu %lu %lu",&v[0],&v[1],&v[2],&v[3],&v[4],&v[5],&v[6],&v[7]);
+        if (count<5 || v[5]>1 || v[6]>1 || v[7]>1 || v[0]>3 || v[1]<1 || v[1]>120 ||
             v[2]<5 || v[2]>500 || v[3]>2160 || v[4]>2) return L"error";
         auto key=openStore(KEY_SET_VALUE);
         if (!key) return L"error";
-        const wchar_t *names[]{L"Mode",L"Fps",L"Mbps",L"Resolution",L"Relays",L"Awake",L"Lend"};
+        const wchar_t *names[]{L"Mode",L"Fps",L"Mbps",L"Resolution",L"Relays",L"Awake",L"Lend",L"Picture"};
         for (int i=0;i<count;++i) set(key,names[i],REG_DWORD,&v[i],4);
         RegCloseKey(key);
         return L"ok";
     }
+    // From which addresses visitors may come, as this person wants it by now.
+    // It comes on top of what an administrator approved, so it only takes away.
+    if (word==L"guard" && here) {
+        std::string text;
+        for (const auto c:rest) {
+            if ((c<L' ' || c>L'~') && c!=L'\n') return L"error";
+            text+=char(c);
+        }
+        if (text.size()>8192) return L"error";
+        auto key=openStore(KEY_SET_VALUE);
+        if (!key) return L"error";
+        bool ok;
+        if (text.empty()) {
+            const auto gone=RegDeleteValueW(key,fluxservice::guardNow);
+            ok=gone==ERROR_SUCCESS || gone==ERROR_FILE_NOT_FOUND;
+        } else ok=set(key,fluxservice::guardNow,REG_BINARY,text.data(),DWORD(text.size()));
+        RegCloseKey(key);
+        return ok ? L"ok" : L"error";
+    }
+    if (word==L"administered" && !host) {
+        std::lock_guard lock(proof.mutex);
+        return proof.client==client && proof.token==rest ? proof.reply : L"error";
+    }
+    if (word==L"show" && host) return show(rest);
+    if (word==L"visits" && host) {
+        std::lock_guard lock(placing);
+        place.visited(rest!=L"0",GetTickCount64());
+        return L"ok";
+    }
     if (word==L"attention" && host) {
-        Handle thread(CreateThread(nullptr,0,&attention,nullptr,0,nullptr));
+        Handle thread(CreateThread(nullptr,0,&attention,here ? nullptr : &placing,0,nullptr));
         return thread ? L"ok" : L"error";
     }
-    if (word==L"curtain" && (here || host) && rest.size()>=32 && fluxservice::hex(rest.substr(0,32),32)) {
+    if ((word==L"curtain" || word==L"block") && (here || host) && rest.size()>=32 && fluxservice::hex(rest.substr(0,32),32)) {
         std::wstring who;
         for (auto c:rest.substr(32,60)) if (iswalnum(c) || wcschr(L" ._-",c)) who+=c;
         Handle process(OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION,FALSE,client)),token;
         if (!process || !OpenProcessToken(process,TOKEN_DUPLICATE|TOKEN_QUERY|TOKEN_ASSIGN_PRIMARY,&token)) return L"error";
-        const auto line=L"\""+folder()+L"\\FluxService.exe\" curtain "+std::to_wstring(client)+L" "+rest.substr(0,32)+who;
+        const auto line=L"\""+folder()+L"\\FluxService.exe\" "+word+L" "+std::to_wstring(client)+L" "+rest.substr(0,32)+who;
         std::wstring reply=L"ok";
         // The host works on the sign-in screen as well, which needs its own.
         for (const wchar_t *desktop:{L"winsta0\\default",L"winsta0\\winlogon"}) {
@@ -615,20 +959,50 @@ std::wstring answer(HANDLE pipe,const std::wstring &request) {
         Handle user;
         if (!WTSQueryUserToken(session,&user)) return L"nobody";
         PROCESS_INFORMATION info{};
-        if (!launch(user,L"\""+folder()+L"\\" FLUX_PROGRAM L"\" --companion "+rest,L"winsta0\\default",false,info)) return L"error";
+        // It shows only what comes from this host process, as any program can open a pipe of the same name beside its own.
+        if (!launch(user,L"\""+folder()+L"\\" FLUX_PROGRAM L"\" --companion "+rest+L" "+std::to_wstring(client),L"winsta0\\default",false,info)) return L"error";
         CloseHandle(info.hThread);CloseHandle(info.hProcess);
         return L"ok "+std::to_wstring(info.dwProcessId);
     }
     return L"error";
 }
-DWORD WINAPI talk(void *) {
-    PSECURITY_DESCRIPTOR access=nullptr;
-    // People at this computer may connect but not add another end to the pipe.
-    if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(L"D:(A;;GA;;;SY)(A;;GA;;;BA)(A;;0x12019b;;;IU)S:(ML;;NW;;;ME)",
-                                                              SDDL_REVISION_1,&access,nullptr)) return 1;
-    SECURITY_ATTRIBUTES security{sizeof(security),access,FALSE};
-    Handle event(CreateEventW(nullptr,TRUE,FALSE,nullptr));
-    const auto finish=[&](HANDLE pipe,OVERLAPPED &state,DWORD ms,DWORD &size) {
+// Any account at this computer may connect, so one that says nothing or never
+// stops must not keep the others out. There are several ends, each waits two
+// seconds at most, and the last free ones are not for an account that already
+// has two. The host process always gets in.
+constexpr int ends=8,spare=3;
+struct {
+    std::mutex mutex,answering; // One request after the other changes the store.
+    std::map<std::wstring,int> inside; // By account.
+    int taken=0;
+} doors;
+struct Caller {
+    std::wstring who;
+    bool welcome=false;
+    explicit Caller(HANDLE pipe) {
+        DWORD client=0;
+        GetNamedPipeClientProcessId(pipe,&client);
+        Handle process(OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION,FALSE,client)),token;
+        if (process && OpenProcessToken(process,TOKEN_QUERY,&token)) who=personOf(token);
+        std::lock_guard lock(doors.mutex);
+        auto &own=doors.inside[who];
+        welcome=(client && client==hostProcess) || own<2 || doors.taken<ends-spare;
+        ++own;++doors.taken;
+    }
+    ~Caller() {
+        std::lock_guard lock(doors.mutex);
+        --doors.taken;
+        if (!--doors.inside[who]) doors.inside.erase(who);
+    }
+    Caller(const Caller &)=delete;
+};
+// One end of the pipe, for as long as the service runs. If ends were made anew
+// for each request, another program could take the name in between.
+DWORD WINAPI hear(void *given) {
+    const Handle pipe(given),event(CreateEventW(nullptr,TRUE,FALSE,nullptr));
+    OVERLAPPED state{};
+    DWORD size=0;
+    const auto finish=[&](DWORD ms) {
         // The other side may have hung up already. Then nobody signals the event.
         if (const DWORD e=GetLastError();e!=ERROR_SUCCESS && e!=ERROR_IO_PENDING) return false;
         const HANDLE waits[]{stopping,event};
@@ -639,31 +1013,59 @@ DWORD WINAPI talk(void *) {
         }
         return GetOverlappedResult(pipe,&state,&size,TRUE)!=FALSE;
     };
-    for (DWORD first=FILE_FLAG_FIRST_PIPE_INSTANCE;WaitForSingleObject(stopping,0)==WAIT_TIMEOUT;) {
-        Handle pipe(CreateNamedPipeW(fluxservice::pipe,PIPE_ACCESS_DUPLEX|FILE_FLAG_OVERLAPPED|first,
-            PIPE_TYPE_MESSAGE|PIPE_READMODE_MESSAGE|PIPE_REJECT_REMOTE_CLIENTS,1,8192,1024,0,&security));
-        if (!pipe) {WaitForSingleObject(stopping,1000);continue;}
-        OVERLAPPED state{};
-        state.hEvent=event;
-        DWORD size=0;
-        ResetEvent(event);
+    const auto fresh=[&]{state={};state.hEvent=event;size=0;ResetEvent(event);};
+    while (WaitForSingleObject(stopping,0)==WAIT_TIMEOUT) {
+        fresh();
         const bool waiting=!ConnectNamedPipe(pipe,&state) && GetLastError()!=ERROR_PIPE_CONNECTED;
-        if (waiting && !finish(pipe,state,INFINITE,size)) continue;
-        wchar_t text[512]{};
-        ResetEvent(event);
-        SetLastError(ReadFile(pipe,text,sizeof(text)-sizeof(wchar_t),nullptr,&state) ? ERROR_SUCCESS : GetLastError());
-        if (finish(pipe,state,2000,size)) {
-            const auto reply=answer(pipe,std::wstring(text,size/sizeof(wchar_t)));
-            ResetEvent(event);
-            SetLastError(WriteFile(pipe,reply.data(),DWORD(reply.size()*sizeof(wchar_t)),nullptr,&state) ? ERROR_SUCCESS : GetLastError());
-            if (finish(pipe,state,2000,size)) {
-                // Wait for the other side to take it and hang up.
-                ResetEvent(event);
-                SetLastError(ReadFile(pipe,text,sizeof(text),nullptr,&state) ? ERROR_SUCCESS : GetLastError());
-                finish(pipe,state,2000,size);
+        // Whoever came may have left at once. The pipe is free again then.
+        if (waiting && !finish(INFINITE)) {DisconnectNamedPipe(pipe);continue;}
+        if (const Caller caller(pipe);caller.welcome) {
+            wchar_t text[8448]{}; // The longest is a list of addresses.
+            fresh();
+            SetLastError(ReadFile(pipe,text,sizeof(text)-sizeof(wchar_t),nullptr,&state) ? ERROR_SUCCESS : GetLastError());
+            if (finish(2000)) {
+                std::wstring asked(text,size/sizeof(wchar_t)),reply;
+                {std::lock_guard lock(doors.answering);reply=answer(pipe,asked);}
+                wipe(asked); // It may hold a password.
+                SecureZeroMemory(text,sizeof(text));
+                fresh();
+                SetLastError(WriteFile(pipe,reply.data(),DWORD(reply.size()*sizeof(wchar_t)),nullptr,&state) ? ERROR_SUCCESS : GetLastError());
+                if (finish(2000)) {
+                    // Wait for the other side to take it and hang up.
+                    fresh();
+                    SetLastError(ReadFile(pipe,text,sizeof(text),nullptr,&state) ? ERROR_SUCCESS : GetLastError());
+                    finish(2000);
+                }
             }
         }
         DisconnectNamedPipe(pipe);
+    }
+    return 0;
+}
+DWORD WINAPI talk(void *) {
+    PSECURITY_DESCRIPTOR access=nullptr;
+    // People at this computer may connect but not add another end to the pipe.
+    if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(L"D:(A;;GA;;;SY)(A;;GA;;;BA)(A;;0x12019b;;;IU)S:(ML;;NW;;;ME)",
+                                                              SDDL_REVISION_1,&access,nullptr)) return 1;
+    SECURITY_ATTRIBUTES security{sizeof(security),access,FALSE};
+    const auto open=[&](DWORD first) {
+        return CreateNamedPipeW(fluxservice::pipe,PIPE_ACCESS_DUPLEX|FILE_FLAG_OVERLAPPED|first,
+            PIPE_TYPE_MESSAGE|PIPE_READMODE_MESSAGE|PIPE_REJECT_REMOTE_CLIENTS,ends,8192,1024,0,&security);
+    };
+    // Some other program may have the name. Nobody believes it, see ask(), and it ends one day.
+    HANDLE end=open(FILE_FLAG_FIRST_PIPE_INSTANCE),others[ends-1]{};
+    while (end==INVALID_HANDLE_VALUE && WaitForSingleObject(stopping,1000)==WAIT_TIMEOUT) end=open(FILE_FLAG_FIRST_PIPE_INSTANCE);
+    if (end!=INVALID_HANDLE_VALUE) {
+        DWORD count=0;
+        for (int i=1;i<ends;++i) {
+            const auto more=open(0);
+            if (more==INVALID_HANDLE_VALUE) continue;
+            if (const auto thread=CreateThread(nullptr,0,&hear,more,0,nullptr)) others[count++]=thread;
+            else CloseHandle(more);
+        }
+        hear(end);
+        if (count) WaitForMultipleObjects(count,others,TRUE,3000);
+        for (DWORD i=0;i<count;++i) CloseHandle(others[i]);
     }
     LocalFree(access);
     return 0;
@@ -695,21 +1097,30 @@ void WINAPI serve(DWORD,wchar_t **) {
             failures=!code || now-host.since>60000 ? 0 : std::min(failures+1,5);
             again=now+(failures ? 1000ull<<failures : 200);
             host.clear();
+            std::lock_guard lock(placing);
+            place.visited(false,now);
         }
         // The host ends by itself when its last device is gone.
         const bool wanted=allowedDevices()>0 || openToOthers();
-        const auto session=WTSGetActiveConsoleSessionId();
-        if (host.process && session!=host.session) host.end();
+        const auto session=placed(WTSGetActiveConsoleSessionId(),now);
+        if (host.process && session!=host.session) {
+            host.end();
+            std::lock_guard lock(placing);
+            place.visited(false,GetTickCount64());
+        }
         if (!host.process && wanted && session!=0xffffffff && now>=again && !host.start(session)) {
             failures=std::min(failures+1,5);
             again=now+(1000ull<<failures);
+            // A session that takes no process is no place to try again.
+            std::lock_guard lock(placing);
+            place.back();
         }
     }
     host.end();
     WaitForSingleObject(listener,3000);
     report(SERVICE_STOPPED);
 }
-int coverFor(DWORD parent,const std::wstring &rest) {
+int coverFor(DWORD parent,const std::wstring &rest,bool clear) {
     const auto token=rest.substr(0,32);
     if (!fluxservice::hex(token,32)) return 1;
     Handle owner(OpenProcess(SYNCHRONIZE,FALSE,parent));
@@ -722,7 +1133,7 @@ int coverFor(DWORD parent,const std::wstring &rest) {
     auto name=rest.substr(32);
     while (!name.empty() && name.front()==L' ') name.erase(0,1);
     const HANDLE events[5]{lift,lock,up,ended,pen};
-    return curtain::run(owner,events,name);
+    return curtain::run(owner,events,name,clear);
 }
 }
 
@@ -742,7 +1153,7 @@ int WINAPI wWinMain(HINSTANCE,HINSTANCE,PWSTR args,int) {
     const auto pid=wcstoul(line.c_str()+space+1,&end,10);
     if (!pid || *end!=L' ') return 1;
     const std::wstring rest(end+1);
-    if (word==L"curtain" && rest.size()>=32) return coverFor(pid,rest);
+    if ((word==L"curtain" || word==L"block") && rest.size()>=32) return coverFor(pid,rest,word==L"block");
     if ((word==L"install" || word==L"update") && fluxservice::hex(rest,32)) return install(pid,rest,word==L"install");
     return 1;
 }

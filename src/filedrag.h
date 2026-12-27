@@ -7,6 +7,7 @@
 
 namespace flux {
 class Collaboration;
+class Viewer;
 class ViewingSession;
 
 // Files can be dragged out of a session: onto the desktop or into a folder of
@@ -52,7 +53,8 @@ private:
     void show(QPoint global);
     void hide();
     void deliver(QPoint global);
-    static ViewingSession *sessionAt(QPoint global,QPoint spot);
+    Viewer *displayAt(QPoint global) const;
+    ViewingSession *sessionAt(QPoint global,QPoint spot) const;
     QPointer<Collaboration> source;
     QPointer<QWidget> note;
     enum class State { Idle, Asked, Nothing, Files } state=State::Idle;

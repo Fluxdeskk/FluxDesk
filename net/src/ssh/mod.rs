@@ -4,11 +4,20 @@
 //! of the screen go straight to and from their slot. After a lost connection
 //! the same terminals and tunnels open again.
 mod auth;
+mod disk;
 pub mod door;
 mod files;
 mod forward;
+mod host;
+mod program;
+mod run;
 mod screen;
+mod sftp;
 mod trust;
+#[cfg(all(test, unix))]
+mod far_tests;
+#[cfg(all(test, unix))]
+mod host_tests;
 #[cfg(test)]
 mod tests;
 
@@ -54,6 +63,8 @@ const NEWS: u32 = 1;
 const PICTURE: u32 = 2;
 /// Data a server may send ahead in each channel. 40 MB/s at 100 ms.
 const PIPE: u32 = 4 * 1024 * 1024;
+/// The same for a terminal. All of it is shown before Ctrl+C counts.
+const SHOWN: u32 = 512 * 1024;
 const REACH: Duration = Duration::from_secs(20);
 /// A server that says nothing for so long before the connection stands is gone.
 const SILENCE: Duration = Duration::from_secs(if cfg!(test) { 2 } else { 30 });
@@ -90,6 +101,8 @@ pub struct Shared {
     /// Something was typed, and how often terminals had something to say.
     typed: Notify,
     heard: AtomicUsize,
+    /// What its copies completed, for those that go on.
+    brought: files::Brought,
 }
 impl Shared {
     fn emit(&self, value: Value) {
@@ -554,17 +567,18 @@ struct Eager<S> {
     /// How long a write may wait while nothing arrives either. russh sends no
     /// keepalive during one, so a dead network would go unnoticed.
     patience: Option<Duration>,
+    /// More than all windows of a busy connection together.
+    most: usize,
     stuck: Option<Pin<Box<tokio::time::Sleep>>>,
     inbox: VecDeque<u8>,
     over: Option<io::Result<()>>,
 }
 impl<S: Stream> Eager<S> {
-    /// More than all windows of a busy connection together.
-    const MOST: usize = 256 * 1024 * 1024;
-    fn new(stream: S, patience: Option<Duration>) -> Self {
+    fn new(stream: S, patience: Option<Duration>, most: usize) -> Self {
         Self {
             stream,
             patience,
+            most,
             stuck: None,
             inbox: VecDeque::new(),
             over: None,
@@ -591,7 +605,7 @@ impl<S: Stream> Eager<S> {
     }
     fn gather(&mut self, cx: &mut Context<'_>) {
         let mut piece = [0u8; 16 * 1024];
-        while self.over.is_none() && self.inbox.len() < Self::MOST {
+        while self.over.is_none() && self.inbox.len() < self.most {
             let mut part = ReadBuf::new(&mut piece);
             match Pin::new(&mut self.stream).poll_read(cx, &mut part) {
                 Poll::Pending => return,
@@ -650,30 +664,42 @@ async fn silence(shared: &Shared, limit: Duration) {
         };
     }
 }
-/// All addresses of a name, each a moment after the one before it. One that
-/// leads nowhere must not use up the time of the others.
+/// All addresses of a name, each a moment after the one before it, or as soon
+/// as that one has failed. One that leads nowhere must not use up the time of
+/// the others.
 async fn dial(host: &str, port: u16) -> io::Result<TcpStream> {
     let (six, four): (Vec<_>, Vec<_>) = tokio::net::lookup_host((host, port)).await?.partition(|a| a.is_ipv6());
     let mut order = Vec::new();
     for i in 0..six.len().max(four.len()) {
         order.extend(six.get(i).into_iter().chain(four.get(i)).copied());
     }
-    let mut tries = JoinSet::new();
-    for (i, address) in order.into_iter().take(16).enumerate() {
-        tries.spawn(async move {
-            tokio::time::sleep(Duration::from_millis(250) * i as u32).await;
-            TcpStream::connect(address).await
-        });
-    }
-    let mut last = io::Error::from(io::ErrorKind::NotFound);
-    while let Some(done) = tries.join_next().await {
-        match done {
-            Ok(Ok(stream)) => return Ok(stream),
-            Ok(Err(e)) => last = e,
-            Err(_) => {}
+    let mut order = order.into_iter().take(16);
+    let (mut tries, mut last) = (JoinSet::new(), io::Error::from(io::ErrorKind::NotFound));
+    loop {
+        let next = order.next();
+        let more = next.is_some();
+        if let Some(address) = next {
+            tries.spawn(TcpStream::connect(address));
+        }
+        tokio::select! {
+            done = tries.join_next() => match done {
+                Some(Ok(Ok(stream))) => return Ok(stream),
+                Some(Ok(Err(e))) => last = e,
+                Some(Err(_)) => {}
+                None => return Err(last),
+            },
+            () = sleep(Duration::from_millis(250)), if more => {}
         }
     }
-    Err(last)
+}
+/// Both ways until each has ended, in pieces that fill a message. Every
+/// message costs the same, however little is in it.
+async fn both_ways<A, B>(a: &mut A, b: &mut B)
+where
+    A: AsyncRead + AsyncWrite + Unpin + ?Sized,
+    B: AsyncRead + AsyncWrite + Unpin + ?Sized,
+{
+    let _ = io::copy_bidirectional_with_sizes(a, b, 32 * 1024, 32 * 1024).await;
 }
 async fn reach(host: &str, port: u16) -> Result<TcpStream, String> {
     let failed = |e: std::io::Error| match e.kind() {
@@ -755,7 +781,7 @@ async fn connect(shared: &Arc<Shared>, settings: &Settings, memory: &Memory) -> 
             facts: facts.clone(),
         };
         let patience = (settings.keepalive > 0).then(|| Duration::from_secs(settings.keepalive * 3));
-        let handshake = client::connect_stream(settings.config(account), Eager::new(stream, patience), client);
+        let handshake = client::connect_stream(settings.config(account), Eager::new(stream, patience, 256 * 1024 * 1024), client);
         // The person may take a while over the key, and that time does not count.
         let quiet = || passing(format!("{} stopped answering while the connection was being set up.", account.host));
         let handshake = tokio::select! {
@@ -824,7 +850,7 @@ async fn shell(
     environment: Vec<(String, String)>,
 ) -> Result<Value, String> {
     let failed = |e: russh::Error| format!("The server did not open a terminal: {e}.");
-    let channel = line.channel_open_session().await.map_err(failed)?;
+    let channel = line.channel_open_session_with_window(SHOWN).await.map_err(failed)?;
     if ways.lends_agent() {
         let _ = channel.agent_forward(false).await;
     }
@@ -924,6 +950,8 @@ async fn shell(
 struct Wanted {
     shells: BTreeMap<u32, Shell>,
     tunnels: BTreeMap<u32, Tunnel>,
+    /// Someone looks at files or copies some.
+    files: bool,
 }
 enum End {
     Left,
@@ -978,7 +1006,9 @@ async fn serve(
 ) -> End {
     let mut shells = JoinSet::new();
     let mut tunnels = Tunnels::new(shared.clone(), line.handle.clone(), line.ways.clone());
-    let files = files::Files::new(shared.clone(), line.handle.clone());
+    let place = settings.accounts.last().map(|a| settings.title(a)).unwrap_or_default();
+    let files = files::Files::new(shared.clone(), line.handle.clone(), place);
+    let runs = run::Runs::new(shared.clone(), line.handle.clone());
     type Done = std::result::Result<(Arc<Slot>, Result<Value, String>), tokio::task::JoinError>;
     let settle = |done: Done, wanted: &mut Wanted| {
         let Ok((slot, end)) = done else { return };
@@ -1020,6 +1050,7 @@ async fn serve(
         tokio::select! {
             order = orders.recv() => {
                 let Some(order) = order else {
+                    files.leave().await;
                     let bye = line.handle.disconnect(Disconnect::ByApplication, "", "en");
                     let _ = timeout(Duration::from_millis(300), bye).await;
                     return End::Left;
@@ -1045,7 +1076,13 @@ async fn serve(
                         wanted.tunnels.remove(&id);
                         tunnels.close(id);
                     }
-                    "files" => files.order(id, order),
+                    "files" => {
+                        wanted.files = true;
+                        files.order(id, order);
+                    }
+                    "end-files" => wanted.files = false,
+                    "run" => runs.order(id, order),
+                    "end-run" => runs.stop(id),
                     "reconnect" => {
                         let bye = line.handle.disconnect(Disconnect::ByApplication, "", "en");
                         let _ = timeout(Duration::from_millis(300), bye).await;
@@ -1094,7 +1131,12 @@ fn heed(shared: &Shared, wanted: &mut Wanted, order: &Value) -> Wish {
         "end-tunnel" => {
             wanted.tunnels.remove(&id);
         }
-        "files" => shared.emit(json!({"event":"files","id":id,"error":"Not connected."})),
+        "files" => {
+            wanted.files = true;
+            shared.emit(json!({"event":"files","id":id,"error":"Not connected.","lost":true}));
+        }
+        "end-files" => wanted.files = false,
+        "run" => shared.emit(run::refused(id, "Not connected.")),
         _ => {}
     }
     Wish::Nothing
@@ -1165,7 +1207,7 @@ async fn live(
         for slot in lock(&shared.slots).values() {
             *lock(&slot.input) = None;
         }
-        if again && !now && wanted.shells.is_empty() && wanted.tunnels.is_empty() {
+        if again && !now && !wanted.files && wanted.shells.is_empty() && wanted.tunnels.is_empty() {
             again = false;
         }
         why = why.replace("..", ".");
@@ -1227,6 +1269,7 @@ pub unsafe extern "C" fn fx_ssh_open(
         clipboard: AtomicBool::new(false),
         typed: Notify::new(),
         heard: AtomicUsize::new(0),
+        brought: Default::default(),
     });
     let (orders, mut inbox) = mpsc::unbounded_channel();
     let (stop, stopped) = watch::channel(false);

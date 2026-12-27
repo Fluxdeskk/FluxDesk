@@ -35,6 +35,14 @@ constexpr size_t maxRecords=4,maxMessage=recordBytes*maxRecords;
 constexpr size_t tokenChars=32;
 constexpr uint8_t ready='R';
 constexpr wchar_t pipePrefix[]=L"\\\\.\\pipe\\FluxDesk.Input.";
+// With the account of an administrator that the viewer typed, it starts in two
+// steps. The first process runs as that account and asks Windows for its
+// rights, so that the person here only has to say yes. Through the pipe that
+// it got as its output it tells which process serves the input, or why none
+// does. It ends with that process and holds it, so that the number stays its own.
+enum class Step : uint32_t { Serves=1, NoAdministrator, Cancelled, Failed };
+struct Told {Step step=Step::Failed;uint32_t process=0;};
+constexpr size_t toldBytes=8;
 // Larger than any desktop, and far from overflowing anything.
 constexpr int32_t maxPixels=1<<20;
 
@@ -101,6 +109,16 @@ inline size_t unpack(const uint8_t *in,size_t size,Record *out) {
     const auto count=size/recordBytes;
     for (size_t i=0;i<count;++i) if (!read(in+i*recordBytes,out[i])) return 0;
     return together(out,count)?count:0;
+}
+inline void pack(const Told &t,uint8_t (&out)[toldBytes]) {
+    for (size_t i=0;i<4;++i) {out[i]=uint8_t(uint32_t(t.step)>>(8*i));out[4+i]=uint8_t(t.process>>(8*i));}
+}
+inline bool unpack(const uint8_t (&in)[toldBytes],Told &t) {
+    uint32_t step=0,process=0;
+    for (size_t i=0;i<4;++i) {step|=uint32_t(in[i])<<(8*i);process|=uint32_t(in[4+i])<<(8*i);}
+    if (step<uint32_t(Step::Serves) || step>uint32_t(Step::Failed) || (step==uint32_t(Step::Serves))!=(process!=0)) return false;
+    t={Step(step),process};
+    return true;
 }
 // What the helper pressed and has not let go of, so that nothing stays held
 // in a program that runs as administrator once it ends.

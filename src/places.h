@@ -53,6 +53,10 @@ std::optional<Typed> typed(const QString &text);
 // The addresses behind it that may be dialed: on networks of ours or private.
 // A name can take seconds, so call it off the main thread.
 QList<QHostAddress> find(const QString &host);
+// The same for whoever has other ways there as well: a name that nobody knows
+// takes five seconds. After `limit` ms this gives what is known already, and
+// the search goes on for the next time. Without a limit it waits.
+QList<QHostAddress> find(const QString &host,int limit);
 // What find() last said about this name, at once.
 QList<QHostAddress> found(const QString &host);
 }

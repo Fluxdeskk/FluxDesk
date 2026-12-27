@@ -176,20 +176,14 @@ impl SignIn<'_> {
         used: &mut Vec<PublicKey>,
     ) -> Result<Step, String> {
         let account = self.account;
-        // Without a word about it, SHA-2 is right for every current server.
-        let hash = handle
-            .best_supported_rsa_hash()
-            .await
-            .ok()
-            .flatten()
-            .unwrap_or(Some(HashAlg::Sha256));
         // `only` without files means the usual ones, as with OpenSSH.
         let files = if account.keys.is_empty() {
             usual_keys()
         } else {
             account.keys.clone()
         };
-        let chosen: Vec<_> = files.iter().filter_map(public_half).collect();
+        let halves: Vec<_> = files.iter().filter(|path| path.is_file()).map(public_half).collect();
+        let chosen: Vec<_> = halves.iter().flatten().collect();
         let mut agent = match self.agent {
             Some(socket) => agent(socket).await,
             None => None,
@@ -202,6 +196,13 @@ impl SignIn<'_> {
             let public = half(identity);
             chosen.iter().any(|k| k.key_data() == public.key_data())
         };
+        // Only an RSA key needs to know, and some servers never say. Without a
+        // word about it, SHA-2 is right for every current one.
+        let rsa = |key: &PublicKey| matches!(key.algorithm(), Algorithm::Rsa { .. });
+        let mut hash = Some(HashAlg::Sha256);
+        if held.iter().any(|i| rsa(&half(i))) || halves.iter().any(|k| k.as_ref().is_none_or(rsa)) {
+            hash = handle.best_supported_rsa_hash().await.ok().flatten().unwrap_or(hash);
+        }
         // The agent's copy of a chosen key first, which needs no passphrase.
         let first: Vec<_> = held.extract_if(.., |i| !account.keys.is_empty() && named(i)).collect();
         if account.only {
@@ -273,6 +274,7 @@ impl SignIn<'_> {
         }
         let user = &self.account.user;
         let shown = path.display().to_string();
+        let mut wanted = false;
         if let Some(public) = public_half(path) {
             if used.iter().any(|k| k.key_data() == public.key_data()) {
                 return Ok(Step::No);
@@ -288,6 +290,7 @@ impl SignIn<'_> {
                     used.push(public);
                     return Ok(answer.map_or(Step::No, step));
                 }
+                wanted = true;
             }
         }
         let Some(key) = self.unlock(path, &shown).await? else {
@@ -307,7 +310,12 @@ impl SignIn<'_> {
             }
         }
         used.push(public);
-        let answer = handle.authenticate_publickey(user, signed(&key)).await;
+        // The server just said that it takes this key, so it is not asked again.
+        let answer = if wanted {
+            handle.authenticate_publickey_direct(user, signed(&key)).await
+        } else {
+            handle.authenticate_publickey(user, signed(&key)).await
+        };
         answer.map(step).map_err(|e| format!("{ENDED} {e}"))
     }
 

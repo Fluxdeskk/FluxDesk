@@ -1,6 +1,7 @@
 #include "browser.h"
 #include "language.h"
 #include "clipboard.h"
+#include "desktopasks.h"
 #include "hostcontrol.h"
 #include "design.h"
 #include "folder.h"
@@ -328,10 +329,7 @@ BrowserShare::BrowserShare(Team *client,QWidget *parent,Link::InputSink sink)
         if (!(policy&bit)) {box->setEnabled(false);box->setToolTip(tr("The workspace policy does not allow this."));}
         connect(box,&QCheckBox::toggled,this,[this,bit](bool on){grant(bit,on);});
     }
-#if !defined(_WIN32) && !defined(__APPLE__)
-    // Native sessions do not capture system sound on Linux either.
-    sound->setEnabled(false);sound->setToolTip(tr("This system cannot share its sound."));
-#endif
+    if (!soundSupported()) {sound->setEnabled(false);sound->setToolTip(tr("This system cannot share its sound."));}
     transfer=new QLabel;transfer->setTextFormat(Qt::PlainText);transfer->setWordWrap(true);transfer->hide();
     col->addWidget(transfer);
     auto *row=new QHBoxLayout;row->setSpacing(10);
@@ -421,7 +419,8 @@ void BrowserShare::start() {
     screen=displays.value(choice->currentIndex());
     if (!screen) return finish(tr("Display unavailable. Reopen to refresh."));
 #ifdef Q_OS_LINUX
-    if (qApp->platformName()!="xcb") return finish(tr("Browser guests require X11. Use Share for a Wayland session."));
+    // Through Xwayland there is a picture of nothing.
+    if (qApp->platformName()!="xcb" || DesktopAsks::here()) return finish(tr("Browser guests require X11. Use Share for a Wayland session."));
 #endif
     QString error;
     if (!requestPermissions(false,error)) return finish(error);
@@ -630,7 +629,7 @@ void BrowserShare::listen(const QString &asked) {
         wanted&=~WebSound;stop(WebSound);sendGrants();
         note(tr("This computer cannot share its sound."));
     };
-#ifdef _WIN32
+#if defined(_WIN32) || defined(Q_OS_LINUX)
     loopback=std::make_unique<Audio>();
     if (!loopback->start(sink)) refuse();
 #elif defined(__APPLE__)

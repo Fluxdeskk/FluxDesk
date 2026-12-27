@@ -5,6 +5,7 @@ use std::num::NonZeroUsize;
 use std::ops::DerefMut;
 use std::pin::Pin;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::task::{ready, Context, Poll};
 
 use futures::FutureExt;
@@ -50,6 +51,8 @@ pub struct ChannelTx<S> {
     window_size: Arc<Mutex<u32>>,
     notify: Arc<Notify>,
     window_size_notication: WatchNotification,
+    /// FluxDesk: see `WindowSizeRef::close`.
+    closed: Arc<AtomicBool>,
     max_packet_size: u32,
     ext: Option<u32>,
 }
@@ -63,6 +66,7 @@ where
         id: ChannelId,
         window_size: Arc<Mutex<u32>>,
         window_size_notification: Arc<Notify>,
+        closed: Arc<AtomicBool>,
         max_packet_size: u32,
         ext: Option<u32>,
     ) -> Self {
@@ -73,13 +77,18 @@ where
             notify: Arc::clone(&window_size_notification),
             window_size_notication: WatchNotification::new(window_size_notification),
             window_size,
+            closed,
             window_size_fut: None,
             max_packet_size,
             ext,
         }
     }
 
-    fn poll_writable(&mut self, cx: &mut Context<'_>, buf_len: usize) -> Poll<NonZeroUsize> {
+    fn poll_writable(
+        &mut self,
+        cx: &mut Context<'_>,
+        buf_len: usize,
+    ) -> Poll<io::Result<NonZeroUsize>> {
         let window_size = self.window_size.clone();
         let window_size_fut = self
             .window_size_fut
@@ -95,12 +104,19 @@ where
                 if *window_size > 0 {
                     self.notify.notify_one();
                 }
-                Poll::Ready(w)
+                Poll::Ready(Ok(w))
             }
             Err(_) => {
                 drop(window_size);
-                ready!(self.window_size_notication.poll_unpin(cx));
-                self.window_size_notication = WatchNotification::new(Arc::clone(&self.notify));
+                let waits = self.window_size_notication.poll_unpin(cx);
+                if waits.is_ready() {
+                    self.window_size_notication = WatchNotification::new(Arc::clone(&self.notify));
+                }
+                // FluxDesk: only now, as from the poll on it also hears of `close`.
+                if self.closed.load(Ordering::Acquire) {
+                    return Poll::Ready(Err(io::ErrorKind::BrokenPipe.into()));
+                }
+                ready!(waits);
                 cx.waker().wake_by_ref();
                 Poll::Pending
             }
@@ -111,8 +127,8 @@ where
         &mut self,
         cx: &mut Context<'_>,
         buf: &[u8],
-    ) -> Poll<(ChannelMsg, NonZeroUsize)> {
-        let writable = ready!(self.poll_writable(cx, buf.len()));
+    ) -> Poll<io::Result<(ChannelMsg, NonZeroUsize)>> {
+        let writable = ready!(self.poll_writable(cx, buf.len()))?;
 
         #[allow(clippy::indexing_slicing)] // Clamped to maximum `buf.len()` with `.poll_writable`
         let data = Bytes::copy_from_slice(&buf[..writable.into()]);
@@ -122,7 +138,7 @@ where
             Some(ext) => ChannelMsg::ExtendedData { data, ext },
         };
 
-        Poll::Ready((msg, writable))
+        Poll::Ready(Ok((msg, writable)))
     }
 
     fn activate(&mut self, msg: ChannelMsg, writable: usize) -> &mut OwnedPermitFuture<S> {
@@ -169,7 +185,7 @@ where
         let send_fut = if let Some(x) = self.send_fut.as_mut() {
             x
         } else {
-            let (msg, writable) = ready!(self.poll_mk_msg(cx, buf));
+            let (msg, writable) = ready!(self.poll_mk_msg(cx, buf))?;
             self.activate(msg, writable.into())
         };
         let r = ready!(send_fut.as_mut().poll_unpin(cx));

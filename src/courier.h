@@ -12,8 +12,13 @@ public:
     enum Message : quint8 {
         // To the companion.
         Started=1, ScreenAdded, ScreenRemoved, ControlRevoked, ExtendedTools, ToolsChanged, ToolReceived, PadCount, Route,
+        DocumentsReady=20, DocumentReceived,
         // To the host.
-        SendTool=32, ToolConsumed, RevokeTools, ViewOnly, Stop, SigningOut
+        SendTool=32, ToolConsumed, RevokeTools, ViewOnly, Stop, SigningOut, WithdrawRecording,
+        SendDocument=48, DocumentConsumed, ShareDocuments,
+        // Between the programs of one person, see docdesk.h. The kinds for documents above go on there.
+        DeskHello=64, DeskVisit, DeskOpen,
+        DeskWelcome=80, DeskYours, DeskArrived
     };
     explicit Courier(QLocalSocket *socket,QObject *parent=nullptr);
     void send(Message kind,const QByteArray &body={});
@@ -33,6 +38,7 @@ struct VisitInfo {
     QString name,route;
     bool local=false;
     Config cfg;
+    int place=0;     // Of its window, counted from the corner, as several may visit.
     QByteArray pack() const;
     static VisitInfo unpack(const QByteArray &data);
 };

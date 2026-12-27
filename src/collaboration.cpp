@@ -1,11 +1,12 @@
 #include "collaboration.h"
+#include "codewindow.h"
 #include "language.h"
 #include "brandinfo.h"
 #include "parts.h"
 #include "localclipboard.h"
 #include "log.h"
 #include <optional>
-#include "recordingindex.h"
+#include "sessionrecorder.h"
 #include "archivequeue.h"
 #include "managed.h"
 #include "design.h"
@@ -26,9 +27,12 @@
 #include <QClipboard>
 #include <QCheckBox>
 #include <QPointer>
+#include <QDesktopServices>
+#include <QDir>
 #include <QDragEnterEvent>
 #include <QMimeData>
 #include <QFileDialog>
+#include <QFileInfo>
 #include <QGridLayout>
 #include <QStandardPaths>
 #include <QUrl>
@@ -62,15 +66,6 @@ namespace {
 QList<Collaboration *> sharers;
 constexpr int inlineClipboard=24<<10; // Larger contents yield to the display and input.
 constexpr auto clipboardName="Clipboard-";
-template<class Writer>
-bool finishRecording(Writer &writer,const QString &format) {
-    const auto path=writer.path();
-    if (!writer.finish()) return false;
-    // Says why when it fails, as only it knows.
-    RecordingIndex::remember(path,format);
-    ArchiveQueue::recorded(path);
-    return true;
-}
 // The person recording learns when it starts that a workspace receives a copy.
 QString collected(QWidget *tools,const QString &text) {
     const auto notice=ArchiveQueue::notice();
@@ -90,7 +85,11 @@ QVBoxLayout *tab(QTabWidget *tabs,QString title) {
 }
 }
 class InkOverlay final : public QWidget {
-    struct Ink {QPointF from,to;qint64 expires;bool laser;};
+    static constexpr qint64 fade=350000;
+    struct Ink {
+        QPointF from,to;qint64 expires;bool laser;
+        QRect area() const {return QRectF(from,to).normalized().toAlignedRect().adjusted(-9,-9,9,9);}
+    };
     QList<Ink> strokes;
     QTimer timer;
     int current=-1;
@@ -100,9 +99,12 @@ public:
         setAttribute(Qt::WA_TranslucentBackground);setAttribute(Qt::WA_ShowWithoutActivating);
         setAttribute(Qt::WA_TransparentForMouseEvents);
         connect(&timer,&QTimer::timeout,this,[this]{
+            // Only what fades looks different. Whatever is painted here also has to be captured and compared.
             const auto now=micros();
+            QRegion news;
+            for (const auto &s:strokes) if (s.expires-now<fade) news+=s.area();
             strokes.removeIf([now](const Ink &s){return s.expires<=now;});
-            if (strokes.isEmpty()) {hide();timer.stop();} else update();
+            if (strokes.isEmpty()) {hide();timer.stop();} else if (!news.isEmpty()) update(news);
         });
     }
     void draw(const Display &display,int id,int mode,quint16 x,quint16 y) {
@@ -122,19 +124,21 @@ public:
         }
         const QPointF pos(double(x)*(width()-1)/65535,double(y)*(height()-1)/65535);
         const auto now=micros();
-        if (mode==1) strokes.removeIf([](const Ink &s){return s.laser;});
+        QRegion news;
+        if (mode==1) strokes.removeIf([&](const Ink &s){if (s.laser) news+=s.area();return s.laser;});
         auto start=mode==2 && !strokes.isEmpty() && !strokes.last().laser ? strokes.last().to : pos;
-        if (strokes.size()>=240) strokes.removeFirst();
+        if (strokes.size()>=240) news+=strokes.takeFirst().area();
         strokes.append({start,pos,now+(mode==1?700000:4000000),mode==1});
+        news+=strokes.last().area();
         if (!isVisible()) show();
         if (!timer.isActive()) timer.start(40);
-        update();
+        update(news);
     }
     void paintEvent(QPaintEvent *) override {
         QPainter p(this);p.setRenderHint(QPainter::Antialiasing);
         const auto now=micros();
         for (auto s:strokes) {
-            p.setOpacity(qBound(0.,(s.expires-now)/350000.,1.));
+            p.setOpacity(qBound(0.,double(s.expires-now)/fade,1.));
             if (s.laser) {
                 p.setPen(QPen(Qt::white,2,Qt::SolidLine,Qt::SquareCap,Qt::MiterJoin));p.setBrush(QColor("#f43452"));p.drawRect(QRectF(s.to.x()-7,s.to.y()-7,14,14));
             } else {
@@ -183,7 +187,17 @@ public:
 };
 
 Collaboration::Collaboration(Link *link,bool host) : Collaboration(new LinkTools(link,nullptr),host) {
-    channel->setParent(this);transport=link;
+    channel->setParent(this);
+    if (host) return;
+    recorder=new SessionRecorder(link,this);
+    connect(recorder,&SessionRecorder::attend,this,&Collaboration::recorded);
+    connect(recorder,&SessionRecorder::changed,this,&Collaboration::showRecordings);
+    connect(recorder,&SessionRecorder::notice,this,&Collaboration::tell);
+    connect(recorder,&SessionRecorder::announce,this,[this](const QByteArray &code){
+        send(Recording,code);
+        if (code=="R") tell(collected(this,recorder->automatic()?tr("This session is being recorded."):tr("Recording…")));
+        if (code=="A") tell(collected(this,tr("Recording system audio…")));
+    });
 }
 Collaboration::Collaboration(ToolChannel *messages,bool host) : folderLookup(&folderAt),channel(messages),hosting(host) {
     transfer.setParent(this);transfer.setObjectName("files");
@@ -197,7 +211,7 @@ Collaboration::Collaboration(ToolChannel *messages,bool host) : folderLookup(&fo
         const auto name=clipIn.name();bool ok=false;
         incoming={name.startsWith(clipboardName)?name.mid(int(qstrlen(clipboardName))).toUInt(&ok):0,LocalClipboard::shared().revision(),{}};
         if (!ok || !syncing()) return clipIn.cancel();
-        newest=incoming.serial;
+        newest=incoming.serial;forgetCopies();
         clipIn.acceptBytes(ClipboardContents::maxPacked);
     });
     connect(&clipIn,&Transfer::receivedBytes,this,[this](const QByteArray &data){incoming.packed=data;unpack(std::exchange(incoming,{}));});
@@ -206,20 +220,21 @@ Collaboration::Collaboration(ToolChannel *messages,bool host) : folderLookup(&fo
     syncTimer.setSingleShot(true);
     connect(&syncTimer,&QTimer::timeout,this,[this]{shareClipboard(false);});
     connect(&LocalClipboard::shared(),&LocalClipboard::changed,this,[this]{
+        forgetCopies(); // What is here now is newer.
         // Programs often write it in several steps.
-        if (syncing()) syncTimer.start(80);
+        if (syncing()) {passing=false;syncTimer.start(80);}
     });
     setWindowTitle(tr("FluxDesk · Session tools"));resize(680,540);
     auto *v=new QVBoxLayout(this);v->setContentsMargins(18,18,18,18);v->setSpacing(10);
     tabs=new QTabWidget;v->addWidget(tabs,1);
     status=label(tr("Only available during this connection."));
     auto *foot=new QHBoxLayout;v->addLayout(foot);foot->addWidget(status,1);foot->addWidget(parts::label(brand::madeBy(),"maker"));
-    if (host) button(v,tr("Revoke session tools"),[this]{channel->revokeTools();},"danger");
+    if (host) button(v,tr("Revoke session tools"),[this]{onlyRecording=false;channel->revokeTools();},"danger");
     connect(this,&Collaboration::outgoing,channel,&ToolChannel::sendTool);
     connect(channel,&ToolChannel::started,this,[this](Config cfg,bool host){
         negotiating=!host && cfg.toolsOffered;
         screens=cfg.screens;controlled=cfg.control;
-        setProperty("systemSound",cfg.audio);
+        if (recorder) recorder->setSound(cfg.audio);
         setProperty("displays",int(cfg.screens.size()));
     });
     connect(channel,&ToolChannel::displayAdded,this,[this](int id,const Display &screen){
@@ -229,6 +244,7 @@ Collaboration::Collaboration(ToolChannel *messages,bool host) : folderLookup(&fo
     });
     connect(channel,&ToolChannel::displayRemoved,this,[this](int id){
         if (id>=0 && id<screens.size()) {screens[id].removed=true;latest[id]={};}
+        if (recorder) recorder->removed(id);
         while (!screens.isEmpty() && screens.last().removed) screens.removeLast();
         setProperty("displays",int(screens.size()));
     });
@@ -249,14 +265,41 @@ Collaboration::Collaboration(ToolChannel *messages,bool host) : folderLookup(&fo
         channel->toolConsumed();
     });
     connect(channel,&ToolChannel::finished,this,[this]{transfer.interrupt();openTools(0);});
+    // Text that both write needs no permission, as it touches nothing on either computer.
+    // Only a workspace that keeps text from leaving through the clipboard keeps this off too, also from now on.
+    auto *all=&SharedDocs::here();
+    all->setAllowed(!Managed::denied("clipboardSync"));
+    documents=std::make_unique<DocLine>(all,host,host?tr("The viewer"):tr("The other computer"));
+    auto *line=documents.get();
+    carry(channel,line);
+    connect(all,&SharedDocs::listChanged,this,&Collaboration::codeChanged);
+    connect(all,&SharedDocs::circlesChanged,this,&Collaboration::codeChanged);
+    connect(all,&SharedDocs::allowedChanged,this,[this,channel=channel](bool on){channel->shareDocuments(on);emit codeChanged();});
+    connect(all,&SharedDocs::arrived,this,[this,line](SharedDoc *doc,DocLine *from){
+        if (from!=line) return;
+        emit codeArrived();
+        emit notice(tr("%1 shares “%2” with you. Open it with Shared code.").arg(line->name(),doc->title()));
+    });
+    channel->shareDocuments(all->allowed());
 }
+void carry(ToolChannel *channel,DocLine *line) {
+    QObject::connect(line,&DocLine::send,channel,&ToolChannel::sendDocument);
+    QObject::connect(channel,&ToolChannel::documentsReady,line,[line](bool on,const QByteArray &mark){if (on) line->bind(mark);line->setAble(on);});
+    QObject::connect(channel,&ToolChannel::documentReceived,line,[line,channel](const QByteArray &m){line->receive(m);channel->documentConsumed(m.size());});
+    QObject::connect(channel,&ToolChannel::started,line,[line]{line->setLive(true);});
+    QObject::connect(channel,&ToolChannel::finished,line,[line]{line->setAble(false);line->setLive(false);});
+}
+bool Collaboration::canCode() const {return documents && SharedDocs::here().allowed();}
+bool Collaboration::codeNews() const {return canCode() && SharedDocs::here().news(hosting?nullptr:documents.get());}
+void Collaboration::openCode() {if (canCode()) CodeWindow::open(hosting?nullptr:documents.get());}
+void Collaboration::setPeer(const QString &name,bool known) {if (documents) documents->setName(name,known);}
 Collaboration::~Collaboration() {
     // A disconnect may destroy the viewer windows before this dialog.
     // Finalize local output without posting notices into the closing session.
     blockSignals(true);ui::silenceDialogs(this);
     sharers.removeAll(this);
     if (camera) camera->stop();
-    finishRecording(wave,"WAV");finishRecording(movie,"AVI");finishRecording(clip,"APNG");
+    delete std::exchange(recorder,nullptr);
 }
 void Collaboration::present() {
     if (!flags) return;
@@ -300,8 +343,9 @@ void Collaboration::openTools(int mask) {
     // A settings profile of this computer can turn files and clipboard off, whatever the other side offers.
     flags=mask&~Managed::deniedTools();
     negotiating=false;
-    if (!(mask&Recording)) latest={};
+    if (!(mask&Recording)) {latest={};if (recorder && mask) recorder->refuse();}
     if (!(flags&Files)) {
+        if (hosting) endLending();else endCopies();
         requestTimeout.stop();destination.clear();forwardTicket=0;queue.clear();sending={};places.clear();fetches.clear();
         catcher.reset();peerSkills=0;
         endDrive({});
@@ -317,13 +361,22 @@ void Collaboration::openTools(int mask) {
         peerSync=peerModern=false;received={};syncChanged();
         if (listing) listing->revoke();
         if (camera) camera->stop();
-        endRecording();endAudio();endMovie();transfer.cancel();images.cancel();clipOut.cancel();clipIn.cancel();lastImage={};overlay.reset();hide();tabs->setEnabled(false);
+        if (recorder) recorder->allow(false);
+        transfer.cancel();images.cancel();clipOut.cancel();clipIn.cancel();lastImage={};overlay.reset();hide();tabs->setEnabled(false);
         emit available(false);return;
     }
     if (flags&(Chat|Clipboard)) buildChat();
     if (flags&Files) {buildFiles();updateFileAction();}
     if (flags&Board) buildBoard();
-    if (flags&Recording) buildRecorder();
+    if (flags&Recording) {
+        const bool before=filmButton;
+        buildRecorder();
+        if (recorder) {
+            send(Recording,"2"); // This version ends them when the host says so.
+            recorder->allow(true);
+            if (before) recorder->repeatNotice();
+        }
+    }
     if (flags&Camera) {
         camera=new CameraPane;
         tabs->addTab(camera,tr("Camera"));
@@ -439,6 +492,7 @@ void Collaboration::syncChanged() {
     }
     clipboard.unwatch(this);
     syncTimer.stop();copyLimit.stop();sharers.removeAll(this);next={};
+    if (hosting) endLending();else endCopies();
     const bool waited=awaited || pasteHeld;
     awaited=0;pasteHeld=false;
     if (waited) emit pasteReady();
@@ -456,7 +510,7 @@ void Collaboration::unpack(Arriving contents) {
         });
 }
 void Collaboration::expectCopy() {
-    if (!hosting && peerModern && syncing()) copied.start();
+    if (!hosting && peerModern && syncing()) {copied.start();copies.used.start();}
 }
 // What was copied there is here, or cannot come, or nothing was copied.
 void Collaboration::copySettled() {
@@ -466,15 +520,20 @@ void Collaboration::copySettled() {
     if (!awaited) emit pasteReady();
 }
 void Collaboration::setFront(bool on) {
-    front=on;
-    // What was copied meanwhile, here or in another session, comes along.
-    if (on && syncing() && LocalClipboard::shared().revision()!=before) syncTimer.start(0);
+    if (passing) syncTimer.stop();
+    front=on;passing=false;
+    // What was copied meanwhile, here or in another session, comes along. Not
+    // at once: on the way through several windows or tabs, those in between
+    // would get it too. A paste or a click does not wait for that.
+    if (on && syncing() && LocalClipboard::shared().revision()!=before && !syncTimer.isActive()) {passing=true;syncTimer.start(700);}
+    copiesFront(on);
 }
 // Sends what this computer has and the other one lacks. `pasting`: someone
 // pastes it there right now, which also takes what was here before the session
 // and what a password manager placed since.
 void Collaboration::shareDrive(const QString &folder,bool writable) {
     driveShare=std::make_unique<DriveShare>(folder,writable);
+    if (peerSkills&WideDrive && channel->spacious()) driveShare->setPace(drive::wide);
     connect(driveShare.get(),&DriveShare::send,this,[this](QByteArray m){send(Files,"M"+m);});
     connect(driveShare.get(),&DriveShare::accepted,this,[this]{
         driveButton->setText(tr("Stop sharing the folder"));tell(tr("The other computer shows the folder as a drive."));
@@ -483,6 +542,7 @@ void Collaboration::shareDrive(const QString &folder,bool writable) {
     driveButton->setText(tr("Waiting for the other computer…"));driveShare->start();
 }
 void Collaboration::shareClipboard(bool pasting) {
+    passing=false;
     if (!syncing()) return;
     syncTimer.stop();
     auto &clipboard=LocalClipboard::shared();
@@ -517,11 +577,13 @@ void Collaboration::shareClipboard(bool pasting) {
             QByteArray told("\xffN\0\0\0\0\0",7);
             told[2]=char(why);qToBigEndian(++clipSerial,told.data()+3);
             agreed=revision;echo=Echo::None;
+            lend(clipSerial,why==ClipboardContents::Kept::Files?source:nullptr);
             send(Clipboard,told);
         }
         return;
     }
     agreed=revision;
+    lent={};forgetCopies(); // Files that were copied before are no longer the newest.
     // A clipboard manager here wrote back what came from there.
     if (contents.image.isNull() ? contents.text.text==received.text && echo==Echo::Text :
         echo==Echo::Image && contents.image.size()==lastImage.size() && contents.image.convertToFormat(lastImage.format())==lastImage) return;
@@ -550,7 +612,7 @@ void Collaboration::placeClipboard(quint32 serial,const ClipboardContents &conte
         if (!contents.text.text.isEmpty()) {received=contents.text;copy->setEnabled(true);echo=Echo::Text;}
         else {lastImage=contents.image;echo=Echo::Image;}
         clipboard.place(contents.mime(),this,contents.secret);
-        agreed=clipboard.revision();
+        agreed=clipboard.revision();lent={};
         // It is simply there to paste. A notice for every copy would be noise.
         status->setText(contents.image.isNull()?tr("Text from the other computer is on your clipboard."):tr("An image from the other computer is on your clipboard."));
     }
@@ -570,10 +632,21 @@ Collaboration::Paste Collaboration::preparePaste(QWidget *window,QPoint at) {
     }
     // Copied files land where a drop there would put them, for as long as
     // nothing newer was copied there. Older versions do not tell about that.
-    if (peerModern && window && (flags&Files) && LocalClipboard::shared().revision()!=agreed && LocalClipboard::answers()) {
+    if (peerModern && window && LocalClipboard::shared().revision()!=agreed && LocalClipboard::answers()) {
+        auto &clipboard=LocalClipboard::shared();
         const auto *source=qApp->clipboard()->mimeData();
-        const auto paths=source?localPaths(source):QStringList();
-        if (!paths.isEmpty() && sendPaths(paths,placeAt(window,at))) return Paste::Taken;
+        if (flags&Files) {
+            // Copied in another session, and not here yet.
+            for (auto *other:std::as_const(sharers)) if (other!=this && other==clipboard.author() && other->passCopies(this,window,at)) return Paste::Taken;
+            const auto paths=source?localPaths(source):QStringList();
+            if (!paths.isEmpty() && sendPaths(paths,placeAt(window,at),clipboard.keeps())) return Paste::Taken;
+        }
+        // The key would paste something older there. Once is enough to say so.
+        if (const auto why=cannotPaste(source,flags&Files);!why.isEmpty()) {
+            const auto revision=clipboard.revision();
+            if (std::exchange(refused,revision)!=revision) tell(why);
+            return Paste::Taken;
+        }
     }
     shareClipboard(true);
     return awaited?Paste::Wait:Paste::Now;
@@ -582,7 +655,7 @@ void Collaboration::copyLatest(bool quiet) {
     if (!(flags&Clipboard) || received.text.isEmpty()) return;
     syncTimer.stop();
     LocalClipboard::shared().place(received.mime(),this);
-    agreed=LocalClipboard::shared().revision();echo=Echo::Text;
+    agreed=LocalClipboard::shared().revision();echo=Echo::Text;lent={};
     // Synced text is simply there to paste. A notice for every copy would be noise.
     if (quiet) status->setText(tr("Text from the other computer is on your clipboard."));
     else tell(tr("Text copied locally."));
@@ -611,9 +684,12 @@ void Collaboration::clipboardMessage(const QByteArray &data) {
         if (data[1]=='N') {
             if (hosting || data.size()!=7) return;
             newest=qFromBigEndian<quint32>(data.constData()+3);
+            const auto why=ClipboardContents::Kept(data[2]);
+            const bool files=why==ClipboardContents::Kept::Files && canPasteFiles();
+            if (files) expectFiles(newest);else forgetCopies();
             agreed=clipboard.revision();echo=Echo::None;
             copySettled();
-            const auto why=ClipboardContents::Kept(data[2]);
+            if (files) return;
             if (why==ClipboardContents::Kept::Files) tell(tr("Copied files stay on the other computer. Use Browse shared files or its Send file."));
             if (why==ClipboardContents::Kept::TooLarge) tell(tr("What was copied there is too large for the shared clipboard."));
             if (why==ClipboardContents::Kept::Private) tell(tr("What was copied there is marked as private and stays there."));
@@ -622,7 +698,7 @@ void Collaboration::clipboardMessage(const QByteArray &data) {
         if (data.size()<6) return;
         const auto serial=qFromBigEndian<quint32>(data.constData()+2);
         if (data[1]=='P') {
-            newest=serial;
+            newest=serial;forgetCopies();
             const auto packed=data.mid(6);
             if (ClipboardContents::pictured(packed)) return unpack({serial,clipboard.revision(),packed});
             return placeClipboard(serial,ClipboardContents::unpack(packed),clipboard.revision());
@@ -699,7 +775,8 @@ bool Collaboration::offerNext(Outgoing next) {
         announce();
         return transfer.offer(next.paths.first(),next.copy);
     }
-    packing=true;updateFileAction();tell(tr("Preparing the selection..."));
+    packing=true;updateFileAction();
+    tell(next.asked?tr("The viewer gets the files that were copied here."):tr("Preparing the selection..."));
     // Even a metadata lookup may wait on a mounted network drive.
     struct Prepared {std::optional<BundlePlan> plan;std::optional<FolderArchive> archive;};
     auto *watcher=new QFutureWatcher<Prepared>(this);
@@ -707,12 +784,15 @@ bool Collaboration::offerNext(Outgoing next) {
         watcher->deleteLater();packing=false;updateFileAction();
         if (!(flags&Files)) return;
         // One that came in meanwhile goes first.
-        if (transfer.busy()) {queue.prepend(sending);return;}
+        if (transfer.busy()) {queue.prepend(std::exchange(sending,{}));return;}
         auto ready=watcher->result();
         const auto refuse=[this](const QString &why){
-            tell(tr("Could not send %1. %2").arg(QFileInfo(sending.paths.first()).fileName(),why));
+            const auto last=std::exchange(sending,{});
+            tell(tr("Could not send %1. %2").arg(QFileInfo(last.paths.first()).fileName(),why));
+            if (last.asked) refuseFiles(last.place,mayLend()?LentFiles::Unreadable:LentFiles::Gone);
             sendNext();
         };
+        if (sending.asked && !mayLend()) return refuse(tr("This is no longer allowed."));
         if (ready.plan && !ready.plan->error.isEmpty()) return refuse(ready.plan->error);
         if (ready.archive && !ready.archive->error.isEmpty()) return refuse(ready.archive->error);
         if (ready.plan && ready.plan->left)
@@ -721,11 +801,12 @@ bool Collaboration::offerNext(Outgoing next) {
         const bool offered=ready.plan?transfer.offerBundle(std::move(*ready.plan)):
             ready.archive?transfer.offerFolder(ready.archive->name,ready.archive->zip):transfer.offer(sending.paths.first(),{},sending.kept);
         if (!offered) return tell(tr("Finish the current transfer first."));
-        if (hosting && !QApplication::activeModalWidget() && tabs->currentWidget()==filesPage) hide();
+        // Someone chose these here. What the viewer asks for leaves this window as it is.
+        if (hosting && !sending.asked && !QApplication::activeModalWidget() && tabs->currentWidget()==filesPage) hide();
     });
-    watcher->setFuture(QtConcurrent::run([paths=next.paths,kept=next.kept,bundles=bool(peerSkills&Bundles)]() -> Prepared {
+    watcher->setFuture(QtConcurrent::run([paths=next.paths,kept=next.kept,asked=next.asked,bundles=bool(peerSkills&Bundles)]() -> Prepared {
         Q_UNUSED(kept); // A copy for this must not go while it is being read.
-        const bool folder=paths.size()>1 || QFileInfo(paths.first()).isDir();
+        const bool folder=asked || paths.size()>1 || QFileInfo(paths.first()).isDir();
         if (!folder) return {};
         if (bundles) return {planBundle(paths),{}};
         return {{},packFolder(paths.first())};
@@ -894,7 +975,12 @@ void Collaboration::buildFiles() {
         d->setAttribute(Qt::WA_DeleteOnClose);d->setFileMode(QFileDialog::Directory);
         connect(d,&QFileDialog::fileSelected,this,[this](const QString &path){offerPath(path);});d->open();
     });
-    auto *cancel=button(row,tr("Cancel transfer"),[this]{queue.clear();transfer.cancel();},"danger");
+    auto *cancel=button(row,tr("Cancel transfer"),[this]{
+        for (const auto &next:std::as_const(queue)) if (next.asked) refuseFiles(next.place,LentFiles::Later);
+        queue.clear();
+        if (!copies.ticket) return transfer.cancel();
+        copies.coming.pasted.clear();stopCopies();
+    },"danger");
     auto *extras=new QHBoxLayout;v->addLayout(extras);
     auto *pause=button(extras,tr("Pause"),[this]{transfer.pause(!transfer.paused());});
     pause->setEnabled(false);
@@ -946,8 +1032,11 @@ void Collaboration::buildFiles() {
     connect(&transfer,&FileTransfer::send,this,[this](QByteArray b){send(Files,b);});
     connect(&transfer,&FileTransfer::update,this,[=,this](QString status,int n){
         updateFileAction();
+        // Copied files that come by themselves have words of their own.
+        const bool copied=(copies.ticket && copies.ticket==transfer.ticket()) || (transfer.pending() && copies.requests.contains(nextPlace));
+        if (copied) status=copiesStatus(status,n);
         info->setText(status);progress->setValue(n);
-        if ((flags&Files) && !isVisible() && !status.isEmpty()) {
+        if ((flags&Files) && !isVisible() && !status.isEmpty() && (!copied || (copies.coming.chosen && transfer.busy()))) {
             // Show results right away and progress about once a second.
             const bool busy=transfer.busy();
             if (!busy || !lastNotice.isValid() || lastNotice.elapsed()>=1000) {
@@ -982,6 +1071,7 @@ void Collaboration::buildFiles() {
     connect(&transfer,&FileTransfer::offered,this,[this]{
         offeredPlace=std::exchange(nextPlace,quint8(0));
         if (hosting) return chooseDestination();
+        if (copiesOffered()) return;
         // Files that were dragged out of the other computer, and no others, go
         // where they were dropped.
         const auto it=fetches.find(offeredPlace);
@@ -1006,19 +1096,26 @@ void Collaboration::buildFiles() {
         if (last) places.remove(offeredPlace);
     });
     connect(&transfer,&FileTransfer::complete,this,[this](bool received){
-        Workspace::log("File transfer",received?"Received":"Sent");
+        if (received && copies.ticket) copiesEnded(true);
+        else Workspace::log("File transfer",received?"Received":"Sent");
         if (!received) sending={}; // A copy for another session goes with it.
         sendNext();
     });
+    connect(&transfer,&FileTransfer::damaged,this,[this](int files){copies.damaged=files;});
     connect(&transfer,&FileTransfer::stopped,this,[this](bool outgoing){
         // Declining or cancelling one file also stops the rest of a selection.
-        if (outgoing) {queue.clear();sending={};}
+        // What the viewer asks for is no part of one.
+        if (outgoing) {
+            const auto last=std::exchange(sending,{});
+            if (last.asked) refuseFiles(last.place,LentFiles::Later);
+            else queue.removeIf([](const Outgoing &next){return !next.asked;});
+        } else if (copies.ticket) copiesEnded(false);
         sendNext();
     });
-    connect(&transfer,&FileTransfer::yielded,this,[this]{if (!sending.paths.isEmpty()) queue.prepend(sending);});
+    connect(&transfer,&FileTransfer::yielded,this,[this]{if (!sending.paths.isEmpty()) queue.prepend(std::exchange(sending,{}));});
     if (extended) {
         transfer.advertiseFastFiles();
-        send(Files,QByteArray("Z3")+char(DragsOut|WideWindow|Bundles));
+        send(Files,QByteArray("Z3")+char(DragsOut|WideWindow|Bundles|CopiesOut|WideDrive));
     }
 }
 void Collaboration::browseFiles() {
@@ -1086,11 +1183,11 @@ bool Collaboration::handleDrop(QDropEvent *event,bool commit,QWidget *target) {
     return !paths.isEmpty() && (!commit || sendPaths(paths,placeAt(target,event->position().toPoint())));
 }
 // Files and folders go one at a time. A drop during a transfer waits its turn.
-bool Collaboration::sendPaths(const QStringList &paths,quint8 place) {
+bool Collaboration::sendPaths(const QStringList &paths,quint8 place,const std::shared_ptr<void> &hold) {
     if (!(flags&Files)) return false;
     // One offer for all of them, or one for each with an older version.
-    if (peerSkills&Bundles) queue.append({paths,place,{},{}});
-    else for (const auto &path:paths) queue.append({{path},place,{},{}});
+    if (peerSkills&Bundles) queue.append({paths,place,{},{},hold});
+    else for (const auto &path:paths) queue.append({{path},place,{},{},hold});
     sendNext();
     return true;
 }
@@ -1188,7 +1285,7 @@ void Collaboration::letDrag() {
 }
 quint8 Collaboration::newFetch() {
     lastFetch=quint8(lastFetch%255+1);
-    places.remove(lastFetch);
+    places.remove(lastFetch);copies.requests.remove(lastFetch);
     fetches.insert(lastFetch,{dragCount,{},0,false});
     return lastFetch;
 }
@@ -1218,7 +1315,9 @@ void Collaboration::dragMessage(const QByteArray &b) {
     if (b.size()<3) return;
     const char what=b[1];
     const auto number=quint8(b[2]);
+    if (hosting && what=='c') return lendFiles(b);
     if (!hosting) {
+        if (what=='x') return copiesRefused(number,b.size()>3?quint8(b[3]):0);
         if (number!=dragNumber) return;
         if (what=='=' && b.size()>=5 && b.size()<=300) {
             dragCount=qFromBigEndian<quint16>(b.constData()+3);
@@ -1317,25 +1416,51 @@ void Collaboration::buildBoard() {
     button(row,tr("Clear for both"),[this]{board->clear();send(Board,"!");});
 }
 void Collaboration::frame(int id,const Picture &picture) {
-    if ((negotiating || (flags&Recording)) && id>=0 && id<maxDisplays) latest[id]=picture;
+    if ((!negotiating && !(flags&Recording)) || id<0 || id>=maxDisplays) return;
+    latest[id]=picture;
+    if (recorder) recorder->frame(id,picture);
 }
+void Collaboration::pointer(int id,QPoint at,int system,const QImage &image,QPoint hot) {
+    if (!recorder || id<0 || id>=maxDisplays) return;
+    Recorder::Pointer now;
+    if (at.x()>=0 && system!=Qt::BlankCursor) {
+        now.at=at;now.image=image;now.hot=hot;
+        if (image.isNull()) {
+            static QHash<int,std::pair<QImage,QPoint>> known;
+            if (!known.contains(system)) {QPoint tip;const auto drawn=pointerPicture(system,&tip);known.insert(system,{drawn,tip});}
+            std::tie(now.image,now.hot)=known.value(system);
+        }
+    }
+    recorder->pointer(id,now);
+}
+void Collaboration::setComputer(const QString &name) {if (recorder) recorder->setComputer(name);}
 QImage Collaboration::shot() const {
     const int id=target->currentIndex();
     auto image=latest[size_t(id)].image();
-    if (addPointer && !image.isNull()) addPointer(id,image);
+    if (const auto &p=recorder->pointerOf(id);!image.isNull() && !p.image.isNull() && p.at.x()>=0) QPainter(&image).drawImage(p.at-p.hot,p.image);
     return image;
 }
 void Collaboration::buildRecorder() {
+    if (filmButton) return; // Before anyone signed in there. The rest came later.
     auto *v=tab(tabs,tr("Capture"));
-    if (hosting) {
-        v->addWidget(label(tr("You allowed the viewer to save snapshots, clips with or without shared system sound, and audio. Revoke session tools to end in-app capture.")));v->addStretch();return;
+    if (hosting || !recorder) {
+        recordingState=label(tr("You allowed the viewer to record what it sees and to save pictures of it, with shared system sound."));v->addWidget(recordingState);
+        filmButton=button(v,tr("Allow no more recording"),[this]{withdrawRecording();},"danger");
+        v->addStretch();return;
     }
-    v->addWidget(label(tr("Save the most recent frame or a silent animated PNG. Clips sample up to 1280 × 720 at 5 fps for up to 10 minutes or about 512 MiB. Keep the display visible. The host receives an activity notice.")));
+    v->addWidget(label(tr("Save what you see as a picture or a video. The other computer shows that you do.")));
     auto *kept=label(ArchiveQueue::notice());kept->setProperty("archiveNotice",true);v->addWidget(kept);kept->setVisible(!kept->text().isEmpty());
-    target=new ui::Combo;v->addWidget(target);
-    int count=property("displays").toInt();
+    target=new ui::Combo;target->setAccessibleName(tr("Display"));v->addWidget(target);
+    const int count=property("displays").toInt();
     for (int i=0;i<qMax(1,count);++i) target->addItem(tr("Display %1").arg(i+1));
-    auto *row=new QHBoxLayout;v->addLayout(row);
+    connect(target,&QComboBox::currentIndexChanged,this,&Collaboration::showRecordings);
+    auto *row=new parts::Wrap;v->addLayout(row);
+    filmButton=button(row,tr("Record video"),[this]{
+        const int id=target->currentIndex();
+        if (recorder->active(id)) return recorder->stop(id);
+        if (!recorder->start(id)) tell(tr("Wait for the selected display to start."));
+    },"primary");
+    filmButton->setProperty("part","recordVideo");
     button(row,tr("Save snapshot"),[this]{
         openFile(true,[this](QString path){
             QSaveFile file(path);
@@ -1348,80 +1473,52 @@ void Collaboration::buildRecorder() {
             send(Recording,"S");tell(tr("Snapshot saved."));Workspace::log("Snapshot","Saved locally");
         },"png");
     });
-    record=button(row,tr("Record clip"),[this]{
-        if (clip.active()) return endRecording();
-        openFile(true,[this](QString path){
-            if (movie.active() || !latest[target->currentIndex()].sequence || !clip.start(path)) return tell(tr("Cannot start. Check the display and destination."));
-            if (movieButton) movieButton->setEnabled(false);
-            target->setEnabled(false);record->setText(tr("Stop and save"));capture.start(200);
-            send(Recording,"R");tell(collected(this,tr("Recording a silent clip…")));Workspace::log("Recording","Started");
-        },"apng");
-    },"primary");
-    connect(&capture,&QTimer::timeout,this,[this]{
-        emit recorded(target->currentIndex());
-        if (!clip.append(shot()) || clip.atLimit()) endRecording();
+    showButton=button(row,tr("Show recordings"),[this]{
+        const auto file=recorder->lastFile();
+        const auto folder=file.isEmpty()?Recordings::folder():QFileInfo(file).absolutePath();
+        if (!QDir().mkpath(folder) || !QDesktopServices::openUrl(QUrl::fromLocalFile(folder))) tell(tr("Could not open the local folder."));
     });
-    if (property("systemSound").toBool()) {
-        v->addWidget(label(tr("Record video with received stereo sound at 10 fps, or save sound alone. AVI inserts silence for gaps. Neither includes microphones.")));
-        movieButton=button(v,tr("Record video with sound"),[this]{
-            if (movieTimer.isActive()) return endMovie();
-            openFile(true,[this](QString path){
-                if (!latest[target->currentIndex()].sequence) return tell(tr("Wait for the selected display to start."));
-                auto frame=latest[target->currentIndex()].image();
-                if (clip.active() || wave.active() || frame.isNull() || !movie.start(path,frame.size()))
-                    return tell(tr("Cannot start. Check the display and destination."));
-                target->setEnabled(false);record->setEnabled(false);audioButton->setEnabled(false);
-                movieButton->setText(tr("Stop and save video"));
-                movieStart=micros();movieTimer.start(100);
-                QMetaObject::invokeMethod(transport,[l=transport,id=++audioId]{l->recordSound(id);});
-                send(Recording,"R");send(Recording,"A");
-                tell(collected(this,tr("Recording AVI video and shared system sound…")));Workspace::log("Video with sound","Started");
-            },"avi");
-        },"primary");
-        movieTimer.setTimerType(Qt::PreciseTimer);
-        connect(&movieTimer,&QTimer::timeout,this,[this]{
-            if (!movie.append(shot(),(micros()-movieStart)/1000) || movie.atLimit()) endMovie();
-        });
-        audioButton=button(v,tr("Record system audio"),[this]{
-            if (wave.active()) return endAudio();
-            openFile(true,[this](QString path){
-                if (movie.active() || !wave.start(path)) return tell(tr("Cannot create the audio file."));
-                QMetaObject::invokeMethod(transport,[l=transport,id=++audioId]{l->recordSound(id);});
-                movieButton->setEnabled(false);audioButton->setText(tr("Stop and save audio"));audioLimit.start(600000);
-                send(Recording,"A");tell(collected(this,tr("Recording system audio…")));Workspace::log("Audio capture","Started");
-            },"wav");
-        });
-        connect(&audioLimit,&QTimer::timeout,this,&Collaboration::endAudio);
-        connect(transport,&Link::systemSound,this,[this](quint64 id,QByteArray pcm){
-            QMetaObject::invokeMethod(transport,&Link::soundConsumed);
-            if ((flags&Recording) && id==audioId && movie.active()) movie.audio(pcm,(micros()-movieStart)/1000);
-            if ((flags&Recording) && id==audioId && wave.active() && (!wave.append(pcm) || wave.atLimit())) endAudio();
-        });
-    }
+    recordingState=label({});v->addWidget(recordingState);
+    auto *more=new parts::Wrap;v->addLayout(more);
+    clipButton=button(more,tr("Record a silent clip"),[this]{
+        if (recorder->active(SessionRecorder::Clip)) return recorder->stop(SessionRecorder::Clip);
+        if (!recorder->start(SessionRecorder::Clip,target->currentIndex())) tell(tr("Wait for the selected display to start."));
+    });
+    clipButton->setToolTip(tr("An animated picture with five pictures a second, for chats and documents."));
+    soundButton=button(more,tr("Record system audio"),[this]{
+        if (recorder->active(SessionRecorder::Sound)) return recorder->stop(SessionRecorder::Sound);
+        recorder->start(SessionRecorder::Sound);
+    });
+    soundButton->setToolTip(tr("What the other computer plays, without pictures."));
+    soundButton->setVisible(recorder->hasSound());
+    v->addWidget(label(tr("Videos have the sound that the other computer shares with you, never a microphone. The folder and the format are in Settings, Recording.")));
     v->addStretch();
+    showRecordings();
 }
-void Collaboration::endMovie() {
-    if (!movieTimer.isActive()) return;
-    movieTimer.stop();movieButton->setText(tr("Record video with sound"));
-    target->setEnabled(true);record->setEnabled(true);audioButton->setEnabled(true);
-    QMetaObject::invokeMethod(transport,[l=transport]{l->recordSound(0);});
-    bool saved=finishRecording(movie,"AVI");send(Recording,"Z");send(Recording,"E");
-    tell(saved?tr("Video and sound saved."):tr("Could not save the movie."));
-    Workspace::log("Video with sound",saved?"Saved":"No file saved");
+void Collaboration::withdrawRecording() {
+    if (!hosting || !(flags&Recording)) return;
+    flags&=~Recording;onlyRecording=true;
+    channel->withdrawRecording();
+    if (filmButton) filmButton->setEnabled(false);
+    if (recordingState) recordingState->setText(tr("The viewer can no longer record in this session."));
+    emit recordingWithdrawn();
 }
-void Collaboration::endAudio() {
-    if (!audioLimit.isActive()) return;
-    movieButton->setEnabled(!clip.active());audioLimit.stop();audioButton->setText(tr("Record system audio"));
-    QMetaObject::invokeMethod(transport,[l=transport]{l->recordSound(0);});
-    bool saved=finishRecording(wave,"WAV");send(Recording,"Z");tell(saved?tr("Audio saved."):tr("No audio received or file unavailable."));
-    Workspace::log("Audio capture",saved?"Saved":"No file saved");
-}
-void Collaboration::endRecording() {
-    if (!capture.isActive()) return;
-    if (movieButton) movieButton->setEnabled(!wave.active());
-    capture.stop();target->setEnabled(true);record->setText(tr("Record clip"));
-    bool saved=finishRecording(clip,"APNG");send(Recording,"E");tell(saved?tr("Clip saved."):tr("Could not save the clip."));
-    Workspace::log("Recording",saved?"Clip saved":"Save failed");
+void Collaboration::showRecordings() {
+    if (!filmButton || !recorder) return;
+    const int id=target->currentIndex();
+    const auto caption=[&](QPushButton *b,int what,const QString &start,const QString &stop){
+        b->setText(recorder->active(what)?stop:start);
+        b->setEnabled(recorder->allowed() && (!recorder->busy(what) || recorder->active(what)));
+    };
+    caption(filmButton,id,tr("Record video"),tr("Stop and save video"));
+    caption(clipButton,SessionRecorder::Clip,tr("Record a silent clip"),tr("Stop and save clip"));
+    caption(soundButton,SessionRecorder::Sound,tr("Record system audio"),tr("Stop and save audio"));
+    QStringList lines;
+    for (const int what:{id,int(SessionRecorder::Clip),int(SessionRecorder::Sound)}) if (recorder->active(what)) {
+        const auto s=recorder->seconds(what);
+        lines<<QString("%1  ·  %2:%3").arg(QFileInfo(recorder->path(what)).fileName()).arg(s/60).arg(s%60,2,10,QChar('0'));
+    }
+    recordingState->setText(lines.join("\n"));recordingState->setVisible(!lines.isEmpty());
 }
 void Collaboration::deliver(QByteArray b) {
     if (b.size()<2) return;
@@ -1452,7 +1549,13 @@ void Collaboration::deliver(QByteArray b) {
         return;
     }
     if (kind==Board) return board->receive(b);
-    if (kind==Recording && hosting) {
+    if (kind==Recording && !hosting) {
+        if (b!="X" || !recorder) return;
+        flags&=~Recording;latest={};
+        recorder->allow(false);showRecordings();
+        return tell(tr("The other computer no longer allows recording. What was recorded is saved."));
+    }
+    if (kind==Recording) {
         if (b=="R") tell(tr("Viewer started recording."));
         if (b=="E") tell(tr("Viewer stopped recording."));
         if (b=="S") tell(tr("Viewer saved a snapshot."));
@@ -1483,6 +1586,7 @@ void Collaboration::driveMessage(const QByteArray &m) {
         if (!(flags&Files)) return;
         if (result!=QMessageBox::Yes) return send(Files,"M"+DriveServer::decline());
         driveServer=std::make_unique<DriveServer>(m);
+        if (peerSkills&WideDrive && channel->spacious()) driveServer->setPace(drive::wide);
         connect(driveServer.get(),&DriveServer::send,this,[this](QByteArray b){send(Files,"M"+b);});
         connect(driveServer.get(),&DriveServer::ended,this,[this](QString why){QTimer::singleShot(0,this,[this,why]{endDrive(why);});});
         if (!driveServer->start()) {driveServer.reset();return send(Files,"M"+DriveServer::decline());}

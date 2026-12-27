@@ -7,6 +7,7 @@
 #include "team.h"
 #include <QLabel>
 #include "recordingindex.h"
+#include "recording.h"
 #include "sharedinput.h"
 #include "viewer.h"
 #include "viewingsession.h"
@@ -369,9 +370,18 @@ void savedAccess() {
     prefs.setValue("reconnect/allowed",original);
     offered.screens[0].hardwareId="replacement";
     check(!allowed.restore(restored,offered.screens),"substituted display accepted");
-    offered.screens[0].portal=true;
-    check(Saved::fromViewer(info,"invite",true,offered).key.isEmpty(),"portal approval persisted");
-    offered.screens[0].portal=false;offered.options.managed=true;
+    {
+        // Where the desktop itself chooses the screen, it stays allowed wherever that screen is. One that the desktop
+        // makes for a visit goes with it.
+        auto desk=offered;desk.screens[0].id="desk";desk.screens[0].portal=true;
+        const auto there=Saved::fromViewer(info,"invite",true,desk);
+        desk.screens[0].bounds.moveTopLeft({640,120});
+        check(!there.key.isEmpty() && there.restore(restored,desk.screens) && restored.screens.value(0).id=="desk","a screen that the desktop chooses is not found again");
+        check(!there.restore(restored,{offered.screens[0]}),"another screen stands in for the one that the desktop chooses");
+        desk.screens[0].virtualScreen=true;
+        check(Saved::fromViewer(info,"invite",true,desk).key.isEmpty(),"a screen made for one visit persisted");
+    }
+    offered.options.managed=true;
     check(Saved::fromViewer(info,"invite",false,offered).key.isEmpty(),"team policy bypassed");
     check(Saved::remove(device,true) && Saved::devices(true).isEmpty(),"revocation did not persist");
     check(Saved::revokeFiles(allowed) && Saved::devices(true).isEmpty(),"stale file revocation restored device");
@@ -1353,8 +1363,8 @@ void calendarEdits() {
 }
 void recordings(const QString &path) {
     using namespace RecordingIndex;
-    WaveWriter writer;
-    check(writer.start(path) && writer.append(QByteArray(128,0)) && writer.path()==path && writer.finish(),"sample wave");
+    auto writer=MovieFile::make(MovieFile::Kind::WAV);
+    check(writer->start({path,{},true}) && writer->sound(QByteArray(128,0)) && writer->finish(1000),"sample wave");
     check(remember(path,"WAV") && entries().isEmpty(),"index must be opt-in");
     QSettings().setValue("indexRecordings",true);
     check(remember(path,"WAV") && remember(path,"WAV") && entries().size()==1,"index duplicate");

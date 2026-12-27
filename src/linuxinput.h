@@ -24,6 +24,17 @@ template<class Sym> std::vector<int> spareKeycodes(const Sym *syms,int first,int
         if (std::all_of(syms+i*per,syms+(i+1)*per,[](Sym s){return !s;})) spare.push_back(first+i);
     return spare;
 }
+// The key that makes a character by itself or with Shift, from the same list.
+// The first two keysyms of a key are those of the first layout.
+struct PlainKey {
+    int key=0;
+    bool shift=false;
+};
+template<class Sym> PlainKey plainKey(const Sym *syms,int first,int count,int per,Sym wanted) {
+    if (wanted) for (int level=0;level<2 && level<per;++level)
+        for (int i=0;i<count;++i) if (syms[i*per+level]==wanted) return {first+i,level==1};
+    return {};
+}
 // A character that no key here makes goes to a spare key for a while. A
 // program reads a key press with the layout that it has at that moment, so a
 // key keeps its character for `settle` after the last press. Keys that have
@@ -37,6 +48,7 @@ public:
         for (int key:spare) spares.push_back({key});
     }
     bool empty() const {return spares.empty();}
+    bool has(quint32 sym) const {return std::any_of(spares.begin(),spares.end(),[sym](const Slot &s){return s.sym==sym;});}
     bool idle() const {return std::none_of(spares.begin(),spares.end(),[](const Slot &s){return s.sym;});}
     Use pick(quint32 sym,qint64 now) const {
         if (spares.empty()) return {};

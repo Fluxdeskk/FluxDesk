@@ -7,11 +7,15 @@
 #include "screen.h"
 #include <QtEndian>
 #include <lz4.h>
+#include <QScopeGuard>
+#include <QSet>
 #include <array>
 #include <atomic>
 #include <cmath>
 #include <stdexcept>
 #ifndef FLUX_LITE
+#include "ffmpeg.h"
+#include "softvideo.h"
 #ifdef _WIN32
 #include "colorpass.h"
 #elif defined(__APPLE__)
@@ -30,12 +34,8 @@ extern "C" {
 namespace flux {
 namespace {
 #ifndef FLUX_LITE
-using Frame = std::shared_ptr<AVFrame>;
-Frame frame() {
-    auto f = av_frame_alloc();
-    if (!f) throw std::bad_alloc();
-    return Frame(f, [](AVFrame *v){ av_frame_free(&v); });
-}
+using av::Frame;
+using av::frame;
 struct Engine {
     AVCodecContext *ctx = nullptr;
     AVPacket *pkt = av_packet_alloc();
@@ -49,6 +49,11 @@ struct Engine {
     ~Engine() { reset(); av_packet_free(&pkt); }
 };
 std::atomic<int> hevcTesting{0};
+std::atomic_bool cardless{false},cardlessViewer{false};
+std::atomic<int> failing{0};
+// Most graphics cards make no AV1. Every session would lose its start to finding out.
+std::mutex cardGuard;
+QSet<QByteArray> &unableCards() {static QSet<QByteArray> names;return names;}
 // Quick Sync takes 4:4:4 only packed, which FFmpeg 6 added.
 #if LIBAVUTIL_VERSION_INT >= AV_VERSION_INT(57,34,100)
 constexpr auto packed444 = AV_PIX_FMT_VUYX;
@@ -66,17 +71,13 @@ QList<QByteArray> hevc444Hardware() {
 QList<QByteArray> hevc444Encoders() {
     return hevcTesting ? QList<QByteArray>{"libx265"} : hevc444Hardware();
 }
-// FFmpeg's text for an error code, for the log.
-QString avError(int code) {
-    char text[AV_ERROR_MAX_STRING_SIZE]{};
-    av_strerror(code,text,sizeof text);
-    return QString("%1 (FFmpeg error %2)").arg(QString::fromUtf8(text)).arg(code);
-}
+QString avError(int code) {return av::error(code);}
 QString modeName(Mode m) {
     const char *names[]{"Motion","Studio","Lossless","Weave"};
     return QString::fromLatin1(names[int(m)]);
 }
 QString codecName(Codec c) {
+    if (c==Codec::VP9 || c==Codec::AV1) return c==Codec::VP9?"VP9":"AV1";
     return QString::fromLatin1(c==Codec::AVC444?"H.264 4:4:4":c==Codec::Deep?"H.265 10-bit HDR":c==Codec::HEVC444?"H.265 4:4:4":"H.264 4:2:0");
 }
 #else
@@ -191,6 +192,7 @@ void patch(Surface &surface, QSize size, QByteArrayView packed) {
     check(!img.isNull(),"Cannot allocate RGB surface.");
     auto *base=img.bits();
     int prev = -1, seen = 0;
+    QRect news;
     const char *p = raw.constData(), *end = p + bytes;
     while (p < end) {
         check(end-p >= 2, "Truncated tile.");
@@ -203,8 +205,9 @@ void patch(Surface &surface, QSize size, QByteArrayView packed) {
         int n = qMin(tile,w-x)*4, rows = qMin(tile,h-y);
         check(end-p >= n*rows, "Truncated pixels.");
         for (int i=0; i<rows; ++i, p+=n) memcpy(base+(y+i)*img.bytesPerLine()+4*x, p, n);
-        surface.changed |= QRect(x,y,n/4,rows);
+        news |= QRect(x,y,n/4,rows);
     }
+    surface.drew(news);
     check(!first || seen == count, "Missing initial RGB tiles.");
 }
 }
@@ -222,21 +225,79 @@ struct Encoder::Impl : Engine {
     bool deepWanted=false,deep=false,deepFailed=false;
     bool fullWanted=false,full=false; // Studio as H.265 4:4:4.
     Codec made=Codec::AVC420;         // By the encoder that is open.
+    Shows shows;                      // What the viewer shows in Motion.
+    bool choosing=false;              // The list of encoders has to be made again.
+    QByteArray used;
+    bool uneven = false;              // It cannot code exactly this size.
+    QSet<QByteArray> spent;           // They failed here.
     QString problem;                  // Why the last picture failed, for the log.
+#ifdef FLUX_PHONE_VIDEO
+    std::unique_ptr<PhoneEncoder> phone;
+    bool phoneFailed = false;
+    // An Android phone that is shared. False if Weave has to do.
+    bool encodeOnPhone(Capture &source, Packet &out) {
+        if (cfg.mode != Mode::Motion || phoneFailed || (size.width()|size.height()) & 1) return false;
+        try {
+            if (!phone) phone = std::make_unique<PhoneEncoder>(size,cfg.fps);
+            const auto img = source.pixels();
+            check(img.size()==size && img.depth()==32,"The display size changed. Share it again.",img,size);
+            out.data = phone->encode(img,targetKbps);
+            out.codec = Codec::AVC420;
+            label = phone->name();
+            weaveEncoder.reset();
+            return true;
+        } catch (const std::exception &e) {
+            qCWarning(lcVideo).noquote()<<"The encoder of this phone failed:"<<e.what()<<"Sending Weave from now on.";
+            phone.reset(); phoneFailed = true;
+            return false;
+        }
+    }
+#endif
     Impl(QSize s, const Config &c) : cfg(c), targetKbps(c.mbps*1000), size(s) {
         check(supported(s), "Unsupported capture dimensions.");
         if (c.mode == Mode::Weave || c.mode == Mode::Exact || (s.width()|s.height()) & 1) return;
-#ifdef _WIN32
-        options << "h264_nvenc";
-        if (c.mode == Mode::Motion) options << "h264_amf" << "h264_qsv";
-#elif defined(__APPLE__)
-        if (c.mode == Mode::Motion) options << "h264_videotoolbox";
-#else
-        options << "h264_nvenc";
-        if (c.mode == Mode::Motion) options << "h264_qsv";
+        choosing = c.mode == Mode::Motion;
+#ifndef __APPLE__
+        if (c.mode == Mode::Studio) options << "h264_nvenc";
 #endif
     }
 #ifndef FLUX_LITE
+    std::unique_ptr<SoftVideo> soft;
+    QByteArray sized() const {return ' '+QByteArray::number(size.width())+'x'+QByteArray::number(size.height());}
+    bool working() const {return ctx || soft;}
+    void reset() {Engine::reset();soft.reset();}
+    // Motion, the best first: AV1 from the graphics card, H.264 from there, and
+    // VP9 from the processor. What fails is not tried again.
+    void chooseMotion(Capture &source) {
+        if (cfg.mode!=Mode::Motion || deep || !std::exchange(choosing,false) || (size.width()|size.height())&1) return;
+        QList<QByteArray> list;
+        const auto cards=[&](const QByteArray &codec){
+#ifdef _WIN32
+            if (source.texture() && source.vendor()==0x10de) list<<"@"+codec+"_nvenc";
+            if (source.texture() && source.vendor()==0x1002) list<<"@"+codec+"_amf";
+            list<<codec+"_nvenc"<<codec+"_amf"<<codec+"_qsv";
+#elif defined(__APPLE__)
+            if (codec=="h264") list<<"h264_videotoolbox";
+#else
+            list<<codec+"_nvenc"<<codec+"_qsv"<<codec+"_vaapi";
+#endif
+        };
+        if (shows.av1 && !cardless) cards("av1");
+        if (shows.avc && !cardless) cards("h264");
+        if (shows.vp9 && SoftVideo::possible()) list<<"libvpx-vp9";
+        Q_UNUSED(source);
+        std::lock_guard lock(cardGuard);
+        list.removeIf([&](const QByteArray &name){
+            return spent.contains(name) || unableCards().contains(name) || unableCards().contains(name+sized()) ||
+                   !avcodec_find_encoder_by_name(name.constData()+(name.startsWith('@')?1:0));
+        });
+        // The one that runs stays, unless the viewer cannot show it or one before it may work.
+        const auto at=list.indexOf(used);
+        if (working() && at==0) list.removeFirst();
+        else if (working()) reset();
+        if (!working()) pts=0;
+        options=list;
+    }
 #ifdef _WIN32
     template<class T> using ComPtr = Microsoft::WRL::ComPtr<T>;
     std::unique_ptr<ColorPass> pass;
@@ -245,13 +306,13 @@ struct Encoder::Impl : Engine {
     void chooseDepth(Capture &source) {
         const bool now = deepWanted && !deepFailed && cfg.mode==Mode::Motion && !((size.width()|size.height())&1) && source.deepTexture();
         if (now == deep) return;
-        reset(); pass.reset(); wide.Reset(); memory.Reset();
+        reset(); pass.reset(); wide.Reset(); memory.Reset();choosing=!now;
         deep = now; pts = 0; label.clear();
         if (deep) {
             options = {"hevc_nvenc","hevc_amf","hevc_qsv"};
             if (source.vendor() == 0x10de) options.prepend("@hevc_nvenc");
             if (source.vendor() == 0x1002) options.prepend("@hevc_amf");
-        } else options = {"h264_nvenc","h264_amf","h264_qsv"};
+        } else options.clear(); // See chooseMotion().
     }
     bool widen(Capture &source, ID3D11Texture2D *target) {
         auto *desktop = static_cast<ID3D11Texture2D *>(source.deepTexture());
@@ -317,10 +378,18 @@ struct Encoder::Impl : Engine {
         if (skip || now == deep) return;
         reset();
         deep = now; pts = 0; label.clear();
-        options = {deep ? "hevc_videotoolbox" : "h264_videotoolbox"};
+        options.clear();choosing=!deep; // See chooseMotion().
+        if (deep) options<<"hevc_videotoolbox";
     }
 #endif
     bool open(QByteArray name, Capture &source) {
+        used = name;uneven = false;
+        if (name == "libvpx-vp9") {
+            soft = std::make_unique<SoftVideo>(size);
+            made = Codec::VP9;label = soft->name();
+            qCInfo(lcVideo).noquote()<<QString("No graphics card here makes video for this viewer. The processor makes VP9 at %1x%2.").arg(size.width()).arg(size.height());
+            return true;
+        }
         direct = name.startsWith('@');
         if (direct) name.remove(0,1);
         // Most computers lack some of these. Only the one for this graphics card is worth a warning.
@@ -363,7 +432,7 @@ struct Encoder::Impl : Engine {
         // standard as the rest. The encoders would each do it their own way.
         const bool whole = cfg.mode == Mode::Studio && !deep && !direct && codec->id == AV_CODEC_ID_HEVC;
         if (whole) ctx->pix_fmt = name == "hevc_qsv" ? packed444 : AV_PIX_FMT_YUV444P;
-        made = deep ? Codec::Deep : whole ? Codec::HEVC444 : cfg.mode == Mode::Studio ? Codec::AVC444 : Codec::AVC420;
+        made = codec->id == AV_CODEC_ID_AV1 ? Codec::AV1 : deep ? Codec::Deep : whole ? Codec::HEVC444 : cfg.mode == Mode::Studio ? Codec::AVC444 : Codec::AVC420;
 #ifdef _WIN32
         if (direct && !useTexture(static_cast<ID3D11Texture2D *>(deep ? source.deepTexture() : source.texture())))
             return fail("FFmpeg cannot use the textures of the capture");
@@ -378,6 +447,7 @@ struct Encoder::Impl : Engine {
             label = whole ? "NVENC H.265 4:4:4" : "NVENC HDR";
         } else if (name == "hevc_amf") {
             set("usage","ultralowlatency"); set("quality","speed"); set("rc","cbr");
+            set("async_depth","1"); // Otherwise FFmpeg hands out an older picture.
             label = "AMD AMF HDR";
         } else if (name == "hevc_qsv") {
             set("async_depth","1"); set("preset","veryfast");
@@ -387,13 +457,34 @@ struct Encoder::Impl : Engine {
             // without wavefronts, which the viewer decodes on one thread.
             set("preset","ultrafast"); set("tune","zerolatency"); set("x265-params","log-level=error:wpp=0");
             label = "libx265 H.265 4:4:4 (tests only)";
+        } else if (name == "av1_nvenc") {
+            set("preset","p1"); set("tune","ull"); set("delay","0"); set("surfaces","3");
+            set("zerolatency","1"); set("rc","cbr"); set("rc-lookahead","0");
+            if (!direct) ctx->pix_fmt = AV_PIX_FMT_NV12;
+            label = "NVENC AV1";
+        } else if (name == "av1_amf") {
+            set("usage","ultralowlatency"); set("quality","speed"); set("rc","cbr");
+            set("async_depth","1"); // Otherwise FFmpeg hands out an older picture.
+            if (!direct) ctx->pix_fmt = AV_PIX_FMT_NV12;
+            label = "AMD AMF AV1";
+        } else if (name == "av1_qsv") {
+            set("async_depth","1"); set("preset","veryfast");
+            ctx->pix_fmt = AV_PIX_FMT_NV12;
+            label = "Quick Sync AV1";
+        } else if (name == "h264_vaapi" || name == "av1_vaapi") {
+            set("async_depth","1"); set("rc_mode","CBR");
+            label = name == "av1_vaapi" ? "VAAPI AV1" : "VAAPI";
         } else if (name == "h264_nvenc") {
             set("preset","p1"); set("tune","ull"); set("delay","0"); set("surfaces","3");
             set("zerolatency","1"); set("rc","cbr"); set("rc-lookahead","0");
-            if (cfg.mode == Mode::Studio) { set("profile","high444p"); set("rgb_mode","yuv444"); }
+            if (cfg.mode == Mode::Studio) {
+                set("profile","high444p"); set("rgb_mode","yuv444");
+                ctx->slices = 4; // The viewer has a thread of the processor for each.
+            }
             label = "NVENC";
         } else if (name == "h264_amf") {
             set("usage","ultralowlatency"); set("quality","speed"); set("rc","cbr");
+            set("async_depth","1"); // Otherwise FFmpeg hands out an older picture.
             label = "AMD AMF";
         } else if (name == "h264_qsv") {
             set("async_depth","1"); set("preset","veryfast"); set("look_ahead","0");
@@ -404,20 +495,28 @@ struct Encoder::Impl : Engine {
             if (!deep) ctx->pix_fmt = AV_PIX_FMT_NV12;
             label = deep ? "VideoToolbox HDR" : "VideoToolbox";
         }
+        if (name.endsWith("_vaapi") && !av::useVaapi(ctx)) {av_dict_free(&opts);return fail("VAAPI has no use for these pictures");}
         const int result = avcodec_open2(ctx, codec, &opts);
         const bool missing444 = av_dict_get(opts,"rgb_mode",nullptr,0) != nullptr;
         av_dict_free(&opts);
         if (result < 0) return fail(avError(result));
         if (missing444) return fail("this FFmpeg cannot make 4:4:4 with it");
+#if LIBAVCODEC_VERSION_INT >= AV_VERSION_INT(61,10,100)
+        // AMD's first cards with AV1 make 1082 lines of 1080. Only a note beside
+        // the stream says how many count, and the viewer does not get that.
+        for (int i=0; i<ctx->nb_coded_side_data; ++i) if (ctx->coded_side_data[i].type == AV_PKT_DATA_FRAME_CROPPING) {
+            uneven = true;
+            return fail("this graphics card makes pictures of another size");
+        }
+#endif
         if (direct) label += " · D3D11";
-        if (ctx->pix_fmt == AV_PIX_FMT_NV12 || whole) {
+        const bool uploads = ctx->pix_fmt == AV_PIX_FMT_VAAPI;
+        if (ctx->pix_fmt == AV_PIX_FMT_NV12 || uploads || whole) {
             // Without full chroma input, swscale takes the color of every
             // other pixel only, even for 4:4:4.
-            convert = sws_getContext(ctx->width,ctx->height,AV_PIX_FMT_BGRA,ctx->width,ctx->height,ctx->pix_fmt,
-                whole ? SWS_POINT|SWS_FULL_CHR_H_INP : SWS_FAST_BILINEAR,nullptr,nullptr,nullptr);
+            convert = av::converter({ctx->width,ctx->height},AV_PIX_FMT_BGRA,uploads ? AV_PIX_FMT_NV12 : ctx->pix_fmt,
+                whole ? SWS_POINT|SWS_FULL_CHR_H_INP : SWS_FAST_BILINEAR);
             if (!convert) return fail("swscale cannot convert the pictures for it");
-            const int *coeff = sws_getCoefficients(SWS_CS_ITU709);
-            sws_setColorspaceDetails(convert,coeff,1,coeff,0,0,65536,65536);
         }
         qCInfo(lcVideo).noquote()<<QString("Encoding %1x%2 in %3 mode with %4 (%5): %6, %7, %8 Mbit/s at %9 fps.").arg(size.width())
             .arg(size.height()).arg(modeName(cfg.mode),label,QString::fromLatin1(name),codecName(made),
@@ -459,15 +558,16 @@ struct Encoder::Impl : Engine {
             img = source.pixels();
             check(img.size() == size, "The display size changed. Share it again.", img, size);
             if (convert) {
+                if (ctx->hw_frames_ctx) f->format = AV_PIX_FMT_NV12;
                 if (av_frame_get_buffer(f.get(),32) < 0) {problem="out of memory";return false;}
-                const uint8_t *planes[4]{img.constBits()};
-                int stride[4]{int(img.bytesPerLine())};
-                if (sws_scale(convert,planes,stride,0,ctx->height,f->data,f->linesize) <= 0) {problem="swscale failed";return false;}
+                if (!av::recolor(convert,*f,*av::around(img))) {problem="swscale failed";return false;}
             } else {
-                f->data[0] = const_cast<uint8_t *>(img.constBits());
-                f->linesize[0] = int(img.bytesPerLine());
+                const auto shown = f->pts;
+                f = av::around(img,ctx->pix_fmt);
+                f->pts = shown;
             }
         }
+        if (ctx->pix_fmt == AV_PIX_FMT_VAAPI && !(f = av::upload(ctx,f))) {problem="the graphics card took no picture";return false;}
         if (const int sent=avcodec_send_frame(ctx,f.get()); sent < 0) {problem="it refused a picture: "+avError(sent);return false;}
         int result = avcodec_receive_packet(ctx,pkt);
         // Some hardware drivers need one or two frames to start. Prime them
@@ -500,43 +600,66 @@ struct Encoder::Impl : Engine {
         }
     }
 #endif
+#ifndef FLUX_LITE
+    bool soften(Capture &source, Packet &out) {
+        auto data = soft->encode(source,targetKbps);
+        if (!soft->problem.isEmpty()) {problem = soft->problem;return false;}
+        ++pts;
+        out.codec = made;out.data = std::move(data);
+        return true;
+    }
+#endif
     Packet encode(Capture &source) {
         auto start = micros();
         Packet out;
+#ifdef FLUX_PHONE_VIDEO
+        if (encodeOnPhone(source,out)) {
+            out.encodeUs = quint32(micros()-start);
+            return out;
+        }
+#endif
 #ifndef FLUX_LITE
 #ifdef _WIN32
         chooseDepth(source);
-        if (label.isEmpty() && !deep && source.texture() && !options.isEmpty()) {
-            if (source.vendor() == 0x10de) options.prepend("@h264_nvenc");
-            if (source.vendor() == 0x1002 && cfg.mode == Mode::Motion) options.prepend("@h264_amf");
-        }
+        if (label.isEmpty() && cfg.mode == Mode::Studio && source.texture() && !options.isEmpty() && source.vendor() == 0x10de)
+            options.prepend("@h264_nvenc");
 #elif defined(__APPLE__)
         chooseDepth(source);
         if (skip) return out;
 #endif
         chooseStudio();
-        const bool trying = !ctx && !options.isEmpty();
-        while (ctx || !options.isEmpty()) {
-            if (!ctx && !open(options.takeFirst(),source)) { reset(); continue; }
-            if (compress(source,out)) break;
+        chooseMotion(source);
+        const bool trying = !working() && !options.isEmpty();
+        while (working() || !options.isEmpty()) {
+            if (!working() && !open(options.takeFirst(),source)) {
+                spent << used;
+                if (used.contains("av1_")) {std::lock_guard lock(cardGuard);unableCards() << (uneven ? used+sized() : used);}
+                reset(); continue;
+            }
+            if (soft ? soften(source,out) : compress(source,out)) break;
+            // Another one starts with a whole picture, and Weave does as well.
+            const bool more = cfg.mode == Mode::Motion && !deep && !options.isEmpty();
             qCWarning(lcVideo).noquote()<<QString("The %1 encoder failed after %2 pictures of %3x%4: %5.%6").arg(label).arg(pts).arg(size.width())
-                .arg(size.height()).arg(problem,pts > 4 ? QString(" Sending Weave RGB from now on.") : QString());
+                .arg(size.height()).arg(problem,pts > 4 && !more ? QString(" Sending Weave RGB from now on.") : QString());
+            spent << used;
             reset();
-            // A mid-stream failure must restart with a complete RGB frame.
-            if (pts > 4) options.clear();
+            if (pts > 4 && !more) options.clear();
         }
         // This graphics card cannot do it after all. Ordinary color can.
-        if (deep && !ctx) {
+        if (deep && !working()) {
             qCInfo(lcVideo).noquote()<<QString("No HDR encoder works for %1x%2. Sending ordinary color.").arg(size.width()).arg(size.height());
             deepFailed = true; return encode(source);
         }
-        if (trying && !ctx) qCInfo(lcVideo).noquote()<<QString("No video encoder opened for %1x%2 in %3 mode. Sending Weave RGB.")
+        if (trying && !working()) qCInfo(lcVideo).noquote()<<QString("No video encoder opened for %1x%2 in %3 mode. Sending Weave RGB.")
             .arg(size.width()).arg(size.height()).arg(modeName(cfg.mode));
         // The viewer's Weave picture is old now. Should this encoder fail
         // later, Weave starts again with a whole one.
-        if (ctx) weaveEncoder.reset();
+        if (working()) weaveEncoder.reset();
+        const bool video = working();
+#else
+        constexpr bool video = false;
 #endif
-        if (!ctx && cfg.mode!=Mode::Exact) {
+        if (!video && cfg.mode!=Mode::Exact) {
             label = "Weave RGB";
             const bool first = !weaveEncoder;
             if (first) weaveEncoder = std::make_unique<weave::Encoder>();
@@ -547,7 +670,7 @@ struct Encoder::Impl : Engine {
             out.codec = Codec::Weave;
             if (cfg.mode==Mode::Weave && (first?cfg.compactStart:cfg.compactUpdates))
                 packWeave(out,first);
-        } else if (!ctx) {
+        } else if (!video) {
             label = "Lossless RGB";
             auto img = last.isNull() ? source.pixels() : source.sparsePixels();
             check(img.size()==size && img.depth()==32, "The display format changed. Share it again.", img, size);
@@ -574,6 +697,41 @@ void Encoder::setTargetKbps(int kbps) {
 }
 void Encoder::allowDeep(bool on) { p->deepWanted=on; }
 void Encoder::allowHevc444(bool on) { p->fullWanted=on; }
+void Encoder::allowVideo(Shows what) {
+    if (p->shows==what) return;
+    p->shows=what;p->choosing=true;
+}
+#ifdef FLUX_LITE
+void Encoder::testWithoutCards(bool) {}
+bool Encoder::supportsVp9() {return false;}
+bool Encoder::supportsAv1() {return false;}
+bool Encoder::coarse() const {return false;}
+Packet Encoder::refine() {return {};}
+qint64 Encoder::spacingUs() const {return 0;}
+#else
+void Encoder::testWithoutCards(bool on) {cardless=on;}
+bool Encoder::supportsVp9() {return SoftVideo::possible();}
+bool Encoder::supportsAv1() {
+    static const bool known=[]{
+        for (const auto *name:{"av1_nvenc","av1_amf","av1_qsv","av1_vaapi"}) if (avcodec_find_encoder_by_name(name)) return true;
+        return false;
+    }();
+    return known;
+}
+bool Encoder::coarse() const {return p->soft && p->soft->coarse();}
+Packet Encoder::refine() {
+    Packet out;
+    const auto start=micros();
+    if (!coarse()) return out;
+    auto data=p->soft->refine(p->targetKbps);
+    // Whatever is wrong comes up again with the next picture.
+    if (!p->soft->problem.isEmpty()) return out;
+    ++p->pts;
+    out.codec=p->made;out.data=std::move(data);out.encodeUs=quint32(micros()-start);
+    return out;
+}
+qint64 Encoder::spacingUs() const {return p->soft?p->soft->spacingUs():0;}
+#endif
 bool Encoder::supportsHevc444() {
 #ifdef FLUX_LITE
     return false;
@@ -593,11 +751,21 @@ void Encoder::testHevc444(Testing how) {
 #endif
 }
 QString Encoder::name() const { return p->label; }
+bool Encoder::makesVideo() {
+#ifdef FLUX_PHONE_VIDEO
+    return PhoneEncoder::available();
+#elif defined(FLUX_LITE)
+    return false;
+#else
+    return true;
+#endif
+}
 Packet Encoder::encode(Capture &c) { return p->encode(c); }
 
 struct Decoder::Impl : Engine {
     QSize size;
     bool gpu;
+    int beyond = 0;         // Codecs that the graphics card failed at, by their number.
     std::shared_ptr<Surface> rgb;
     std::unique_ptr<weave::Decoder> weaveDecoder;
     std::unique_ptr<weave::ViewerScreen> screen;
@@ -633,20 +801,25 @@ struct Decoder::Impl : Engine {
     }
     Codec opened = Codec::RGB;
     void init(Codec kind) {
-        check(kind==Codec::AVC420 || kind==Codec::AVC444 || kind==Codec::Deep || kind==Codec::HEVC444, "Unknown kind of video.");
+        check(kind==Codec::AVC420 || kind==Codec::AVC444 || kind==Codec::Deep || kind==Codec::HEVC444 || kind==Codec::VP9 || kind==Codec::AV1, "Unknown kind of video.");
         opened = kind;
         const bool hevc = kind==Codec::Deep || kind==Codec::HEVC444;
-        auto codec = avcodec_find_decoder(hevc ? AV_CODEC_ID_HEVC : AV_CODEC_ID_H264);
-        check(codec && (ctx=avcodec_alloc_context3(codec)), hevc ? "No H.265 decoder." : "No H.264 decoder.");
+        // Graphics cards rarely decode 4:4:4, so it stays on the processor.
+        const bool card = gpu && !(beyond>>int(kind)&1) && kind != Codec::AVC444 && kind != Codec::HEVC444;
+        AVBufferRef *device = nullptr;
+        const auto release = qScopeGuard([&]{av_buffer_unref(&device);});
+        const int hw = !card ? 0 : cardlessViewer ? AVERROR(ENODEV) : av_hwdevice_ctx_create(&device,hwType,nullptr,nullptr,0);
+        const AVCodec *codec = nullptr;
+        // FFmpeg's own AV1 only works with a graphics card. dav1d is the one for the processor.
+        if (kind==Codec::AV1) codec = avcodec_find_decoder_by_name(device ? "av1" : "libdav1d");
+        if (!codec) codec = avcodec_find_decoder(kind==Codec::AV1 ? AV_CODEC_ID_AV1 : kind==Codec::VP9 ? AV_CODEC_ID_VP9 : hevc ? AV_CODEC_ID_HEVC : AV_CODEC_ID_H264);
+        check(codec && (ctx=avcodec_alloc_context3(codec)), hevc ? "No H.265 decoder." : kind==Codec::VP9 || kind==Codec::AV1 ? "No decoder for this video." : "No H.264 decoder.");
         ctx->max_pixels = maxPixels + 512*1024;
         ctx->thread_count = 4;
         ctx->thread_type = FF_THREAD_SLICE;
         ctx->flags |= AV_CODEC_FLAG_LOW_DELAY;
-        // Graphics cards rarely decode 4:4:4, so it stays on the processor.
-        int hw = 0;
         if (kind == Codec::HEVC444) ctx->get_format = onlyFull;
-        else if (gpu && kind != Codec::AVC444 && (hw = av_hwdevice_ctx_create(&ctx->hw_device_ctx,hwType,nullptr,nullptr,0)) >= 0)
-            ctx->get_format = pick;
+        else if (device) {ctx->hw_device_ctx = std::exchange(device,nullptr);ctx->get_format = pick;}
         const auto type = QString::fromLatin1(av_hwdevice_get_type_name(hwType));
         const int started = avcodec_open2(ctx,codec,nullptr);
         if (started < 0) qCWarning(lcVideo).noquote()<<QString("Could not open the %1 decoder for %2 at %3x%4: %5.").arg(QString::fromLatin1(codec->name),
@@ -687,12 +860,21 @@ struct Decoder::Impl : Engine {
                 std::lock_guard lock(surface->guard);
                 auto *base = surface->image.bits();
                 const auto line = surface->image.bytesPerLine();
+                pic.small=tiles.size()<=48;
                 crew->split(tiles.size(),256,[&](size_t from,size_t until){
                     for (auto i=from; i<until; ++i) for (int y=0; y<tiles[i].box.height; ++y)
                         memcpy(base+(tiles[i].box.y+y)*line+4*tiles[i].box.x,
                                tiles[i].pixels+ptrdiff_t(y)*tiles[i].stride,size_t(tiles[i].box.width)*4);
                 });
-                for (const auto &t : tiles) surface->changed |= QRect(t.box.x,t.box.y,t.box.width,t.box.height);
+                Patches news;
+                QRect all;
+                for (const auto &t : tiles) {
+                    const QRect one(t.box.x,t.box.y,t.box.width,t.box.height);
+                    if (pic.small) news.add(one);
+                    else all|=one;
+                }
+                news.add(all);
+                surface->drew(news);
             }
             pic.surface = surface;
             pic.decoder = "Weave 2";
@@ -714,14 +896,16 @@ struct Decoder::Impl : Engine {
                 surface->image = QImage(size,QImage::Format_RGB32);
             }
             std::lock_guard lock(surface->guard);
+            QRect news;
             struct Update { weave::Target target; QRect *changed; };
-            Update dest{{surface->image.bits(),size.width(),size.height(),int(surface->image.bytesPerLine())},&surface->changed};
+            Update dest{{surface->image.bits(),size.width(),size.height(),int(surface->image.bytesPerLine())},&news};
             weaveDecoder->decode({reinterpret_cast<const uint8_t *>(payload.data()),size_t(payload.size())},
                 size.width(),size.height(),&dest,[](void *p,weave::Box b,const weave::Pixel *pixels){
                     auto &d = *static_cast<Update *>(p);
                     weave::blit(&d.target,b,pixels);
                     *d.changed |= QRect(b.x,b.y,b.width,b.height);
                 });
+            surface->drew(news);
             pic.surface = surface;
             pic.decoder = "Weave";
         } else if (packet.codec == Codec::RGB) {
@@ -740,6 +924,7 @@ struct Decoder::Impl : Engine {
 #elif defined(FLUX_LITE)
             throw std::runtime_error("This viewer requires a lossless stream.");
 #else
+            check(!(failing>>int(packet.codec)&1), "Failed to decode video.");
             if (ctx && opened != packet.codec) reset(); // The host turned HDR on or off, or changed encoders.
             const bool first = !ctx;
             if (first) init(packet.codec);
@@ -758,10 +943,10 @@ struct Decoder::Impl : Engine {
             if (!submit()) {
                 failed(first && ctx->hw_device_ctx ? " Trying again on the processor." : "");
                 check(first && ctx->hw_device_ctx, "Failed to decode video.");
-                reset(); gpu = false; init(packet.codec); av_frame_unref(f.get());
+                reset(); beyond |= 1<<int(packet.codec); init(packet.codec); av_frame_unref(f.get());
                 const bool decoded = submit();
                 if (!decoded) failed("");
-                check(decoded, "Failed to decode H.264.");
+                check(decoded, packet.codec==Codec::VP9 || packet.codec==Codec::AV1 ? "Failed to decode video." : "Failed to decode H.264.");
             }
             check(QSize(f->width,f->height)==size, "Video dimensions do not match.");
             if (f->format == hwFmt) {
@@ -777,7 +962,8 @@ struct Decoder::Impl : Engine {
             pic.yuv = f;
 #endif
         }
-        pic.decodeUs = quint32(micros()-start);
+        pic.at = micros();
+        pic.decodeUs = quint32(pic.at-start);
         return pic;
     }
 };
@@ -816,6 +1002,31 @@ bool Decoder::supportsHevc444() {
     return own;
 #endif
 }
+#ifdef FLUX_LITE
+void Decoder::testWithoutCards(bool) {}
+void Decoder::testFailing(int) {}
+#else
+void Decoder::testWithoutCards(bool on) {cardlessViewer=on;}
+void Decoder::testFailing(int codecs) {failing=codecs;}
+#endif
+bool Decoder::supportsVp9() {
+#ifdef FLUX_LITE
+    return false;
+#else
+    static const bool known=avcodec_find_decoder(AV_CODEC_ID_VP9)!=nullptr;
+    return known && weave::Crew::processors()>=4;
+#endif
+}
+bool Decoder::supportsAv1() {
+#ifdef FLUX_LITE
+    return false;
+#else
+    // A graphics card may do it, but only a picture shows that. So there has
+    // to be a decoder for the processor, and enough of that.
+    static const bool known=avcodec_find_decoder_by_name("libdav1d")!=nullptr;
+    return known && weave::Crew::processors()>=6;
+#endif
+}
 Decoder::Decoder(QSize s,bool g) : p(std::make_unique<Impl>(s,g)) {}
 Decoder::~Decoder() = default;
 Picture Decoder::decode(const Packet &packet) { return p->decode(packet); }
@@ -851,11 +1062,15 @@ QImage fromDeep(const AVFrame &f) {
     const int shift=packed?6:0;
     QImage result(f.width,f.height,QImage::Format_RGB32);
     if (result.isNull()) return {};
-    for (int y=0;y<f.height;++y) {
+    auto *pixels=result.bits();
+    const auto line=result.bytesPerLine();
+    // A recording needs this for every picture, which is too much for one core.
+    weave::Crew::shared()->split(size_t(f.height),64,[&](size_t from,size_t until){
+    for (int y=int(from);y<int(until);++y) {
         const auto *luma=reinterpret_cast<const quint16 *>(f.data[0]+y*f.linesize[0]);
         const auto *u=reinterpret_cast<const quint16 *>(f.data[1]+(y/2)*f.linesize[1]);
         const auto *v=packed?u+1:reinterpret_cast<const quint16 *>(f.data[2]+(y/2)*f.linesize[2]);
-        auto *out=reinterpret_cast<QRgb *>(result.scanLine(y));
+        auto *out=reinterpret_cast<QRgb *>(pixels+y*line);
         for (int x=0;x<f.width;++x) {
             const int at=packed?x/2*2:x/2,next=x&1 && x+1<f.width?at+(packed?2:1):at;
             const float l=(float(luma[x]>>shift)-64)/876;
@@ -873,10 +1088,20 @@ QImage fromDeep(const AVFrame &f) {
             out[x]=qRgb(shown(c[0]),shown(c[1]),shown(c[2]));
         }
     }
+    });
     return result;
 }
 }
 #endif
+bool Picture::empty() const {
+#ifndef FLUX_LITE
+    if (yuv) return false;
+#endif
+#ifdef FLUX_PHONE_VIDEO
+    if (video) return false;
+#endif
+    return !surface && rgb.isNull();
+}
 QImage Picture::image() const {
     if (surface) {
         std::lock_guard lock(surface->guard);
@@ -892,16 +1117,14 @@ QImage Picture::image() const {
     const auto &f = *yuv;
     if (codec==Codec::Deep) return fromDeep(f);
     // Without full chroma, swscale gives two neighbouring pixels one color.
-    auto *s = sws_getContext(f.width,f.height,AVPixelFormat(f.format),f.width,f.height,AV_PIX_FMT_BGRA,
-                             f.format==AV_PIX_FMT_YUV444P ? SWS_POINT|SWS_FULL_CHR_H_INT : SWS_FAST_BILINEAR,nullptr,nullptr,nullptr);
+    auto *s = av::recolors({f.width,f.height},AVPixelFormat(f.format),AV_PIX_FMT_BGRA,
+                           f.format==AV_PIX_FMT_YUV444P ? SWS_POINT|SWS_FULL_CHR_H_INT : SWS_FAST_BILINEAR);
     if (!s) return {};
     // NVENC converts the desktop by the older standard, and says so.
     auto coeff = sws_getCoefficients(f.colorspace==AVCOL_SPC_BT470BG || f.colorspace==AVCOL_SPC_SMPTE170M ? SWS_CS_ITU601 : SWS_CS_ITU709);
     sws_setColorspaceDetails(s,coeff,f.color_range==AVCOL_RANGE_JPEG,coeff,1,0,65536,65536);
     QImage ret(f.width,f.height,QImage::Format_RGB32);
-    uint8_t *dest[4]{ret.bits()};
-    int strides[4]{int(ret.bytesPerLine())};
-    sws_scale(s,f.data,f.linesize,0,f.height,dest,strides);
+    if (!ret.isNull() && !av::recolor(s,*av::around(ret,AV_PIX_FMT_BGRA,true),f)) ret.fill(Qt::black);
     sws_freeContext(s);
     return ret;
 #endif

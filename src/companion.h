@@ -4,12 +4,14 @@
 #include "courier.h"
 #include <QElapsedTimer>
 #include <QWidget>
+#include <memory>
 class QApplication;
 class QLabel;
 class QPushButton;
 
 namespace flux {
 class Collaboration;
+class DocDesk;
 // The session tools of a visit that another process on this computer serves.
 class PipeTools final : public ToolChannel {
     Q_OBJECT
@@ -18,7 +20,13 @@ public:
     void sendTool(const QByteArray &message) override {courier->send(Courier::SendTool,message);}
     void toolConsumed() override {courier->send(Courier::ToolConsumed);}
     void revokeTools() override {courier->send(Courier::RevokeTools);}
+    void withdrawRecording() override {courier->send(Courier::WithdrawRecording);}
     bool spacious() const override {return true;} // Saved access always comes over QUIC.
+    // Not while the documents are in another program, which says all of this itself.
+    bool aside=false;
+    void shareDocuments(bool on) override {if (!aside) courier->send(Courier::ShareDocuments,QByteArray(1,char(on)));}
+    void sendDocument(const QByteArray &message,bool large) override {if (!aside) courier->send(Courier::SendDocument,QByteArray(1,char(large))+message);}
+    void documentConsumed(qsizetype bytes) override {if (!aside) courier->send(Courier::DocumentConsumed,QByteArray::number(bytes));}
 private:
     Courier *const courier;
 };
@@ -35,17 +43,22 @@ private:
     void begin(const QByteArray &body);
     void describe();
     void forget();
+    void endRecording(); // For its later visits as well.
     Saved::Device visitor() const;
     void leaveWorkspace();
+    void leave(); // The visit is over.
     Courier *courier;
     PipeTools *channel;
+    DocDesk *desk;
     std::unique_ptr<Collaboration> tools;
     VisitInfo visit;
     int pads=0;
-    bool savedFiles=false,ending=false;
+    bool savedFiles=false,ending=false,over=false;
     QElapsedTimer since;
     QLabel *title,*access,*note;
-    QPushButton *sendFile,*showTools,*viewOnly,*remove,*stop;
+    QPushButton *sendFile,*showTools,*code,*viewOnly,*remove,*stop;
 };
-int runCompanion(QApplication &app,const QString &name);
+// `host`: the process that serves the visit, as the service names it that
+// starts this one. Only tests leave it out.
+int runCompanion(QApplication &app,const QString &name,unsigned long host=0);
 }

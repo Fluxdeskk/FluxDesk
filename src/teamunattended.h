@@ -16,6 +16,7 @@ struct UnattendedConsent {
     bool control=false;
     bool own=false;      // Whoever opted in may come from their other computers.
     bool clipboard=false,files=false; // Only together with control.
+    bool recording=false; // The visitor may record what it sees. The workspace cannot turn this on.
     int owner=0;         // Their number in the workspace, for `own`.
     bool valid() const;
     bool admits(int member,const QString &group) const;
@@ -67,6 +68,8 @@ public:
     void allow(const UnattendedConsent &consent,Done done);
     // Local revocation: a visit in progress ends at once, then the workspace hears of it.
     void turnOff(Done done={});
+    // Someone here ended the recording of a visit, which counts for later ones as well.
+    void endRecording();
     // Whether the person a lease names is the one who asked and is on this computer's list.
     bool admits(const QJsonObject &claimer,int expected) const;
     void refuse(const QString &id);

@@ -130,7 +130,8 @@ public:
     }
     QString address() const {return "http://127.0.0.1:"+QString::number(serverPort());}
     Update::Source source() const {return {address()+"/api",address()+"/web"};}
-    QString packageName() const {return Update::Build::current(Update::Way::Files).packages(version).value(0);}
+    Update::Way way=Update::Way::Files;
+    QString packageName() const {return Update::Build::current(way).packages(version).value(0);}
     void serve(const QByteArray &data) {
         package=data;
         digest=QCryptographicHash::hash(data,QCryptographicHash::Sha256).toHex();
@@ -201,6 +202,17 @@ void versions() {
         const Update::Build build{"FluxDesk",flatpak?"flatpak":part[0]=="macos"?"mac":part[0],part[1]=="x64"?"x86_64":part[1],part[2]=="lite",false};
         check(build.packages("1.2.3")==names,"the app looks for "+build.packages("1.2.3").join(", ")+" as "+key);
     }
+    // The installers that a copy looks for by itself. deb and rpm packages belong to the system.
+    const auto installers=QJsonDocument::fromJson(read(QStringLiteral(FLUX_RELEASE_PACKAGES))).object().value("installers").toObject();
+    int looked=0;
+    for (const auto &key:installers.keys()) {
+        const auto part=key.split('-');
+        if (part.value(3)!="msi" && part.value(3)!="appimage") continue;
+        const Update::Build build{"FluxDesk",part[3]=="msi"?"installer":"appimage",part[1]=="x64"?"x86_64":part[1],part[2]=="lite",false};
+        check(build.packages("1.2.3")==QStringList{installers.value(key).toString().replace("{version}","1.2.3")},"the app looks for "+build.packages("1.2.3").join(", ")+" as "+key);
+        ++looked;
+    }
+    check(looked==6,"the installers are not in the release format");
     const QByteArray a(64,'a'),b(64,'b');
     check(Update::listed(a+"  one.zip\n"+b+" *two.zip\n","two.zip")==QByteArray::fromHex(b),"checksum not found");
     check(Update::listed(a+"  one.zip.sha256\nshort  one.zip\n","one.zip").isEmpty(),"took a wrong checksum");
@@ -442,6 +454,35 @@ void looking(const QString &pictures) {
     wait([&]{return alone.state()==State::Failed;},"no answer without a server");
     check(alone.problem().contains("Could not reach"),alone.problem());
 }
+#ifndef Q_OS_WIN
+// An AppImage is one file, which changes places as it is and keeps its name.
+void image(const QString &) {
+    QTemporaryDir folder;
+    const auto file=folder.path()+"/My FluxDesk.AppImage";
+    const auto program=[](const char *version){return "#!/bin/sh\necho \""+QCoreApplication::applicationName().toUtf8()+" "+version+" cpu\"\n";};
+    write(file,program("1.0.0"));write(folder.path()+"/notes.txt","mine");
+    QFile::setPermissions(file,QFile::ReadOwner|QFile::WriteOwner|QFile::ExeOwner|QFile::ExeOther);
+    GitHub server;server.way=Update::Way::Image;server.serve(program("1.1.0"));
+    Update::Place place;
+    place.way=Update::Way::Image;place.root=file;
+    check(place.path()==file && place.kind()=="AppImage" && QFileInfo(place.stage()).path()==folder.path(),"an AppImage is not where it is");
+    for (const bool good:{false,true}) {
+        server.serve(good?program("1.1.0"):QByteArray("#!/bin/sh\nexit 1\n"));
+        Update update(nullptr,server.source(),place);
+        bool ended=false;
+        QObject::connect(&update,&Update::restarting,&update,[&]{ended=true;});
+        update.setPause(5);update.start([]{return false;},[]{return true;});update.check();
+        wait([&]{return update.state()==State::Available;},"no new version: "+update.problem());
+        check(update.release().package.endsWith(".AppImage"),"it looks for another package: "+update.release().package);
+        update.install();
+        wait([&]{return ended || update.state()==State::Failed;},"no end");
+        check(ended==good,good?update.problem():QString("a version that does not start took the place"));
+        check(read(file)==program(good?"1.1.0":"1.0.0") && (QFile::permissions(file)&QFile::ExeOwner) && read(folder.path()+"/notes.txt")=="mine","the file is not the right one");
+    }
+    QString why;
+    check(UpdateFiles::restoreWhole(place.stage(),file,&why) && read(file)==program("1.0.0"),"no way back: "+why);
+}
+#endif
 // Ends as main() does, and tells which versions started.
 // The badge in the smallest main window, with the longest words and beside the one for AI agents.
 void badge(const QString &pictures) {
@@ -598,7 +639,11 @@ int main(int argc,char **argv) {
         }
         const auto profile=qScopeGuard([]{QDir(QFileInfo(Update::folder()).path()).removeRecursively();});
         const std::pair<const char *,std::function<void()>> parts[]{{"versions",versions},{"files",fileChanges},{"update",[&]{wholeUpdate(pictures);}},
-            {"refusals",[&]{refusals(pictures);}},{"looking",[&]{looking(pictures);}},{"handover",handOvers},{"badge",[&]{badge(pictures);}}};
+            {"refusals",[&]{refusals(pictures);}},{"looking",[&]{looking(pictures);}},{"handover",handOvers},
+#ifndef Q_OS_WIN
+            {"image",[&]{image(pictures);}},
+#endif
+            {"badge",[&]{badge(pictures);}}};
         for (const auto &[name,run]:parts) if (only.isEmpty() || only==name) {
             QElapsedTimer time;time.start();
             run();

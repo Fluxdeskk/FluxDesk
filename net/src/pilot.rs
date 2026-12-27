@@ -99,6 +99,17 @@ impl Gauge {
     pub fn accept(&self, bytes: usize) {
         self.accepted.fetch_add(bytes as u64, Relaxed);
     }
+    /// Taken from the application, but it will never go to QUIC.
+    pub fn refuse(&self, bytes: usize) {
+        self.accepted.fetch_sub(bytes as u64, Relaxed);
+    }
+    pub fn sent(&self) -> u64 {
+        self.sent.load(Relaxed)
+    }
+    /// A connection known to carry less than about 1 Mbit/s.
+    pub fn narrow(&self) -> bool {
+        matches!(self.rate.load(Relaxed), 1..125_000)
+    }
     pub fn write(&self, bytes: usize) {
         self.written.fetch_add(bytes as u64, Relaxed);
     }

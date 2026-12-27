@@ -1,4 +1,7 @@
 #include "phone.h"
+#ifdef FLUX_PHONE_HOST
+#include "hostingphone.h"
+#endif
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -12,8 +15,11 @@ namespace {QString testFolder;}
 void setDownloads(const QString &folder) {testFolder=folder;}
 void start() {}
 void session(bool) {}
+void waiting(bool) {}
 QString name() {return QSysInfo::machineHostName();}
 void toBackground() {}
+void conceal(bool) {}
+void send(const QString &) {}
 void bars(bool,const QColor &) {}
 void buzz() {}
 QString documentName(const QUrl &document) {return document.fileName();}
@@ -37,3 +43,6 @@ QImage copiedImage(const QMimeData *) {return {};}
 bool copyImage(const QImage &) {return false;}
 bool copiedSecret() {return false;}
 }
+#ifdef FLUX_PHONE_HOST
+std::unique_ptr<flux::HostPhone> flux::HostPhone::here() {return {};} // Tests bring one of their own.
+#endif

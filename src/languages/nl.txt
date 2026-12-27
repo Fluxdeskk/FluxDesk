@@ -1,7 +1,11 @@
+Toegang vragen bij %1
+Iemand daar moet het toestaan.
 %1 zoeken
 Dit duurt een paar seconden.
 Kan niet verbinden met %1
 Deze computer kan niet worden opgeslagen. Controleer de vrije ruimte op dit apparaat.
+Kies nu Toestaan op de andere computer
+Die toont dit nummer ook. Kies Annuleren als het anders is.
 Verbinden met %1
 Tailscale staat in voor dit apparaat.
 Typ de code die hij toont.
@@ -12,11 +16,17 @@ Typ het vaste wachtwoord ervan. Iemand heeft het daar ingesteld onder Instelling
 Code
 Wachtwoord of code
 Wachtwoord
+Code van de authenticator-app
+Zes cijfers uit de authenticator-app
 Volgende keer verbinden zonder wachtwoord
 Die computer onthoudt dit apparaat, niet het wachtwoord. Hij kan dat in zijn instellingen beëindigen.
 Verbinden
+Iemand daar vragen
 Wachtwoord controleren…
 Dat is niet het wachtwoord. Hoofdletters tellen mee.
+Het wachtwoord klopt, maar de code niet. Elke code werkt één keer, ongeveer 30 seconden lang.
+Iemand bij %1 heeft geweigerd.
+%1 wil niet zo snel weer worden gevraagd.
 Te veel foute wachtwoorden voor %1.
 Probeer het over een minuut opnieuw.
 Probeer het over %1 minuten opnieuw.
@@ -26,7 +36,7 @@ Geen computer met de naam %1 gevonden. Controleer de naam of typ het adres.
 %1 reageert niet. De computer moet aanstaan, met FluxDesk geopend of toegang vóór aanmelding ingeschakeld. Daar moet onder Instellingen, Toegang, Verbinden via adres aanstaan en moet FluxDesk even nieuw zijn als hier.
 Op %1 antwoordt iets anders dan FluxDesk.
 %1 laat niemand binnen via zijn adres. Kies daar Code tonen, of stel een wachtwoord in onder Instellingen, Toegang.
-Er is al iemand verbonden met %1.
+%1 kan nu niemand meer toelaten.
 %1 reageert niet meer. Probeer het opnieuw.
 Opnieuw proberen
 Jij: 
@@ -46,6 +56,7 @@ Bericht aan de andere computer
 Bericht
 Versturen
 Het bestand staat op de andere computer.
+De andere computer staat opnemen niet meer toe.
 Bestandsoverdracht
 Bestand versturen…
 Meer bestanden versturen
@@ -70,36 +81,79 @@ Een afbeelding van de andere computer staat op je klembord.
 Gekopieerde bestanden blijven op de andere computer. Verstuur ze via de sessiehulpmiddelen daar.
 Wat daar is gekopieerd, is te groot voor het gedeelde klembord.
 Wat daar is gekopieerd, is gemarkeerd als privé en blijft daar.
-Verbinden met 
-Heeft een nieuwe uitnodiging nodig
-Meer voor %1
-Jouw computers, op dit apparaat
-Verbind één keer met een uitnodiging van een computer. Als die dit apparaat blijvend toestaat, verschijnt hij hier en open je hem met één tik.
-Verbinden met een computer
-%1 voor je computer downloaden
-Computers
-Teams
-Instellingen
-Verbinden met een andere computer
-De beste manier om te verbinden zoeken…
-Niet meer proberen
-Annuleren
-Je bent aangemeld bij een team
-De computers daarvan staan onder Teams. De computers die op dit apparaat zijn bewaard, komen terug als je je afmeldt.
-%1 heeft een nieuwe uitnodiging nodig
-De persoon daar kan dit apparaat dan blijvend toestaan.
-Een andere computer
-Andere computers
+Van %1
 Laatst gebruikt: %1
+Wekken
+%1 wordt gewekt. Het kan een minuut duren voordat hij reageert.
+Naam wijzigen
+Verwijderen uit favorieten
+Toevoegen aan favorieten
+Groep
+Labels
 Deze computer vergeten
-Taal
-Zelfde als dit apparaat
+Naam van %1 wijzigen
+Alleen jij ziet deze naam.
+Alleen jij ziet deze naam. De computer zelf heet %1.
+Opslaan
+Nieuwe groep
+Elke groep heeft een eigen deel van de lijst. Alleen jij ziet het.
+Bijvoorbeeld Kantoor of Familie
+Geen groep
+Nieuw label
+Met labels vind je een computer makkelijker in een lange lijst. Scheid meerdere labels met komma's.
+Bijvoorbeeld linux of build
+Een computer kan hoogstens %1 labels hebben.
 %1 vergeten?
 Je hebt een nieuwe uitnodiging nodig om er weer mee te verbinden.
 Typ het adres om opnieuw te verbinden.
 Vergeten
 Bewaren
 Kan niet vergeten. Controleer de vrije ruimte op dit apparaat.
+Favoriet
+Labels: %1
+Verbinden met 
+Heeft een nieuwe uitnodiging nodig
+Meer voor %1
+Zoek op naam, groep of label
+Geen van je computers komt overeen.
+Favorieten
+Alleen favorieten tonen
+Alleen computers met het label %1 tonen
+Nog %1
+Alle labels tonen
+Zonder groep
+Een andere computer
+Andere computers
+Jouw computers, op dit apparaat
+Verbind één keer met een uitnodiging van een computer. Als die dit apparaat blijvend toestaat, verschijnt hij hier en open je hem met één tik.
+Verbinden met een computer
+%1 voor je computer downloaden
+Je andere apparaten
+Sluiten
+Computers
+Teams
+Instellingen
+Verbinden met een andere computer
+Je bent aangemeld bij een team
+De computers daarvan staan onder Teams. De computers die op dit apparaat zijn bewaard, komen terug als je je afmeldt.
+Op dit netwerk
+Computers op dit netwerk
+Ze laten zich door anderen vinden. Iemand daar beslist of je binnenkomt.
+%1 heeft nu je lijst met computers. %2 heeft het binnengelaten.
+%1 heeft je lijst met apparaten verlaten.
+%1 is niet meer een van je apparaten. %2 heeft het verwijderd.
+%1 deelt zijn lijst niet meer met dit apparaat.
+Dit apparaat kan nu verbinden met %1. %2 heeft het daarheen meegebracht.
+Een ander apparaat heeft dit apparaat uit de gedeelde lijst gehaald. Dit apparaat houdt zijn eigen computers.
+De beste manier om te verbinden zoeken…
+Niet meer proberen
+Annuleren
+%1 heeft een nieuwe uitnodiging nodig
+De persoon daar kan dit apparaat dan blijvend toestaan.
+Typ een code van %1
+Op allemaal dezelfde lijst met computers tonen
+Taal
+Zelfde als dit apparaat
 Automatisch
 Lokaal netwerk
 Komen de cijfers overeen?
@@ -132,30 +186,179 @@ Vraag om een nieuwe uitnodiging
 Dit apparaat heeft geen toegang meer tot %1. Vergeet de computer en verbind met een uitnodiging.
 Nieuwe verbinding
 Opgeslagen toegang controleren…
-Opnieuw verbinden
-De verbinding is verbroken. De sessie gaat vanzelf verder zodra de host antwoordt.
-Opnieuw verbinden met %1
-De computer start opnieuw op, of iemand meldt zich daar aan of af. De sessie gaat vanzelf weer open.
-De verbinding is verbroken. De sessie gaat weer open zodra die computer antwoordt.
 De verbinding is beëindigd
 Kan niet verbinden
 Nieuwe uitnodiging
 Verbinding verbroken
+Opnieuw verbinden
+De verbinding is verbroken. De sessie gaat vanzelf verder zodra de host antwoordt.
+%1 wekken
+Hij reageert niet, dus dit apparaat wekt hem via het netwerk. De sessie gaat open zodra hij er is. Dat kan een minuut of twee duren.
+Opnieuw verbinden met %1
+De computer start opnieuw op, of iemand meldt zich daar aan of af. De sessie gaat vanzelf weer open.
+De verbinding is verbroken. De sessie gaat weer open zodra die computer antwoordt.
+%1 is niet wakker geworden. Misschien staat hij uit, of luistert zijn netwerkkaart niet in de slaapstand.
 Kan %1 niet meer bereiken. Verbind zodra hij terug is.
 Meld je opnieuw aan bij de werkruimte om te verbinden.
 De host heeft niet op tijd geantwoord. Vraag om een nieuwe uitnodiging.
 %1 staat dit apparaat niet meer toe. Vraag om een nieuwe uitnodiging.
+Deze telefoon delen
+De code geldt niet meer, omdat er iemand met deze telefoon is verbonden.
+Deze telefoon wordt niet meer gedeeld, omdat je je bij een team hebt aangemeld.
+Deze telefoon wordt gedeeld
 Open op de andere computer %1 en kies Code tonen.
 Typ hier de 12 cijfers. Een uitnodigingslink werkt ook, net als het adres of de naam van een computer op je netwerk of op Tailscale.
 Kies Toestaan op de andere computer.
 Code, uitnodigingslink of adres
 Wissen
 Plakken
+De persoon daar keurt de verbinding goed en kan dit apparaat blijvend toestaan. Hier zie je dan het scherm daar. Wil je je eigen scherm tonen, ga dan terug en kies Deze telefoon delen.
 De persoon daar keurt de verbinding goed en kan dit apparaat blijvend toestaan. Deze app deelt nooit het scherm van dit apparaat.
 Niets om te plakken
 Kopieer eerst de uitnodiging, bijvoorbeeld uit een bericht.
 Cijfers: %1
-Sluiten
+Nog niets van gehoord
+Bijgewerkt
+Laatst gehoord: %1 minuten geleden
+Laatst gehoord om %1
+Laatst gehoord op %1
+Dit apparaat heeft nu de lijst van %1.
+Het andere apparaat heeft geweigerd.
+Het andere apparaat reageert niet. Controleer of het aanstaat en de code nog toont, en probeer het opnieuw.
+%1 wacht niet meer. Toon een nieuwe code om het opnieuw te proberen.
+De code geldt niet meer. Toon een nieuwe als je zover bent.
+Dit apparaat deelt al een lijst. Wil je die van een ander apparaat delen, kies dan eerst Delen stoppen op dit apparaat.
+Het andere apparaat heeft iets gestuurd dat deze versie niet kan gebruiken. Werk beide bij en probeer het opnieuw.
+Dit is gestopt toen je de app verliet. Typ de code opnieuw als je zover bent.
+Typ deze code op het andere apparaat
+Open daar Computers en dan Je andere apparaten.
+Code: %1
+Hij werkt één keer, 10 minuten lang. Jij beslist hier voordat het andere apparaat de lijst krijgt.
+De lijst delen met %1?
+Het krijgt de namen en adressen van je computers, en jij ziet hier de computers daarvan. Toegang tot die computers krijgt het daarmee niet: elke computer beslist nog steeds zelf.
+Delen
+Niet delen
+%1 heeft nu de lijst.
+%1 heeft de lijst niet gekregen. Het is eerder verwijderd, of er zijn te veel apparaten.
+Je lijst delen met het apparaat dat deze code toont?
+Doe dit alleen met een apparaat van jezelf. Het krijgt de namen, adressen, groepen en labels van je computers, en jij ziet hier de computers daarvan. Deze code toont nooit iemands scherm.
+Mijn lijst delen
+Er is nu iemand met deze telefoon verbonden. Stop eerst met delen.
+Het andere apparaat zoeken
+Wachten op het andere apparaat
+Iemand daar moet Delen kiezen.
+Houd je lijst met computers op al je apparaten gelijk, met de namen, groepen, labels en favorieten. De apparaten wisselen die rechtstreeks en versleuteld uit, en geen server bewaart de lijst.
+Een ander apparaat heeft de lijst
+Open daar Computers, dan Je andere apparaten, en kies Een code tonen.
+Code van het andere apparaat
+Alleen voor een apparaat van jezelf, want het krijgt ook jouw lijst.
+Doorgaan
+Dit apparaat heeft de lijst
+Nog een apparaat toevoegen
+Een code tonen
+Toon hier een code en typ die op het andere apparaat.
+Delen stoppen op dit apparaat
+Delen stoppen?
+Dit apparaat houdt zijn eigen computers en vergeet die van de andere apparaten. De andere vergeten de computers die alleen dit apparaat kan bereiken.
+De lijst niet meer delen
+Dit apparaat verwijderen
+%1 krijgt dan geen nieuws meer over je lijst. Wat daar al staat, blijft staan, net als de toegang tot computers die dat apparaat binnenlaten.
+Nog geen contact gehad met dit apparaat: %1. Ze blijven delen met %2. Open FluxDesk daar eerst, of verwijder het daar ook.
+%1 verwijderen?
+Verwijderen
+Ook verwijderen wat via dat apparaat is gekomen: %1
+Kan geen code maken. Controleer de netwerkverbinding en probeer het opnieuw.
+Een code heeft %1 cijfers.
+Deze code is voor een sessie, niet voor je lijst. Ga terug naar Computers en kies + om hem daar te typen.
+Controleer of de code nog op het scherm van het andere apparaat staat, of kies daar opnieuw Een code tonen.
+Iemand wilde verbinden. Dat is geweigerd, omdat Android niet heeft gestopt wat anderen op deze telefoon doen. Probeer het opnieuw.
+Android kon het scherm niet delen. Probeer het opnieuw.
+Android heeft het delen beëindigd. Dat gebeurt als de telefoon wordt vergrendeld, of via de melding van Android zelf.
+Het delen is beëindigd, omdat de melding ervan is uitgezet. Die moet zichtbaar zijn zolang deze telefoon wordt gedeeld.
+Er zijn %1 anderen verbonden. Er kan pas weer iemand binnenkomen als een van hen weggaat.
+Android geeft geen beeld van dit scherm.
+Iemand
+%1 wil verbinden
+Open FluxDesk en vergelijk de cijfers.
+Dit bezoek is één keer toegestaan. De toegang kon niet worden opgeslagen.
+De ander was al weg voordat je antwoordde.
+De ander is weg.
+%1 is weg.
+Kan dit niet wijzigen. Stop met delen om het apparaat buiten te houden.
+Er zijn %1 anderen verbonden
+%1 gebruikt deze telefoon
+%1 kijkt mee op dit scherm
+Wachten op iemand met de code
+Klaar voor %1
+Klaar voor %1 apparaten
+Delen stoppen
+Schermdeling
+Verbindingsverzoeken
+De andere persoon kan
+Deze telefoon gebruiken
+Het geluid ervan horen
+Van apps die dat toestaan. Android vraagt hiervoor om de microfoon, maar de microfoon blijft uit.
+Gekopieerde tekst delen
+Wat daar wordt gekopieerd, kun je hier plakken. Wat je hier kopieert, gaat pas daarheen als je %1 opent, omdat Android het tot dan verborgen houdt.
+Bestanden in beide richtingen kopiëren
+Bestanden van daar komen in Downloads > FluxDesk
+Code tonen
+Code kopiëren
+In plaats daarvan een link versturen
+Code gekopieerd
+Dit apparaat altijd laten terugkomen
+Het heeft dan geen code en geen antwoord nodig, maar alleen zolang deze telefoon wordt gedeeld.
+Toestaan
+Weigeren
+Nog iemand binnenlaten
+Mogen altijd binnenkomen
+Zonder code, zolang deze telefoon wordt gedeeld.
+Zet eerst meldingen aan
+Zolang deze telefoon wordt gedeeld, zie je een melding waarmee je het delen met één tik stopt. Zonder die melding deelt %1 het scherm niet.
+Meldingsinstellingen openen
+dit scherm zien
+deze telefoon gebruiken
+het geluid ervan horen
+gekopieerde tekst delen
+bestanden kopiëren
+Ze kunnen %1.
+Ze kunnen %1 en %2.
+Iemand wil verbinden
+Er is iemand verbonden
+%1 is verbonden
+Deze telefoon is nu bereikbaar
+Dit scherm aan iemand tonen en je laten helpen
+Daarvandaan tikken, scrollen en typen
+Hiervoor is een schakelaar in de instellingen van Android nodig. Tik om te zien hoe dat gaat.
+Je scherm aan iemand tonen
+Het andere scherm toont deze cijfers ook. Kies Weigeren als ze anders zijn.
+Open daar %1 en verbind met deze code. Jij beslist hier wie er binnenkomt.
+Android vraagt of het scherm mag worden gedeeld. Kies het hele scherm.
+Je krijgt een code voor één persoon en laat die zelf binnen. Zolang deze telefoon wordt gedeeld, zie je een melding.
+Alles op het scherm is te zien, ook meldingen en wat je typt. Apps die zichzelf beschermen, blijven zwart.
+Een code werkt nu niet
+Alleen een link werkt nu
+De verbinding is verbroken. Die kan binnen twee minuten terugkomen.
+Verbinden…
+Gebruikt deze telefoon
+Kijkt mee op het scherm
+De code werkt nog %1 minuten.
+De code werkt nog %1 seconden.
+Nog %1 seconden om te antwoorden.
+Dan zijn er weer een code en jouw antwoord nodig.
+Toegang intrekken
+Ziet het scherm en gebruikt deze telefoon
+Ziet het scherm
+Klembord en bestanden
+Besturing terugnemen
+Verbinding verbreken
+Anderen deze telefoon laten gebruiken
+Android heeft hiervoor een schakelaar onder Toegankelijkheid. %1 gebruikt die alleen om te tikken, scrollen en typen voor iemand die je binnenlaat. Om te typen kijkt de app naar het tekstveld waarin je bezig bent. De schakelaar staat uit tot je hem aanzet.
+1. Open de instellingen en kies %1 onder Gedownloade apps.
+2. Zet het aan en bevestig.
+Zegt Android dat de instelling beperkt is? Dat gebeurt bij apps die niet uit een appwinkel komen. Open App-info, kies bovenaan de drie puntjes en dan Beperkte instellingen toestaan. Daarna werkt de schakelaar.
+Instellingen openen
+App-info openen
 Zojuist
 %1 min geleden
 Vandaag %1
@@ -183,7 +386,7 @@ Ongedaan maken
 Alles selecteren
 Esc
 Enter
-Delete
+Del
 Van app wisselen
 App stoppen
 Start
@@ -195,6 +398,20 @@ De tekst wordt getypt waar de cursor op de andere computer staat.
 Te typen tekst
 Typen
 Er gaan maximaal %1 tekens tegelijk. Dit zijn er %2.
+Mijn eigen relays
+Kies op een computer die ze gebruikt Instellingen, Verbinding, Relays en exporteer ze daar naar het klembord. Plak dat hier, of typ het adres van één relay.
+Nu: %1
+Relays
+Deze relays gebruiken
+Er staan geen relays in.
+De instellingen konden niet worden opgeslagen.
+Hoe moeten computers elkaar vinden?
+Via internet vinden computers elkaar bij een relay. Die geeft alleen versleutelde gegevens door en kan niet zien wat je doet. %1 heeft er zelf geen.
+Voor dagelijks gebruik. Jij of je bedrijf beheert ze.
+Openbare testrelays
+Gratis, om dingen uit te proberen. Het iroh-project beheert ze, beperkt hun snelheid en belooft niet dat ze blijven bestaan.
+Alleen op hetzelfde netwerk
+Ook met Tailscale of een andere VPN. Daar is geen relay voor nodig.
 Aanraken
 Eén vinger
 Verplaatst de aanwijzer
@@ -209,6 +426,7 @@ Kopieer op het ene apparaat en plak op het andere, als de andere computer dat to
 Scherm aan laten
 Indien nodig een relay gebruiken
 Versleuteld, voor netwerken die geen directe verbinding toestaan. Zonder relay zijn sommige computers onbereikbaar.
+Ingesteld op dit apparaat
 Beginscherm
 Schermen tonen
 Een kleine afbeelding van elk computerscherm zoals je het voor het laatst zag. Die blijft op dit apparaat.
@@ -273,7 +491,6 @@ Vooraf goedgekeurd kijken
 Op dit moment geen.
 Voer eerst een nieuwe verificatiecode in.
 Wachten op antwoord van %1…
-Verbinden…
 Ongeldige teamuitnodiging.
 Opname
 Je werkruimte bewaart opnamen: elke opname die je opslaat, wordt naar het archief geüpload (%1).
@@ -307,8 +524,11 @@ Op het hoofdscherm staat de menubalk of de taakbalk, en nieuwe vensters openen m
 Toepassen
 De schermen daar worden verplaatst…
 De schermen daar zijn gewijzigd. Zo staan ze nu.
+%1 houdt deze Mac wakker tijdens het opnemen
 %1 houdt deze Mac wakker voor computers die mogen verbinden
+%1 houdt deze pc wakker tijdens het opnemen
 %1 houdt deze pc wakker voor computers die mogen verbinden
+Er wordt een sessie opgenomen
 Andere computers mogen met deze verbinden
 De gast heeft een ongeldig bestand aangeboden.
 Kies een map voor bestanden van de gast.
@@ -330,7 +550,6 @@ Het beleid van de werkruimte staat dit niet toe.
 Dit systeem kan zijn geluid niet delen.
 Bestand versturen…
 Bestand accepteren
-Weigeren
 Browserlink maken
 Privélink kopiëren
 Meekijken toestaan
@@ -385,6 +604,7 @@ De bestanden zijn niet goed aangekomen.
 Schrijven van het bestand mislukt.
 Kan niet opslaan in de map voor ontvangen bestanden.
 Kan %1 niet opslaan.
+Bijna klaar
 Deze computer kan niet worden opgeslagen. Zie het logboek voor de reden.
 Dit is het adres van deze computer.
 Tailscale staat in voor deze computer.
@@ -413,10 +633,171 @@ De andere persoon heeft iets gemarkeerd in je camerabeeld. Als je je camera stop
 Daar is te weinig detail om te volgen. Plaats de markering op een rand of hoek van het voorwerp.
 Een markering is haar voorwerp kwijt en is verborgen. Ze komt terug als het voorwerp terugkomt. Plaats haar anders opnieuw.
 Een markering heeft de andere camera niet bereikt. Plaats haar opnieuw.
+Typ deze code op het andere apparaat, onder Computers, Je andere apparaten.
+Het andere apparaat zoeken…
+%1 verwijderen
+Apparaat verwijderen
+Deze code is voor een sessie, niet voor je lijst. Typ hem op de pagina Start.
+Deze computer heeft geen internetverbinding en niets op dit netwerk toont die code.
+Geen enkele computer toont die code op dit moment. Controleer of de code nog op het scherm staat, of kies daar opnieuw Code tonen.
 Een code heeft %1 cijfers. Deze heeft er %2.
+Hoog contrast, licht
+Hoog contrast, donker
+Zand
+Gloed
+Bos
+Oceaan
+Groen scherm
+Zwart op wit
+Gedeelde code
+Opnieuw
+Commentaar aan of uit
+Een regel van meer dan %1 tekens is te veel voor dit venster.
+Tabs: %1
+Spaties: %1
+Nieuw
+Gedeeld
+%1 · van %2
+Nieuw · %1
+In dit document: %1
+%1 (jij)
+heeft dit document gemaakt
+kijkt alleen mee
+Je kunt dit document alleen bekijken.
+%1 deelt “%2” met je.
+Openen
+Nieuw document
+Bestand openen
+Zoek op naam of tekst
+Zoeken
+Documenten op deze computer
+Dit document kan niet worden gelezen.
+Lijst tonen of verbergen
+Naam van het document
+Alleen bekijken
+Weergave en standaardwaarden
+Meer
+Samen code schrijven
+Iedereen in een sessie ziet elke letter terwijl die wordt getypt en kan ook schrijven. Documenten blijven op deze computer tot je ze verwijdert.
+Zoeken
+Hoofdlettergevoelig
+Hele woorden
+Reguliere expressie
+Vorige
+Volgende
+Vervangen door
+Vervangen
+Alles vervangen
+Zoekopdracht te complex
+%1 vervangen
+Taal van het document
+Hoe regels inspringen
+Hoe regels in bestanden eindigen: LF op Mac en Linux, CRLF op Windows
+Bestand openen…
+Opslaan in een bestand
+Opslaan in een ander bestand…
+Alle tekst kopiëren
+Alle tekst staat op het klembord.
+Kopie maken
+Verwijderen…
+Zoeken…
+Vervangen…
+Volgende zoeken
+Vorige zoeken
+Ga naar regel…
+Regels
+Inspringen
+Minder inspringen
+Omhoog verplaatsen
+Omlaag verplaatsen
+Omhoog kopiëren
+Omlaag kopiëren
+Regels verwijderen
+Grotere tekst
+Kleinere tekst
+Normale tekst
+Weergave en standaardwaarden…
+Venster sluiten
+%1 heeft dit document op alleen bekijken gezet. Wat je intussen hebt geschreven, staat in %2.
+%1 – Gedeelde code
+Onderweg hierheen…
+Live met %1
+Gaat verder met %1 zodra je weer verbonden bent
+Nu niet gedeeld. Anderen hebben misschien een kopie.
+Alleen op deze computer
+Zolang dit aanstaat, kan niemand behalve jij schrijven. Anderen zien alles en kunnen het kopiëren.
+%1 heeft dit document gemaakt en bepaalt wie mag schrijven.
+Regel %1, kolom %2
+%1 geselecteerd
+automatisch
+Opgeslagen op deze computer
+Kan dit niet opslaan.
+Ongeldige expressie
+Niets gevonden
+%1 van %2
+%1 gevonden
+%1 wil verdergaan met dit document. Wat je sinds de vorige keer hebt geschreven, wordt dan ook gedeeld.
+Samen verdergaan
+%1 heeft dit document al. Iemand daar moet akkoord gaan voordat jullie samen verdergaan.
+%1 heeft dit document op alleen bekijken gezet. Je laatste wijziging kwam te laat.
+Alleen bekijken. %1 bepaalt wie mag schrijven.
+%1 kan niet meedoen. Daarvoor is een actuele versie van FluxDesk op een computer nodig, en een werkruimte kan dit uitzetten. Dit document blijft op je computer.
+Kies wie er met je aan dit document werkt
+%1 (kan niet meedoen)
+Er is niemand verbonden. Maak verbinding met een computer of laat iemand verbinding maken met deze.
+Niet meer op %1 wachten
+Je naam wijzigen…
+Ga naar deze persoon
+Deze persoon volgen
+Mag schrijven
+Talen zoeken
+Talen
+Automatisch, op basis van naam en tekst
+Platte tekst
+Tabs, zo breed als %1 spaties
+%1 spaties
+Verwijderen
+“%1” van deze computer verwijderen?
+De mensen met wie je het hebt gedeeld, houden hun kopie.
+Ga naar regel
+Regelnummer
+“%1” kan niet worden geopend: %2
+“%1” is geen tekst.
+“%1” is groter dan 100 MB en dat is te veel voor dit venster.
+Opgeslagen als %1
+Een ander programma heeft “%1” gewijzigd sinds het hier is geopend. Vervangen door deze tekst?
+Jij
+Je naam
+Anderen zien je naam bij je cursor. Zonder naam is het de naam van deze computer.
+Zo ziet het er hier uit
+Zoals FluxDesk
+Kleuren
+Alleen voor jou. Anderen hebben hun eigen kleuren.
+Lettertype
+Tekstgrootte
+Lange regels laten teruglopen
+Regelnummers
+Lijnen bij elk inspringniveau
+Spaties en tabs tonen
+Haakjes en aanhalingstekens sluiten
+Het tweede teken komt vanzelf als je het eerste typt.
+Zo beginnen nieuwe documenten
+Inspringing
+Regeleinden in bestanden
+LF, voor Mac en Linux
+CRLF, voor Windows
+Alleen bekijken voor anderen
+Ze kunnen kijken en kopiëren tot je ze laat schrijven.
+Gereed
+Deze sessie wordt opgenomen.
+Opnemen…
+Systeemaudio opnemen…
 FluxDesk · Sessiehulpmiddelen
 Alleen beschikbaar tijdens deze verbinding.
 Sessiehulpmiddelen intrekken
+De kijker
+De andere computer
+%1 deelt “%2” met je. Open het met Gedeelde code.
 Bestand opslaan…
 Rond eerst de huidige overdracht af.
 Camera
@@ -456,8 +837,10 @@ Klembordafbeelding · %1%
 Afbeelding aangeboden. Kies Ontvangen om er een voorbeeld van te zien.
 Ongeldige afbeelding.
 Afbeelding ontvangen. Kies Afbeelding kopiëren om die op je klembord te zetten.
+De kijker krijgt de bestanden die hier zijn gekopieerd.
 De selectie voorbereiden...
 Kan %1 niet versturen. %2
+Dit is niet meer toegestaan.
 1 koppeling of onleesbaar bestand wordt niet gekopieerd.
 %1 koppelingen of onleesbare bestanden worden niet gekopieerd.
 Er wacht een bestand. Rond het open dialoogvenster af en kies dan Bestand opslaan in deze sessie.
@@ -471,7 +854,6 @@ Hervatten vanaf %1
 Afdrukvoorbeeld
 Bestaat al
 %1 staat daar al.
-Vervangen
 Kies een map voor %1 onderdelen (%2)
 Zet bestanden of mappen hier neer of op een sessievenster. Gebruik Bladeren om gedeelde bestanden tussen sessies te slepen.
 Zet bestanden neer op het externe bureaublad of een geopende map om ze daar op te slaan. Andere bestanden worden opgeslagen in %1.
@@ -512,31 +894,28 @@ Teken hier in het blauw. De kijker kan ook iets markeren op je gedeelde schermen
 Teken hier in het blauw. Gebruik voor live markeringen Sessies → Dit scherm markeren.
 Voor beiden wissen
 Vastleggen
-Je hebt de kijker toegestaan om momentopnamen, clips met of zonder gedeeld systeemgeluid en audio op te slaan. Trek de sessiehulpmiddelen in om het vastleggen in de app te beëindigen.
-Sla het nieuwste beeld of een geanimeerde PNG zonder geluid op. Clips nemen tot 1280 × 720 op met 5 fps, maximaal 10 minuten of ongeveer 512 MiB. Houd het scherm zichtbaar. De host krijgt een melding van de activiteit.
+Je hebt de kijker toegestaan om op te nemen wat die ziet en daar afbeeldingen van op te slaan, met gedeelde systeemaudio.
+Opnemen niet meer toestaan
+Sla wat je ziet op als afbeelding of video. De andere computer toont dat je dat doet.
+Scherm
 Scherm %1
+Video opnemen
+Wacht tot het gekozen scherm start.
 Momentopname opslaan
 Kan de momentopname niet opslaan. Zorg dat dit scherm zichtbaar is.
 Momentopname opgeslagen.
-Clip opnemen
-Kan niet starten. Controleer het scherm en de bestemming.
-Stoppen en opslaan
-Clip zonder geluid opnemen…
-Neem video met ontvangen stereogeluid op met 10 fps, of sla alleen het geluid op. AVI voegt stilte in bij onderbrekingen. Microfoons worden in beide gevallen niet opgenomen.
-Video met geluid opnemen
-Wacht tot het gekozen scherm start.
-Video stoppen en opslaan
-AVI-video en gedeeld systeemgeluid opnemen…
+Opnamen tonen
+Kan de lokale map niet openen.
+Clip zonder geluid opnemen
+Een bewegende afbeelding met vijf beelden per seconde, voor chats en documenten.
 Systeemaudio opnemen
-Kan het audiobestand niet maken.
+Wat de andere computer afspeelt, zonder beeld.
+Video's hebben het geluid dat de andere computer met je deelt, nooit een microfoon. De map en de indeling staan onder Instellingen, Opname.
+De kijker kan in deze sessie niet meer opnemen.
+Video stoppen en opslaan
+Clip stoppen en opslaan
 Audio stoppen en opslaan
-Systeemaudio opnemen…
-Video en geluid opgeslagen.
-Kan de film niet opslaan.
-Audio opgeslagen.
-Geen audio ontvangen of bestand niet beschikbaar.
-Clip opgeslagen.
-Kan de clip niet opslaan.
+De andere computer staat opnemen niet meer toe. Wat al was opgenomen, is opgeslagen.
 De kijker is begonnen met opnemen.
 De kijker is gestopt met opnemen.
 De kijker heeft een momentopname opgeslagen.
@@ -551,49 +930,111 @@ Gedeelde map gereed. %1
 Sessiehulpmiddelen
 Overschakelen naar alleen bekijken
 Opgeslagen toegang verwijderen
-Delen stoppen
 Toegang tot toetsenbord en muis intrekken voor de rest van deze sessie.
 Dit apparaat heeft na dit bezoek een nieuwe code nodig.
 Dit apparaat heeft de volgende keer goedkeuring nodig. Kies Delen stoppen om dit bezoek te beëindigen.
 Kan het niet uitschakelen. Schakel toegang vóór aanmelding uit in FluxDesk.
 Kan de opgeslagen toegang niet verwijderen. Zet toegang vóór aanmelding uit in FluxDesk.
 %1 is verbonden - FluxDesk
-%1 is verbonden
 Onbeheerde ondersteuning uitzetten
 Beëindigt dit bezoek en weigert nieuwe bezoeken tot je ze weer toestaat onder Teams, Onbeheerd.
 Toetsenbord en muis
-Alleen bekijken
 Bestanden delen
 %1 gamepads
 1 gamepad
 Gamepads
 Privacymodus
 Bezoek beëindigen…
-Meer
 Tonen
 Nieuwe code invoeren
 %1 tonen
 Voer een nieuwe code in voor %1
 Jouw computers
+Computers in %1
+De andere computer neemt in deze sessie geen bestanden aan, dus er is niets geplakt.
+De gekopieerde bestanden zijn niet aangekomen, dus er is niets om te plakken.
+Meer dan %1 bestanden en mappen tegelijk gaat niet. Zet ze in één map en kopieer die.
+Bestanden van deze plek kunnen niet in een sessie worden geplakt. Kopieer ze eerst naar een map op een schijf van deze computer.
+Gekopieerde bestanden niet verder ophalen (%1%)
+Gekopieerde bestanden niet verder ophalen
+Gekopieerde bestanden ophalen (%1)
+Gekopieerde bestanden ophalen
+Op de andere computer zijn bestanden gekopieerd. Kies Sessies → Gekopieerde bestanden ophalen om ze op deze te plakken.
+Bestanden die je daar hebt gekopieerd, komen naar deze computer als je het venster van de sessie verlaat.
+De gekopieerde bestanden zijn onderweg naar deze computer. Je krijgt bericht wanneer je ze kunt plakken.
+Gestopt. De gekopieerde bestanden blijven op de andere computer.
+De gekopieerde bestanden zijn niet aangekomen, omdat de sessie is beëindigd of ze niet meer deelt.
+De gekopieerde bestanden zijn onderweg vanuit de andere sessie.
+De gekopieerde bestanden zijn niet aangekomen.
+Daar is %1 gekopieerd. Dat komt niet vanzelf. Kies Sessies → Gekopieerde bestanden ophalen.
+Kan geen privémap voor de gekopieerde bestanden maken.
+Daar zijn meer dan %1 bestanden en mappen gekopieerd. Zet ze in één map en kopieer die.
+De andere computer kan de gekopieerde bestanden niet lezen.
+De gekopieerde bestanden zijn niet meer op te halen. Kopieer ze opnieuw.
+Gepauzeerd
+Gekopieerde bestanden ophalen
+%1 van de andere computer staat op je klembord. Plak het waar je het nodig hebt.
+%1 onderdelen van de andere computer staan op je klembord. Plak ze waar je ze nodig hebt.
+1 bestand kon niet worden gelezen op de andere computer.
+%1 bestanden konden niet worden gelezen op de andere computer.
+Deze computer wordt nu vanaf een ander apparaat gebruikt.
+%1 gebruikt deze computer vanaf een ander apparaat.
+Blijf de toets ingedrukt houden. De sessie eindigt over %1.
+Houd Esc drie seconden ingedrukt om de sessie te beëindigen en deze computer te vergrendelen.
+Blijf de toets ingedrukt houden. Ze werken weer over %1.
+Het toetsenbord en de muis hier zijn geblokkeerd. Houd Esc drie seconden ingedrukt om ze weer te gebruiken.
 Kabelbaan in de Alpen
 Niet gedeeld
 Neergezet op %1.
  %1 toont het.
+Wachten tot de persoon daar beheerderstoegang toestaat…
+Wachten op de Windows-vraag daar. Iemand daar moet die als administrator goedkeuren.
+Beheerderstoegang staat aan. Je toetsenbord en muis bereiken ook programma's die daar als administrator worden uitgevoerd. Windows-vragen daar blijven buiten bereik.
+De host heeft geen beheerderstoegang toegestaan.
+De host behandelt een ander verzoek. Probeer het zo meteen opnieuw.
+Beheerderstoegang is daar nu niet beschikbaar.
+De Windows-vraag daar is geannuleerd. Beheerderstoegang staat uit.
+Beheerderstoegang kon daar niet worden gestart.
+De host heeft de beheerderstoegang beëindigd.
+Beheerderstoegang is beëindigd.
+De beheerderstoegang is daar beëindigd.
+Windows daar controleert het account. Als er nog een vraag komt, moet iemand daar Ja kiezen.
+Die naam of dat wachtwoord klopt daar niet. Na elke foute poging duurt het wachten op de volgende langer.
+Dat account is geen beheerder van die computer.
+Windows daar laat dat account nu niet aanmelden. Misschien heeft het geen wachtwoord, is het vergrendeld of houdt een beleid het tegen.
+De Windows-service hiervoor staat daar uit. Een beheerder kan die starten: Secundaire aanmelding.
+Te veel foute namen of wachtwoorden. Wacht even voor de volgende poging.
+Typ de naam zo: naam, DOMEIN\naam of naam@domein.
+Typ het wachtwoord. Windows daar accepteert geen account zonder wachtwoord.
+Dat wachtwoord is langer dan in Windows mogelijk is, of bevat een regeleinde.
+Beheerderstoegang
+Je toetsenbord en muis bereiken dan ook programma's daar die als administrator worden uitgevoerd. De persoon daar beslist eerst.
+Iemand daar heeft het wachtwoord
+Of typ een beheerdersaccount van die computer. De persoon daar ziet de naam en niet het wachtwoord. Windows daar controleert het, en geen van beide kanten bewaart het.
+Naam van het account
+naam, DOMEIN\naam of naam@domein
+Vragen met dit account
+Wie heeft het wachtwoord van een beheerder?
+Iemand daar
+Ik heb het
+Windows vraagt daar om het wachtwoord van een beheerder, of alleen om een ja als die persoon er zelf een is.
+Typ een beheerdersaccount van die computer. De persoon daar ziet de naam en niet het wachtwoord. Windows daar controleert het, en geen van beide kanten bewaart het.
+Vragen
 Beheerderstoegang beëindigen
 Wachten op beheerderstoegang…
 Beheerderstoegang vragen…
 Je invoer gaat weer de gewone weg, en programma's daar die als administrator worden uitgevoerd, nemen die niet meer aan.
 Vraagt het aan de persoon daar. Zodra die het toestaat en de Windows-vraag goedkeurt, bereiken je toetsenbord en muis daar ook programma's die als administrator worden uitgevoerd. Windows-vragen blijven buiten bereik.
-Beheerderstoegang
 Beheerderstoegang staat aan
 %1 kan ook programma's gebruiken die op deze computer als administrator worden uitgevoerd. Windows-vragen blijven buiten bereik. Dit stopt met de sessie.
-De kijker
 de kijker
 Een kijker vroeg om beheerderstoegang. Dat is niet toegestaan zolang er andere kijkers verbonden zijn.
 %1 toestaan programma's te gebruiken die als administrator worden uitgevoerd?
-Toestaan
 Niet toestaan
-Windows vraagt hierna om een administrator. Totdat je het beëindigt, kan %1 hier ook programma's gebruiken die als administrator worden uitgevoerd, zoals installatieprogramma's en systeeminstellingen. Windows-vragen blijven buiten bereik. Dit stopt met de sessie.\n\nZonder antwoord binnen 30 seconden wordt het niet toegestaan.
+Windows vraagt hierna om een beheerder.
+%1 heeft het wachtwoord van dit beheerdersaccount getypt: %2\nMisschien vraagt Windows je nog een keer iets. Kies daar Ja. Van jou is geen wachtwoord nodig.
+Tot je het beëindigt, kan %1 hier ook programma's gebruiken die als administrator worden uitgevoerd, zoals installatieprogramma's en systeeminstellingen. Windows-vragen blijven buiten bereik. Dit stopt met de sessie.\n\nZonder antwoord binnen 30 seconden wordt het niet toegestaan.
+Windows controleert het account dat %1 heeft getypt. Als er een vraag komt, kies dan Ja.
 Keur de Windows-vraag goed als administrator om %1 beheerderstoegang te geven.
 %1 heeft beheerderstoegang. Beëindig dit in de melding boven aan het scherm.
 Beheerderstoegang is niet toegestaan.
@@ -601,11 +1042,22 @@ De Windows-vraag is geannuleerd. Beheerderstoegang staat uit.
 Beheerderstoegang kon niet starten. Laat FluxScreen.exe naast FluxDesk staan.
 %1 heeft de beheerderstoegang beëindigd.
 Beheerderstoegang is beëindigd omdat het hulpprogramma is gestopt.
-Beheerderstoegang is beëindigd.
+Het account dat %1 heeft getypt, klopte niet. Beheerderstoegang staat uit.
+Het account dat %1 heeft getypt, is hier geen beheerder. Beheerderstoegang staat uit.
+Windows laat het account dat %1 heeft getypt hier niet aanmelden. Beheerderstoegang staat uit.
+De Windows-service Secundaire aanmelding staat uit, dus andere accounts kunnen hier niet worden gebruikt. Beheerderstoegang staat uit.
+Er waren te veel foute accounts. Beheerderstoegang staat uit.
 Gebruik minstens %1 tekens.
 Gebruik hoogstens %1 tekens.
 Laat de spaties aan het begin en einde weg.
 Dit is makkelijk te raden. Gebruik een paar woorden die niet bij elkaar horen.
+Codes uit een authenticator-app
+Scan dit met een authenticator-app op je telefoon, bijvoorbeeld de app die je voor je mailaccount gebruikt. Typ daarna de zes cijfers die je daar ziet.
+QR-code voor de authenticator-app
+Of typ daar deze sleutel:
+Bewaar de sleutel op een veilige plek. Daarmee kun je een andere telefoon instellen.
+Aanzetten
+Dat is nu niet de juiste code. Wacht op de volgende. Blijft hij fout, controleer dan de tijd op beide apparaten.
 Verbinden via adres
 Deze computer heeft nu geen adres op een privénetwerk.
 Typ op een andere computer een van deze onder Verbinden met een computer: %1
@@ -616,6 +1068,8 @@ Nieuw wachtwoord
 Leeg laten om het huidige te houden
 Minstens %1 tekens
 Stel er een voor
+Ook om een code vragen
+Uit een authenticator-app op je telefoon. Met alleen het wachtwoord komt dan niemand binnen.
 Tailscale-accounts zonder wachtwoord
 FluxDesk vraagt Tailscale op deze computer van wie de computer is die verbinding maakt.
 Accounts
@@ -623,17 +1077,20 @@ Voordat iemand zich bij Windows aanmeldt, is Tailscale alleen verbonden als “R
 In het inlogvenster werkt alleen het wachtwoord, omdat de Tailscale-app daar niet draait.
 Wie zo binnenkomt, mag
 De muis en het toetsenbord gebruiken
-Bestanden in beide richtingen kopiëren
 De resolutie wijzigen
 Deze computer herstarten en afsluiten
 Gamepads gebruiken
 De schermen hier verduisteren tijdens de verbinding
+Een terminal, alle bestanden en netwerkpoorten openen
+Alles wat dit account op deze computer kan, zonder nog een wachtwoord, ook als het scherm is vergrendeld.
+De sessie opnemen
+Deze computer vergrendelen als ze weggaan
 Toegang vóór aanmelding gebruikt dit ook, zodra je die instelt of bijwerkt onder Opstarten en aanmelden.
 Zolang je bij een werkruimte bent aangemeld, kunnen alleen de mensen daarvan verbinden. Dit geldt weer zodra je Persoonlijk gebruikt.
-Opslaan
 Goed. Schrijf het op, want het wordt niet meer getoond.
 Een nieuw wachtwoord meldt elke computer af die met het huidige is binnengekomen.
 Op deze computer blijft alleen wat nodig is om het te controleren, nooit het wachtwoord.
+Dit bureaublad kan de schermen niet verduisteren en het toetsenbord en de muis niet blokkeren.
 %1 is niet het account van een persoon op Tailscale. Die zien eruit als name@example.com.
 Kies hoogstens %1 accounts.
 Typ het account, of schakel dit uit.
@@ -643,7 +1100,6 @@ Het wachtwoord kan niet worden opgeslagen. Hiervoor is 64 MB vrij geheugen nodig
 De instellingen kunnen niet worden opgeslagen. Zie het logboek voor de reden.
 Niemand kan via het adres verbinden totdat een administrator de wijziging voor toegang vóór aanmelding goedkeurt.
 Wie zonder vragen mag verbinden, is gewijzigd. Voor toegang vóór aanmelding moet een administrator dit goedkeuren.
-Instellingen openen
 %1 accepteert geen bestanden in deze sessie.
 %1 onderdelen
 Laat los om naar het bureaublad van deze computer te kopiëren
@@ -679,6 +1135,26 @@ Kies leesbare bestanden van in totaal minder dan 128 MiB.
 Een bestand is gewijzigd tijdens het voorbereiden van de overdracht.
 Het archief is groter dan de limiet van 128 MiB.
 De gekozen map heeft geen zichtbare onderdelen.
+Adressen die mogen verbinden
+Dit komt boven op al het andere. Met alleen een adres komt niemand binnen.
+Wie mag verbinden
+Iedereen
+Alleen deze
+Iedereen behalve deze
+Adressen en netwerken
+De netwerken van deze computer toevoegen
+Deze computer zit nu niet in een privénetwerk.
+Voeg minstens één adres of netwerk toe.
+Dit zijn er te veel. Er zijn er hoogstens %1 mogelijk. Een netwerk telt als één.
+“%1” is geen adres en geen netwerk. Schrijf ze zoals 192.168.1.7 of 192.168.1.0/24.
+Eén adres of netwerk per regel. Een relay verbergt het adres, dus wie daarlangs komt, komt pas binnen als er een directe verbinding is.
+Ook je andere apparaten delen de lijst met computers alleen vanaf daar.
+Eén adres of netwerk per regel. Een relay verbergt het adres, dus deze kunnen langs die weg toch binnenkomen als ze een code of opgeslagen toegang hebben. Alleen deze is de veiligere keuze.
+Alleen %n
+Niemand
+Iedereen behalve %n
+Kies Toegang vóór aanmelding bijwerken onder Opstarten en aanmelden om dit op het aanmeldscherm te gebruiken.
+De dienst voor toegang vóór aanmelding heeft dit niet gehoord. Tot die tijd gaat die uit van de vorige adressen.
 %1 toestaan op deze Mac
 Nog één stap voordat je deelt
 macOS vraagt je dit één keer toe te staan. Zet %1 aan in elk venster dat opent. Deze pagina merkt het vanzelf.
@@ -688,14 +1164,12 @@ In Systeeminstellingen heet dit Schermopname.
 In Systeeminstellingen heet dit Toegankelijkheid.
 Als macOS aanbiedt %1 te stoppen en opnieuw te openen, kies dat dan. Je kunt daarna meteen verder.
 Alleen laten meekijken
-Doorgaan
 Toegestaan
 Alles is toegestaan. Kies Doorgaan.
 Toegestaan. Nog één te gaan.
 Verbindingscontrole
 Controleren
 Opnieuw controleren
-Gereed
 Je verbinding controleren…
 Deze computer is verbonden met een netwerk
 Het internet werkt
@@ -822,20 +1296,25 @@ Je bureaublad stelt een vraag op deze computer. Kies het virtuele beeldscherm.
 Een virtueel scherm toevoegen.
 Scherm %1
 Hoofd
+Je bureaublad onthoudt je keuze
 Kies na goedkeuring een scherm
-Systeemkiezer · Alleen bekijken · Tot 1080p
+Het vraagt het niet opnieuw
+Je bureaublad vraagt welk scherm
+Je bureaublad vraagt het · Alleen bekijken
+Niet ondersteund
+Je bureaublad vraagt welk scherm moet worden gedeeld, en of anderen het mogen gebruiken.
+Je bureaublad vraagt welk scherm moet worden gedeeld. Anderen kunnen dan alleen meekijken.
 LITE
 Start
-Delen
 Geschiedenis
 Opnamen
 Terminals, bestanden en tunnels op andere computers
+Samen met iedereen in een sessie code en tekst schrijven
 Een werkruimte delen met anderen
 Help
 Help en sneltoetsen    F1
 Deze computer
 Snel zoeken
-Zoeken
 Zoek een computer, een instelling of een antwoord    %1
 Updates
 AI-agents aan
@@ -845,26 +1324,32 @@ Werkruimten
 Werkruimte openen of lid worden van een team
 Licht thema
 Donker thema
+Je andere apparaten…
+Deze lijst op allemaal gelijk houden
 Bericht sluiten
+Opgeslagen toegang is niet beschikbaar. %1
 Toegang vóór aanmelding gebruikt een andere versie van %1. Werk die bij onder Instellingen, Toegang.
 AI-agents kunnen niet verbinden: %1
 Deze Mac kan nu worden gedeeld.
-Code tonen
 Sessieopties · Aangepast
 Sessieopties
 Deze computer staat alleen lokale verbindingen toe.
 Deze computer gebruikt een eigen verbindingsdienst.
 Internetverbindingen zijn ingeschakeld door de instellingen van deze computer.
 Zet dit uit om alleen in hetzelfde netwerk te verbinden.
+Ingesteld door je werkruimte
+Ingesteld op deze computer
 Beide microfoons
 Microfoon versturen
 Microfoon ontvangen
 Microfoons uit
 Gamepads · hier niet beschikbaar
-Nog %1
+De Windows-dienst die de schermen afdekt, antwoordt niet. Start deze pc opnieuw op, of stel de dienst opnieuw in onder Opstarten en aanmelden.
 Privacymodus instellen op deze computer?
 Instellen
+Op dit bureaublad kan alleen het systeem zelf het toetsenbord en de muis blokkeren. Dit voegt een kleine service toe die dat doet terwijl een kijker hier werkt. Een administrator moet die één keer goedkeuren. Verwijder hem onder Instellingen, Opstarten en aanmelden.
 Dit voegt een kleine Windows-service toe die elk venster kan afdekken terwijl een kijker hier werkt. Windows vraagt één keer om een administrator. Verwijder hem onder Instellingen, Opstarten en aanmelden.
+De privacymodus is niet ingesteld. Keur die goed als administrator.
 De privacymodus is niet ingesteld. Keur de Windows-vraag goed als administrator.
 Werkt in hetzelfde netwerk of via internet. Geen instellingen nodig.
 Beide computers hebben internettoegang nodig. De link bevat geen lokale adressen.
@@ -874,8 +1359,9 @@ Internetverbindingen staan uit. Beide computers moeten in hetzelfde netwerk zitt
 Beide computers moeten in hetzelfde netwerk zitten. Geen internet nodig.
 Nog %1:%2
 Selecteer minder schermen
-%1 geselecteerd
-Bij Wayland-schermdeling kan alleen worden meegekeken.
+Dit bureaublad laat anderen op het scherm meekijken, maar het niet gebruiken.
+Volgende keer een ander scherm kiezen
+Je bureaublad vraagt het opnieuw. Apparaten met opgeslagen toegang wachten tot iemand antwoordt.
 Geen actieve schermen gevonden. Sluit een scherm aan en vernieuw.
 Elk netwerk (aanbevolen)
 Alleen hetzelfde netwerk
@@ -914,7 +1400,10 @@ Laat de code op het scherm staan terwijl je die intypt. Ligt het daar niet aan, 
 In een sessie: het menu openen
 In een sessie: volledig scherm en terug
 In een sessie: een bestand versturen of bekijken
-In een sessie: naar een scherm gaan of alles naast elkaar
+In een sessie: naar een scherm gaan
+In een sessie: alle schermen naast elkaar
+In een sessie: volgende computer
+In een sessie: volgend tabblad
 In een sessie: hoe de verbinding het doet
 Vrije software die je mag delen onder AGPL 3.0, zonder garantie. Zie LICENSE en NOTICE.
 %1 is een aangepaste versie van FluxDesk.
@@ -934,15 +1423,12 @@ Niet meer wachten
 Typ deze code op de andere computer
 Uitnodiging maken
 Dit netwerk controleren…
-dit scherm zien
 %1 schermen zien
 de muis en het toetsenbord gebruiken
 het geluid horen
 de microfoon horen
 hier praten
 hun camera en microfoon hier gebruiken
-bestanden kopiëren
-gekopieerde tekst delen
 chatten
 op het scherm tekenen
 opnemen
@@ -950,14 +1436,16 @@ een camera delen
 gamepads gebruiken
 de privacymodus aanzetten
 USB-apparaten uitlenen
-Ze kunnen %1.
-Ze kunnen %1 en %2.
  Dit stopt na %1 minuten.
  Dit stopt na %1 minuten zonder activiteit.
  Het beeld heeft een watermerk.
 De handtekening van deze link klopt niet. Vraag om een nieuwe.
-Terminal op %1
-Bestanden op %1
+%1, met een account
+Terminal
+Extern bureaublad (RDP)
+Poorten…
+SSH met een account
+Via de SSH-server van die computer, die om een wachtwoord of sleutel vraagt
 Typ eerst de code van de andere computer.
 Verbinden met de andere computer
 Deze zoeken op dit netwerk…
@@ -980,24 +1468,19 @@ Kan deze computer niet opslaan.
 Autorisatie controleren
 Het vooraf goedgekeurde bezoek verifiëren…
 De persoon controleren in de lijst van deze computer…
-Iemand
 Iemand vraagt toegang
-%1 wil verbinden
 Het andere scherm toont dit nummer ook. Kies Weigeren als het anders is.
 Het adres is %1 en het heeft je code. Sta het alleen toe als je weet wie het is.
 %1 uitgenodigd. %2
 Bezoek voortzetten…
-Kies nu Toestaan op de andere computer
-Die toont dit nummer ook. Kies Annuleren als het anders is.
 Daar wordt gevraagd of je binnen mag. Je hebt één minuut.
-Bijna klaar
 %1 · %2 · %3 · %4 scherm(en)
 De kijker toestaan een virtueel scherm toe te voegen?
 Scherm toevoegen
 Dit breidt je bureaublad uit en deelt het nieuwe scherm tot de sessie eindigt. De huidige besturingsrechten blijven hetzelfde.
 Eerste kijker
 Sessiehulpmiddelen ingetrokken.
-Sessiehulpmiddelen ingetrokken. Bestanden en het klembord staan ook bij volgende bezoeken uit.
+Sessiehulpmiddelen ingetrokken. Bestanden, klembord en opnemen staan ook voor de volgende bezoeken uit.
 Sessiehulpmiddelen ingetrokken voor dit bezoek. Ze konden niet worden uitgeschakeld voor het volgende.
 Microfoontoegang ingetrokken
 Versturen en ontvangen
@@ -1009,18 +1492,20 @@ Een programma hier gebruikt hun camera   ·   Stop
 Hun camera is klaar voor programma's hier   ·   Stop
 De kijker biedt een camera voor programma's hier. Keur dit eenmaal goed als beheerder.
 Programma's hier kunnen de camera van de kijker nog niet gebruiken. Zie Instellingen, Camera.
+Je bureaublad vraagt welk scherm moet worden gedeeld. Antwoord daar en sta bediening op afstand toe als de ander hier moet kunnen werken.
+Bediening op afstand is niet toegestaan toen je bureaublad ernaar vroeg, dus er kan alleen worden meegekeken.
+Geen videokaart hier maakt video voor deze kijker, dus de processor doet het. Wordt deze computer traag, kies dan Gebalanceerd in Instellingen.
+Het beeld wordt verstuurd zoals bij Gebalanceerd, omdat deze computer geen video maakt die de kijker kan tonen.
 Nog %1 schermen
 Virtueel scherm verwijderen
 Virtueel scherm verwijderen...
 Virtuele schermen (%1)
-%1 verwijderen
 Met deze teamrol kun je alleen meekijken.
 Kies schermen, geluid, bestanden en meer
 Verbreek de verbinding met de andere computer voordat je deze deelt.
 %1 doet mee met dezelfde code. Beheer iedereen onder Kijkers.
-Kijkers (1)
-Beheer elke kijker. Als je dit paneel opent, pauzeert de invoer op afstand.
 Kijkers (%1)
+Beheer elke kijker. Als je dit paneel opent, pauzeert de invoer op afstand.
 Alle delen stoppen
 Hoofdkijker · %1
 Iemand gebruikt deze computer
@@ -1032,22 +1517,24 @@ Alle schermen rangschikken…
 Geef aan hoe de schermen van alle computers naast elkaar liggen. Zo gaat de aanwijzer van het ene naar het andere.
 Alle sessies hier naast elkaar
 Alle sessies over de beeldschermen verdelen
+Alle sessies als tabbladen tonen
 Toetsenbord en muis spiegelen naar %1 sessies
 Verbinding in afwachting
 Het verbindingsverzoek of de goedkeuring is verlopen.
 %1 is niet op tijd teruggekomen. Toon een nieuwe code om door te gaan.
-De andere computer
 Delen · Overgedragen
 Je scherm wordt gedeeld
 Beheer rechten bij Kijkers. Als de hoofdkijker de verbinding verbreekt, stopt het delen voor iedereen.
 De verbinding is verbroken en de schermen hier zijn sindsdien veranderd. Toon een nieuwe code om door te gaan.
+Van kant wisselen is niet gelukt. Probeer het zo meteen opnieuw.
 Niemand is op tijd verbonden, dus de code werkt niet meer.
 Nieuwe code tonen
-%1 - Beschikbaar voor toegestane apparaten
 %1 openen
 Controleren op updates…
 Handbediening
 %1 afsluiten
+%1 - Beschikbaar voor toegestane apparaten
+%1 - Een AI-agent werkt op een andere computer
 Opgeslagen computer
 Verbinden met %1 via %2
 Die link of snelkoppeling werkt hier niet. Typ in plaats daarvan de code van de andere computer.
@@ -1076,7 +1563,6 @@ Een uitnodigingslink. Kies Verbinden.
 Code wissen
 Er is nog niets gekopieerd. Typ de code in plaats daarvan.
 Wat je hebt gekopieerd is geen code, uitnodigingslink of adres.
-De andere persoon kan
 Opties
 Meer deelopties
 Deze computer gebruiken
@@ -1089,8 +1575,9 @@ Open %1 op beide computers.
 Kies op de computer die je wilt gebruiken Code tonen.
 Typ die code hier in, kies Verbinden en daarna daar Toestaan.
 Adres kopiëren
-Computers op Tailscale niet tonen
+Computers op dit netwerk niet tonen
 Je kunt ze weer tonen onder Instellingen, Verbinding.
+Computers op Tailscale niet tonen
 Stap %1%2
 , klaar
 Venster tonen
@@ -1107,21 +1594,20 @@ Een snelkoppeling naar %1 staat op je bureaublad.
 Naam wijzigen…
 Computernaam wijzigen
 Naam op deze computer
+Groep en labels…
 Uit deze lijst verwijderen…
 Computer verwijderen
 %1 uit deze lijst verwijderen? Om weer te verbinden heb je een nieuwe code van die computer nodig.
 %1 uit deze lijst verwijderen? Typ het adres om opnieuw te verbinden.
 Kan deze computer niet verwijderen.
 De andere computer heeft een uitnodiging gestuurd die deze versie niet kan gebruiken. Werk %1 op beide computers bij.
-Deze computer heeft geen internetverbinding en niets op dit netwerk toont die code.
 Niets op dit netwerk toont die code.
 Niets op dit netwerk toont die code. Zet internetverbindingen aan in Instellingen om verder te zoeken.
-Geen enkele computer toont die code op dit moment. Controleer of de code nog op het scherm staat, of kies daar opnieuw Code tonen.
+De verbinding is verbroken. De sessie gaat vanzelf verder als de andere computer op tijd antwoordt.
 %1 toont nu %2.
 %1 heeft weer de eigen resolutie.
 De host heeft geen andere resolutie toegestaan.
 De host kon scherm %1 niet wijzigen.
-De host behandelt een ander verzoek. Probeer het zo meteen opnieuw.
 De host biedt die resolutie nu niet aan.
 Wachten tot de host %1 toestaat…
 De schermen zijn gerangschikt.
@@ -1160,11 +1646,26 @@ Gewijzigd voor de kijker: %1.
 %1 is teruggekomen nadat de verbinding was verbroken. Het bezoek gaat door zoals goedgekeurd.
 Zonder antwoord binnen 30 seconden wordt het niet toegestaan.
 Verzoeken stoppen
+%1 mag nu ook verbinden. %2 heeft het meegebracht.
 Wachten tot de kijker terugkomt
 Wachten tot %1 terugkomt
 De verbinding is verbroken. Het bezoek gaat door zoals goedgekeurd als hetzelfde apparaat op tijd terugkomt. Niemand anders kan het gebruiken.
 1 scherm
 %1 schermen
+Sneltoetsen in een sessie
+Deze toetsen zijn voor deze app terwijl je een andere computer gebruikt. Al het andere dat je typt, gaat daarheen. Klik in een veld en druk op de toetsen, of maak het leeg om ze aan de andere computer te geven.
+Naar een scherm gaan (1 tot en met 9)
+Geen
+De gebruikelijke toetsen gebruiken
+Snelheid van het muiswiel
+Hoe ver het muiswiel of twee vingers scrollen op andere computers.
+Muiswiel omkeren
+Op andere computers scrolt omhoog dan omlaag. Hier verandert er niets.
+Linker- en rechtermuisknop wisselen
+Op andere computers selecteert de rechterknop en opent de linkerknop menu's.
+Wijzigen…
+De sneltoetsen in een sessie wijzigen
+Welke toetsen het menu openen, naar een scherm gaan en meer. Alle andere gaan naar de andere computer.
 Gaat weer open zodra de computer antwoordt: %1
 Niet openen
 %1 staat deze computer niet meer toe. Vraag om een nieuwe code.
@@ -1180,18 +1681,21 @@ Koppel deze computers opnieuw met een nieuwe uitnodiging.
 Ongeldige opgeslagen computer.
 Ga naar hetzelfde netwerk of vraag om een nieuwe uitnodiging.
 Kan de verbinding van het opgeslagen apparaat niet openen.
+Het andere apparaat heeft de verbinding verbroken.
 Deze link werkt alleen in hetzelfde netwerk. Ga naar dat netwerk of vraag om een nieuwe Automatisch-link.
 Je beheerder staat alleen verbindingen in hetzelfde netwerk toe.
 Internetverbindingen staan uit. Zet ze aan in Instellingen of ga naar hetzelfde netwerk.
 Kan de verbinding niet starten. Controleer je netwerk en probeer het opnieuw.
 Kan geen extra kijker toelaten.
 De andere kijker is vertrokken voordat de sessie begon.
+De andere computer kan nu niemand binnenlaten. Probeer het zo meteen opnieuw.
 Kan deze computer niet bereiken. Controleer of FluxDesk open is en of je nog toegang hebt.
 Ongeldige internetuitnodiging.
 Ongeldige internetstream.
 Verbinding mislukt.
 Deze kijker is niet in het gekozen lokale netwerk.
-Het andere apparaat heeft de verbinding verbroken.
+Het adres ervan mag hier niet verbinden.
+De andere computer heeft deze verbinding geweigerd. Misschien accepteert hij alleen verbindingen van bepaalde adressen.
 De identiteit van de host klopt niet. Vraag om een nieuwe uitnodiging.
 Het andere apparaat reageert niet meer.
 De netwerkwachtrijen zijn vol. Verlaag de streamsnelheid en verbind opnieuw.
@@ -1207,16 +1711,21 @@ Systeemaudio is niet beschikbaar op dit apparaat.
 Beeld te groot. Verlaag de deelresolutie.
 Time-out van de verbinding. Controleer je netwerk en probeer het opnieuw.
 Time-out van de verbinding. Controleer de uitnodiging en het netwerk.
+De kijker heeft een adres dat hier niet mag verbinden.
 De onderhandeling over het virtuele scherm is verlopen.
 De teamautorisatie is verlopen.
 De maximale sessieduur is bereikt.
 Sessie gesloten na inactiviteit.
 Verbinding onderbroken. Wachten op het netwerk...
+Die computer bestuurt deze nu. Als ze elkaar besturen, draait de aanwijzer in rondjes. Verbreek die verbinding eerst.
 %1 heeft de Qt OpenSSL-plug-in en OpenSSL 3 met TLS 1.3 nodig. Installeer de bijpassende runtime voor deze processor of installeer %2 opnieuw.
 %1 is al actief. Open het via het systeemvak of de taakbalk.
+Groep en labels
+Ze ordenen je lijst en helpen om %1 erin te vinden. Alleen jij ziet ze.
+Scheid ze met komma's
 Voer het één keer uit in een terminal.
 Claude Code
-%1 Nieuwe Claude Code-sessies verbinden vanzelf. Gebruik in een open sessie /mcp.
+%1 Nieuwe sessies van Claude Code verbinden vanzelf. Start een sessie die al open is opnieuw.
 %1 Codex start zelf de connector van %2 en heeft geen sleutel nodig.
 Gemini CLI
 Kies Installeren in VS Code, of voeg dit toe aan mcp.json (MCP: Open User Configuration).
@@ -1244,6 +1753,7 @@ om %1
 %1 · AI-agents
 AI-agents toestaan
 Agents zoals Claude Code, Codex, Cursor of VS Code kunnen %1 op deze computer bedienen via MCP: met computers verbinden, hun schermen zien en besturen, deze computer delen en instellingen wijzigen, net als jij. Het staat uit tot je het aanzet, en alleen programma's op deze computer met de sleutel kunnen verbinden.
+Op computers die deze een terminal laten gebruiken, kunnen ze ook opdrachten uitvoeren, bestanden in beide richtingen kopiëren en Claude Code daar een taak geven.
 Een agent koppelen
 Agent
 Instellen voor deze agent
@@ -1251,7 +1761,7 @@ Poort
 Deze poort gebruiken
 Nieuwe sleutel
 Eerder ingestelde agents kunnen pas verbinden als ze de nieuwe instelling krijgen.
-Met de sleutel in een instelling kan een programma %1 bedienen. Houd hem geheim. Nieuwe sleutel sluit elke eerder ingestelde agent buiten.
+Met de sleutel in een instelling kan een programma %1 bedienen. Houd hem geheim. Nieuwe sleutel sluit elke agent buiten die met de oude is ingesteld.
 %1 is niet geopend. Kopieer in plaats daarvan de instelling.
 %1 is verbonden.
 %1 gebruikte %2 voor het laatst een hulpmiddel.
@@ -1259,6 +1769,7 @@ Een agent
 Uit. Geen enkele agent kan %1 bedienen.
 Aan. Agents verbinden op %1.
 Aan, maar agents kunnen niet verbinden: %1
+Claude Code is op deze computer al ingesteld. Nieuwe sessies verbinden vanzelf. Start een sessie die al open is opnieuw.
 AI-agent
 AI-agents kunnen niet verbinden
 %1 aan het werk
@@ -1279,7 +1790,6 @@ Hier niet mogelijk: %1.
 Klaar voor programma's die camera's via PipeWire vinden. Stel hem in om hem in elk programma te hebben.
 Stel hem eenmaal in. macOS vraagt je dan hem toe te staan in Systeeminstellingen.
 Stel hem eenmaal in. Er is een beheerder voor nodig.
-Verwijderen
 Gereed. Kies “%1” als microfoon in een programma hier.
 Stel hem eenmaal in. Er is een beheerder voor nodig, en het geluid stopt even.
 Windows heeft hiervoor een virtuele audiokabel nodig. VB-CABLE is er een, en de maker vraagt om een donatie. Na installatie wordt hij vanzelf gevonden.
@@ -1303,6 +1813,16 @@ Audioapparaten zoeken…
 Voor andere apps, als “%1”
 Installeer voor andere apps de %1 of een virtuele audiokabel
 Installeer voor andere apps een virtuele audiokabel zoals VB-CABLE
+De computer heeft in dit netwerk het adres %1. Het andere scherm toont dit nummer ook. Kies Weigeren als het anders is.
+Verificatiecode
+Ze kunnen
+Deze computer altijd binnenlaten
+Dan ook zonder te vragen, en als er niemand is. Je kunt dat beëindigen in Instellingen, Toegang.
+Je systeem laat FluxDesk deze computer nog niet tonen of besturen. Kies één keer Code tonen om dat in te stellen.
+Deze computer kan nu niet worden gedeeld. Kijk op de pagina Delen.
+Wordt binnengelaten
+De andere computer verbindt nu.
+De andere computer wacht niet meer. Hij kan het opnieuw vragen.
 Uitnodiging voorbereiden…
 Uitnodiging kopiëren
 Besturing toestaan
@@ -1319,6 +1839,7 @@ Kwam met de uitnodigingslink. Doet mee zodra de eerste kijker is binnengelaten.
 Meedoen met de uitnodigingslink…
 Vergelijk de code van de kijker vóór het goedkeuren   ·   %1
 Bevestig de kijker op %1 voordat je goedkeurt.
+Hij moet het de volgende keer opnieuw vragen. Dit bezoek gaat door tot je het stopt.
 Besturing ingetrokken. Alleen meekijken.
 Hoofdkijker
 Overgedragen aan %1. Als je de hoofdkijker verwijdert, stopt al het delen.
@@ -1326,8 +1847,9 @@ Verbonden · toetsenbord en muis
 Verbonden · alleen meekijken
 gamepads
 De verbinding met de kijker is verbroken.
+Meedoen met opgeslagen toegang…
 Meer kijkers uitnodigen
-Elke kijker die je hier uitnodigt, moet apart worden goedgekeurd. Nog maximaal drie mensen die je uitnodigingslink openen, doen zonder goedkeuring mee en staan ook hier. De invoer op afstand pauzeert zolang dit paneel open is of een uitnodiging wacht. Sluit het paneel om te hervatten. Het sluit na 30 seconden zonder activiteit hier. Overdragen verbreekt de verbinding met de eerste kijker en behoudt de rechten van de gekozen kijker.
+Elke kijker die je hier uitnodigt, moet apart worden goedgekeurd. Iedereen die je uitnodigingslink na de eerste kijker opent, doet zonder goedkeuring mee en staat ook hier. De invoer op afstand pauzeert zolang dit paneel open is of een uitnodiging wacht. Sluit het paneel om te hervatten. Het sluit na 30 seconden zonder activiteit hier. Overdragen verbreekt de verbinding met de eerste kijker en behoudt de rechten van de gekozen kijker.
 Kijker uitnodigen
 Deze kijker het hele bureaublad laten besturen
 Bestanden delen met deze kijker toestaan
@@ -1366,6 +1888,13 @@ Coderen
 Decoderen
 Wachten op video
 Inactief
+Niemand antwoordde toen het bureaublad van deze computer vroeg welk scherm moest worden gedeeld.
+Het delen van het scherm is geweigerd toen het bureaublad van deze computer ernaar vroeg.
+Het bureaublad van deze computer is gestopt met het delen van het scherm. Dat gebeurt als iemand hier het beëindigt of als het scherm wordt vergrendeld.
+De schermdeling is gestopt. Hiervoor moeten het portaal van het bureaublad en PipeWire werken.
+Niemand daar antwoordde toen het bureaublad van die computer vroeg welk scherm moest worden gedeeld. Iemand moet het daar één keer kiezen en het bureaublad die keuze laten onthouden.
+Iemand bij die computer heeft het delen van het scherm geweigerd.
+Het bureaublad van die computer is gestopt met het delen van zijn scherm. Iemand daar heeft het beëindigd, of het scherm is vergrendeld.
 Controleren…
 Controleren of deze computer bereikbaar is.
 Klaar om te verbinden.
@@ -1374,6 +1903,7 @@ Geen toegang
 Deze computer staat dit apparaat niet meer toe. Vraag om een nieuwe code.
 Verbonden
 Je hebt een open sessie met deze computer.
+Deze computer heeft dit apparaat nog niet binnengelaten. Verbind één keer met een code van die computer, of met het adres en het wachtwoord ervan.
 Nieuwe code nodig
 Deze computer laat je één keer per code binnen.
 Klaar om te verbinden. Hij vraagt om zijn wachtwoord, tenzij hij je kent.
@@ -1406,16 +1936,24 @@ Resultaten
   ·  1 resultaat
   ·  %1 resultaten
 opgeslagen recente computer opnieuw verbinden %1
+ssh shell opdracht console sftp tunnel poort doorsturen %1
+SSH met een account op %1
+Terminal op %1
+Bestanden op %1
+Extern bureaublad op %1
+rdp windows aanmelden
+Poorten van %1
+samen schrijven pair programming duoprogrammeren programmeren editor tekst notities live documenten alleen bekijken
 Verbinden met een code
 uitnodiging deelnemen link extern plakken toegang apparaat type cijfers code
 versturen bestanden overzetten map ontvangen
-Een code tonen
 deze computer delen host iemand uitnodigen binnenlaten
 host scherm maken uitnodiging link opties beeldschermen
 Alle computers
 apparaten groep deelnemen geverifieerd vertrouwd host-id ondertekenen wake lan rdp vnc
 Computer toevoegen
 nieuw bewaren apparaat adres
+synchroniseren zelfde lijst computers adresboek laptop telefoon
 terminal shell server console opdracht sftp bestanden tunnel poort doorsturen socks sleutel
 Lokale geschiedenis
 activiteit gebeurtenissen sessies exporteren notities
@@ -1456,11 +1994,17 @@ Snelheidslimiet per scherm
 bitrate tempo mbps instellingen bandbreedte doel
 Verbinden via internet
 instellingen openbare relays privé n0 netwerk extern toestaan
+relay server eigen zelf beheerd openbaar token importeren exporteren internet instellingen
+Proxy
+http socks5 proxy server bedrijf netwerk firewall instellingen
 testen netwerk internet probleem firewall traag offline kan niet verbinden
 Anonieme gebruiksstatistieken
 telemetrie analyse privacy tracking instellingen delen aptabase
+Bediening
+muiswiel scrollen snelheid richting omkeren natuurlijk wisselen knoppen linkshandig sneltoetsen toetsen instellingen
 Camera en microfoon
 webcam camera microfoon videogesprek videobellen virtueel zoom teams meet instellingen
+opnemen video sessie film mp4 webm map automatisch instellingen
 Opstarten en aanmelden
 starten inloggen opstarten extern bureaublad windows wachtwoord pincode
 Toegestane computers
@@ -1509,7 +2053,6 @@ Werkelijke grootte
 Bij Aan venster aanpassen volgt het externe bureaublad de venstergrootte als de computer dat toestaat.
 Ctrl+Alt+Del
 Certificaat vergeten
-Verbinding verbreken
 Verbinden met %1…
 Verbonden · %1 × %2 · %3
 Verbonden · %1 × %2
@@ -1519,7 +2062,6 @@ Aan venster aanpassen
 Aanmelden bij %1
 Voer een Windows-account van deze computer in. Er wordt niets opgeslagen.
 Voer een Windows-account in, of laat het wachtwoord leeg om op het externe scherm aan te melden. Er wordt niets opgeslagen.
-naam, DOMEIN\naam of naam@domein
 Account
 Optioneel
 Domein
@@ -1531,6 +2073,18 @@ Verleend aan: %1\nVerleend door: %2\nGeldig van %3 tot %4%5
 \nDit certificaat is verlopen.
 \nDit certificaat is nog niet geldig.
 Vertrouwen en verbinden
+Een terminal, bestanden en poorten toestaan
+Opnemen toestaan
+Het kan wat het ziet en hoort als video opslaan.
+Deze computer vergrendelen als het apparaat weggaat
+Wie hier zit, moet zich dan weer aanmelden.
+De andere apparaten van deze persoon toestaan
+Apparaten met dezelfde lijst met computers kunnen dan ook verbinden, met dezelfde rechten. Ze verschijnen hier en verdwijnen samen met dit apparaat.
+De sessies van anderen die zijn aangemeld toestaan
+Het kan kiezen tussen iedereen die op deze pc is aangemeld. Hiervoor is toegang vóór aanmelding nodig.
+%1 kan dat vóór aanmelding nog steeds, omdat de service niet antwoordde. Zet toegang vóór aanmelding uit onder Opstarten en aanmelden.
+Kan de toegang vóór aanmelding niet intrekken. Zet die uit onder Opstarten en aanmelden.
+De dienst voor toegang vóór aanmelding antwoordt niet. Die laat misschien nog apparaten en wachtwoorden toe die je hier hebt ingetrokken. Start deze pc opnieuw op, of zet de toegang uit onder Opstarten en aanmelden.
 Toegang vóór aanmelding accepteert nog het oude wachtwoord. Zet die uit onder Opstarten en aanmelden.
 Toegestane apparaten (%1)
 Opgeslagen toegang staat uit · Ingesteld door je werkruimte
@@ -1539,34 +2093,126 @@ Internet of lokaal netwerk
 Uitzetten voor toekomstige verbindingen. Om het weer aan te zetten is een nieuwe code nodig.
 Kan het delen van opgeslagen bestanden niet uitzetten.
 Bestanden delen uit
-Tekst en afbeeldingen die je op de ene computer kopieert, kun je op de andere plakken.
+Tekst en afbeeldingen die op de ene computer worden gekopieerd, kunnen op de andere worden geplakt. Een wijziging geldt vanaf de volgende verbinding.
 Kan dit recht niet wijzigen.
-Kies Toegang vóór aanmelding bijwerken onder Opstarten en aanmelden om dit op het aanmeldscherm te gebruiken.
 Aan-uitknoppen toestaan
 Schermwijzigingen toestaan
 Deze computer herstarten of afsluiten zonder het hier aan iemand te vragen.
 De resolutie van de gedeelde schermen wijzigen zonder het hier aan iemand te vragen.
+De andere apparaten ervan worden alleen binnengelaten zolang toegang vóór aanmelding uitstaat.
 Ook vóór aanmelding
 Nog niet goedgekeurd voor toegang vóór aanmelding
+Meegebracht door %1
 Toegang intrekken
 Kan de toegang niet intrekken. Sluit FluxDesk en controleer je instellingen.
-Kan de toegang vóór aanmelding niet intrekken. Zet die uit onder Opstarten en aanmelden.
 SSH voor apparaten met toetsenbord en muis
 Ze kunnen de SSH-server van deze computer bereiken via %1. Die vraagt hier nog steeds om een account.
 FluxDesk afsluiten
 De verbinding is verbroken. Het bezoek gaat vanzelf verder als de host op tijd antwoordt. Kies Niet meer proberen om het te beëindigen.
+Hij reageert niet, dus deze computer wekt hem via het netwerk. De sessie gaat open zodra hij er is. Dat kan een minuut of twee duren.
+Van scherm wisselen
+%1 schakelt over naar het scherm dat je hebt gekozen. De sessie gaat vanzelf weer open.
 De host heeft niet op tijd geantwoord. Vraag om een nieuwe code.
 Dit bezoek is één keer toegestaan. De toegang kon niet worden opgeslagen. Zie Instellingen, Toegang.
 Deze computer kan nog steeds verbinden zonder te vragen, zoals je eerder koos.
 Kan dit niet wijzigen. Sluit FluxDesk om geen verbindingen meer te accepteren.
-Hij moet het de volgende keer opnieuw vragen. Dit bezoek gaat door tot je het stopt.
 Opgeslagen toegang is niet beschikbaar. Koppel je computers opnieuw.
-Opgeslagen toegang is niet beschikbaar. %1
 %1 verbinden
 Dit apparaat heeft opgeslagen toegang.
    ·   Bestanden delen
    ·   Privacymodus
 De schermen zijn veranderd. Toon een nieuwe code voor dit apparaat.
+%1 gebruikt deze computer
+Er is een andere computer verbonden
+Er zijn %1 andere computers verbonden
+Beheer ze afzonderlijk onder Kijkers.
+De schijf is bijna vol, dus de opname is beëindigd. Wat was opgenomen, is opgeslagen.
+De schijf met je opnamen raakt vol. Er is nog %1 GB vrij.
+De schijf is vol, dus de opname is beëindigd.
+De opname is beëindigd omdat er niet verder kon worden geschreven.
+De opname kon niet starten. Controleer de map voor opnamen in Instellingen.
+Deze computer heeft geen encoder voor H.264-video, dus hij neemt WebM op in plaats van MP4.
+Deze computer heeft geen encoder voor VP9- of AV1-video, dus hij neemt MP4 op in plaats van WebM.
+De opname is beëindigd omdat er niet meer in de indeling past.
+Elke sessie opnemen
+Van elk scherm start vanzelf een video als je verbindt met een computer die dat toestaat. Mensen daar zien dat je opneemt.
+Wijzigen
+De map voor opnamen wijzigen
+Map voor opnamen
+Er wordt nooit vanzelf iets uit verwijderd.
+De map voor opnamen openen
+Indeling
+MP4 speelt overal af. WebM is vrij van patenten en kost meer rekenkracht om te maken.
+Deze editie neemt AVI op. Dat kost veel ruimte zolang er iets beweegt. De Full-editie maakt veel kleinere bestanden.
+%1 GB vrij
+Deze map is er nu niet.
+Kies de map voor opnamen
+Zo zet je een relay op
+Adres van de relay
+Toegangstoken
+Token, indien nodig
+Toevoegen
+Testen
+Maakt met elke relay even verbinding
+Importeren
+Uit een bestand…
+Van het klembord
+Exporteren
+Naar een bestand…
+Naar het klembord
+Met de toegangstokens
+Wie ze heeft, kan deze relays gebruiken. De andere computer heeft ze ook nodig.
+Gebruik hoogstens %1 relays.
+Zonder toegangstoken
+Met toegangstoken
+Relays importeren
+Relays (*.json);;Alle bestanden (*)
+Dit bestand kan niet worden gelezen.
+Relays exporteren
+Relays (*.json)
+Het bestand kon niet worden geschreven.
+Via internet vinden twee computers elkaar bij een relay. Als er geen directe weg van de ene naar de andere is, geeft die ook het beeld door. De relay kan niet zien wat je doet, want alles is end-to-end versleuteld. Wel ziet de relay IP-adressen, tijden en hoeveel gegevens er worden verstuurd.
+Beide computers moeten minstens één relay gemeen hebben. Exporteer die van jou hier en importeer ze daar.
+Voeg het adres van een relay toe, of kies de openbare.
+Sommige netwerken bereiken het internet alleen via een proxy. Relays, updates en werkruimten lopen daar dan doorheen. Een directe verbinding tussen twee computers loopt daar nooit doorheen.
+Soort proxy
+Geen proxy
+Die van dit systeem
+Soort
+Adres van de proxy
+Gebruikersnaam
+Gebruikersnaam, indien nodig
+Deze computer noemt zijn proxy in FLUXDESK_PROXY. Dat gaat voor deze instelling.
+De weg naar de relay is vrij.
+De proxy antwoordt, maar bereikt de relay niet.
+Dit systeem heeft nu geen proxy.
+%1 heeft geen eigen servers. Op hetzelfde netwerk, en met Tailscale of een andere VPN, zijn die niet nodig. Via internet vinden computers elkaar bij een relay. Die geeft alleen versleutelde gegevens door en kan niet zien wat je doet.
+Je kunt dit altijd wijzigen onder Instellingen, Verbinding.
+Typ het adres van de relay, zoals relay.example.org.
+Een relay heeft een adres dat begint met https://.
+Dit is niet het adres van een relay. Zo'n adres heeft een naam en misschien een poort, en daarna niets meer.
+Het toegangstoken bevat tekens die geen enkele relay accepteert. Kopieer het opnieuw.
+Typ het adres van de proxy.
+Typ de poort van de proxy.
+De gebruikersnaam of het wachtwoord van de proxy is te lang.
+De gebruikersnaam van een HTTP-proxy mag geen dubbele punt bevatten.
+Typ ook de gebruikersnaam voor de proxy.
+Dit is niet het adres van een proxy. Typ alleen de naam of het IP-adres ervan.
+Zelfde als het systeem
+Niet leesbaar
+Van deze app
+Nog niet gekozen
+%1 eigen relays
+Dit is geen lijst met relays van %1.
+Deze lijst komt uit een nieuwere versie. Werk eerst %1 bij.
+De lijst heeft meer dan %1 relays.
+Werkt · %1 ms
+Geen antwoord
+Wil een ander toegangstoken
+De proxy reageert niet
+De proxy wil een andere gebruikersnaam of een ander wachtwoord
+De proxy staat dit adres niet toe
+Daar antwoordt iets anders, of het certificaat is niet geldig
 Document
 FluxDesk-sessie
 Er was geen lokale poort vrij voor de printer.
@@ -1650,6 +2296,20 @@ In %1 getypt. Lever de inloggegevens weer in als je klaar bent.
 Sessiebediening (%1)
 Knop verbergen
 Herstel de bediening met %1
+De verbinding was even verbroken. De opname gaat verder in een ander bestand.
+Een opname eindigde met de verbinding. Wat er tot dan in stond, is opgeslagen.
+Opgeslagen als %1.
+Er is niets opgenomen.
+Wiens scherm wil je zien?
+Op %1 zijn meerdere mensen aangemeld.
+Aanmeldscherm
+Op %1 zijn meerdere mensen aangemeld. Je vindt dit later terug onder Windows-sessies in het sessiemenu.
+Opent daar het aanmeldscherm. Wie nu achter de computer zit, kan er niet meer bij tot die zich weer aanmeldt. De programma's blijven draaien.
+Daar het aanmeldscherm openen?
+Openen
+Het komt in de plaats van %1. Die moet zich weer aanmelden en vindt elk programma terug zoals het was. Jij kiest daar dan %2 en typt het wachtwoord van %2.
+Windows-sessies
+De sessie sluit en gaat vanzelf weer open met dat scherm.
 Video-engine: %1
 Standaardwaarden herstellen
 De beeld- en verbindingsinstellingen terugzetten
@@ -1674,6 +2334,8 @@ Laatste sessies weer openen
 Sessies die open waren, komen terug als %1 start, met hun vensters en virtuele schermen.
 Vensters openen op
 Het scherm waarop andere computers verschijnen.
+Computers openen als tabbladen van één venster
+Elk scherm van een andere computer krijgt een tabblad in plaats van een venster. Elk daarvan kan later een eigen venster krijgen.
 Kan niet wijzigen welke app uitnodigingslinks opent.
 Uitnodigingslinks hier openen
 Links die met flux:// beginnen, openen ingevuld in %1. Je kiest nog steeds zelf Verbinden.
@@ -1693,9 +2355,13 @@ Geen limiet
 Snelheidslimiet verlagen
 Snelheidslimiet verhogen
 Het meeste dat een beeld mag gebruiken. Daaronder past het zich vanzelf aan.
+Kijkers mogen het beeld kiezen
+Wat het belangrijkst is, de grootte en de snelheid, maar nooit meer dan hier is ingesteld.
 Werkt vanaf elk netwerk. Zet dit uit om alleen in hetzelfde netwerk te verbinden.
-Alles is end-to-end versleuteld. Een verbindingsdienst helpt computers elkaar te vinden en kan IP-adressen, tijdstippen en datagebruik zien.
-Beide computers moeten in hetzelfde netwerk zitten. %1 gebruikt geen verbindingsdienst.
+Alles is end-to-end versleuteld. Een relay helpt computers elkaar te vinden en kan IP-adressen, tijden en dataverbruik zien.
+Beide computers moeten in hetzelfde netwerk zitten. %1 gebruikt geen relay.
+Waar computers elkaar via internet vinden: je eigen relays, of openbare om dingen uit te proberen.
+Voor netwerken die het internet alleen via een proxy bereiken.
 Nu controleren
 Is mijn verbinding klaar?
 Zoekt uit of andere computers deze kunnen bereiken, en zo niet, wat er in de weg zit.
@@ -1706,17 +2372,20 @@ Na een verbroken verbinding
 Iemand die je hebt binnengelaten, kan zonder nieuwe code terugkomen. Nooit nadat jij de sessie beëindigt.
 Mijn computers op Tailscale
 Toont ze op Start als Tailscale hier is geïnstalleerd.
+Zoekt computers die zich laten vinden en toont ze op Start.
 Computers die altijd kunnen verbinden
 Toegestane apparaten
 Instellen…
 Met een vast wachtwoord, of vanaf je computers op Tailscale. Voor als er niemand is.
+Anderen op dit netwerk kunnen deze computer vinden
+Hij verschijnt met zijn naam op hun pagina Start. Wie hem kiest, vraagt het jou eerst, en jullie vergelijken een nummer.
+Ook nodig naast een code, een wachtwoord of opgeslagen toegang. Bijvoorbeeld alleen je eigen netwerk.
 SSH voor deze computers
 Computers die de muis en het toetsenbord mogen gebruiken, kunnen ook de SSH-server hier bereiken. Die vraagt nog steeds om een account.
 Deze computer voor hen wakker houden
 In slaapstand is hij niet bereikbaar. Alleen als de stekker erin zit. Het scherm kan wel uitgaan.
 Laat ze na een herstart binnen, ook voordat iemand zich aanmeldt.
 Laat assistenten zoals Claude Code of Codex %1 bedienen via MCP.
-Tekstgrootte
 Normaal
 Groot
 Groter
@@ -1731,7 +2400,7 @@ VoiceOver leest hier elke knop, elk veld en elk bericht voor.
 Verteller, NVDA en andere schermlezers lezen hier elke knop, elk veld en elk bericht voor.
 Orca leest hier elke knop, elk veld en elk bericht voor.
 De beeld- en verbindingsinstellingen staan weer op de standaardwaarden.
-Voor vloeiende video en games. Schakelt over op Gebalanceerd als je computer dat nodig heeft.
+Voor vloeiende video en games. Zonder videokaart die video maakt, doet de processor het, of wordt er overgeschakeld op Gebalanceerd.
 Houdt kleine details scherp bij beweging. Schakelt op niet-ondersteunde computers over op Gebalanceerd.
 Houdt kleuren exact. Bewegende beelden kunnen veel data gebruiken.
 Houdt tekst scherp en bespaart data door alleen de delen van het scherm te versturen die veranderen.
@@ -1743,8 +2412,11 @@ geen klembord
 binnengekomen via adres
 hetzelfde netwerk
 elk netwerk
-Wijzigen
 Toegang wijzigen voor %1
+Naamloos
+Naamloos %1
+Kopie van %1
+%1 kijkers van deze computer
 Een andere kijker
 Opnieuw zoeken naar schermen en netwerken
 Kies wat de ander krijgt. Jij beslist nog steeds wie er binnenkomt.
@@ -1754,7 +2426,7 @@ Microfoonrechten
 Meer rechten
 Games hier zien de gamepads van de kijker. Werkt zonder toestemming voor toetsenbord en muis.
 De kijker kan de schermen hier verduisteren en dit toetsenbord en deze muis blokkeren. Daarvoor is toestemming voor toetsenbord en muis nodig.
-Niet beschikbaar op Linux. Bij delen via X11 zou de kijker het donkere scherm ook zien.
+De kijker kan dit toetsenbord en deze muis blokkeren. Dit bureaublad heeft geen veilige manier om de schermen te verduisteren.
 USB-apparaten · hier niet beschikbaar
 De kijker mag beveiligingssleutels, smartcardlezers, scanners en andere USB-apparaten uitlenen. Jij keurt elk apparaat goed.
 Hiervoor is een Linux- of Windows-computer met een USB/IP-client nodig.
@@ -1770,9 +2442,6 @@ Hoe ze verbinden
 Internetinstellingen
 Eén bezoek alleen-bekijken vooraf goedkeuren
 De kijker moet een authenticator gebruiken. Geen invoer op afstand of functies. Maximaal 15 minuten.
-Code kopiëren
-Code gekopieerd
-Verificatiecode
 Open %1 op de andere computer.
 Typ deze code onder Verbinden met een computer.
 Kom hier terug en kies Toestaan.
@@ -1780,76 +2449,151 @@ Je persoonlijke uitnodiging
 Uitnodiging tonen
 Uitnodiging verbergen
 Niet op dezelfde plek? Stuur dan een link.
-Ze kunnen
 Ze gebruiken de muis en het toetsenbord, en wat je verder deelt.
-Deze computer altijd binnenlaten
 Eerst vragen voor hij weer verbindt
 Verwijder de opgeslagen toegang. De volgende keer beslis je opnieuw.
 Overschakelen naar alleen meekijken
 Scherm herstellen
 Zet de resolutie terug die je schermen hadden voordat de kijker die wijzigde.
+Van kant wisselen…
+Vragen om in plaats daarvan het scherm van de ander te zien.
 Chat en functies
 Ze blijven het scherm zien, zonder muis en toetsenbord, tot ze vertrekken.
 Microfoontoegang intrekken
+Kijkers (1)
 Je code
+Het menu openen
+Volledig scherm en terug
+Een bestand versturen of bekijken
+Hoe de verbinding het doet
+De muis vasthouden of loslaten
+Naar een scherm gaan
+Alle schermen naast elkaar
+Volgende computer
+Vorige computer
+Volgend tabblad
+Vorig tabblad
+Het menu heeft een sneltoets nodig, omdat de knop verborgen kan zijn.
+Druk samen met de andere toetsen nog een toets in.
+De Windows-toets gaat naar de andere computer. Gebruik Ctrl, Alt of Shift.
+Op zichzelf is deze toets om te typen. Gebruik hem samen met %1.
+Command, Option of Control
+Ctrl of Alt
+De andere computer heeft deze toetsen nodig.
+Druk samen met de andere toetsen een cijfer van 1 tot en met 9 in.
+Deze toetsen zijn al voor “%1”.
+Deze computer in plaats daarvan aan %1 tonen?
+De persoon daar vraagt om deze computer te zien. Als je akkoord gaat, eindigt deze sessie en ziet de ander in plaats daarvan jouw scherm.
+De persoon daar moet akkoord gaan. Dan eindigt deze sessie en ziet de ander in plaats daarvan jouw scherm.
+In het venster van %1 zie je wie er is, en kun je het altijd beëindigen.
+Van kant wisselen
+Je hebt andere sessies open die %1 zou zien. Sluit die eerst.
+Er is iemand met deze computer verbonden, of dat gaat zo gebeuren. Beëindig dat eerst.
+Je systeem laat %1 deze computer nog niet tonen of besturen. Kies één keer Code tonen om dat in te stellen.
+%1 wil niet van kant wisselen.
+Wachten op akkoord van %1…
+De andere computer kan het nu niet vragen. Probeer het zo meteen opnieuw.
+Van kant wisselen
+%1 verbindt zo meteen.
+%1 heeft aangeboden om van kant te wisselen. Dat kan alleen in een sessie met één persoon.
+%1 wil van kant wisselen. Akkoord?
+Je ziet dan hier het scherm van de ander en kunt die computer gebruiken. De ander ziet dat van jou niet meer.
+Je ziet dan hier het scherm van de ander. De ander ziet dat van jou niet meer.
+Van kant wisselen kan alleen in een sessie met één persoon.
+Gevraagd of %1 in plaats daarvan het eigen scherm wil tonen.
+Het aanmeldscherm daar gaat zo open. Kies %1 en typ het wachtwoord.
+Die computer schakelt over naar het andere scherm. Dat duurt even.
+Je ziet het aanmeldscherm al. Kies daar %1 en typ het wachtwoord.
+Je ziet dit scherm al.
+Er is nog iemand met die computer verbonden, die met jou mee zou gaan. Probeer het opnieuw als je daar alleen bent.
+Die persoon is daar niet meer aangemeld.
+Die computer laat deze niet meer kiezen tussen de mensen die zijn aangemeld.
+Die computer kon niet overschakelen naar het andere scherm.
+%1 · niet op een scherm, vraagt om het wachtwoord van %1
+%1 · achter de computer
+%1 · via Extern bureaublad
+Nu op geen enkel scherm. Het aanmeldscherm gaat open en vraagt om het wachtwoord van deze persoon.
+Achter de computer
+Via Extern bureaublad
+Extern bureaublad op %1 openen…
+%1 reageert niet op Extern bureaublad. Zet het daar aan onder Instellingen, Systeem, Extern bureaublad. Windows Home heeft het niet.
+Extern bureaublad op %1 is open. Deze computer bereikt het op 127.0.0.1:%2.
+Verbinding met extern bureaublad kon op deze pc niet worden gestart. Elke andere RDP-client bereikt de computer de komende tien minuten op %1.
+Installeer de Windows App van Microsoft uit de App Store. Elke andere RDP-client bereikt de computer de komende tien minuten op %1.
+Installeer FreeRDP of Remmina met je pakketbeheerder. Elke andere RDP-client bereikt de computer de komende tien minuten op %1.
+Extern bureaublad kon niet worden geopend.
 De bovenliggende map openen
 Je persoonlijke map daar openen
+Je persoonlijke map openen
+Map daar
+Map hier
+Filteren
+Bestanden filteren
+Verborgen bestanden
+Bestanden daar
+Bestanden hier
 Naam
 Grootte
 Gewijzigd
 Rechten
 Eigenaar
-Het geselecteerde kopiëren naar je map Downloads, of de laatst gekozen map
-Uploaden…
-Bestanden naar deze map kopiëren. Je kunt ze ook hier neerzetten.
+Kopiëren naar de andere
+De selectie naar de map van deze computer kopiëren (F5)
+De selectie naar de map daar kopiëren (F5)
 Nieuwe map
-Hier een map maken
-Verborgen bestanden
-Filteren
-Bestanden filteren
-Kopiëren stoppen
-Tonen in map
-De map met de gedownloade bestanden openen
-Bestanden uploaden
-%1 %2 · %3 van %4
-Uploaden
-Downloaden
-Openen…
-1 bestand geüpload, %2.
-Bestanden geüpload: %1, %2.
-1 bestand gedownload, %2.
-Bestanden gedownload: %1, %2.
- %1 overgeslagen.
-Sommige onderdelen zijn overgeslagen
-Onderdelen die niet konden worden gekopieerd: %1.
+Hier een map maken (F7)
+Uploaden…
+Kies bestanden van deze computer om naar deze map te kopiëren
 Geen bestand hier komt overeen met “%1”.
-Deze map is leeg.\nZet hier bestanden neer om ze te uploaden.
+Deze map is leeg.\nSleep bestanden hierheen om ze te kopiëren.
 Hier staan alleen verborgen bestanden.
 1 onderdeel
  · %1 niet getoond
-Selecteer eerst wat je wilt downloaden.
-Downloaden naar
-Downloaden…
-Uploaden…
+Kopiëren naar een andere map…
+Pad kopiëren
+Rechten…
+Nieuwe map…
+Kant die wordt getoond
+De andere
+Kopieeracties
+Voortgang
+Status
+De geselecteerde kopieeracties stoppen. Ze kunnen later verdergaan waar ze zijn gestopt.
+Opnieuw
+De geselecteerde nog een keer kopiëren, of verdergaan waar ze zijn gestopt
+Lijst wissen
+Haal wat klaar of gestopt is van deze lijst
+Openen…
+Deze map bestaat niet op deze computer.
+Deze computer staat FluxDesk niet toe om in deze map te kijken.
+Gestopt. Het kan vanaf hier verdergaan.
+1 bestand, %1
+%1 bestanden, %2
+%1 overgeslagen: %2
+%1 naar de andere computer, in %2
+%1 naar deze computer, in %2
+Gaat verder zodra de verbinding terug is
+%1 per seconde
+Dit bestand wordt nog afgemaakt…
+Een naam mag geen schuine streep bevatten.
 %1 verwijderen?
 Deze %1 onderdelen verwijderen?
  Alles in de mappen gaat ook weg.
 De andere computer heeft hiervoor geen prullenbak, dus dit kan niet ongedaan worden gemaakt.
+Ze gaan naar de prullenbak waar deze computer er een heeft.
 Verwijderen…
-Naam wijzigen
+Dit kon niet naar de prullenbak worden verplaatst: %1
+Selecteer eerst wat je wilt kopiëren.
+Bestanden uploaden
+Kopiëren naar
+Selecteer één onderdeel om de naam te wijzigen.
 Nieuwe naam
-Een naam mag geen schuine streep bevatten.
 Naam wijzigen…
+Deze computer staat het niet toe.
 Map maken…
 Rechten als cijfers, zoals 644 voor een bestand of 755 voor een map of programma
 Voer drie of vier cijfers van 0 tot en met 7 in.
 Rechten wijzigen…
-Openen
-Downloaden naar…
-Pad kopiëren
-Rechten…
-Verwijderen…
-Nieuwe map…
 Match %1
 Voer de naam of het adres van de computer in.
 Voer een poort van 1 tot en met 65535 in.
@@ -1857,6 +2601,7 @@ Voer de naam van je account daar in.
 Voer elke tussenliggende computer in als user@host of user@host:poort.
 Je OpenSSH-configuratie bereikt deze computer met een ProxyCommand, die FluxDesk niet uitvoert. Kies Bewerken om hem hier op te slaan en voer de tussenliggende computers in onder Via.
 Voer elke variabele in als NAME=value.
+%1 biedt deze computer geen terminal, bestanden en poorten aan. Iemand daar kan dat toestaan onder Instellingen, Toegang. Verbind daarna één keer met het bureaublad ervan.
 Verbind één keer met het bureaublad van %1, met toetsenbord en muis. Daarna werkt SSH zelfstandig.
 Vraag om een nieuwe uitnodiging om deze computers opnieuw te koppelen.
 %1 is alleen bereikbaar in het eigen netwerk. Ga naar dat netwerk.
@@ -1896,7 +2641,6 @@ Kiezen…
 Nieuwe sleutel…
 Privésleutels kiezen
 Meer instellingen
-Groep
 Via
 me@gateway.example.org, next:2222
 Opdracht
@@ -1920,32 +2664,25 @@ Er is geen sleutelbestand op %1.
 Kan deze verbinding niet opslaan.
 Deze verbinding kan niet worden geopend.
 SSH · %1
-Terminal
 Nog een terminal op deze verbinding openen
 De bestanden daar bekijken en kopiëren
+Poorten
 Diensten bereiken via deze verbinding
 Zoeken, lettertype, sleutels en details
 Instellingen wijzigen…
 Opnieuw verbinden
 Zoeken in deze terminal
-Zoeken
-Vorige
 Naar oudere uitvoer
-Volgende
 Naar nieuwere uitvoer
 Nieuwe terminal
 Terminal sluiten
 Volgende terminal
 Vorige terminal
-Zoeken…
 Uitvoer opslaan…
 Uitvoer opslaan
 Tekst (*.txt)
 Terminal resetten
 Als die vastgelopen lijkt of vreemde tekens toont. Het programma daar loopt door.
-Grotere tekst
-Kleinere tekst
-Lettertype
 Option als Meta-toets gebruiken
 Programma's mogen naar mijn klembord kopiëren
 Voor programma's daar die zelf kopiëren, zoals tmux en vim. Ze kunnen het nooit lezen.
@@ -1996,7 +2733,7 @@ Onthouden op deze computer
 Bewaard in %1.
 Ontgrendelen
 Zonder deze sleutel
-Vervangen of beide bewaren?
+Al aanwezig: %1\nTe kopiëren: %2
 Beide bewaren
 Overslaan
 Voor de rest hetzelfde doen
@@ -2013,6 +2750,7 @@ De sleutel is toegevoegd.
 Computer: %1
 %1, via FluxDesk
 Account: %1
+Account: %1, zonder wachtwoord, zoals iemand daar heeft toegestaan
 Via: %1
 Sleutel van de computer: %1
 Sleuteluitwisseling: %1
@@ -2025,35 +2763,45 @@ Het wachtwoord is vergeten.
 Naar %1 schrijven?
 %1 in je browser openen?
 Link openen
+Een bestand op de andere computer wordt nu vervangen. Als dit nu eindigt, staat er maar de helft van.
 Er worden nog bestanden gekopieerd.
-De tunnels ervan sluiten ook.
+De poorten ervan sluiten ook.
 Er staan %1 terminals open.
 Deze verbinding sluiten
 %1 De verbinding sluiten?
-Bereik van hieruit diensten op het andere netwerk, of laat de server een van jouw diensten bereiken.
-Tunnel
-Status
-Toevoegen…
-Tunnel sluiten
+Bereik vanaf hier services op de andere computer en in het netwerk daarvan, of laat hem een service van jou bereiken.
+Poort openen…
+Poort sluiten
 Openen in browser
 Wachten op de verbinding
 Open · %1 in gebruik
-Een tunnel toevoegen
-Soort
+Poort openen
 Een dienst daar bereiken vanaf deze computer
-De server een dienst hier laten bereiken
+De andere computer een service hier laten bereiken
 SOCKS-proxy: vanaf daar browsen
 Een vrije poort
+Service
+Een andere
+Website, versleuteld
+Website van een programma, 8080
+Website van een programma, 3000
+Schermdeling (VNC)
+Windows-bestandsdeling (SMB)
+Printer
 Ook voor andere computers in dit netwerk
 Zonder dit kunnen alleen programma's op deze computer hem gebruiken.
-Luisteren op poort
-Leidt naar
-De poort daarvan
+Poort op die computer
+Of op een andere die hij kan bereiken
+Poort hier
+Computer die hij kan bereiken
+Poort van deze computer
+Of van een andere die deze kan bereiken
+Poort daar
 Ook voor andere computers in dat netwerk
 Stel een programma in om de SOCKS5-proxy 127.0.0.1 met deze poort te gebruiken. De verbindingen ervan beginnen dan bij de server.
-De poort wordt op de server geopend. Verbindingen ernaartoe komen aan op het adres dat je hier invoert.
-127.0.0.1 betekent de server zelf. Elke andere computer die de server kan bereiken, werkt ook.
-Tunnel openen
+De poort gaat open op de andere computer. Verbindingen ermee komen aan op het adres dat je hier invoert.
+127.0.0.1 betekent die computer zelf. De naam of het adres van een andere die hij kan bereiken, werkt ook.
+Poort openen
 Voer een naam of adres in, zonder URL.
 Uitzetten
 Kan het niet instellen. Gebruik de volledige FluxDesk-map en keur de Windows-vraag goed als administrator.
@@ -2065,9 +2813,13 @@ je %1 toegestane apparaten
 iedereen die via het adres mag verbinden
 de mensen die je in %1 hebt gekozen
 Toegang vóór aanmelding instellen
+Toegang vóór aanmelding is op deze pc ingesteld, maar de dienst ervan antwoordt niet. Die laat misschien nog apparaten en wachtwoorden toe die zijn ingetrokken. Zet de toegang uit of stel die opnieuw in.
+Toegang vóór aanmelding is op deze pc ingesteld, maar de dienst ervan is niet actief. Zodra die actief is, gaat die uit van de laatste lijst. Zet de toegang uit of stel die opnieuw in.
+Opnieuw instellen
 Toegang vóór aanmelding staat aan voor %1. Deze pc is bereikbaar na een herstart, op het aanmeldscherm en terwijl hij vergrendeld is. Windows vraagt daar nog steeds om een wachtwoord.
 Toegang vóór aanmelding staat aan voor %1. Deze Mac is bereikbaar zolang het inlogvenster zichtbaar is, bijvoorbeeld nadat je bent uitgelogd. macOS vraagt daar nog steeds om een wachtwoord.
 Toegang vóór aanmelding staat aan voor %1. Deze computer is bereikbaar na een herstart en op het aanmeldscherm, dat nog steeds om een wachtwoord vraagt.
+Een beheerder heeft toegang vóór aanmelding ingesteld voor deze hele computer. Wie het wachtwoord heeft dat de beheerder heeft gekozen, kan altijd verbinden, en jij ziet het als iemand dat doet.
 Een ander account of een andere editie van FluxDesk op deze computer is ingesteld voor toegang vóór aanmelding. Dat kan er maar één zijn.
 Dit account gebruiken
 Wil je deze computer bereiken voordat iemand zich aanmeldt, laat dan eerst iemand zonder vragen verbinden: sta een apparaat toe, stel een vast wachtwoord in onder Instellingen, Toegang, of zet onbeheerde ondersteuning aan in Teams.
@@ -2078,7 +2830,7 @@ Wie zonder vragen mag verbinden, is gewijzigd. Werk toegang vóór aanmelding hi
 Wie zonder vragen mag verbinden, kan deze pc ook bereiken na een herstart, op het aanmeldscherm en terwijl hij vergrendeld is. Diegene ziet alle schermen. Windows vraagt één keer om een administrator.
 Wie zonder vragen mag verbinden, kan deze Mac ook bereiken zolang het inlogvenster zichtbaar is, bijvoorbeeld nadat je bent uitgelogd of na een herstart zonder FileVault. Diegene ziet alle schermen. macOS vraagt één keer om een administrator.
 Wie zonder vragen mag verbinden, kan deze computer ook bereiken na een herstart en op het aanmeldscherm. Diegene ziet alle schermen. Hiervoor wordt één keer om een administrator gevraagd.
-Op dit Wayland-bureaublad reageert het ook terwijl je bent aangemeld, waar FluxDesk zelf iemand zou moeten vragen een scherm te kiezen. Het heeft de schermen, de muis en het toetsenbord, maar geen klembord en geen bestanden.
+Op dit Wayland-bureaublad kan dat ook terwijl je bent aangemeld, zonder dat iemand een scherm hoeft te kiezen. Er zijn dan wel schermen, muis en toetsenbord, maar geen klembord en geen bestanden.
 De privacymodus is ingesteld. 
 Bezig. Het systeem kan om een administrator vragen.
 Er is niets veranderd. De beheerdersvraag is geannuleerd.
@@ -2114,6 +2866,20 @@ Nooit verstuurd: namen, apparaat-ID's of iets over je sessies. Je land wordt uit
 Je kunt dit wijzigen onder Instellingen.
 Statistieken delen
 Nee, bedankt
+Tabblad sluiten
+Geopende computers
+De sessie is beëindigd
+Reageert niet
+Je microfoon staat daar aan
+Je camera staat daar aan
+Hier is iets gebeurd
+%1 sluiten
+Alle tabbladen sluiten?
+Dit beëindigt de sessies met deze computers: %1
+Alles sluiten
+Andere tabbladen sluiten
+In een eigen venster tonen
+De verbinding is verbroken.
 Controleer het adres van de beheerde HTTPS-werkruimte bij je beheerder.
 Voer de oorsprong (origin) van een HTTPS-server en een geldige werkruimtesleutel in.
 Voor apparaatcertificaten is HTTPS nodig.
@@ -2154,7 +2920,7 @@ Onbeheerde ondersteuning is op deze computer uitgezet.
 Deze computer staat dit bezoek niet meer toe.
 Beëindigd op deze computer.
 %1 kent deze computer niet meer. Meld je hier opnieuw aan voor onbeheerde ondersteuning.
-Wayland vraagt iemand om het scherm te kiezen.
+Het bureaublad daar vraagt iemand om het scherm te kiezen.
 Er kan geen scherm worden gedeeld.
 Het team vereist een lokaal netwerk.
 Recht ontbreekt.
@@ -2178,13 +2944,14 @@ Het teambeleid staat alleen meekijken toe.
 Het teambeleid staat dit niet toe.
 Werk de Teams-server bij om dit te gebruiken.
 Het klembord met hen delen
+Laten opnemen wat ze zien
 Laat me vanaf mijn andere computers met dit account verbinden
 Op dit Wayland-bureaublad reageert toegang vóór aanmelding, die de schermen toont en muis en toetsenbord aanneemt, maar geen klembord en geen bestanden heeft.
 Zolang FluxDesk hier openstaat, kunnen de mensen die je kiest zonder vragen verbinden, ook als niemand bij de werkruimte is aangemeld. Genoemde personen moeten ook in een gekozen groep zitten. Een melding noemt wie er verbonden is en kan het bezoek beëindigen. Als je dit uitschakelt, eindigt een lopend bezoek meteen.
 Geef deze computer een naam en kies groepen of je eigen computers.
-Voor onbeheerde ondersteuning is X11 nodig. De schermkiezer van Wayland vraagt het elke keer aan iemand.
+Dit bureaublad vraagt iemand elke keer welk scherm moet worden gedeeld. Deel deze computer één keer en laat het bureaublad je keuze onthouden.
 Opgeslagen. Toegang vóór aanmelding volgt nog de eerdere lijst. Werk die bij onder Opstarten en aanmelden.
-Opgeslagen. Stel op dit Wayland-bureaublad ook toegang vóór aanmelding in. Die reageert zonder dat iemand een scherm kiest.
+Opgeslagen. Dit bureaublad vraagt iemand nog steeds welk scherm moet worden gedeeld. Stel toegang vóór aanmelding in, of deel deze computer één keer en laat het bureaublad je keuze onthouden.
 Aan. De werkruimte vermeldt deze computer zolang FluxDesk openstaat.
 Wie hier mag verbinden, is gewijzigd sinds toegang vóór aanmelding is ingesteld. Werk die bij, anders is deze computer na een herstart niet bereikbaar totdat iemand zich aanmeldt.
 Wil je deze computer na een herstart bereiken, voordat iemand zich aanmeldt, sla dit dan eerst op en stel daarna toegang vóór aanmelding in.
@@ -2236,7 +3003,6 @@ Kan het deelbestand niet voorbereiden.
 Verbinding beëindigd.
 Buiten de groottelimiet voor voorbeelden.
 Overdracht geannuleerd.
-Gepauzeerd
 Ontvangen
 Verzenden
 %1 en nog %2
@@ -2251,8 +3017,6 @@ Ontvangen en geverifieerd.
 Bestand opgeslagen en geverifieerd.
 Opgeslagen
 %1 onderdelen in %2
-1 bestand kon niet worden gelezen op de andere computer.
-%1 bestanden konden niet worden gelezen op de andere computer.
 Kan niet op de nieuwe bestemming opslaan.
 Kan het bestand niet opslaan.
 Een eerdere update is onderbroken en de bestanden ervan konden niet worden teruggezet: %1
@@ -2262,6 +3026,7 @@ Het pakket lijkt niet op een pakket van %1.
 Deze kopie is niet uit een releasepakket geïnstalleerd en kan zichzelf dus niet vervangen.
 Windows beheert deze kopie als app-pakket.
 Verplaats %1 eerst naar de map Apps. Een andere app heeft daar die naam.
+Deze kopie staat in een map die alleen een beheerder kan wijzigen.
 De pakketten van dit systeem of een beheerder beheren deze kopie.
 GitHub heeft niet gemeld welke versie de nieuwste is. Probeer het later opnieuw.
 Kan GitHub niet bereiken. Controleer de internetverbinding en probeer het opnieuw.
@@ -2305,6 +3070,7 @@ Deze vergelijken met de controlesom van de release.
 De nieuwe versie voorbereiden
 Uitpakken en testen of ze op deze computer start.
 De download gaat vanzelf verder waar die stopte.
+Downloaden
 %1 van %2 MB
 %1 MB
  · %1 MB/s
@@ -2437,6 +3203,7 @@ Deze computer kan het niet gebruiken zolang het is uitgeleend.
 Uitlenen
 Wachten op het eerste beeld…
 Sessie %1
+Telefoon
 Schermen
 Klembord, bestanden en berichten
 Virtueel scherm niet beschikbaar
@@ -2461,6 +3228,16 @@ FluxDesk  /  Sessie %1  /  %2  ·  %3 × %4  ·  %5
   ·  Invoer naar %1 sessies
   ·  Microfoon aan
   ·  Camera aan
+Beeld  ·  %1
+Volledige grootte
+%1 Mbps
+Rechtermuisknop
+Middelste muisknop
+Recente apps
+Meldingen
+Harder
+Zachter
+Telefoon vergrendelen
 Nieuwe virtuele schermen passen bij uw monitor
 Anders hebben ze 1920 × 1080 pixels, wat minder werk is voor een trage computer.
 Dit virtuele scherm verwijderen
@@ -2470,8 +3247,14 @@ Geef aan hoe de schermen van de andere computer naast elkaar staan en welk het h
 Dit venster verplaatsen naar
 Schermen tonen of verbergen
 Focus op %1
+Daar volgen
+Als er maar één scherm in beeld is, wordt overgeschakeld naar het scherm waar iets gebeurt.
+Niets
+De aanwijzer
+Het actieve venster
 Naast elkaar op dit scherm	%1
 Over de beeldschermen verdelen
+Als tabbladen van één venster tonen
 Resolutie
 Aanpassen aan dit venster
 Vraagt de host om de resolutie die dit venster vult zonder te schalen.
@@ -2479,11 +3262,14 @@ Oorspronkelijke herstellen
 Verbonden computer
 Sessie %1  /  %2  ·  %3
 Scherm %1%2   ·   %3   ·   %4 × %5
+Als tabblad tonen
+Meerdere schermen kunnen één venster delen, elk in een tabblad.
 Het nieuwe scherm openen op
 Een beeldscherm met ruimte
 Het beeldscherm met de minste FluxDesk-vensters. Open vensters blijven waar ze zijn.
 %1 vensters
 1 venster
+Je werkruimte heeft gedeelde code uitgezet.
 De host kan Bestanden delen aanzetten bij Delen voordat je verbindt.
 Bestanden voor deze sessie openen (%1)
 Invoer × %1  ·  Stoppen
@@ -2498,6 +3284,7 @@ Camera aan
 De andere computer antwoordt niet. Dit beeld is niet live.
  Druk op Esc om het volledige scherm te verlaten.
 De host heeft deze sessie op alleen bekijken gezet.
+VP9, gemaakt door de processor daar
 De andere computer houdt je muis vast. Druk op %1 om die terug te krijgen.
 Sleep om op het externe scherm te markeren. Druk op Escape om terug te gaan.
 Mijn gamepads daar gebruiken
@@ -2527,11 +3314,20 @@ Windows / Mac Control
 Windows-beveiliging op de andere computer openen? Schermdeling kan stoppen tot het bureaublad is ontgrendeld.
 Windows-beveiliging
 Sommige kleuren blijven zoals ze zijn. De andere computer geeft niet voor elk scherm een kleurprofiel door.
+Het toetsenbord en de muis daar zijn geblokkeerd. Mensen daar zien het scherm nog wel.
+Het toetsenbord en de muis daar konden niet worden geblokkeerd. Die Mac moet FluxDesk toestaan onder Toegankelijkheid en Schermopname.
+Het toetsenbord en de muis daar konden niet worden geblokkeerd. In het logboek op die computer staat waarom.
+Het toetsenbord en de muis daar konden niet worden geblokkeerd. Stel dit op die computer opnieuw in onder Instellingen, Opstarten en aanmelden.
+Iemand daar heeft het toetsenbord en de muis teruggenomen.
+Het toetsenbord en de muis daar werken weer.
+Het bureaublad daar vraagt iemand welk scherm moet worden gedeeld. Het beeld komt zodra diegene heeft geantwoord.
 Privacymodus staat aan. De schermen daar zijn donker en het toetsenbord en de muis daar zijn geblokkeerd.
 De privacymodus is niet gestart. Mensen daar kunnen het scherm zien. Die Mac moet FluxDesk toestaan onder Toegankelijkheid en Schermopname.
+De privacymodus is niet gestart. Mensen daar kunnen het scherm zien. In het logboek op die computer staat waarom.
 De privacymodus is niet gestart. Mensen daar kunnen het scherm zien. Stel die op die computer opnieuw in onder Instellingen, Opstarten en aanmelden.
 De privacymodus is beëindigd. Mensen daar kunnen het scherm zien.
 De privacymodus staat uit. Mensen daar kunnen het scherm zien.
+Je kunt op deze telefoon alleen meekijken. Om hem te kunnen gebruiken, moet de eigenaar daar besturing aanzetten in FluxDesk.
 De andere computer afsluiten?
 De andere computer herstarten in veilige modus met netwerk?
 De andere computer herstarten?
@@ -2547,6 +3343,8 @@ Dit scherm markeren
 Laseraanwijzer
 Vervagende pen
 Verduistert de schermen daar en blokkeert het toetsenbord en de muis daar. De computer wordt vergrendeld als deze sessie eindigt.
+Het toetsenbord en de muis daar blokkeren
+Mensen daar zien het scherm nog wel. Ze kunnen hun toetsenbord en muis terugnemen door Esc drie seconden ingedrukt te houden.
 HDR-kleur
 Schermen die daar HDR tonen, komen aan met 10-bits kleur. Deze computer toont dat als HDR waar dat kan.
 Kleuren van de host overnemen
@@ -2555,6 +3353,7 @@ Aan/uit
 Herstarten…
 Afsluiten…
 Herstarten in veilige modus met netwerk…
+Toon deze computer in plaats daarvan aan de persoon daar.
 %1 voegt een microfoon toe voor andere programma's op deze Mac.
 %1 verwijdert zijn microfoon voor andere programma's van deze Mac.
 De computer heeft de VNC-handshake niet binnen %1 seconden voltooid.
@@ -2685,6 +3484,8 @@ Gekopieerd. FluxDesk wist het klembord over 30 seconden.
 Samenwerken
 Kies wat je bij de volgende keer delen toestaat. Bestanden worden opgeslagen waar je ze neerzet, of in Downloads > FluxDesk. Afbeeldingen moeten worden geaccepteerd. Gekopieerde tekst en afbeeldingen gaan beide kanten op zolang het klembord aan staat.
 Camerahulp · ieder start zijn eigen camera
+Deze computer vergrendelen als de sessie eindigt
+Wie hier zit, moet zich dan weer aanmelden. Als de verbinding wegvalt, wordt de computer na 20 seconden vergrendeld.
  min
 Geen lokale limiet
 Optionele zichtbare tekst
@@ -2794,7 +3595,6 @@ Ingeschreven. Meldingen staan aan voor deze aanmelding.
  De apparaatinventaris wordt verzameld.
 Meldingen stoppen
 Vermelding verwijderen
-Apparaat verwijderen
 Meldingen beëindigen en de gekozen vermelding verwijderen?
 Ondersteuning · %1
 %1 · %2 · %3\nDoel voor eerste antwoord %4   ·   Afspraak %5
@@ -2895,6 +3695,7 @@ Geen goedkeuringen in deze periode.
 Seconden worden gemeten tussen de goedkeuring en de laatste geslaagde autorisatiecontrole.
 Auditlogboek laden
 Via FluxDesk
+Via FluxDesk, met een account
 OpenSSH-configuratie
 Hier opgeslagen
 Beveiligd
@@ -2914,14 +3715,12 @@ Alle lokale activiteit en notities verwijderen?
 Kan de geschiedenis niet wissen.
 De laatste 500 nieuwe opnamen op dit apparaat indexeren
 Vergeten verwijdert de lokale vermelding en behoudt het bestand. Bij Opschonen controleren worden beveiligde, ontbrekende of gewijzigde bestanden overgeslagen.
-Indeling
 Lokaal bestand
 Bewaartermijn
 Nieuwe opnamen verschijnen hier als indexeren aanstaat.
 Filter op datum, bestand, indeling of beveiliging
 Map tonen
 Opname verplaatst, gewijzigd of niet beschikbaar.
-Kan de lokale map niet openen.
 De opnamen zijn gewijzigd. Selecteer het bestand opnieuw.
 Kan de opname-index niet bijwerken.
 Beveiligen
@@ -2952,7 +3751,7 @@ Naar prullenbak
 De opnamen zijn gewijzigd. Controleer het opschonen opnieuw.
 %1 naar de prullenbak verplaatst. %2 overgeslagen.
 Kan de index niet bijwerken.
-Terminals, bestanden en tunnels op elke computer met een SSH-server. Opgeslagen FluxDesk-computers hebben geen adres nodig.
+Terminals, bestanden en poorten op elke computer met een SSH-server. Opgeslagen FluxDesk-computers hebben geen adres nodig, en waar dat is toegestaan ook geen server of account.
 Adres
 ssh me@server.example.org
 SSH-adres of -opdracht

@@ -7,8 +7,16 @@
 #include <QTextBlock>
 #include <QTextDocument>
 #include <QTextFragment>
+#include <QThread>
+#include <QThreadPool>
 #include <QUrl>
+#include <QtConcurrent>
 #include <QtEndian>
+#include <atomic>
+#include <functional>
+#include <mutex>
+#include <numeric>
+#include <vector>
 
 namespace flux {
 namespace {
@@ -141,6 +149,16 @@ void turn(QByteArray &rows,int stride,bool back) {
     if (back) for (qsizetype i=stride;i<count;++i) p[i]=uchar(p[i]+p[i-stride]);
     else for (qsizetype i=count-1;i>=stride;--i) p[i]=uchar(p[i]-p[i-stride]);
 }
+// Bands do not depend on each other, so a few threads share them. This one helps.
+void share(int count,const std::function<void(int)> &work) {
+    static QThreadPool helpers;
+    static std::once_flag once;
+    std::call_once(once,[]{helpers.setMaxThreadCount(qBound(1,QThread::idealThreadCount()-1,3));helpers.setExpiryTimeout(3000);});
+    if (count<3) {for (int i=0;i<count;++i) work(i);return;}
+    std::vector<int> all(size_t(count),0);
+    std::iota(all.begin(),all.end(),0);
+    QtConcurrent::blockingMap(&helpers,all,[&](int i){work(i);});
+}
 // Width, height and whether it has transparency, then bands of whole rows.
 QByteArray packed(const QImage &source) {
     const bool clear=source.hasAlphaChannel();
@@ -150,15 +168,22 @@ QByteArray packed(const QImage &source) {
     QByteArray out(5,0);
     qToBigEndian(quint16(image.width()),out.data());qToBigEndian(quint16(image.height()),out.data()+2);
     out[4]=clear;
-    for (int y=0;y<image.height();y+=rows) {
-        const int count=qMin(rows,image.height()-y);
+    std::vector<QByteArray> bands(size_t((image.height()+rows-1)/rows));
+    std::atomic<qint64> total{0};
+    share(int(bands.size()),[&](int n) {
+        if (total>ClipboardContents::maxPacked) return;
+        const int y=n*rows,count=qMin(rows,image.height()-y);
         QByteArray part;part.reserve(qsizetype(count)*stride);
         for (int i=0;i<count;++i) part.append(reinterpret_cast<const char *>(image.constScanLine(y+i)),stride);
         turn(part,stride,false);
-        const auto small=qCompress(part,3);
+        bands[size_t(n)]=qCompress(part,3);
+        total+=bands[size_t(n)].size()+4;
+    });
+    if (total+out.size()>ClipboardContents::maxPacked) return {};
+    out.reserve(qsizetype(total)+out.size());
+    for (const auto &small:bands) {
         char size[4];qToBigEndian(quint32(small.size()),size);
         out.append(size,4).append(small);
-        if (out.size()>ClipboardContents::maxPacked) return {};
     }
     return out;
 }
@@ -169,23 +194,34 @@ QImage unpacked(const QByteArray &in) {
     const int stride=width*(clear?4:3),rows=qMax(1,band/stride);
     // A few bytes must not claim a huge picture.
     if (qint64(stride)*height>qint64(in.size())*1100) return {};
-    QImage image(width,height,clear?QImage::Format_RGBA8888:QImage::Format_RGB888);
-    if (image.isNull()) return {};
+    struct Band {qsizetype at;quint32 size;};
+    std::vector<Band> bands;
     qsizetype at=5;
     for (int y=0;y<height;y+=rows) {
-        const int count=qMin(rows,height-y);
-        const qsizetype raw=qsizetype(count)*stride;
+        const qsizetype raw=qsizetype(qMin(rows,height-y))*stride;
         if (in.size()-at<8) return {};
         const auto size=qFromBigEndian<quint32>(in.constData()+at);at+=4;
         // qUncompress trusts the stated size, so check that and the input first.
         if (size<4 || size>quint32(raw+raw/100+64) || qsizetype(size)>in.size()-at ||
             qFromBigEndian<quint32>(in.constData()+at)!=quint32(raw)) return {};
-        auto part=qUncompress(reinterpret_cast<const uchar *>(in.constData()+at),size);at+=size;
-        if (part.size()!=raw) return {};
-        turn(part,stride,true);
-        for (int i=0;i<count;++i) memcpy(image.scanLine(y+i),part.constData()+qsizetype(i)*stride,stride);
+        bands.push_back({at,size});at+=size;
     }
-    return at==in.size()?image:QImage();
+    if (at!=in.size()) return {};
+    QImage image(width,height,clear?QImage::Format_RGBA8888:QImage::Format_RGB888);
+    if (image.isNull()) return {};
+    auto *to=image.bits();
+    const auto line=image.bytesPerLine();
+    std::atomic_bool damaged{false};
+    share(int(bands.size()),[&](int n) {
+        if (damaged) return;
+        const int y=n*rows,count=qMin(rows,height-y);
+        const auto &one=bands[size_t(n)];
+        auto part=qUncompress(reinterpret_cast<const uchar *>(in.constData()+one.at),one.size);
+        if (part.size()!=qsizetype(count)*stride) {damaged=true;return;}
+        turn(part,stride,true);
+        for (int i=0;i<count;++i) memcpy(to+(y+i)*line,part.constData()+qsizetype(i)*stride,size_t(stride));
+    });
+    return damaged?QImage():image;
 }
 }
 ClipboardContents ClipboardContents::take(const QMimeData *source,bool formatted,bool passOn,bool secrets,Kept &why) {

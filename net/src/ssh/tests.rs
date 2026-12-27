@@ -14,8 +14,8 @@ use tokio::{
 };
 
 #[derive(Default)]
-struct Watch {
-    news: Mutex<Vec<Value>>,
+pub(super) struct Watch {
+    pub(super) news: Mutex<Vec<Value>>,
     came: Condvar,
 }
 extern "C" fn watch(user: usize, kind: u32, id: u32, data: *const u8, len: usize) {
@@ -28,25 +28,28 @@ extern "C" fn watch(user: usize, kind: u32, id: u32, data: *const u8, len: usize
     lock(&watch.news).push(news);
     watch.came.notify_all();
 }
-struct Window {
-    ssh: *mut Ssh,
-    watch: &'static Watch,
+pub(super) struct Window {
+    pub(super) ssh: *mut Ssh,
+    pub(super) watch: &'static Watch,
 }
 impl Window {
-    fn open(settings: Value) -> Self {
+    pub(super) fn open(settings: Value) -> Self {
         let watch_: &'static Watch = Box::leak(Box::default());
         let text = settings.to_string();
         let ssh = unsafe { fx_ssh_open(text.as_ptr(), text.len(), watch_ as *const Watch as usize, watch) };
         assert!(!ssh.is_null(), "{settings}");
         Self { ssh, watch: watch_ }
     }
-    fn order(&self, order: Value) -> bool {
+    pub(super) fn order(&self, order: Value) -> bool {
         let text = order.to_string();
         unsafe { fx_ssh_order(self.ssh, text.as_ptr(), text.len()) == 1 }
     }
     /// Wait for the first event that fits, and take it.
-    fn next(&self, what: &str, fits: impl Fn(&Value) -> bool) -> Value {
-        let end = Clock::now() + Duration::from_secs(15);
+    pub(super) fn next(&self, what: &str, fits: impl Fn(&Value) -> bool) -> Value {
+        self.within(Duration::from_secs(15), what, fits)
+    }
+    pub(super) fn within(&self, limit: Duration, what: &str, fits: impl Fn(&Value) -> bool) -> Value {
+        let end = Clock::now() + limit;
         let mut news = lock(&self.watch.news);
         loop {
             if let Some(i) = news.iter().position(|n| n["event"] == what && fits(n)) {
@@ -57,25 +60,25 @@ impl Window {
             news = self.watch.came.wait_timeout(news, left).unwrap().0;
         }
     }
-    fn state(&self, state: &str) -> Value {
+    pub(super) fn state(&self, state: &str) -> Value {
         self.next("state", |n| n["state"] == state)
     }
-    fn question(&self, kind: &str) -> Value {
+    pub(super) fn question(&self, kind: &str) -> Value {
         self.next("question", |n| n["type"] == kind)
     }
-    fn answer(&self, question: &Value, mut answer: Value) {
+    pub(super) fn answer(&self, question: &Value, mut answer: Value) {
         answer["do"] = json!("answer");
         answer["id"] = question["id"].clone();
         assert!(self.order(answer));
     }
-    fn shell(&self, id: u32) {
+    pub(super) fn shell(&self, id: u32) {
         assert!(self.order(json!({"do":"shell","id":id,"columns":80,"lines":24})));
         self.next("shell", |n| n["shell"] == id && n["value"]["state"] == "open");
     }
-    fn write(&self, id: u32, text: &str) {
+    pub(super) fn write(&self, id: u32, text: &str) {
         assert_eq!(unsafe { fx_ssh_type(self.ssh, id, text.as_ptr(), text.len()) }, 1);
     }
-    fn text(&self, id: u32) -> String {
+    pub(super) fn text(&self, id: u32) -> String {
         extern "C" fn take(to: *mut c_void, data: *const u8, len: usize) {
             let text = String::from_utf8_lossy(unsafe { slice::from_raw_parts(data, len) }).into_owned();
             unsafe { *(to as *mut String) = text };
@@ -84,14 +87,14 @@ impl Window {
         unsafe { fx_ssh_text(self.ssh, id, 1, 0, 0, (&raw mut text).cast(), take) };
         text
     }
-    fn shows(&self, id: u32, what: &str) {
+    pub(super) fn shows(&self, id: u32, what: &str) {
         let end = Clock::now() + Duration::from_secs(10);
         while !self.text(id).contains(what) {
             assert!(Clock::now() < end, "{what:?} is not in {:?}", self.text(id));
             thread::sleep(Duration::from_millis(10));
         }
     }
-    fn files(&self, id: u32, mut order: Value) -> Value {
+    pub(super) fn files(&self, id: u32, mut order: Value) -> Value {
         order["do"] = json!("files");
         order["id"] = json!(id);
         assert!(self.order(order));
@@ -105,7 +108,7 @@ impl Drop for Window {
 }
 
 #[derive(Clone, Default)]
-struct Box_ {
+pub(super) struct Box_ {
     keys: Vec<PublicKey>,
     /// Asks for a channel nobody allowed.
     rude: bool,
@@ -113,6 +116,15 @@ struct Box_ {
     streams: Arc<Mutex<HashMap<ChannelId, Channel<server::Msg>>>>,
     typed: Vec<u8>,
     shells: Vec<ChannelId>,
+    /// Its files are those of a server that does some things differently.
+    #[cfg(unix)]
+    odd: Option<far_tests::Odd>,
+}
+#[cfg(unix)]
+impl Box_ {
+    pub(super) fn odd(odd: far_tests::Odd) -> Self {
+        Self { odd: Some(odd), ..Default::default() }
+    }
 }
 fn no(methods: &[MethodKind], partial_success: bool) -> Auth {
     Auth::Reject { proceed_with_methods: Some(MethodSet::from(methods)), partial_success }
@@ -235,6 +247,11 @@ impl server::Handler for Box_ {
             return session.channel_failure(channel);
         };
         session.channel_success(channel)?;
+        if let Some(odd) = self.odd.clone() {
+            let files = far_tests::Few::new(odd);
+            russh_sftp::server::run_with_config(stream.into_stream(), files, disk::Disk::config()).await;
+            return Ok(());
+        }
         // tokio's own process support is no dependency of this crate.
         let (ours, theirs) = std::os::unix::net::UnixStream::pair()?;
         let input = std::os::fd::OwnedFd::from(theirs.try_clone()?);
@@ -281,13 +298,13 @@ impl server::Handler for Box_ {
         Ok(true)
     }
 }
-struct Server {
-    port: u16,
+pub(super) struct Server {
+    pub(super) port: u16,
     seen: Arc<Mutex<Vec<String>>>,
-    _runtime: tokio::runtime::Runtime,
+    pub(super) runtime: tokio::runtime::Runtime,
 }
 impl Server {
-    fn start(what: Box_) -> Self {
+    pub(super) fn start(what: Box_) -> Self {
         let runtime = tokio::runtime::Builder::new_multi_thread().worker_threads(2).enable_all().build().unwrap();
         let listener = runtime.block_on(TcpListener::bind("127.0.0.1:0")).unwrap();
         let (port, seen) = (listener.local_addr().unwrap().port(), what.seen.clone());
@@ -298,6 +315,7 @@ impl Server {
         });
         runtime.spawn(async move {
             while let Ok((stream, _)) = listener.accept().await {
+                let _ = stream.set_nodelay(true);
                 let (config, handler) = (config.clone(), Box_ { streams: Default::default(), ..what.clone() });
                 tokio::spawn(async move {
                     if let Ok(session) = server::run_stream(config, stream, handler).await {
@@ -306,7 +324,21 @@ impl Server {
                 });
             }
         });
-        Self { port, seen, _runtime: runtime }
+        Self { port, seen, runtime }
+    }
+    /// What FluxDesk answers itself, as the door hands visitors over to it.
+    #[cfg(unix)]
+    pub(super) fn own() -> Self {
+        let runtime = tokio::runtime::Builder::new_multi_thread().worker_threads(2).enable_all().build().unwrap();
+        let listener = runtime.block_on(TcpListener::bind("127.0.0.1:0")).unwrap();
+        let port = listener.local_addr().unwrap().port();
+        runtime.spawn(async move {
+            while let Ok((stream, _)) = listener.accept().await {
+                let _ = stream.set_nodelay(true);
+                tokio::spawn(host::serve(stream, host::key(&iroh::SecretKey::from_bytes(&[7; 32])), std::future::pending::<()>()));
+            }
+        });
+        Self { port, seen: Default::default(), runtime }
     }
     fn saw(&self, what: &str) -> bool {
         lock(&self.seen).iter().any(|s| s == what)
@@ -319,15 +351,15 @@ impl Server {
         }
     }
 }
-struct Folder(PathBuf);
+pub(super) struct Folder(PathBuf);
 impl Folder {
-    fn new(name: &str) -> Self {
+    pub(super) fn new(name: &str) -> Self {
         let path = std::env::temp_dir().join(format!("fluxdesk-ssh-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&path);
         std::fs::create_dir_all(&path).unwrap();
         Self(path.canonicalize().unwrap())
     }
-    fn at(&self, name: &str) -> String {
+    pub(super) fn at(&self, name: &str) -> String {
         self.0.join(name).to_str().unwrap().to_owned()
     }
 }
@@ -336,11 +368,11 @@ impl Drop for Folder {
         let _ = std::fs::remove_dir_all(&self.0);
     }
 }
-fn settings(server: &Server, folder: &Folder, user: &str) -> Value {
+pub(super) fn settings(server: &Server, folder: &Folder, user: &str) -> Value {
     // `only` keeps the keys of whoever runs this test out of it.
     json!({"host":"127.0.0.1","port":server.port,"user":user,"only":true,"keys":[folder.at("none")],"trusted":folder.at("trusted")})
 }
-fn trust(window: &Window) {
+pub(super) fn trust(window: &Window) {
     let q = window.question("hostkey");
     assert_eq!(q["changed"], false);
     window.answer(&q, json!({"trust":"always"}));
@@ -437,8 +469,12 @@ fn keys_are_locked_until_they_are_of_use() {
     w.state("ready");
 }
 #[test]
+#[cfg(unix)]
 fn tunnels_in_every_direction() {
-    let (server, folder) = (Server::start(Box_::default()), Folder::new("tunnels"));
+    tunnels_with(Server::start(Box_::default()), Folder::new("tunnels"));
+}
+#[cfg(unix)]
+pub(super) fn tunnels_with(server: Server, folder: Folder) {
     let w = Window::open(settings(&server, &folder, "open"));
     trust(&w);
     w.state("ready");
@@ -621,8 +657,15 @@ fn closing_a_tab_ends_what_runs_there() {
     w.state("ready");
     w.shell(1);
     assert_eq!(count(&server, "closed"), 0);
+    // Its screen with all its lines goes too, not only with the connection.
+    let slot = Arc::downgrade(&lock(&unsafe { &*w.ssh }.shared.slots)[&1]);
     assert!(w.order(json!({"do":"end-shell","id":1})));
     server.waits("closed");
+    let end = Clock::now() + Duration::from_secs(10);
+    while slot.upgrade().is_some() {
+        assert!(Clock::now() < end, "the terminal is kept");
+        thread::sleep(Duration::from_millis(10));
+    }
 }
 #[test]
 fn a_silent_server_is_given_up() {
@@ -726,7 +769,10 @@ fn a_server_opens_nothing_by_itself() {
 #[test]
 #[cfg(unix)]
 fn files_there_and_back() {
-    let (server, folder) = (Server::start(Box_::default()), Folder::new("files"));
+    files_with(Server::start(Box_::default()), Folder::new("files"));
+}
+#[cfg(unix)]
+pub(super) fn files_with(server: Server, folder: Folder) {
     let w = Window::open(settings(&server, &folder, "open"));
     trust(&w);
     w.state("ready");
@@ -797,22 +843,26 @@ fn files_there_and_back() {
         assert_eq!((bits(&format!("{to}/private/key")), bits(&format!("{to}/private/z"))), (0o600, 0o644));
     }
     modes("here/private/shut", 0o755);
-    // Stopping leaves nothing half done.
+    // Stopping leaves at most what another try goes on with, and that try
+    // leaves nothing.
     std::fs::create_dir(folder.at("stopped")).unwrap();
-    assert!(w.order(json!({"do":"files","id":22,"act":"upload","items":[folder.at("here/tree")],"path":folder.at("stopped")})));
-    w.next("progress", |n| n["id"] == 22);
-    assert!(w.order(json!({"do":"files","id":22,"act":"cancel"})));
-    w.next("files", |n| n["id"] == 22);
-    thread::sleep(Duration::from_millis(400));
-    let left: Vec<_> = std::fs::read_dir(folder.at("stopped/tree")).into_iter().flatten().flatten().map(|e| e.file_name()).collect();
-    assert!(left.iter().all(|n| !n.to_string_lossy().ends_with(".part")), "{left:?}");
-    assert!(w.order(json!({"do":"files","id":12,"act":"download","items":[folder.at("here/tree")],"to":folder.at("there")})));
-    w.next("progress", |n| n["id"] == 12);
-    assert!(w.order(json!({"do":"files","id":12,"act":"cancel"})));
-    w.next("files", |n| n["id"] == 12);
-    thread::sleep(Duration::from_millis(100));
-    let left: Vec<_> = std::fs::read_dir(folder.at("there/tree")).into_iter().flatten().flatten().map(|e| e.file_name()).collect();
-    assert!(left.iter().all(|n| !n.to_string_lossy().ends_with(".part")), "{left:?}");
+    for (id, act, from, to) in [(22, "upload", "here", "stopped"), (32, "download", "here", "there")] {
+        let order = |id: u32, again: bool| json!({"do":"files","id":id,"act":act,"items":[folder.at(&format!("{from}/tree"))],"path":folder.at(to),"to":folder.at(to),"again":again});
+        assert!(w.order(order(id, false)));
+        w.next("progress", |n| n["id"] == id);
+        assert!(w.order(json!({"do":"files","id":id,"act":"cancel"})));
+        let end = w.next("files", |n| n["id"] == id);
+        thread::sleep(Duration::from_millis(400));
+        let left = || -> Vec<String> {
+            let all = std::fs::read_dir(folder.at(&format!("{to}/tree"))).into_iter().flatten().flatten();
+            all.map(|e| e.file_name().to_string_lossy().into_owned()).filter(|n| n.contains("part")).collect()
+        };
+        assert!(left().len() <= 1 && left().iter().all(|n| n.starts_with(".big.bin.") && n.ends_with(".fluxpart")), "{:?} {end}", left());
+        assert!(w.order(order(id + 1, true)));
+        let end = w.next("files", |n| n["id"] == id + 1);
+        assert!(end["error"].is_null() && left().is_empty(), "{end} {:?}", left());
+        assert!(std::fs::read(folder.at(&format!("{to}/tree/big.bin"))).unwrap() == big);
+    }
 }
 #[test]
 fn a_flood_does_not_hold_up_typing() {
@@ -834,8 +884,12 @@ fn a_flood_does_not_hold_up_typing() {
 /// Both sides have more to say than fits on the way, and neither may wait for
 /// the other to listen first.
 #[test]
+#[cfg(unix)]
 fn full_load_in_both_directions() {
-    let (server, folder) = (Server::start(Box_::default()), Folder::new("load"));
+    load_with(Server::start(Box_::default()), Folder::new("load"));
+}
+#[cfg(unix)]
+pub(super) fn load_with(server: Server, folder: Folder) {
     let w = Window::open(settings(&server, &folder, "open"));
     trust(&w);
     w.state("ready");

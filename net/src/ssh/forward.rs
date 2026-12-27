@@ -1,7 +1,7 @@
 //! Ways through a connection: ports of this computer that lead to the other
 //! network, ports there that lead here, a SOCKS proxy, and what a server may
 //! open towards this computer: the key agent and X11 windows, when allowed.
-use super::{Client, Shared, Value, auth, json, lock, number, text};
+use super::{Client, Shared, Value, auth, both_ways, json, lock, number, text};
 use russh::{
     Channel, ChannelOpenFailure,
     client::{ChannelOpenHandle, Handle, Msg},
@@ -16,7 +16,7 @@ use std::{
     time::Duration,
 };
 use tokio::{
-    io::{AsyncReadExt, AsyncWriteExt, copy_bidirectional},
+    io::{AsyncReadExt, AsyncWriteExt},
     net::{TcpListener, TcpStream},
     task::{AbortHandle, JoinSet},
     time::timeout,
@@ -111,7 +111,7 @@ impl Ways {
             let _ = target.set_nodelay(true);
             reply.accept().await;
             visit(&shared, id, &count, async {
-                let _ = copy_bidirectional(&mut channel.into_stream(), &mut target).await;
+                both_ways(&mut channel.into_stream(), &mut target).await;
             })
             .await;
         });
@@ -124,7 +124,7 @@ impl Ways {
             };
             reply.accept().await;
             let mut stream = agent.into_inner();
-            let _ = copy_bidirectional(&mut channel.into_stream(), &mut stream).await;
+            both_ways(&mut channel.into_stream(), &mut stream).await;
         });
     }
     pub fn window(&self, channel: Channel<Msg>, reply: ChannelOpenHandle) {
@@ -142,7 +142,7 @@ impl Ways {
             if let Ok(Some(hello)) = begin
                 && server.write_all(&hello).await.is_ok()
             {
-                let _ = copy_bidirectional(&mut stream, &mut server).await;
+                both_ways(&mut stream, &mut server).await;
             }
         });
     }
@@ -273,7 +273,7 @@ async fn local(shared: &Arc<Shared>, handle: &Arc<Handle<Client>>, id: u32, what
             match channel {
                 Ok(channel) => {
                     visit(&shared, id, &count, async {
-                        let _ = copy_bidirectional(&mut stream, &mut channel.into_stream()).await;
+                        both_ways(&mut stream, &mut channel.into_stream()).await;
                     })
                     .await;
                 }

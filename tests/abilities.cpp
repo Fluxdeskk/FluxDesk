@@ -3,6 +3,7 @@
 // windows and menus. Displays, pixels and the host's input are made up, so this
 // never touches the desktop.
 #include "collaboration.h"
+#include "sessionrecorder.h"
 #include "pointerlock.h"
 #include "pointershape.h"
 #include "secrettyping.h"
@@ -208,15 +209,15 @@ void groupInvitationHeld() {
     struct Visitor {
         Link link;
         ViewingSession session{&link,"Local",nullptr};
-        int frames=0;
-        bool ended=false,revoked=false;
+        int frames=0,tools=-1;
+        bool ended=false,revoked=false,silenced=false; // The last one: it may no longer record.
     };
     std::atomic_int moves=0;
     auto group=std::make_shared<SharedInput>([&](const flux::Display &,Input e){moves+=e.action==Action::Move;});
     Link host{&pattern,{},group->participant("Viewer 1")};
     Team team(nullptr,QString());
     Config cfg;
-    cfg.mode=Mode::Weave;cfg.control=true;cfg.fps=30;cfg.relays=RelayAccess::Disabled;cfg.guests=3;
+    cfg.mode=Mode::Weave;cfg.control=true;cfg.fps=30;cfg.relays=RelayAccess::Disabled;cfg.guests=3;cfg.options.tools=Chat|Recording;
     cfg.screens.append({"original","Original",{0,0,320,180},{320,180}});
     Participants room(&team,cfg,QHostAddress(),0,nullptr,&pattern,group);
     room.holdGuests(true);
@@ -234,6 +235,8 @@ void groupInvitationHeld() {
         QObject::connect(&v->link,&Link::frame,&v->session,[v](int,Picture){++v->frames;});
         QObject::connect(&v->link,&Link::finished,&v->session,[v](QString){v->ended=true;});
         QObject::connect(&v->link,&Link::controlRevoked,&v->session,[v]{v->revoked=true;});
+        QObject::connect(&v->link,&Link::toolsChanged,&v->session,[v](int mask){v->tools=mask;});
+        QObject::connect(&v->link,&Link::toolReceived,&v->session,[v](const QByteArray &message){v->silenced|=message==QByteArray(1,char(Recording))+"X";});
         v->link.join(invitation);
         return v;
     };
@@ -257,8 +260,13 @@ void groupInvitationHeld() {
     first->link.input(0,{Action::Move,40,40});
     check(until(5000,[&]{return moves==before+1;}) && !until(500,[&]{return moves>before+1;}),
           "someone without control still moved the pointer");
+    // So it is with recording.
+    check(until(5000,[&]{return second->tools==(Chat|Recording) && third->tools==(Chat|Recording);}),"those who came with the link may not record");
+    room.withdrawLinkRecording();
+    check(until(5000,[&]{return second->silenced && third->silenced;}) && !second->ended && !third->ended,"those who came with the link may still record");
     auto *fourth=join();
-    check(until(15000,[&]{return fourth->frames>0;}),"a viewer after the revocation did not join");
+    check(until(15000,[&]{return fourth->frames>0 && fourth->tools>=0;}),"a viewer after the revocation did not join");
+    check(fourth->tools==Chat,"a viewer who came later may record");
     const int now=moves;
     fourth->link.input(0,{Action::Move,50,50});
     check(!until(1000,[&]{return moves>now;}),"a viewer who came after the revocation got control");
@@ -382,17 +390,19 @@ void holdRule() {
         // A program hides the pointer while someone types. The viewer keeps it.
         TypingPointer p;
         qint64 now=5000000;
+        // A key at the time before this step.
+        const auto typed=[&](bool hidden,int moves,qint64 later){const auto key=std::exchange(now,now+later);return p.keep(hidden,key,moves,now);};
         check(!p.keep(false,0,7,now) && !p.keep(true,0,7,now+=20000),"a pointer that was hidden without typing stays");
-        p.keep(false,now,7,now+=20000);
+        typed(false,7,20000);
         const auto key=now;
         check(p.keep(true,key,7,now+=30000) && p.keep(true,key,7,now+=60000000),"the pointer vanishes while someone types");
         // It comes back with the mouse, a little late.
         check(p.keep(true,key,9,now+=20000) && p.keep(true,key,12,now+=400000) && !p.keep(false,key,14,now+=20000),"the pointer vanishes as the mouse moves");
         // A game that was started with a key goes on hiding it.
-        check(p.keep(true,now,14,now+=100000) && p.keep(true,now,20,now+=100000) && !p.keep(true,now,60,now+=700000) && !p.keep(true,now,60,now+=1000),
+        check(typed(true,14,100000) && typed(true,20,100000) && !typed(true,60,700000) && !typed(true,60,1000),
               "a game cannot hide the pointer after a key");
         // A film hides it a while after the key that started it.
-        p.keep(false,now,60,now+=1000);
+        typed(false,60,1000);
         const auto play=now;
         check(!p.keep(true,play,60,now+=2500000),"a film cannot hide the pointer");
     }
@@ -436,6 +446,28 @@ void pointerPictures() {
     check(smooth.pixel(1,0)==0x80ff0000u && !qAlpha(smooth.pixel(1,20)) && visibleShape(smooth),"the alpha channel was lost");
     QImage nothing(32,32,QImage::Format_ARGB32);nothing.fill(Qt::transparent);
     check(!visibleShape(nothing) && !visibleShape({}) && pointerPicture({32,32},{},{}).isNull(),"nothing counts as a pointer");
+}
+// A whole text at once, as an agent or a phone types it, is more than the queue to
+// the network holds. It arrives in order, and the session goes on.
+void wholeText(bool quic) {
+    Pair pair;
+    pair.connectAll(quic,{});
+    const auto keys=[&]{return std::count_if(pair.input.begin(),pair.input.end(),[](const auto &one){return one.second.action==Action::KeyDown;});};
+    constexpr int many=5000;
+    for (int i=0;i<many;++i) pair.viewer.input(0,{Action::KeyDown,0,0,Qt::Key_A+i%26});
+    pair.viewer.input(0,{Action::Down,7,8,1});
+    check(until(60000,[&]{return keys()==many && pair.input.last().second.action==Action::Down;}),"part of a long text is missing");
+    int next=0;
+    for (const auto &one:std::as_const(pair.input)) if (one.second.action==Action::KeyDown) check(one.second.code==Qt::Key_A+next++%26,"a long text arrived in another order");
+    check(!pair.ended,"a long text ended the session");
+    // Letting everything go also stops what is still on its way out.
+    pair.input.clear();
+    for (int i=0;i<many;++i) pair.viewer.input(0,{Action::KeyDown,0,0,Qt::Key_A+i%26});
+    pair.viewer.input(0,{Action::Release});
+    check(until(60000,[&]{return !pair.input.isEmpty() && pair.input.last().second.action==Action::Release;}),"nobody let go");
+    until(200,[]{return false;});
+    check(pair.input.last().second.action==Action::Release && !pair.ended && (!quic || keys()<many),"keys arrived after everything was let go");
+    qInfo()<<"A long text at once, its order and its end passed"<<(quic?"over QUIC":"");
 }
 void freePointer(bool quic) {
     for (const bool old:{false,true}) {
@@ -966,7 +998,7 @@ void realInput() {
 // Darkening the host's displays, from the viewer's menu. What people there see
 // when it ends depends on why it ended.
 void privacy(bool quic) {
-    struct Log {std::function<void(Cover::Event)> tell;int made=0,lifted=0,locked=0;QList<bool> pens;} log;
+    struct Log {std::function<void(Cover::Event)> tell;int made=0,lifted=0,locked=0;QList<bool> pens;Cover::Style style=Cover::Dark;} log;
     struct Fake final : Cover {
         Log &log;
         explicit Fake(Log &l,std::function<void(Event)> t):log(l) {++log.made;log.tell=std::move(t);}
@@ -974,7 +1006,7 @@ void privacy(bool quic) {
         void lock() override {++log.locked;}
         void pen(bool used) override {log.pens.append(used);}
     };
-    const CoverFactory factory=[&](std::function<void(Cover::Event)> t){return std::make_unique<Fake>(log,std::move(t));};
+    const CoverFactory factory=[&](Cover::Style style,std::function<void(Cover::Event)> t){log.style=style;return std::make_unique<Fake>(log,std::move(t));};
     auto menuItem=[](Pair &pair){
         auto *menu=new QMenu;
         emit pair.session.windows().first()->sessionsRequested(menu);
@@ -1053,6 +1085,75 @@ void privacy(bool quic) {
         check(!log.made && !old.ended,"used without an agreement");
     }
     qInfo()<<"Privacy mode on, off, refused, broken, ended by someone there, locked at the end and back after a break passed"<<(quic?"over QUIC":"");
+}
+// Only the keyboard and mouse there, with the displays as they are. Someone
+// there can take them back, and the visit goes on.
+void inputBlock(bool quic) {
+    struct Log {std::function<void(Cover::Event)> tell;int made=0,lifted=0,locked=0;Cover::Style style=Cover::Dark;} log;
+    struct Fake final : Cover {
+        Log &log;
+        explicit Fake(Log &l,std::function<void(Event)> t):log(l) {++log.made;log.tell=std::move(t);}
+        ~Fake() override {++log.lifted;log.tell={};}
+        void lock() override {++log.locked;}
+        void pen(bool) override {}
+    };
+    const CoverFactory factory=[&](Cover::Style style,std::function<void(Cover::Event)> t){log.style=style;return std::make_unique<Fake>(log,std::move(t));};
+    const auto menuItem=[](Pair &pair,const char *name){
+        auto *menu=new QMenu;
+        emit pair.session.windows().first()->sessionsRequested(menu);
+        return std::pair{std::unique_ptr<QMenu>(menu),menu->findChild<QAction *>(name)};
+    };
+    Config cfg;cfg.privacy=true;
+    Pair pair;
+    pair.connectAll(quic,cfg);
+    const auto wait=[&](auto condition,const char *why){check(until(quic?10000:4000,condition),why);};
+    wait([&]{return pair.abilities&FreePointer;},"no abilities");
+    check(!(pair.abilities&InputBlock) && !menuItem(pair,"blockInput").second,"blocking was offered before it can be used");
+    // Some Linux desktops can block them, but not darken the displays.
+    pair.host.enablePrivacy(factory,InputBlock);
+    wait([&]{return pair.abilities&InputBlock;},"blocking was not offered");
+    check(!(pair.abilities&PrivacyMode) && !menuItem(pair,"privacyMode").second,"privacy mode was offered where only blocking works");
+    pair.viewer.setPrivacy(true);
+    until(150,[]{return false;});
+    check(!log.made && !pair.ended,"the host tried something that it does not offer");
+    pair.host.enablePrivacy(factory);
+    wait([&]{return pair.abilities&PrivacyMode;},"privacy mode was not offered");
+    {auto [menu,item]=menuItem(pair,"blockInput");check(item && item->isCheckable() && !item->isChecked(),"no menu item");item->trigger();}
+    wait([&]{return log.made==1;},"the host did nothing");
+    check(log.style==Cover::Clear && !pair.session.blocked,"the displays go dark, or it said too early that it is on");
+    log.tell(Cover::Up);
+    wait([&]{return pair.session.blocked;},"the viewer was not told");
+    check(!pair.session.privacy && menuItem(pair,"blockInput").second->isChecked() && !menuItem(pair,"privacyMode").second->isChecked(),"the menu shows something else");
+    // Privacy mode takes its place, and then nothing is left of it.
+    pair.session.setPrivacy(true);
+    wait([&]{return log.made==2 && log.lifted==1 && log.style==Cover::Dark;},"privacy mode did not take its place");
+    log.tell(Cover::Up);
+    wait([&]{return pair.session.privacy && !pair.session.blocked;},"privacy mode is not on");
+    {auto [menu,item]=menuItem(pair,"blockInput");check(item && item->isChecked() && !item->isEnabled(),"in privacy mode the menu does not show that they are blocked");}
+    pair.session.setInputBlock(true);
+    until(150,[]{return false;});
+    check(log.made==2,"blocking replaced privacy mode");
+    pair.session.setPrivacy(false);
+    wait([&]{return !pair.session.privacy && log.lifted==2;},"privacy mode did not end");
+    pair.session.setInputBlock(true);
+    wait([&]{return log.made==3;},"it cannot start again");
+    log.tell(Cover::Failed);
+    wait([&]{return log.lifted==3 && !pair.session.blockWanted;},"a failure went unnoticed");
+    pair.session.setInputBlock(true);
+    wait([&]{return log.made==4;},"no further try");
+    log.tell(Cover::Up);
+    wait([&]{return pair.session.blocked;},"not on again");
+    // Whoever is there holds Esc. The visit goes on, and nobody can block them again.
+    log.tell(Cover::EndedHere);
+    wait([&]{return !pair.session.blocked && log.lifted==4 && !(pair.abilities&InputBlock);},"someone there did not get their keyboard back");
+    check((pair.abilities&PrivacyMode) && !pair.ended && !log.locked && !menuItem(pair,"blockInput").second,"the visit ended, or it can be blocked again");
+    pair.viewer.setInputBlock(true);
+    until(150,[]{return false;});
+    check(log.made==4 && !pair.ended,"it was blocked again");
+    pair.viewer.stop();
+    until(300,[]{return false;});
+    check(!log.locked,"the end of a visit that hid nothing locked the computer");
+    qInfo()<<"Blocking the keyboard and mouse there: on, replaced, failed, taken back"<<(quic?"over QUIC":"");
 }
 // The viewer's own pointer in the shape of the host's, and the one it draws
 // where something else moves that.
@@ -1178,28 +1279,25 @@ void recordedPointer() {
     ViewingSession session{&link,"Local",nullptr};
     Collaboration *tools=nullptr;
     for (auto *w:QApplication::topLevelWidgets()) if (auto *t=qobject_cast<Collaboration *>(w)) tools=t;
-    check(tools && tools->addPointer,"recordings cannot show the pointer");
-    constexpr QRgb red=qRgb(255,0,0);
-    QImage shape(4,4,QImage::Format_ARGB32);shape.fill(red);
-    // How many pixels of a recorded picture the pointer covers, and its corner.
-    const auto covered=[&](int display) {
-        std::vector<QRgb> pixels(64*48,qRgb(255,255,255));
-        QImage image(reinterpret_cast<uchar *>(pixels.data()),64,48,64*4,QImage::Format_RGB32);
-        tools->addPointer(display,image);
-        check(std::ranges::count(pixels,red)==0,"a recording drew into the picture on view");
-        int count=0;QPoint corner{-1,-1};
-        for (int y=0;y<48;++y) for (int x=0;x<64;++x) if (image.pixel(x,y)==red && !count++) corner={x,y};
-        return std::pair(count,corner);
+    check(tools && tools->recordings(),"recordings cannot show the pointer");
+    QImage shape(4,4,QImage::Format_ARGB32);shape.fill(qRgb(255,0,0));
+    // Where the pointer of a recorded display goes, or nowhere.
+    const auto corner=[&](int display) {
+        const auto &p=tools->recordings()->pointerOf(display);
+        return p.at.x()<0 || p.image.isNull()?QPoint(-1,-1):p.at-p.hot;
     };
     emit link.pointerShape(-1,shape,{1,1});emit link.cursor(0,{20,10});
-    check(covered(0).first==0,"the pointer of an earlier host was drawn twice");
+    check(corner(0)==QPoint(-1,-1),"the pointer of an earlier host was drawn twice");
     emit link.abilitiesChanged(HostPointer);
-    check(covered(0)==std::pair(16,QPoint(19,9)),"the recorded pointer is not where it points");
-    check(covered(1).first==0,"the pointer was recorded on another display");
+    check(corner(0)==QPoint(19,9) && tools->recordings()->pointerOf(0).image.size()==QSize(4,4),"the recorded pointer is not where it points");
+    check(corner(1)==QPoint(-1,-1),"the pointer was recorded on another display");
     emit link.cursor(0,{-1,-1});
-    check(covered(0).first==0,"the pointer was recorded after it left");
+    check(corner(0)==QPoint(-1,-1),"the pointer was recorded after it left");
     emit link.cursor(0,{20,10});emit link.pointerShape(Qt::BlankCursor,{},{});
-    check(covered(0).first==0,"a hidden pointer was recorded");
+    check(corner(0)==QPoint(-1,-1),"a hidden pointer was recorded");
+    // Kinds of pointers that have no picture get one here.
+    emit link.pointerShape(Qt::IBeamCursor,{},{});
+    check(corner(0)!=QPoint(-1,-1) && tools->recordings()->pointerOf(0).image.width()>8,"a pointer without a picture was left out");
 }
 #ifdef __APPLE__
 // The real pointer of this Mac: apart from the pictures for a viewer who can
@@ -1286,7 +1384,7 @@ int main(int argc,char **argv) {
         if (app.arguments().contains("--real-desktop")) {realDesktop();return 0;}
 #endif
         holdRule();pointerPictures();sharedPen();viewerInput();typeSecret();padReports();recordedPointer();hostPointerView();manyPointers(quic);wishedSize(quic);
-        freePointer(quic);gamepads(quic);privacy(quic);
+        freePointer(quic);wholeText(quic);gamepads(quic);privacy(quic);inputBlock(quic);
         severalScreens(quic);
         if (quic) {groupInvitation();groupInvitationHeld();}
     } catch (const std::exception &e) {qCritical()<<e.what();return 1;}

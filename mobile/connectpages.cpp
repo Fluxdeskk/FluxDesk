@@ -6,6 +6,8 @@
 #include <QClipboard>
 #include <QGuiApplication>
 #include <QHBoxLayout>
+#include <QInputMethod>
+#include <QKeyEvent>
 #include <QLabel>
 #include <QPainter>
 #include <QPlainTextEdit>
@@ -55,7 +57,7 @@ JoinPage::JoinPage(QWidget *parent) : QWidget(parent) {
     field->setFixedHeight(QFontMetrics(phoneFont(16)).lineSpacing()*2+32);
     // The invitation is a secret for a few minutes. Keyboards should not learn it.
     field->setInputMethodHints(Qt::ImhPreferNumbers|Qt::ImhNoPredictiveText|Qt::ImhNoAutoUppercase|Qt::ImhSensitiveData);
-    v->addWidget(field);v->addSpacing(10);
+    field->installEventFilter(this);v->addWidget(field);v->addSpacing(10);
     problem=phoneText("problem");reason=phoneText("body");v->addWidget(problem);v->addWidget(reason);
     problem->hide();reason->hide();
     v->addSpacing(14);
@@ -63,7 +65,11 @@ JoinPage::JoinPage(QWidget *parent) : QWidget(parent) {
     paste=phoneButton(tr("Paste"),Weight::Primary,"pasteInvitation");
     go=phoneButton(tr("Connect"),Weight::Primary,"connectInvitation");
     v->addWidget(paste);v->addWidget(go);v->addSpacing(14);
+#ifdef FLUX_PHONE_HOST
+    auto *note=phoneText("note",tr("The person there approves the connection, and can allow this device for good. This shows their screen here. To show yours, go back and choose Share this phone."));
+#else
     auto *note=phoneText("note",tr("The person there approves the connection, and can allow this device for good. This app never shares this device's own screen."));
+#endif
     v->addWidget(note);v->addStretch(1);
     connect(field,&QPlainTextEdit::textChanged,this,[this]{shape();explain({},{});settle();});
     connect(clear,&QPushButton::clicked,this,[this]{field->clear();});
@@ -76,6 +82,16 @@ JoinPage::JoinPage(QWidget *parent) : QWidget(parent) {
     });
     connect(go,&QPushButton::clicked,this,[this]{emit join(field->toPlainText());});
     settle();
+}
+// Enter on the keyboard means the button. Nothing that fits in here has a second line.
+bool JoinPage::eventFilter(QObject *object,QEvent *event) {
+    if (object==field && event->type()==QEvent::KeyPress)
+        if (const int key=static_cast<QKeyEvent *>(event)->key();key==Qt::Key_Return || key==Qt::Key_Enter) {
+            QGuiApplication::inputMethod()->commit();
+            if (!text().trimmed().isEmpty()) go->click();
+            return true;
+        }
+    return QWidget::eventFilter(object,event);
 }
 QString JoinPage::text() const {return field->toPlainText();}
 // Groups of four while someone types, like the other screen shows them.
@@ -96,8 +112,9 @@ void JoinPage::settle() {
     const bool empty=field->toPlainText().trimmed().isEmpty();
     paste->setVisible(empty);go->setVisible(!empty);clear->setVisible(!empty);
 }
-void JoinPage::explain(const QString &title,const QString &text) {
+void JoinPage::explain(const QString &title,const QString &text,bool calm) {
     problem->setText(title);problem->setVisible(!title.isEmpty());
+    problem->setProperty("calm",calm);problem->style()->unpolish(problem);problem->style()->polish(problem);
     reason->setText(text);reason->setVisible(!text.isEmpty());
     field->setProperty("wrong",!title.isEmpty() && !field->toPlainText().isEmpty());
     field->style()->unpolish(field);field->style()->polish(field);

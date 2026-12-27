@@ -19,6 +19,7 @@
 #include <QHash>
 #include <QIconEngine>
 #include <QLabel>
+#include <QMessageBox>
 #include <QPainter>
 #include <QPainterPath>
 #include <QPaintEvent>
@@ -164,6 +165,7 @@ void draw(QPainter &p,Icon id,const QColor &color) {
     case Icon::Folder:path({{2,5},{9,5},{11,8},{22,8},{22,20},{2,20},{2,5}});break;
     case Icon::ArrowUp:line(12,20,12,5);path({{6,11},{12,5},{18,11}});break;
     case Icon::File:path({{14,2},{5,2},{5,22},{19,22},{19,7},{14,2},{14,7},{19,7}});break;
+    case Icon::Code:path({{8,6},{2,12},{8,18}});path({{16,6},{22,12},{16,18}});line(13.8,4,10.2,20);break;
     case Icon::Terminal:box(2,4,20,16);path({{6,9},{9.5,12},{6,15}});line(12,15.5,17,15.5);break;
     case Icon::Gamepad:
         path({{7,6.5},{17,6.5},{19.5,8.5},{22,17},{20,18.5},{16,14.5},{8,14.5},{4,18.5},{2,17},{4.5,8.5},{7,6.5}});
@@ -262,6 +264,10 @@ void draw(QPainter &p,Icon id,const QColor &color) {
         line(18,3,18,13);line(18,18,18,21);line(15.5,15.5,20.5,15.5);break;
     case Icon::Trash:line(3.5,6,20.5,6);path({{8.5,6},{9.5,3},{14.5,3},{15.5,6}});path({{5.5,6},{6.5,21},{17.5,21},{18.5,6}});line(10,10,10,17);line(14,10,14,17);break;
     case Icon::Pencil:path({{4,20},{5,15},{16,4},{20,8},{9,19},{4,20}});line(13.5,6.5,17.5,10.5);break;
+    case Icon::Star:case Icon::Starred:
+        if (id==Icon::Starred) p.setBrush(p.pen().color());
+        p.drawPolygon(QPolygonF(QList<QPointF>{{12,3},{14.4,9.3},{21,9.6},{15.8,13.7},{17.6,20.2},{12,16.5},{6.4,20.2},{8.2,13.7},{3,9.6},{9.6,9.3}}));break;
+    case Icon::Tag:path({{3,12},{12,3},{21,3},{21,12},{12,21},{3,12}});dot(16.3,7.7,1.4);break;
     case Icon::Bolt:path({{13,2},{4,14},{11,14},{10,22},{20,9},{13,9},{13,2}});break;
     case Icon::Phone:box(6.5,2,11,20);line(10.5,18.5,13.5,18.5);break;
     case Icon::Hand: // Four fingers, a thumb and the palm.
@@ -593,6 +599,7 @@ bool darkMode() {return dark;}
 bool highContrast() {return strong;}
 int textSize() {return percent;}
 int dp(double pixels) {return qRound(pixels*percent/100);}
+QString plainTip(const QString &text) {return Qt::mightBeRichText(text)?"<span>"+text.toHtmlEscaped()+"</span>":text;}
 QFont font(int pixels,QFont::Weight weight) {
     QFont f=QApplication::font();f.setPixelSize(dp(pixels));f.setWeight(weight);
     return f;
@@ -1027,8 +1034,16 @@ class OwnWindow final : public QObject {
 public:
     using QObject::QObject;
     bool eventFilter(QObject *object,QEvent *event) override {
+        // Names and messages of other computers show up in questions and hints. None may be read as HTML, which could
+        // open a file or call a server of its choice.
+        if (event->type()==QEvent::ToolTip) if (auto *w=qobject_cast<QWidget *>(object);w && Qt::mightBeRichText(w->toolTip())) {
+            // One that plainTip() made already has no tag inside.
+            const auto tip=w->toolTip();
+            if (!tip.startsWith("<span>") || !tip.endsWith("</span>") || QStringView(tip).mid(6,tip.size()-13).contains('<')) w->setToolTip(ui::plainTip(tip));
+        }
         // It arrives right before the window appears.
         if (event->type()!=QEvent::Show || event->spontaneous()) return false;
+        if (auto *box=qobject_cast<QMessageBox *>(object)) for (auto *l:box->findChildren<QLabel *>()) if (l->textFormat()==Qt::AutoText) l->setTextFormat(Qt::PlainText);
         auto *d=qobject_cast<QDialog *>(object);
         if (!d || d->windowModality()!=Qt::ApplicationModal || !d->parentWidget() || !d->parentWidget()->window()->isVisible()) return false;
         // Each waits in a loop inside that of the one before, so a second one at

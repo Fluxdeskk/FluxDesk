@@ -18,6 +18,7 @@
 #include "macclicks.h"
 #include "machdr.h"
 #include "log.h"
+#include <QGuiApplication>
 #include <QThread>
 #include <QSet>
 #include <QPointer>
@@ -909,6 +910,23 @@ VirtualScreen createVirtualScreen(const CancelScreen &cancelled) {
     return VirtualScreen::failed("macOS could not extend the desktop without changing other displays.");
 }
 std::unique_ptr<Capture> capture(const Display &d,int fps,Sound s) { return std::make_unique<Desktop>(d,fps,std::move(s)); }
+// The first capture of a program takes up to a tenth of a second more than the
+// ones after it, for what the system loads then. This does it while nobody waits.
+// Nothing is captured here, and nobody is asked for a permission.
+void readyCapture() {
+    static dispatch_once_t once;
+    dispatch_once(&once,^{
+        if (QGuiApplication::platformName()!="cocoa") return;
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW,4*NSEC_PER_SEC),dispatch_get_global_queue(QOS_CLASS_UTILITY,0),^{
+            if (!CGPreflightScreenCaptureAccess()) return;
+            [SCShareableContent getShareableContentExcludingDesktopWindows:NO onScreenWindowsOnly:YES completionHandler:^(SCShareableContent *content,NSError *) {
+                if (!content.displays.count) return;
+                SCContentFilter *filter=[[SCContentFilter alloc] initWithDisplay:content.displays.firstObject excludingWindows:@[]];
+                (void)[[SCStream alloc] initWithFilter:filter configuration:[SCStreamConfiguration new] delegate:nil];
+            }];
+        });
+    });
+}
 void wakeDisplays() {
     static IOPMAssertionID held=kIOPMNullAssertionID;
     IOPMAssertionDeclareUserActivity(CFSTR("Someone connects to this Mac"),kIOPMUserActiveLocal,&held);
@@ -947,6 +965,23 @@ static double fineness(QPoint at) {
         CGDisplayModeRelease(mode);
     }
     return last.scale;
+}
+QRect activeWindow() {
+    @autoreleasepool {
+        const pid_t front=NSWorkspace.sharedWorkspace.frontmostApplication.processIdentifier;
+        QRect found;
+        // From front to back. The first ordinary window of the program in front is the one in use.
+        CFArrayRef list=CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly|kCGWindowListExcludeDesktopElements,kCGNullWindowID);
+        for (NSDictionary *one in (__bridge NSArray *)list) {
+            if ([one[(__bridge NSString *)kCGWindowOwnerPID] intValue]!=front || [one[(__bridge NSString *)kCGWindowLayer] intValue]!=0) continue;
+            CGRect r{};
+            if (!CGRectMakeWithDictionaryRepresentation((__bridge CFDictionaryRef)one[(__bridge NSString *)kCGWindowBounds],&r)) continue;
+            found=QRect(int(r.origin.x),int(r.origin.y),int(r.size.width),int(r.size.height));
+            break;
+        }
+        if (list) CFRelease(list);
+        return found;
+    }
 }
 QPoint cursorPosition() {
     // Nowhere while it is hidden, as on Windows. A display can include -1, -1.

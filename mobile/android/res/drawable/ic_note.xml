@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The mark of src/brand.h, for the notification while this phone is shared. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="112" android:viewportHeight="112">
+    <group android:translateX="9" android:translateY="8">
+        <path android:fillColor="#ffffff" android:pathData="M0,0 L48,0 A48,48 0 0,1 88.976,23 L25,23 L25,30 L57,30 L57,52.5 L25,52.5 L25,96 L0,96 Z" />
+        <path android:fillColor="#b3ffffff" android:pathData="M92.497,30 A48,48 0 0,1 48,96 L32,96 L32,59.5 L64,59.5 L64,30 Z" />
+    </group>
+</vector>
