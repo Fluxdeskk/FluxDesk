@@ -14,6 +14,7 @@
 #include <QLineEdit>
 #include <QLocale>
 #include <QPainter>
+#include <QPointer>
 #include <QPushButton>
 #include <QSettings>
 #include <QTimer>
@@ -71,7 +72,12 @@ Teams::Teams(QWidget *parent) : QWidget(parent),client(new Team(this)) {
     auto *a=new QVBoxLayout(account);a->setContentsMargins(0,0,0,0);a->setSpacing(0);
     user=line(a,tr("Username"),tr("Your name in the directory"),"directoryUser");password=line(a,tr("Password"),tr("Your directory password"),"directoryPassword",true);
     code=digits(v,tr("Authenticator code"),tr("6 digits, if your team uses them"),"teamCode");
-    v->addSpacing(6);
+    stay=new Toggle(tr("Stay signed in on this device"));stay->setObjectName("teamRemember");
+    stay->setChecked(QSettings().value("teamRemember",true).toBool());
+    auto *staying=new Group;staying->add(stay);v->addWidget(staying);
+    connect(stay,&QCheckBox::toggled,this,[this](bool on){QSettings().setValue("teamRemember",on);client->remember(on);});
+    client->remember(stay->isChecked());
+    v->addSpacing(20);
     enterKey=phoneButton(tr("Sign in"),Weight::Primary,"teamEnter");v->addWidget(enterKey);
     connect(enterKey,&QPushButton::clicked,this,[this]{enter(way->current()==2);});
     connect(key,&QLineEdit::returnPressed,this,[this]{enter(false);});
@@ -116,8 +122,11 @@ void Teams::choose() {
 void Teams::offer() {
     auto *sheet=new Sheet(window(),client->title());
     connect(sheet->add(ui::Icon::Refresh,tr("Refresh"),"teamRefresh"),&QPushButton::clicked,this,&Teams::refresh);
+    // The computers saved on this device are there again, and the sign-in is kept.
+    if (Team::remembered(client->origin()))
+        connect(sheet->add(ui::Icon::Monitor,tr("Use Personal"),"teamPersonal"),&QPushButton::clicked,this,[this]{resumed=true;client->signOut(true);});
     auto *leave=sheet->add(ui::Icon::Exit,tr("Sign out"),"teamLeave");leave->setDanger(true);
-    connect(leave,&QPushButton::clicked,this,[this]{client->signOut();toast(window(),tr("Signed out"));});
+    connect(leave,&QPushButton::clicked,this,[this]{resumed=true;client->signOut();toast(window(),tr("Signed out"));});
     sheet->open();
 }
 void Teams::say(const QString &message) {state->setText(message);state->setVisible(!message.isEmpty());}
@@ -145,7 +154,18 @@ void Teams::enter(bool withDirectory) {
     client->signIn(url,token,done,digits);
 }
 void Teams::refresh() {
-    if (!client->signedIn()) return;
+    if (!client->signedIn()) {
+        // Someone who stayed signed in here is asked for nothing.
+        const QUrl last(QSettings().value("teamOrigin").toString(),QUrl::StrictMode);
+        if (resumed || !Team::remembered(last)) return;
+        resumed=true;busy(true);say(tr("Signing in…"));
+        return client->resume(last,[here=QPointer<Teams>(this)](const QJsonObject &,const QString &error){
+            if (!here) return;
+            here->busy(false);here->say(error);
+            here->resumed=error.isEmpty(); // Without a network, the next look tries again.
+            if (error.isEmpty()) here->fill(here->client->directory());
+        });
+    }
     client->call("directory",{},this,[this](const QJsonObject &data,const QString &error){
         if (!error.isEmpty()) return say(error);
         fill(data);
@@ -201,9 +221,10 @@ void Teams::visit(int computer,bool control,const QString &title) {
     QString digits;
     if (needsCode && !confirmed(digits)) return;
     busy(true);say(tr("Waiting for %1 to answer…").arg(title));
-    visitTeamComputer(client,computer,control,digits,this,[this,title](const QString &link,const QString &error){
+    visitTeamComputer(client,computer,control,digits,this,[this,title,control,again=needsCode?0:computer](const QString &link,const QString &error){
         busy(false);say(error);
-        if (!link.isEmpty()) emit join(link,title);
+        // With an authenticator, someone has to be here each time.
+        if (!link.isEmpty()) emit join(link,title,again,control);
     });
 }
 void Teams::claim(const QString &id,const QString &from) {
@@ -216,7 +237,7 @@ void Teams::claim(const QString &id,const QString &from) {
         if (!error.isEmpty()) return;
         const auto link=reply["link"].toString();
         if (!Invite::parse(link).valid()) return say(tr("Invalid team invitation."));
-        emit join(link,from);
+        emit join(link,from,0,false);
     });
 }
 }

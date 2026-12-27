@@ -45,8 +45,12 @@ public:
 signals:
     void shareWith(int member);
     void connectTo(QString invitation);
+    // The same for a computer that answers by itself, so that it can be asked again later.
+    void connectToComputer(QString invitation,int computer,bool control,QString name);
+    void beforeSignIn(); // To the dialog for access before anyone signs in here.
     void verifiedHost(QString invitation);
 private:
+    bool resumed=false; // The remembered sign-in was tried once in this window.
     QVBoxLayout *page(QString title);
     void render();
     void refresh();

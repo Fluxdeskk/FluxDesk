@@ -1,3 +1,34 @@
+Szukanie %1
+Potrwa to kilka sekund.
+Nie można połączyć z %1
+Nie można zapisać tego komputera. Sprawdź wolne miejsce na tym urządzeniu.
+Łączenie z %1
+Tailscale ręczy za to urządzenie.
+Wpisz wyświetlony na nim kod.
+Wpisz jego hasło.
+Połącz z %1
+Wpisz jego stałe hasło lub wyświetlony na nim kod.
+Wpisz jego stałe hasło. Ktoś ustawił je tam w sekcji Ustawienia, Dostęp.
+Kod
+Hasło lub kod
+Hasło
+Następnym razem połącz bez hasła
+Tamten komputer pamięta to urządzenie, nie hasło. Może to zakończyć w swoich ustawieniach.
+Połącz
+Sprawdzanie hasła…
+To nie jest to hasło. Wielkość liter ma znaczenie.
+Zbyt wiele błędnych haseł dla %1.
+Spróbuj ponownie za minutę.
+Spróbuj ponownie za %1 min.
+Nie znaleziono komputera o nazwie %1. Sprawdź nazwę lub wpisz jego adres.
+%1 jest w internecie. Adres działa w Twojej sieci, w Tailscale i przez inną sieć VPN. We wszystkich innych przypadkach użyj kodu.
+%1 jest w sieci Tailscale, która nie jest połączona na tym urządzeniu.
+%1 nie odpowiada. Komputer musi być włączony, z otwartym FluxDesk lub włączonym dostępem przed zalogowaniem. Tam w sekcji Ustawienia, Dostęp musi być włączone Łączenie przez adres, a FluxDesk tak nowy jak tutaj.
+Pod adresem %1 odpowiada coś innego niż FluxDesk.
+%1 nie wpuszcza nikogo przez adres. Wybierz tam Pokaż kod albo ustaw hasło w sekcji Ustawienia, Dostęp.
+Ktoś jest już połączony z %1.
+%1 przestał odpowiadać. Spróbuj ponownie.
+Spróbuj ponownie
 Ty: 
 Drugi komputer: 
 Nie ma jeszcze wiadomości. Wiadomości znikają po zakończeniu połączenia.
@@ -42,7 +73,6 @@ Skopiowana tam zawartość jest oznaczona jako prywatna i tam zostaje.
 Połącz z 
 Wymaga nowego zaproszenia
 Więcej dla %1
-Połącz
 Twoje komputery na tym urządzeniu
 Połącz się raz, używając zaproszenia z komputera. Jeśli zezwoli temu urządzeniu na stałe, pojawi się tutaj i otworzysz go jednym dotknięciem.
 Połącz z komputerem
@@ -51,7 +81,6 @@ Komputery
 Teams
 Ustawienia
 Połącz z innym komputerem
-Łączenie z %1
 Szukanie najlepszego sposobu połączenia…
 Przestań próbować
 Anuluj
@@ -67,6 +96,7 @@ Język
 Taki jak na tym urządzeniu
 Zapomnieć %1?
 Aby połączyć się z nim ponownie, potrzebujesz nowego zaproszenia.
+Aby połączyć się ponownie, wpisz jego adres.
 Zapomnij
 Zachowaj
 Nie można go zapomnieć. Sprawdź wolne miejsce na tym urządzeniu.
@@ -81,7 +111,8 @@ Zaproszenia spoza zespołu wymagają użytku osobistego. Zaproszenia zespołu s�
 Sprawdź zaproszenie
 Podpis hosta się nie zgadza. Poproś o nowe zaproszenie.
 Wpisz kod wyświetlany na drugim komputerze lub wklej zaproszenie.
-Wpisz 12 cyfr kodu lub wklej całe zaproszenie. Zaczyna się od flux://.
+Ten link jest niepełny. Skopiuj go w całości.
+To nie jest kod, który ma 12 cyfr, ani adres czy nazwa komputera.
 Sprawdź kod
 Liczba cyfr w kodzie: %1. Brakuje jeszcze: %2.
 W tym kodzie jest literówka. Porównaj go z drugim ekranem.
@@ -93,7 +124,6 @@ Nikt nie pokazuje tego kodu
 To urządzenie nie ma połączenia z internetem, a w tej sieci nic nie pokazuje tego kodu.
 W tej sieci nic nie pokazuje tego kodu. Aby szukać dalej, zezwól w Ustawieniach na przekaźnik.
 Sprawdź, czy kod nadal jest na ekranie drugiego komputera, albo wybierz tam ponownie Pokaż kod.
-Spróbuj ponownie
 Poproś o inne zaproszenie
 To urządzenie nie może otwierać zaproszeń dla jednego adresu sieciowego. Na drugim komputerze wybierz w sekcji Udostępnij opcję Automatycznie lub Tylko ta sama sieć i wyślij nowe zaproszenie.
 Łączenie
@@ -109,16 +139,16 @@ Trwa tam ponowne uruchamianie albo czyjeś logowanie lub wylogowywanie. Sesja ot
 Połączenie zostało utracone. Sesja otworzy się ponownie, gdy tylko tamten komputer odpowie.
 Połączenie zostało zakończone
 Nie można połączyć
-Nie można połączyć z %1
 Nowe zaproszenie
 Rozłączono
-Host nie odpowiedział na czas. Poproś o nowe zaproszenie.
 Nie można ponownie połączyć się z %1. Połącz, gdy będzie znów dostępny.
+Zaloguj się ponownie do przestrzeni roboczej, aby się połączyć.
+Host nie odpowiedział na czas. Poproś o nowe zaproszenie.
 %1 już nie zezwala temu urządzeniu. Poproś o nowe zaproszenie.
 Na drugim komputerze otwórz %1 i wybierz Pokaż kod.
-Wpisz tutaj 12 cyfr. Link z zaproszeniem też działa.
+Wpisz tutaj 12 cyfr. Działa też link z zaproszeniem, a także adres lub nazwa komputera w Twojej sieci lub w Tailscale.
 Wybierz Zezwól na drugim komputerze.
-Kod lub link z zaproszeniem
+Kod, link z zaproszeniem lub adres
 Wyczyść
 Wklej
 Osoba po tamtej stronie zatwierdza połączenie i może zezwolić temu urządzeniu na stałe. Ta aplikacja nigdy nie udostępnia ekranu tego urządzenia.
@@ -130,6 +160,11 @@ Przed chwilą
 %1 min temu
 Dzisiaj %1
 Wczoraj
+Nie znaleziono tu kamery
+Zezwól tej aplikacji na dostęp do kamery w ustawieniach systemu
+Inny program tutaj używa kamery
+Przednia kamera
+Tylna kamera
 Sterowanie sesją
 Otwórz sterowanie sesją albo przeciągnij do którejkolwiek strony ekranu
  dźwięk
@@ -210,10 +245,10 @@ Klucz przestrzeni roboczej
 Twój klucz prywatny
 Nazwa użytkownika
 Twoja nazwa w katalogu
-Hasło
 Twoje hasło do katalogu
 Kod z aplikacji uwierzytelniającej
 6 cyfr, jeśli Twój zespół ich używa
+Nie wylogowuj mnie na tym urządzeniu
 Zaloguj się
 Najpierw wpisz adres serwera HTTPS zespołu.
 Nie można otworzyć przeglądarki.
@@ -221,6 +256,7 @@ Nie można otworzyć przeglądarki.
 Zaproszenia dla Ciebie
 Klucz z tamtej strony
 Odśwież
+Użyj Osobiste
 Wyloguj się
 Wylogowano
 Wpisz adres serwera HTTPS (origin).
@@ -349,6 +385,12 @@ Pliki nie dotarły tak, jak powinny.
 Błąd zapisu pliku.
 Nie można zapisać w folderze na odebrane pliki.
 Nie można zapisać %1.
+Nie można zapisać tego komputera. Powód znajdziesz w dzienniku.
+To jest adres tego komputera.
+Tailscale ręczy za ten komputer.
+Pokaż, co wpisuję
+Tamten komputer pamięta ten, nie hasło. Może to zakończyć w swoich ustawieniach.
+%1 jest w sieci Tailscale, która nie jest połączona na tym komputerze.
 Utracono
 Twoja kamera jest wyłączona
 Czekanie na obraz z drugiej strony
@@ -361,7 +403,7 @@ Kliknij obraz z drugiej kamery, aby coś wskazać. Opuszczenie tej karty wyłąc
 Włącz moją kamerę
 Zezwól na dostęp do kamery w Ustawieniach systemowych, aby wysyłać obraz.
 Brak dostępnej kamery. Sprawdź urządzenie i uprawnienia.
-Kamera zatrzymana. %1
+Kamera nie daje obrazu. Być może używa jej inna aplikacja.
 Wyłącz moją kamerę
 Twoja kamera jest udostępniana. Kliknij obraz drugiej strony, aby coś wskazać. Opuszczenie tej karty kończy udostępnianie.
 Twoja kamera jest wyłączona.
@@ -513,9 +555,12 @@ Zakończ udostępnianie
 Cofnij dostęp do klawiatury i myszy do końca tej sesji.
 Po tej wizycie to urządzenie będzie potrzebować nowego kodu.
 To urządzenie będzie następnym razem wymagać zatwierdzenia. Zakończ udostępnianie, aby zakończyć tę wizytę.
+Nie można wyłączyć. Wyłącz w FluxDesk dostęp przed zalogowaniem.
 Nie można usunąć zapisanego dostępu. Wyłącz w FluxDesk dostęp przed zalogowaniem.
 %1: połączenie aktywne - FluxDesk
 %1: połączenie aktywne
+Wyłącz pomoc bez nadzoru
+Kończy tę wizytę i odrzuca nowe, dopóki nie zezwolisz na nie ponownie w sekcji Teams, Bez nadzoru.
 Klawiatura i mysz
 Tylko podgląd
 Udostępnianie plików
@@ -525,13 +570,10 @@ Pady do gier
 Tryb prywatności
 Kończenie wizyty…
 Więcej
-Potrzebny nowy kod
-Ten komputer wpuszcza jeden raz na każdy kod.
 Pokaż
 Wpisz nowy kod
 Pokaż %1
 Wpisz nowy kod dla %1
-Połącz z %1
 Twoje komputery
 Alpejska kolejka linowa
 Nieudostępniane
@@ -560,6 +602,48 @@ Nie można uruchomić dostępu administratora. Plik FluxScreen.exe musi być obo
 Dostęp administratora zakończony przez: %1.
 Dostęp administratora zakończył się, ponieważ jego program pomocniczy przestał działać.
 Dostęp administratora się zakończył.
+Użyj co najmniej %1 znaków.
+Użyj najwyżej %1 znaków.
+Pomiń spacje na początku i na końcu.
+To łatwo odgadnąć. Użyj kilku słów, które do siebie nie pasują.
+Łączenie przez adres
+Ten komputer nie ma teraz adresu w sieci prywatnej.
+Na innym komputerze wpisz jeden z nich w sekcji Połącz z komputerem: %1
+Działa w tej samej sieci, w Tailscale i przez inne sieci VPN. Internet nie dostaje odpowiedzi.
+Stałe hasło
+Każdy, kto je zna, może się połączyć, gdy nikogo tu nie ma. Po pięciu błędnych próbach czas oczekiwania za każdym razem się wydłuża.
+Nowe hasło
+Zostaw puste, aby zachować obecne
+Co najmniej %1 znaków
+Zaproponuj
+Konta Tailscale bez hasła
+FluxDesk pyta Tailscale na tym komputerze, czyj komputer się łączy.
+Konta
+Zanim ktokolwiek zaloguje się do Windows, Tailscale jest połączony tylko wtedy, gdy w jego menu włączone jest „Run unattended”.
+W oknie logowania działa tylko hasło, ponieważ aplikacja Tailscale tam nie działa.
+Kto wchodzi w ten sposób, może
+Używanie myszy i klawiatury
+Kopiowanie plików w obie strony
+Zmieniać rozdzielczość
+Ponownie uruchamiać i wyłączać ten komputer
+Używać padów
+Przyciemniać tutejsze ekrany podczas połączenia
+Dostęp przed zalogowaniem też z tego korzysta, gdy go skonfigurujesz lub zaktualizujesz w sekcji Uruchamianie i logowanie.
+Gdy jesteś zalogowany do przestrzeni roboczej, łączyć mogą się tylko jej osoby. To znów zacznie obowiązywać, gdy użyjesz opcji Osobiste.
+Zapisz
+Dobrze. Zapisz je, bo nie zostanie pokazane ponownie.
+Nowe wyloguje wszystkie komputery, które weszły z obecnym.
+Na tym komputerze zostaje tylko to, co potrzebne do sprawdzenia, nigdy samo hasło.
+%1 nie jest kontem osoby w Tailscale. Takie konta wyglądają jak name@example.com.
+Wybierz najwyżej %1 kont.
+Wpisz konto albo wyłącz tę opcję.
+Wpisz hasło albo wyłącz tę opcję.
+Zapisywanie…
+Nie można zapisać hasła. Potrzeba do tego 64 MB wolnej pamięci.
+Nie można zapisać ustawień. Powód znajdziesz w dzienniku.
+Nikt nie może łączyć się przez adres, dopóki administrator nie zatwierdzi zmiany dla dostępu przed zalogowaniem.
+Zmieniło się, kto może łączyć się bez pytania. Dla dostępu przed zalogowaniem musi to zatwierdzić administrator.
+Otwórz ustawienia
 %1 nie przyjmuje plików w tej sesji.
 Elementy: %1
 Upuść, aby skopiować na pulpit tego komputera
@@ -598,11 +682,9 @@ Wybrany folder nie ma widocznych elementów.
 Zezwól na działanie %1 na tym Macu
 Jeszcze jeden krok przed udostępnianiem
 macOS prosi o jednorazową zgodę. Włącz %1 w każdym oknie, które się otworzy. Ta strona sama to zauważy.
-Otwórz ustawienia
 Otwórz ustawienia: %1
 Pokazywanie tego ekranu
 W Ustawieniach systemowych nazywa się to Nagrywanie ekranu.
-Używanie myszy i klawiatury
 W Ustawieniach systemowych nazywa się to Dostępność.
 Jeśli macOS zaproponuje zamknięcie i ponowne otwarcie %1, wybierz tę opcję. Zaraz potem możesz kontynuować.
 Pozwól tylko oglądać
@@ -615,7 +697,6 @@ Sprawdzanie
 Sprawdź ponownie
 Gotowe
 Sprawdzanie połączenia…
-Potrwa to kilka sekund.
 Ten komputer jest w sieci
 Internet działa
 Połączenia bezpośrednie działają
@@ -638,6 +719,89 @@ Najbliższa usługa połączeń odpowiada w %1 ms.
 Połączenia bezpośrednie są tutaj blokowane
 Nie sprawdzono połączeń bezpośrednich
 To też działa. Zaszyfrowany obraz przesyła wtedy przekaźnik.
+Nie można zapisać pliku na tym komputerze.
+Na tym komputerze jest za mało wolnego miejsca.
+Pobieranie zostało przerwane. Sprawdź połączenie z internetem i spróbuj ponownie.
+Twoja sieć odpowiedziała czymś innym. Jeśli prosi o zalogowanie, zrób to najpierw w przeglądarce.
+Serwer pobierania nie odpowiada. Spróbuj później.
+Plik dotarł uszkodzony. Spróbuj ponownie.
+Steruj wskaźnikiem dłonią
+Unieś otwartą dłoń przed kamerą i poruszaj nią. Obraz nigdy nie jest pokazywany, zapisywany ani wysyłany.
+Pobierz
+Gesty
+Ruch
+Poruszaj otwartą dłonią. Wolne ruchy są dokładniejsze.
+Kliknięcie
+Dotknij kciukiem palca wskazującego. Dwa razy to dwuklik.
+Przeciąganie
+Trzymaj oba palce razem i poruszaj dłonią.
+Prawy przycisk
+Dotknij kciukiem środkowego palca, a wskazujący trzymaj w górze.
+Przewijanie
+Unieś tylko palec wskazujący i środkowy, potem poruszaj dłonią.
+Zaciśnij pięść lub opuść dłoń. Mysz ma zawsze pierwszeństwo.
+Szybkość
+Jak daleko idzie wskaźnik, gdy poruszasz dłonią.
+Wolno
+Szybko
+Stabilność
+Stabilnie ukrywa drżenie. Żwawo reaguje bez opóźnienia.
+Żwawo
+Stabilnie
+Odległość kliknięcia
+Jak blisko muszą być palce, aby kliknąć.
+Dotyk
+Blisko
+Dłoń
+Dowolna
+Lewa
+Prawa
+Która dłoń porusza wskaźnik.
+Najlepiej nad lub pod ekranem, na długość ramienia.
+Prawy klik środkowym palcem
+Przewijanie dwoma palcami
+Odwróć przewijanie
+Strona przesuwa się przeciwnie do dłoni.
+Zamień lewą z prawą
+Dla kamery, która już pokazuje Cię jak w lustrze.
+Wybrana kamera (niepodłączona)
+Wyłączone
+Za pierwszym razem pobiera %1 MB od Google. Potem działa bez internetu.
+Pobieranie nie jest ukończone
+Jest tu %1 z %2 MB.
+Pobieranie rozpoznawania dłoni
+%1 z %2 MB. Po zakończeniu włączy się samo.
+Sprawdzanie pobranego pliku
+To chwilę potrwa.
+Nie udało się pobrać
+Niemożliwe w tej sesji
+Wayland nie pozwala aplikacjom ruszać wskaźnikiem. Zaloguj się z X11, aby sterować dłonią.
+Zezwól tej aplikacji ruszać wskaźnikiem
+Włącz to w Ustawieniach systemowych, w sekcji Dostępność. Dalej pójdzie samo.
+Uruchamianie kamery
+Nie znaleziono kamery
+Podłącz ją. Uruchomi się sama.
+Kamera nie jest dozwolona
+Zezwól tej aplikacji na kamerę w ustawieniach prywatności systemu.
+Kamera nie daje obrazu
+Być może używa jej inna aplikacja albo jest zasłonięta. Próby trwają.
+Sprawdź też, czy system pozwala aplikacjom używać kamery.
+Coś jest nie tak z pobranym plikiem
+Pobierz go ponownie, aby sterować dłonią.
+Gotowe
+Unieś otwartą dłoń, aby przejąć wskaźnik.
+Śledzi prawą dłoń
+Śledzi lewą dłoń
+Złącz kciuk i wskazujący, aby kliknąć.
+Palce złączone
+Porusz, aby przeciągnąć, lub rozłącz, aby puścić.
+Przewijanie
+Poruszaj dłonią w górę lub w dół.
+Wstrzymane przez pięść
+Otwórz dłoń, aby kontynuować.
+Wskaźnik ma mysz
+Dłoń przejmie go znów, gdy mysz znieruchomieje.
+Usuń pobrane (%1 MB)
 Napisane przez %1 na podstawie poradników. Sprawdź to z przytoczonymi sekcjami.
 model językowy przestrzeni roboczej
 Asystent przestrzeni roboczej nie odpowiedział.
@@ -717,7 +881,7 @@ Tylko przez %1
 Komputery osobiste, historia i zespoły
 Skrzynka zespołu
 Zalogowano do %1. Otwórz skrzynkę, aby zobaczyć zaproszenia.
-Wpisz wyświetlony na nim kod.
+Wpisz wyświetlony na nim kod albo jego adres lub nazwę.
 Dostarczono do Twojej skrzynki zespołu
 Otwórz skrzynkę zespołu
 Udostępnij ten komputer
@@ -773,6 +937,7 @@ używać myszy i klawiatury
 słyszeć dźwięk
 słyszeć mikrofon
 mówić tutaj
+używać tu swojej kamery i mikrofonu
 kopiować pliki
 udostępniać skopiowany tekst
 czatować
@@ -791,9 +956,6 @@ Podpis tego linku się nie zgadza. Poproś o nowy.
 Terminal na %1
 Pliki na %1
 Najpierw wpisz kod z drugiego komputera.
-%1 łączy się za pomocą kodu zamiast adresu. Na drugim komputerze wybierz Pokaż kod.
-Ten link jest niepełny. Skopiuj go w całości.
-To nie jest kod. Kod ma 12 cyfr.
 Łączenie z drugim komputerem
 Szukanie go w tej sieci…
 Szukanie najlepszej drogi…
@@ -810,7 +972,7 @@ Internet nie odpowiada, więc działa to tylko w tej samej sieci. Tutaj decyduje
 Działa to tylko w tej samej sieci. Tutaj decydujesz, kto wejdzie.
 Twoja przestrzeń robocza to wyłączyła. Ten komputer pyta za każdym razem.
 Będzie wtedy można połączyć się w każdej chwili bez pytania, nawet gdy nikogo tu nie ma. Możesz to zmienić w Ustawieniach, w sekcji Dostęp.
-Windows zatwierdza dostęp przed zalogowaniem osobno.
+Administrator zatwierdza dostęp przed zalogowaniem osobno.
 Nie można zapisać tego komputera.
 Sprawdzanie autoryzacji
 Weryfikowanie zatwierdzonej z góry wizyty…
@@ -832,14 +994,18 @@ Dodaj ekran
 Rozszerza to Twój pulpit i udostępnia nowy ekran do końca sesji. Twoje obecne uprawnienia sterowania się nie zmieniają.
 Pierwszy oglądający
 Cofnięto dostęp do narzędzi sesji.
-Cofnięto dostęp do narzędzi sesji. Zapisane udostępnianie plików jest wyłączone.
-Cofnięto dostęp do narzędzi sesji na tę wizytę. Nie można usunąć zapisanego udostępniania plików.
+Cofnięto dostęp do narzędzi sesji. Pliki i schowek są wyłączone także przy jego następnych wizytach.
+Cofnięto dostęp do narzędzi sesji na tę wizytę. Nie można ich wyłączyć na następną.
 Cofnięto dostęp do mikrofonu
 Wysyłanie i odbieranie
 Mikrofon włączony
 Odbieranie mikrofonu
 Mikrofon dostępny
 %1   ·   Cofnij dostęp
+Program tutaj używa tamtej kamery   ·   Zatrzymaj
+Tamta kamera jest gotowa dla programów tutaj   ·   Zatrzymaj
+Oglądający udostępnia kamerę dla programów tutaj. Zatwierdź to raz jako administrator.
+Programy tutaj nie mogą jeszcze używać kamery oglądającego. Zobacz Ustawienia, Kamera.
 + kolejne ekrany: %1
 Usuń ekran wirtualny
 Usuwanie ekranu wirtualnego...
@@ -874,10 +1040,10 @@ Zarządzaj uprawnieniami w sekcji Oglądający. Rozłączenie głównego ogląda
 Połączenie zostało utracone, a od tego czasu ekrany tutaj się zmieniły. Pokaż nowy kod, aby kontynuować.
 Nikt nie połączył się na czas, więc kod już nie działa.
 Pokaż nowy kod
-Windows musi zatwierdzić nowy komputer dla dostępu przed zalogowaniem.
 %1 - Dostępny dla dozwolonych urządzeń
 Otwórz %1
 Sprawdź aktualizacje…
+Sterowanie dłonią
 Zakończ %1
 Zapisany komputer
 Połącz z %1 za pomocą %2
@@ -895,16 +1061,18 @@ Zobacz wszystkie (%1)
 Zarządzaj
 Zobacz wszystkie swoje komputery
 Zarządzaj swoimi komputerami
+Twoje komputery w Tailscale
 Kod z drugiego komputera
 Dwanaście cyfr. Link z zaproszeniem też działa.
 Wklej kod lub link z zaproszeniem
 To pełny kod. Wybierz Połącz.
 Otwiera SSH do %1: terminal, pliki i tunele.
+Łączy z komputerem pod adresem %1.
 Podpisany identyfikator hosta · %1
 Link z zaproszeniem. Wybierz Połącz.
 Wyczyść kod
 Nic jeszcze nie skopiowano. Wpisz kod ręcznie.
-To, co masz w schowku, nie jest kodem ani linkiem z zaproszeniem.
+To, co masz w schowku, nie jest kodem, linkiem z zaproszeniem ani adresem.
 Druga osoba może
 Opcje
 Więcej opcji udostępniania
@@ -917,6 +1085,9 @@ Jak połączyć dwa komputery
 Otwórz %1 na obu komputerach.
 Na komputerze, z którego chcesz korzystać, wybierz Pokaż kod.
 Wpisz ten kod tutaj, wybierz Połącz, a potem tam Zezwól.
+Kopiuj adres
+Nie pokazuj komputerów w Tailscale
+Możesz je znów pokazać w sekcji Ustawienia, Połączenie.
 Krok %1%2
 , gotowe
 Pokaż okno
@@ -936,6 +1107,7 @@ Nazwa na tym komputerze
 Usuń z tej listy…
 Usuń komputer
 Usunąć %1 z tej listy? Aby połączyć się ponownie, potrzebujesz nowego kodu z tego komputera.
+Usunąć %1 z tej listy? Aby połączyć się ponownie, wpisz jego adres.
 Nie można usunąć tego komputera.
 Drugi komputer wysłał zaproszenie, którego ta wersja nie obsługuje. Zaktualizuj %1 na obu komputerach.
 Ten komputer nie ma połączenia z internetem, a w tej sieci nic nie pokazuje tego kodu.
@@ -998,6 +1170,7 @@ Nieobsługiwany wybór ekranów. Wybierz mniej ekranów lub mniejsze.
 Nie można utworzyć tożsamości TLS. Sprawdź obsługę OpenSSL.
 Ta sieć jest niedostępna. Odśwież listę lub wybierz Automatycznie.
 Wklej całe zaproszenie FluxDesk.
+Ten link prowadzi do sieci Tailscale, która nie jest połączona na tym komputerze.
 To lokalne zaproszenie wymaga tej samej sieci. Poproś o link Automatycznie, aby połączyć się przez internet.
 Nie można utworzyć bezpiecznego zaproszenia.
 Sparuj te komputery ponownie, używając nowego zaproszenia.
@@ -1088,6 +1261,28 @@ Agenci AI nie mogą się połączyć
 %1 przy pracy
 Agenci AI mogą obsługiwać %1 przez MCP. Kliknij, aby to zmienić.
 Dodaj ekran wirtualny
+Pozwól używać tu tamtej kamery i mikrofonu
+Dla osób, które mogą używać myszy i klawiatury. Ich kamera i mikrofon działają wtedy w programach na tym komputerze, np. w rozmowach wideo.
+Szukanie…
+Mikrofon dla programów tutaj
+Gdy łączysz się z innym komputerem
+Włącz kamerę lub mikrofon w menu sesji. Wybór jest pamiętany dla każdego komputera. Kamera działa tylko, gdy program po tamtej stronie jej używa, i pokazuje to znaczek.
+Nie usunięto kamery: %1.
+Nie skonfigurowano kamery: %1.
+Nie skonfigurowano mikrofonu: %1.
+Nie usunięto mikrofonu: %1.
+Gotowe. Programy tutaj mogą ją wybrać.
+Niemożliwe tutaj: %1.
+Gotowa dla programów, które znajdują kamery przez PipeWire. Skonfiguruj ją, aby była w każdym programie.
+Skonfiguruj ją raz. macOS poprosi potem o zezwolenie w Ustawieniach systemowych.
+Skonfiguruj ją raz. Wymaga administratora.
+Usuń
+Gotowe. Wybierz “%1” jako mikrofon w programie tutaj.
+Skonfiguruj go raz. Wymaga administratora, a dźwięk na chwilę ucichnie.
+Windows potrzebuje do tego wirtualnego kabla audio. VB-CABLE to jeden z nich, a jego twórca prosi o datek. Po instalacji zostanie znaleziony sam.
+Pobierz VB-CABLE
+Zainstaluj do tego pactl z PulseAudio lub PipeWire.
+Czekanie na Twoje zatwierdzenie…
 Udostępnij mój mikrofon
 Odbieraj mikrofon na %1
 Zaoferuj mój mikrofon oglądającemu
@@ -1097,7 +1292,6 @@ Usuwaj echo
 Usuwa z Twojego mikrofonu głos drugiej strony, gdy leci z Twoich głośników.
 Odbieranie mikrofonu oglądającego włączone
 Odbieranie mikrofonu hosta włączone
-Wyłączone
 Domyślne wyjście
 domyślne wyjście
 %1 dla innych aplikacji
@@ -1110,7 +1304,6 @@ Przygotowywanie zaproszenia…
 Kopiuj zaproszenie
 Zezwól na sterowanie
 Wpuść oglądającego
-Usuń
 Cofnij sterowanie
 Przekaż
 Rozłącz pierwszego oglądającego i zachowaj obecne uprawnienia i limity sesji tego oglądającego. Osoby, które dołączyły przez link z zaproszeniem, też zostaną rozłączone.
@@ -1178,6 +1371,10 @@ Brak dostępu
 Ten komputer już nie zezwala temu urządzeniu. Poproś o nowy kod.
 Połączono
 Masz otwartą sesję z tym komputerem.
+Potrzebny nowy kod
+Ten komputer wpuszcza jeden raz na każdy kod.
+Gotowy do połączenia. Prosi o hasło, chyba że Cię zna.
+FluxDesk tam nie odpowiada. Jest zamknięty albo łączenie przez adres jest wyłączone.
 rozmiar przekracza %1
 początek nie wygląda jak w pliku PDF
 liczba stron (%1) przekracza %2
@@ -1226,6 +1423,8 @@ Członkowie
 odbiorca wiadomość kontakt
 Urządzenia
 rejestracja wybudź
+Bez nadzoru
+moje komputery połącz pomoc bez pytania ekran logowania ponowne uruchomienie
 Wsparcie
 zgłoszenie prośba
 Zasady
@@ -1257,10 +1456,13 @@ ustawienia publiczne przekaźniki prywatne n0 sieć zdalne zezwól
 test sieci internet problem zapora wolno offline nie można połączyć
 Anonimowe statystyki użycia
 telemetria analityka prywatność śledzenie ustawienia udostępnianie aptabase
+Kamera i mikrofon
+webcam kamerka kamera mikrofon rozmowa wideo wideokonferencja wirtualna zoom teams meet ustawienia
 Uruchamianie i logowanie
 start logowanie rozruch pulpit zdalny windows hasło pin
 Dozwolone komputery
 dozwolone urządzenia zaufane zawsze zezwalaj usuń dostęp zatwierdzanie w każdej chwili
+stałe hasło tailscale vpn adres ip komputer nazwa bez nadzoru bez kodu
 Rozmiar tekstu i kontrast
 ułatwienia dostępu duża większa czcionka powiększenie wzrok czytelność wysoki kontrast
 Użyj jasnego motywu
@@ -1326,6 +1528,7 @@ Wystawiony dla: %1\nWystawiony przez: %2\nWażny od %3 do %4%5
 \nTen certyfikat wygasł.
 \nTen certyfikat nie jest jeszcze ważny.
 Zaufaj i połącz
+Dostęp przed zalogowaniem nadal przyjmuje stare hasło. Wyłącz go w sekcji Uruchamianie i logowanie.
 Dozwolone urządzenia (%1)
 Zapisany dostęp jest wyłączony · Ustawione przez Twoją przestrzeń roboczą
 Każde połączenie wymaga zatwierdzenia
@@ -1333,14 +1536,15 @@ Internet lub sieć lokalna
 Wyłącz dla przyszłych połączeń. Aby włączyć to ponownie, potrzeba nowego kodu.
 Nie można wyłączyć zapisanego udostępniania plików.
 Udostępnianie plików wyłączone
+Tekst i obrazy skopiowane na jednym komputerze można wkleić na drugim.
+Nie można zmienić tego uprawnienia.
+Aby używać tego na ekranie logowania, wybierz Zaktualizuj dostęp przed zalogowaniem w sekcji Uruchamianie i logowanie.
 Zezwalaj na sterowanie zasilaniem
 Zezwalaj na zmiany ekranu
 Ponowne uruchamianie lub wyłączanie tego komputera bez pytania kogokolwiek tutaj.
 Zmiana rozdzielczości udostępnionych ekranów bez pytania kogokolwiek tutaj.
-Nie można zmienić tego uprawnienia.
-Aby używać tego na ekranie logowania, wybierz Zaktualizuj dostęp przed zalogowaniem w sekcji Uruchamianie i logowanie.
 Także przed zalogowaniem
-Jeszcze niezatwierdzone przez Windows
+Jeszcze niezatwierdzone dla dostępu przed zalogowaniem
 Usuń dostęp
 Nie można usunąć dostępu. Zamknij FluxDesk i sprawdź ustawienia.
 Nie można usunąć dostępu przed zalogowaniem. Wyłącz go w sekcji Uruchamianie i logowanie.
@@ -1497,13 +1701,16 @@ W ciągu 2 minut
 W ciągu 5 minut
 Po utracie połączenia
 Wpuszczona osoba może wrócić bez nowego kodu. Nigdy po zakończeniu sesji przez Ciebie.
+Moje komputery w Tailscale
+Pokazuje je na stronie Start, gdy Tailscale jest tu zainstalowany.
 Komputery, które mogą łączyć się w każdej chwili
 Dozwolone urządzenia
+Skonfiguruj…
+Ze stałym hasłem lub z Twoich komputerów w Tailscale. Na czas, gdy nikogo tu nie ma.
 SSH dla tych komputerów
 Te, które mogą używać myszy i klawiatury, mają też dostęp do tutejszego serwera SSH. Serwer nadal wymaga konta.
 Nie usypiaj tego komputera ze względu na nie
 W uśpieniu jest nieosiągalny. Tylko przy podłączonym zasilaniu. Ekran nadal może się wyłączyć.
-Skonfiguruj…
 Wpuszczaj po ponownym uruchomieniu, także zanim ktokolwiek się zaloguje.
 Pozwól asystentom, takim jak Claude Code czy Codex, obsługiwać %1 przez MCP.
 Rozmiar tekstu
@@ -1529,6 +1736,8 @@ Twoja przestrzeń robocza to wyłączyła.
 Jeszcze żadnych. Każde połączenie najpierw pyta. Aby wpuszczać jeden ze swoich komputerów w każdej chwili, wybierz Zawsze wpuszczaj ten komputer, gdy się łączy.
 Może korzystać z tego komputera
 Może tylko oglądać
+bez schowka
+połączenie przez adres
 ta sama sieć
 dowolna sieć
 Zmień
@@ -1538,7 +1747,6 @@ Wyszukaj ekrany i sieci ponownie
 Wybierz, co dostaje druga osoba. To nadal Ty decydujesz, kto wejdzie.
 Mysz i klawiatura
 Dźwięk z tego komputera
-Kopiowanie plików w obie strony
 Uprawnienia mikrofonu
 Więcej uprawnień
 Gry na tym komputerze widzą pady oglądającego. Działa bez uprawnienia do klawiatury i myszy.
@@ -1547,6 +1755,7 @@ Niedostępne w Linux. Przy udostępnianiu X11 oglądający też widziałby ciemn
 Urządzenia USB · niedostępne tutaj
 Oglądający może udostępniać klucze bezpieczeństwa, czytniki kart, skanery i inne urządzenia USB. Każde zatwierdzasz osobno.
 Wymaga komputera z systemem Linux lub Windows z klientem USB/IP.
+Kamera i mikrofon oglądającego działają w programach tutaj, np. w rozmowach wideo. Nic tutaj nie jest włączane. Wymaga uprawnienia do klawiatury i myszy.
 Czat, schowek, pliki, tablica, nagrywanie, limity i znak wodny
 Czat, nagrywanie, limity czasu i więcej
 Może korzystać z każdego ekranu, nawet z tych, których nie udostępniasz.
@@ -1587,7 +1796,6 @@ Rozmiar
 Zmieniono
 Uprawnienia
 Właściciel
-Pobierz
 Skopiuj zaznaczone do folderu Pobrane lub ostatnio wybranego
 Prześlij…
 Skopiuj pliki do tego folderu. Możesz też upuścić je tutaj.
@@ -1846,32 +2054,30 @@ Otwórz tunel
 Wpisz nazwę lub adres, bez URL.
 Wyłącz
 Nie można skonfigurować. Użyj kompletnego folderu FluxDesk i zatwierdź monit Windows jako administrator.
-Nie można wyłączyć. Zatwierdź monit Windows jako administrator.
-Dostęp przed zalogowaniem jest włączony. %1 może połączyć się z tym komputerem PC po ponownym uruchomieniu, na ekranie logowania i gdy jest zablokowany. Windows nadal wymaga tam hasła.
-Twoje dozwolone urządzenie
-Wszystkie dozwolone urządzenia (%1)
-Dostęp przed zalogowaniem używa innej wersji FluxDesk. Zaktualizuj go do tej wersji.
-Jedno z dozwolonych urządzeń nie jest jeszcze objęte dostępem przed zalogowaniem. Zaktualizuj go, aby obejmował wszystkie dozwolone urządzenia.
-Zaktualizuj dostęp przed zalogowaniem
-Inne konto lub wydanie FluxDesk na tym komputerze PC ma skonfigurowany dostęp przed zalogowaniem. Może być tylko jedno.
-Użyj zamiast tego tego konta
-Tryb prywatności jest skonfigurowany. 
-Aby łączyć się z tym komputerem PC, zanim ktokolwiek się zaloguje, najpierw zezwól urządzeniu. Połącz się z niego raz i zaznacz Zawsze zezwalaj.
-Skonfiguruj dostęp przed zalogowaniem
-Dozwolone urządzenia mogą też łączyć się z tym komputerem PC po ponownym uruchomieniu, na ekranie logowania i gdy jest zablokowany. Widzą każdy ekran. Windows prosi o administratora tylko raz.
-Trwa praca. Windows może poprosić o administratora.
-Nic się nie zmieniło. Monit Windows został anulowany.
 Nie można skonfigurować. Uruchom aplikację z jej folderu, nie z obrazu dysku, i wpisz hasło administratora.
-Nie można wyłączyć. Wpisz hasło administratora.
-Dostęp w oknie logowania jest włączony. %1 może połączyć się z tym Makiem, gdy widać okno logowania, na przykład po wylogowaniu. macOS nadal wymaga tam hasła.
-Dostęp w oknie logowania używa innej wersji %1. Zaktualizuj go do tej wersji.
-Jedno z dozwolonych urządzeń nie jest jeszcze objęte dostępem w oknie logowania. Zaktualizuj go, aby obejmował wszystkie dozwolone urządzenia.
-Zaktualizuj dostęp w oknie logowania
-Inne konto lub wydanie %1 na tym Macu ma skonfigurowany dostęp w oknie logowania. Może być tylko jedno.
-Aby łączyć się z tym Makiem w oknie logowania, najpierw zezwól urządzeniu. Połącz się z niego raz i zaznacz Zawsze zezwalaj.
-Skonfiguruj dostęp w oknie logowania
-Dozwolone urządzenia mogą też łączyć się z tym Makiem, gdy widać okno logowania, na przykład po wylogowaniu lub po ponownym uruchomieniu bez FileVault. Widzą każdy ekran. macOS prosi o administratora tylko raz.
-Trwa praca. macOS może poprosić o administratora.
+Nie można skonfigurować. Użyj kompletnego folderu FluxDesk i wpisz hasło administratora.
+Nie można wyłączyć. Musi to zatwierdzić administrator.
+Twojego dozwolonego urządzenia
+Twoich dozwolonych urządzeń (%1)
+każdego, kto może łączyć się przez adres
+osób wybranych przez Ciebie w %1
+Skonfiguruj dostęp przed zalogowaniem
+Dostęp przed zalogowaniem jest włączony dla %1. Z tym komputerem PC można się połączyć po ponownym uruchomieniu, na ekranie logowania i gdy jest zablokowany. Windows nadal wymaga tam hasła.
+Dostęp przed zalogowaniem jest włączony dla %1. Z tym Makiem można się połączyć, gdy widać okno logowania, na przykład po wylogowaniu. macOS nadal wymaga tam hasła.
+Dostęp przed zalogowaniem jest włączony dla %1. Z tym komputerem można się połączyć po ponownym uruchomieniu i na ekranie logowania, który nadal wymaga hasła.
+Inne konto lub wydanie FluxDesk na tym komputerze ma skonfigurowany dostęp przed zalogowaniem. Może być tylko jedno.
+Użyj zamiast tego tego konta
+Aby łączyć się z tym komputerem, zanim ktokolwiek się zaloguje, najpierw pozwól komuś łączyć się bez pytania: zezwól urządzeniu, ustaw stałe hasło w sekcji Ustawienia, Dostęp albo włącz pomoc bez nadzoru w Teams.
+Dostęp przed zalogowaniem jest skonfigurowany, ale jego usługa nie działa. Zaktualizuj go, aby ją znów uruchomić.
+Zaktualizuj dostęp przed zalogowaniem
+Dostęp przed zalogowaniem używa innej wersji FluxDesk. Zaktualizuj go do tej wersji.
+Zmieniło się, kto może łączyć się bez pytania. Zaktualizuj dostęp przed zalogowaniem, aby się zgadzał.
+Każdy, kto może łączyć się bez pytania, może też połączyć się z tym komputerem PC po ponownym uruchomieniu, na ekranie logowania i gdy jest zablokowany. Widzi każdy ekran. Windows prosi o administratora tylko raz.
+Każdy, kto może łączyć się bez pytania, może też połączyć się z tym Makiem, gdy widać okno logowania, na przykład po wylogowaniu lub po ponownym uruchomieniu bez FileVault. Widzi każdy ekran. macOS prosi o administratora tylko raz.
+Każdy, kto może łączyć się bez pytania, może też połączyć się z tym komputerem po ponownym uruchomieniu i na ekranie logowania. Widzi każdy ekran. Wymaga to jednorazowo administratora.
+Na tym pulpicie Wayland odpowiada on także, gdy jesteś zalogowany, a sam FluxDesk musiałby prosić kogoś o wybranie ekranu. Ma ekrany, mysz i klawiaturę, ale nie ma schowka ani plików.
+Tryb prywatności jest skonfigurowany. 
+Trwa praca. System może poprosić o administratora.
 Nic się nie zmieniło. Monit administratora został anulowany.
 Otwieraj %1 po zalogowaniu
 Włączone, dopóki tego nie wyłączysz. %1 otwiera się w tle na zalogowanym koncie, aby dozwolone urządzenia mogły znów łączyć się po ponownym uruchomieniu.
@@ -1894,7 +2100,7 @@ Otwórz ustawienia Pulpitu zdalnego Windows
 Otwórz Ustawienia Windows → System → Pulpit zdalny.
 Udostępnić można tylko zalogowane konto. 
 Ekran odblokowania FileVault po ponownym uruchomieniu jest poza zasięgiem. Udostępnianie ekranu w Ustawieniach systemowych, wraz z opcją Komputery → Otwórz VNC na drugim komputerze, to inna droga do okna logowania. Użyj zaufanej sieci lub VPN.
-Udostępnić można tylko zalogowaną sesję. Ekran logowania jest poza zasięgiem. Aby się do niego dostać, użyj zdalnego logowania swojego środowiska graficznego przez zaufaną sieć lub VPN.
+Udostępnić można tylko zalogowaną sesję, ponieważ ta kopia FluxDesk nie może tu zainstalować usługi systemowej. Aby dostać się do ekranu logowania, użyj zdalnego logowania swojego środowiska graficznego przez zaufaną sieć lub VPN.
 Aby uruchamiać Flatpak po zalogowaniu, użyj ustawień Programy startowe swojego pulpitu.
 Wysyłane w dniach, w których używasz %1, oraz raz w miesiącu: wersja i wydanie aplikacji, Twój system i jego wersja oraz typ procesora.
 Nigdy nazwy, identyfikatory urządzeń ani nic o Twoich sesjach.
@@ -1910,6 +2116,8 @@ Wpisz adres serwera HTTPS (origin) i prawidłowy klucz przestrzeni roboczej.
 Certyfikaty urządzeń wymagają HTTPS.
 Nie można odczytać certyfikatu urządzenia. Sprawdź plik, hasło i backend TLS.
 Nieprawidłowa odpowiedź logowania.
+Zaloguj się ponownie.
+Logowanie na tym urządzeniu wygasło. Zaloguj się ponownie.
 Logowanie zostało przerwane.
 Logowanie przez katalog nie jest dostępne na tym serwerze.
 Przestrzeń robocza niedostępna. Sprawdź adres, certyfikat i połączenie.
@@ -1933,8 +2141,6 @@ Ten komputer nie zezwala tej osobie na pomoc bez nadzoru.
 Pomoc bez nadzoru
 %1: połączenie przez %2. Widoczny jest ten komputer i można nim sterować.
 %1: połączenie przez %2. Widoczny jest ten komputer.
-Wyłącz pomoc bez nadzoru
-Kończy tę wizytę i odrzuca nowe, dopóki nie zezwolisz na nie ponownie w sekcji Teams, Bez nadzoru.
 Zakończ
 Zakończ pomoc bez nadzoru
 Nieprawidłowa odpowiedź przestrzeni roboczej.
@@ -1944,16 +2150,18 @@ Nie można zapisać listy na tym komputerze.
 Pomoc bez nadzoru została wyłączona na tym komputerze.
 Ten komputer już nie zezwala na tę wizytę.
 Zakończono na tym komputerze.
+%1 nie zna już tego komputera. Aby korzystać z pomocy bez nadzoru, zaloguj się tu do niego ponownie.
 Wayland prosi kogoś o wybranie ekranu.
 Nie można udostępnić żadnego ekranu.
 Zespół wymaga sieci lokalnej.
 Brak uprawnienia.
 Odmówiono pomocy bez nadzoru dla: %1. %2
 %1 prosi o połączenie przez %2. Przed udostępnieniem ten komputer sprawdza, kto zgłasza wizytę.
-Bez nadzoru
+Łącz się ze swoimi komputerami oraz z komputerami innych osób, które się zgodzą, gdy nikogo przy nich nie ma. Ta opcja jest wyłączona dla tej przestrzeni roboczej. Administrator lub właściciel może ją włączyć tutaj.
 Zasady przestrzeni roboczej
 Zezwalaj na pomoc bez nadzoru na komputerach, których użytkownicy ją włączą
 Wymagaj kodu z aplikacji uwierzytelniającej
+Ktoś wpisuje je przy każdej wizycie, więc wizyta nie wraca sama po ponownym uruchomieniu.
 Zapisz zasady
 Zapisać zasady i zakończyć trwające wizyty bez nadzoru?
 Zezwalaj na pomoc bez nadzoru z mojej przestrzeni roboczej
@@ -1964,12 +2172,20 @@ Tylko te osoby
 Tylko te osoby (opcjonalnie)
 Zezwalaj na sterowanie klawiaturą i myszą
 Zasady zespołu pozwalają tylko na podgląd.
-Gdy FluxDesk jest tutaj otwarty i zalogowany, wybrane osoby mogą łączyć się bez pytania. Wskazane osoby muszą też należeć do wybranej grupy. Powiadomienie pokazuje, kto jest połączony, i pozwala zakończyć wizytę. Wyłączenie tej opcji od razu kończy trwającą wizytę.
-Zapisz
-Nazwij ten komputer i wybierz do 32 grup o prawidłowych nazwach.
+Zasady zespołu na to nie pozwalają.
+Zaktualizuj serwer Teams, aby tego używać.
+Udostępniaj im schowek
+Pozwól mi łączyć się z moich innych komputerów z tym kontem
+Na tym pulpicie Wayland odpowiada dostęp przed zalogowaniem, który pokazuje ekrany oraz przyjmuje mysz i klawiaturę, ale nie ma schowka ani plików.
+Gdy FluxDesk jest tutaj otwarty, wybrane osoby mogą łączyć się bez pytania, także gdy nikt nie jest zalogowany do przestrzeni roboczej. Wskazane osoby muszą też należeć do wybranej grupy. Powiadomienie pokazuje, kto jest połączony, i pozwala zakończyć wizytę. Wyłączenie tej opcji od razu kończy trwającą wizytę.
+Nazwij ten komputer i wybierz grupy lub własne komputery.
 Pomoc bez nadzoru wymaga X11. Wybór ekranu w Wayland za każdym razem pyta kogoś o zgodę.
-Zapisywanie…
-Włączone. Przestrzeń robocza pokazuje ten komputer na liście, gdy FluxDesk jest otwarty i zalogowany.
+Zapisano. Dostęp przed zalogowaniem nadal korzysta z wcześniejszej listy. Zaktualizuj go w sekcji Uruchamianie i logowanie.
+Zapisano. Na tym pulpicie Wayland skonfiguruj też dostęp przed zalogowaniem. Odpowiada on bez kogoś, kto wybiera ekran.
+Włączone. Przestrzeń robocza pokazuje ten komputer na liście, gdy FluxDesk jest otwarty.
+Od skonfigurowania dostępu przed zalogowaniem zmieniło się, kto może się tu łączyć. Zaktualizuj go, inaczej po ponownym uruchomieniu nie da się połączyć z tym komputerem, dopóki ktoś się nie zaloguje.
+Aby łączyć się z tym komputerem po ponownym uruchomieniu, zanim ktoś się na nim zaloguje, najpierw to zapisz, a potem skonfiguruj dostęp przed zalogowaniem.
+Uruchamianie i logowanie…
 Wyłączone. Trwająca wizyta została zakończona.
 Wyłączone na tym komputerze. %1
 Komputery, którym możesz pomagać
@@ -2082,7 +2298,6 @@ Później
  Nowa wersja trafi do folderu Aplikacje, gdzie będzie mogła sama się aktualizować.
 Aktualizowanie do %1
 Możesz zamknąć to okno i pracować dalej. Aktualizacja trwa, a plakietka u góry przywróci to okno.
-Sprawdzanie pobranego pliku
 Porównywanie z sumą kontrolną wydania.
 Przygotowywanie nowej wersji
 Rozpakowywanie i sprawdzanie, czy uruchamia się na tym komputerze.
@@ -2226,6 +2441,7 @@ Pełny ekran
 Wycisz dźwięk
 Mikrofon
 Mikrofon włączony  ·  Zatrzymaj
+Kamera włączona  ·  Zatrzymaj
 Jeden palec przesuwa wskaźnik
 Stuknięcie klika tam, gdzie dotykasz
 Ustawienia wideo
@@ -2241,6 +2457,7 @@ Rozłącz wszystkie ekrany w tej sesji
 FluxDesk  /  Sesja %1  /  %2  ·  %3 × %4  ·  %5
   ·  Wprowadzanie do sesji: %1
   ·  Mikrofon włączony
+  ·  Kamera włączona
 Nowe ekrany wirtualne pasują do Twojego monitora
 W przeciwnym razie mają 1920 × 1080 pikseli, co mniej obciąża wolny komputer.
 Usuń ten ekran wirtualny
@@ -2270,7 +2487,10 @@ Wprowadzanie × %1  ·  Zatrzymaj
 Mikrofon  ·  Wysyłanie
 Mikrofon  ·  Odbieranie
 Mikrofon  ·  Cofnięto
+Kamera  ·  W użyciu
+Kamera  ·  Gotowa
 Zamknij pełny ekran
+Kamera włączona
 %1 korzysta z tego ekranu
 Drugi komputer nie odpowiada. Ten obraz nie jest na żywo.
  Naciśnij Esc, aby zamknąć pełny ekran.
@@ -2332,6 +2552,8 @@ Zasilanie
 Uruchom ponownie…
 Wyłącz…
 Uruchom ponownie w trybie awaryjnym z obsługą sieci…
+%1 dodaje mikrofon dla innych programów na tym Macu.
+%1 usuwa z tego Maca swój mikrofon dla innych programów.
 Komputer nie zakończył uzgadniania VNC w ciągu %1 s.
 Komputer zamknął połączenie VNC.
 Szyfrowane połączenie VNC nie powiodło się: %1
@@ -2426,6 +2648,17 @@ Nieszyfrowane połączenie VNC
 Połącz w moim VPN
 Sprawdź tożsamość komputera
 Nic na tym komputerze nie potwierdza, że to na pewno %1. Porównaj poniższy odcisk z pokazanym na tamtym komputerze i kontynuuj tylko, jeśli się zgadzają. FluxDesk zapamięta go dla %2 i odrzuci inny.
+Zatwierdź kamerę raz na drugim komputerze. Wymaga tam administratora.
+Nie skonfigurowano kamery na drugim komputerze. Spróbuj tam ponownie w Ustawienia, Kamera.
+Programy na drugim komputerze nie mogą używać kamery stąd. Jego dziennik podaje powód.
+Drugi komputer nie używa już Twojej kamery.
+Wybierz “%1” jako kamerę w programie po tamtej stronie. Kamera włączy się, gdy będzie używana.
+Program po tamtej stronie widzi teraz Twoją kamerę
+Gotowe. Kamera jest wyłączona, dopóki program po tamtej stronie jej nie użyje
+Czekanie na zatwierdzenie na drugim komputerze
+Nie skonfigurowano na drugim komputerze
+Niemożliwe na drugim komputerze
+Użyj tam mojej kamery
 Brak wyników. Spróbuj innej nazwy lub wyczyść filtr.
 Kiedy
 Wygasa
@@ -2458,7 +2691,6 @@ Limit bezczynności
 Znak wodny
 Czas bezczynności liczy się od ostatniego zdalnego działania lub działania we współpracy. Samo oglądanie to bezczynność. Limity zespołu i wymagane znaki wodne mają pierwszeństwo.
 Przestrzenie robocze FluxDesk
-Użyj Osobiste
 Rozłącz wszystkie sesje przed zmianą przestrzeni roboczej.
  · Dział: %1
 Osobista przestrzeń robocza
@@ -2470,6 +2702,7 @@ Wpisz serwer zespołu. Użyj klucza prywatnego albo otwórz logowanie jednokrotn
 Klucz przestrzeni roboczej lub jednorazowy klucz SSO
 6-cyfrowy kod uwierzytelniający, jeśli włączony
 Użyj certyfikatu urządzenia (.p12 lub .pfx) przy tym logowaniu
+Nie wylogowuj mnie na tym komputerze
 Dołącz do przestrzeni roboczej
 Wybierz certyfikat urządzenia
 PKCS #12 (*.p12 *.pfx)
@@ -2481,7 +2714,7 @@ Logowanie przez katalog
 Najpierw wpisz serwer zespołu.
 Nazwa użytkownika w katalogu dla %1
 Hasło do katalogu dla %1
-Logowanie trwa do 12 godzin. Klucze nigdy nie są zapisywane w ustawieniach.
+Twój klucz nigdy nie jest zapisywany. Przestrzeń robocza decyduje, jak długo trwa logowanie, i może je zakończyć w każdej chwili.
 Rozłącz aktywne sesje, aby zmienić przestrzeń roboczą.
 Prowadzisz własny zespół? Dołączony poradnik Teams omawia konfigurację serwera, role i zasady.
 Od

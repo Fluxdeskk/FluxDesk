@@ -1,4 +1,5 @@
 #include "presence.h"
+#include "knock.h"
 #include "language.h"
 #include "link.h"
 #include "log.h"
@@ -23,8 +24,12 @@ Presence::~Presence() {
     cancel();
     pool.waitForDone();
 }
-Presence::State Presence::state(const QByteArray &key) const {
-    return entries.value(key).state;
+Presence::Label Presence::labelOf(const Saved::Device &device,State state) {
+    if (!device.key.isEmpty()) return label(state);
+    if (device.place.isEmpty()) return {tr("New code needed"),tr("This computer lets you in once for each code.")};
+    if (state==Online) return {tr("Online"),tr("Ready to connect. It asks for its password unless it knows you.")};
+    if (state==Offline) return {tr("Offline"),tr("FluxDesk does not answer there. It is closed, or connecting by address is off.")};
+    return label(state);
 }
 void Presence::cancel() {
     // A check uses the same identity as a connection. It must be over, or at
@@ -37,7 +42,7 @@ void Presence::cancel() {
 void Presence::check(const QList<Saved::Device> &devices,RelayAccess relays) {
     if (relays!=access) {cancel();entries.clear();access=relays;}
     QSet<QByteArray> known;
-    for (const auto &device:devices) known.insert(device.key);
+    for (const auto &device:devices) known.insert(id(device));
     entries.removeIf([&](auto it){return !known.contains(it.key());});
     if (!stopped) stopped=std::make_shared<std::atomic<quint8>>(quint8(0));
     QByteArray root;
@@ -47,21 +52,26 @@ void Presence::check(const QList<Saved::Device> &devices,RelayAccess relays) {
         entry.state=state;entry.busy=false;entry.age.start();
     };
     for (const auto &device:devices) {
-        if (device.key.size()!=32) continue;
-        auto &entry=entries[device.key];
+        const bool stranger=device.key.isEmpty() && !device.place.isEmpty();
+        if (device.key.size()!=32 && !stranger) continue;
+        auto &entry=entries[id(device)];
         // Moving between pages or windows should not dial again each time.
         if (entry.busy || (entry.age.isValid() && entry.age.elapsed()<5000)) continue;
         // An answer from long ago, such as before sleep, says nothing now.
         if (entry.age.isValid() && entry.age.elapsed()>120000 && entry.state!=Checking) {
             entry.state=Checking;news=true;
         }
-        if (root.isEmpty()) root=Saved::seed(Saved::Identity::Viewer);
-        const auto secret=Saved::viewerSecret(root,device.key);
-        if (secret.isEmpty()) {settle(entry,Removed);continue;}
+        QByteArray secret;
+        if (!stranger) {
+            if (root.isEmpty()) root=Saved::seed(Saved::Identity::Viewer);
+            secret=Saved::viewerSecret(root,device.key);
+            if (secret.isEmpty()) {settle(entry,Removed);continue;}
+        }
         entry.busy=true;
-        pool.start([this,key=device.key,peers=device.key+device.routes,secret,stop=stopped,
+        pool.start([this,key=id(device),peers=device.key+device.routes,place=device.place,secret,stranger,stop=stopped,
                     relays=device.local?RelayAccess::Disabled:relays]{
-            const auto answer=Link::askSaved(secret,peers,relays,*stop);
+            const auto answer=!stranger?Link::askSaved(secret,peers,relays,*stop,place):
+                Knock::there(place,*stop)?Link::Answer::Ready:Link::Answer::None;
             QMetaObject::invokeMethod(this,[this,key,answer,stop]{
                 auto it=entries.find(key);
                 if (stop->load() || it==entries.end()) return;
@@ -71,7 +81,7 @@ void Presence::check(const QList<Saved::Device> &devices,RelayAccess relays) {
                 // A change of what a computer answers is noted, never each check, and a first answer only if it is no.
                 static QHash<QByteArray,int> told;
                 if (const int before=std::exchange(told[key],int(state));before!=state && (before!=Checking || state==Removed))
-                    qCInfo(lcSession).noquote()<<"Saved computer"<<Log::fingerprint(key)<<(state==Online?"answers again.":
+                    qCInfo(lcSession).noquote()<<"Saved computer"<<(key.startsWith('@')?QString::fromUtf8(key.mid(1)):Log::fingerprint(key))<<(state==Online?"answers again.":
                         state==Removed?"no longer allows this computer.":"stopped answering.");
                 if (different) emit changed();
             },Qt::QueuedConnection);

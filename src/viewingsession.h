@@ -2,6 +2,7 @@
 #include <QSet>
 #include "link.h"
 #include "viewer.h"
+#include "webcamshare.h"
 #include <QPointer>
 
 namespace flux {
@@ -36,7 +37,11 @@ public:
     // The name of the other computer, or the number of the session.
     QString name() const;
     Link *const transport;
-    QByteArray computer; // Saved key of the other side, if there is one.
+    QByteArray computer; // Saved key of the other side, if there is one. Set before start().
+    // A computer of the team that answers without anyone there, and what was asked for.
+    int teamComputer=0;
+    bool teamControl=false;
+    QString teamName;
     qint64 begun=0;      // When the windows opened.
     // Whether it can be opened again after a lost connection, given whether the
     // visit itself could go on. Without it, that alone counts.
@@ -129,6 +134,8 @@ private:
     int refusals=0;
     void askOwed();
     MicSelection microphones;
+    WebcamShare *webcam=nullptr;
+    void showWebcam(Viewer *w);
     bool control=false;
     bool hdrOffered=false; // Also while it is switched off here.
     bool matchColors=false,colorsUnknown=false;

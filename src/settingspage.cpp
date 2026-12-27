@@ -1,5 +1,7 @@
 // Settings, one topic at a time. Everything saves as it changes.
 #include "home.h"
+#include "handpage.h"
+#include "mediapage.h"
 #include "language.h"
 #include "sshwindow.h"
 #include "awake.h"
@@ -106,7 +108,10 @@ QWidget *Home::settingsPage() {
     };
     QSettings prefs;
     auto *general=topic(tr("General"),Icon::Settings),*picture=topic(tr("Picture"),Icon::Monitor),*network=topic(tr("Connection"),Icon::Globe),
-         *access=topic(tr("Access"),Icon::Key),*comfort=topic(tr("Accessibility"),Icon::Accessibility);
+         *access=topic(tr("Access"),Icon::Key),*media=topic(tr("Camera"),Icon::Camera),*comfort=topic(tr("Accessibility"),Icon::Accessibility),*gestures=topic(tr("Hand control"),Icon::Hand);
+    new HandPage(hands,gestures);gestures->addStretch();
+    auto *lent=new MediaPage(media);media->addStretch();mediaSettings=lent->first;
+    connect(lent,&MediaPage::lendingChanged,this,[this]{resetPermissions();if (served || servedTeam) settingsTimer->start();});
     names->addStretch();topics->button(0)->setChecked(true);
     int widest=0;
     for (auto *b:topics->buttons()) widest=qMax(widest,b->minimumWidth());
@@ -288,6 +293,9 @@ QWidget *Home::settingsPage() {
     comeBack->setCurrentIndex(qMax(0,comeBack->findData(prefs.value("resumeSeconds",120).toInt())));
     network->addWidget(option(tr("After a lost connection"),tr("Someone you let in can come back without a new code. Never after you end the session."),comeBack));
     connect(comeBack,&QComboBox::currentIndexChanged,this,[comeBack]{QSettings().setValue("resumeSeconds",comeBack->currentData().toInt());});
+    auto *tailscale=toggle(showsTailscale());tailscale->setObjectName("tailscaleComputers");
+    network->addWidget(option(tr("My computers on Tailscale"),tr("Shows them on Home when Tailscale is installed here."),tailscale));
+    connect(tailscale,&QCheckBox::clicked,this,[this](bool on){QSettings().setValue("tailscaleComputers",on);lookOnTailscale();});
     network->addStretch();
 
     // Access
@@ -298,6 +306,11 @@ QWidget *Home::settingsPage() {
     allowedDevices->setObjectName("allowedDevices");allowedDevices->setMenu(new QMenu(allowedDevices));
     allowedDevices->hide();access->addWidget(allowedDevices);
     access->addWidget(line());
+    entrance=button(tr("Set up…"));entrance->setObjectName("entrance");entrance->setAccessibleName(tr("Connect by address"));
+    access->addWidget(option(tr("Connect by address"),tr("With a permanent password, or from your computers on Tailscale. For when nobody is here."),entrance));
+    connect(entrance,&QPushButton::clicked,this,&Home::openEntrance);
+    if (!Managed::personalAccess()) {entrance->setEnabled(false);entrance->setToolTip(tr("Set by your workspace."));}
+    access->addWidget(line());
     if (ShellDoor::permitted()) {
         auto *ssh=toggle(ShellDoor::wanted());ssh->setObjectName("sshThrough");
         access->addWidget(option(tr("SSH for these computers"),tr("Those that may use the mouse and keyboard can also reach the SSH server here. It still asks for an account."),ssh));
@@ -306,7 +319,7 @@ QWidget *Home::settingsPage() {
     }
     auto *awake=toggle(Awake::wanted());awake->setObjectName("keepAwake");
     access->addWidget(option(tr("Keep this computer awake for them"),tr("It cannot be reached while it sleeps. Only while it is plugged in. The screen may still turn off."),awake));
-    connect(awake,&QCheckBox::clicked,this,[this](bool on){Awake::setWanted(on);keepAwake();});
+    connect(awake,&QCheckBox::clicked,this,[this](bool on){Awake::setWanted(on);keepAwake();if (served || servedTeam) settingsTimer->start();});
     access->addWidget(line());
     startup=button(tr("Set up…"));startup->setObjectName("startup");
     startup->setAccessibleName(tr("Startup and sign-in"));
@@ -381,7 +394,7 @@ void Home::describe() {
     stepDown->setEnabled(mbps->value()>5);stepUp->setEnabled(mbps->value()<500);
     QSettings prefs;prefs.setValue("mode",id);prefs.setValue("rate",rates->currentIndex());
     prefs.setValue("mbps",mbps->value());prefs.setValue("resolution",resolutions->currentData().toInt());
-    if (served) settingsTimer->start();
+    if (served || servedTeam) settingsTimer->start();
 }
 // Opens the topic that has this control, and puts the keyboard there.
 void Home::showSetting(QWidget *control) {
@@ -412,6 +425,8 @@ void Home::fillAccess() {
         words->addWidget(new Elided(Saved::nameOf(device),"rowTitle"));
         QStringList can{device.control?tr("Can use this computer"):tr("Can only watch")};
         if (device.files) can.append(tr("copy files"));
+        if (device.control && !device.clipboard) can.append(tr("no clipboard"));
+        if (device.byItself) can.append(tr("came in by address"));
         can.append(device.local?tr("same network"):tr("any network"));
         words->addWidget(new Elided(can.join(" · "),"subtle"));
         auto *change=button(tr("Change"),"link");change->setAccessibleName(tr("Change access for %1").arg(Saved::nameOf(device)));

@@ -2,11 +2,13 @@
 #include "language.h"
 #include "log.h"
 #include "managed.h"
+#include "startup.h"
 #include "teamvisit.h"
 #include "viewer.h"
 #include "viewingsession.h"
 #include "virtualscreen.h"
 #include <QApplication>
+#include <QDialog>
 #include <QFutureWatcher>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -52,7 +54,7 @@ void Home::watchSessions() {
     keeping->start(3000);
     // The system closes one window after the other when it goes off, just as a
     // person would. What is open at that moment is what opens again.
-    connect(qApp,&QGuiApplication::commitDataRequest,this,[this]{beforeQuit();},Qt::DirectConnection);
+    connect(qApp,&QGuiApplication::commitDataRequest,this,[this]{beforeQuit();farewell();},Qt::DirectConnection);
     connect(qApp,&QCoreApplication::aboutToQuit,this,[this]{going=true;});
     qApp->installEventFilter(this);
     rejoining=new QTimer(this);rejoining->setSingleShot(true);
@@ -68,6 +70,14 @@ void Home::beforeQuit() {
     // Something may still object to it, or the person changes their mind.
     QTimer::singleShot(10000,this,[this]{going=false;});
 }
+// The computer restarts, or someone signs out. Whoever can open the session
+// again by themselves waits for that instead of taking the end for final.
+void Home::farewell() {
+#ifdef Q_OS_MACOS
+    if (!Startup::systemQuits()) return; // Someone chose Quit here.
+#endif
+    if (link && hosting && sharing && comesBack()) QMetaObject::invokeMethod(link,&Link::leave);
+}
 void Home::keepSessions() {
     if (going || !reopens()) return;
     QJsonArray list;
@@ -76,8 +86,19 @@ void Home::keepSessions() {
         for (const auto &w:windows) places.append(write(w));
         list.append(QJsonObject{{"key",QString::fromLatin1(key.toBase64())},{"privacy",privacy},{"windows",places}});
     };
-    for (const auto *client:std::as_const(sessions)) if (!client->computer.isEmpty() && !client->ending()) add(client->computer,client->places(),client->privacyWanted);
-    if (comeback && comeback->resume.secret.isEmpty()) add(comeback->device.key,comeback->windows,comeback->privacy);
+    // Computers of the workspace, which leads there again once this app is signed in to it.
+    const auto addTeam=[&](int computer,bool control,const QString &name,const QList<WindowPlace> &windows,const QString &origin){
+        QJsonArray places;
+        for (const auto &w:windows) places.append(write(w));
+        list.append(QJsonObject{{"team",computer},{"control",control},{"name",name},{"windows",places},{"origin",origin}});
+    };
+    for (const auto *client:std::as_const(sessions)) if (!client->ending()) {
+        if (client->teamComputer) addTeam(client->teamComputer,client->teamControl,client->teamName,client->places(),team->origin().toString());
+        else if (!client->computer.isEmpty()) add(client->computer,client->places(),client->privacyWanted);
+    }
+    if (comeback && comeback->team) addTeam(comeback->team,comeback->teamControl,comeback->device.name,comeback->windows,team->origin().toString());
+    else if (comeback && comeback->resume.secret.isEmpty()) add(comeback->device.key,comeback->windows,comeback->privacy);
+    for (const auto &w:std::as_const(teamWaiting)) addTeam(w.team,w.teamControl,w.device.name,w.windows,w.origin);
     for (const auto &w:std::as_const(waiting)) add(w.device.key,w.windows,w.privacy);
     const auto text=QString::fromUtf8(QJsonDocument(list).toJson(QJsonDocument::Compact));
     QSettings settings;
@@ -86,12 +107,50 @@ void Home::keepSessions() {
     else settings.setValue(openKey,text);
     settings.sync(); // The power may be gone the next moment.
 }
+// Whoever was signed in to the workspace when the app ended is so again after
+// the start. Later, if there is no network yet.
+void Home::resumeTeam() {
+    if (team->signedIn()) return;
+    const QSettings prefs;
+    const QUrl origin(team->managed()?team->managedOrigin():prefs.value("teamOrigin").toString(),QUrl::StrictMode);
+    if ((!team->managed() && !prefs.value("teamOpen").toBool()) || !Team::remembered(origin)) return teamWaiting.clear();
+    const auto later=[this]{QTimer::singleShot(10000,this,&Home::resumeTeam);};
+    if (busy() || workspaceDialog || !sessions.isEmpty()) return later();
+    team->resume(origin,[this,origin,later](QJsonObject,QString error){
+        if (error.isEmpty()) QTimer::singleShot(0,this,&Home::nextTeamSession);
+        else if (Team::remembered(origin)) later();
+        else {teamWaiting.clear();QSettings().remove("teamOpen");showNotice(error);}
+    });
+}
+// One after the other, as each takes this window until it is open.
+void Home::nextTeamSession() {
+    teamWaiting.removeIf([this](const Comeback &c){return c.origin!=team->origin().toString();});
+    if (teamWaiting.isEmpty()) return;
+    const auto rules=team->directory()["features"].toObject()["unattended"].toObject();
+    // With an authenticator, someone has to be here each time.
+    if (!reopens() || rules["mfa"].toBool() || team->directory()["stepUp"].toBool()) return teamWaiting.clear();
+    if (busy() || workspaceDialog || QApplication::activeModalWidget() || QApplication::screens().isEmpty()) return void(QTimer::singleShot(3000,this,&Home::nextTeamSession));
+    comeback=teamWaiting.takeFirst();
+    comeback->until=micros()+3*60*1000000ll;
+    qCInfo(lcSession)<<"Opens a session with a computer of the workspace again that was open when FluxDesk ended.";
+    showReturn();
+}
 void Home::reopenSessions() {
+    if (reopens()) for (const auto &entry:QJsonDocument::fromJson(QSettings().value(openKey).toString().toUtf8()).array()) {
+        const auto o=entry.toObject();
+        if (o["team"].toInt()<=0 || teamWaiting.size()>=8) continue;
+        Comeback next;
+        next.team=o["team"].toInt();next.teamControl=o["control"].toBool();next.device.name=o["name"].toString().left(80);next.announced=true;next.origin=o["origin"].toString();
+        for (const auto &w:o["windows"].toArray()) next.windows.append(read(w.toObject()));
+        teamWaiting.append(std::move(next));
+    }
+    resumeTeam();
     if (!reopens() || team->signedIn() || team->managed() || Managed::denied("savedAccess")) return;
     const auto list=QJsonDocument::fromJson(QSettings().value(openKey).toString().toUtf8()).array();
     const auto known=Saved::devices(false);
     for (const auto &entry:list) {
         const auto o=entry.toObject();
+        if (o.contains("team")) continue;
         const auto key=QByteArray::fromBase64(o["key"].toString().toLatin1());
         QList<WindowPlace> windows;
         for (const auto &w:o["windows"].toArray()) windows.append(read(w.toObject()));
@@ -172,9 +231,9 @@ void Home::rejoin() {
         if (!link) {waiting.append(std::move(*comeback));comeback.reset();}
         later();
     });
-    work->setFuture(QtConcurrent::run([secret,peer=device.key+device.routes,relays=device.local?RelayAccess::Disabled:relayAccess()]{
+    work->setFuture(QtConcurrent::run([secret,peer=device.key+device.routes,place=device.place,relays=device.local?RelayAccess::Disabled:relayAccess()]{
         const std::atomic<quint8> go{0};
-        return Link::askSaved(secret,peer,relays,go);
+        return Link::askSaved(secret,peer,relays,go,place);
     }));
 }
 // It answered and then could not be opened after all, such as while a question

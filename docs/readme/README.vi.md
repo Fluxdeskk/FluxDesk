@@ -163,7 +163,7 @@ Tự vận hành [máy chủ không gian làm việc](../../guides/teams.md) c�
 - [So sánh với TeamViewer, AnyDesk, Parsec và RustDesk](https://fluxdeskk.github.io/compare/)
 - [Chạy máy chủ của riêng bạn](https://fluxdeskk.github.io/docs/self-hosted-server/)
 - [Khắc phục sự cố](https://fluxdeskk.github.io/docs/troubleshooting/)
-- [Hướng dẫn cho máy tính](../../guides/desktop.md) · [Hướng dẫn Teams](../../guides/teams.md)
+- [Hướng dẫn cho máy tính](../../guides/desktop.md) · [Hướng dẫn Teams](../../guides/teams.md) · [Tailscale](../../guides/tailscale.md)
 
 ## Tình trạng của 1.0.1
 

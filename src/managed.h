@@ -68,6 +68,9 @@ public:
     static QJsonObject accept(const QJsonObject &settings,QStringList &errors);
     // A locked false of savedAccess, fileSharing, clipboardSync or personal turns that off here, in every role.
     static bool denied(const QString &key);
+    // Whether saved devices, the permanent password and Tailscale accounts may let someone in here.
+    // Where a workspace manages this computer, only people signed in to it can.
+    static bool personalAccess();
     static int deniedTools();
     // The next share starts from these. enforce() strips denied tools and sets locked values.
     static ShareOptions shareDefaults();

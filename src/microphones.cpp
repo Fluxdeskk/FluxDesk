@@ -67,7 +67,7 @@ bool Microphones::control(const QByteArray &message) {
     if (flags & ~allowed) return false;
     if (serial!=generation || revoked) return true;
     if (flags & ~wanted) return false;
-    if (flags!=wanted) emit warning("The other computer could not open its microphone or audio output.");
+    if (flags!=wanted) emit warning("The other computer could not open its microphone or audio output. Look at Settings, Camera, there.");
     const int active=apply(flags);
     wanted=active;
     if (active!=flags) select(active & FromViewer,active & FromHost,output);
@@ -90,10 +90,17 @@ int Microphones::apply(int flags) {
         // The other side's microphone as an input for programs here.
         std::shared_ptr<VirtualMicrophone> mic;
         QString why="Could not open the selected microphone output. Choose another device.";
-        if (output==VirtualMicrophone::id) mic=VirtualMicrophone::acquire(&why);
+        auto device=output;
+        if (output==VirtualMicrophone::id) {
+            device.clear();
+            if (VirtualMicrophone::available()) {if ((mic=VirtualMicrophone::acquire(&why))) device=mic->device();}
+            else if (const auto found=VirtualMicrophone::find()) device=found->id;
+            else why="Programs here have no microphone that a viewer can speak into yet. Set it up in Settings, Camera.";
+        }
         auto sink=factory();
-        if ((mic || output!=VirtualMicrophone::id) && sink->output(mic?mic->device():output)) {
+        if ((output!=VirtualMicrophone::id || !device.isEmpty()) && sink->output(device)) {
             playback=std::move(sink);virtualMic=std::move(mic);
+            unheard=output==VirtualMicrophone::id || VirtualMicrophone::isFeed(output);
         } else emit warning(why);
     }
     emit changed(bool(microphone),bool(playback),false);
@@ -124,7 +131,7 @@ bool Microphones::receive(QByteArray data) {
         // microphone. Until something plays there is no echo, and the
         // microphone passes without the canceller's delay. A virtual
         // microphone plays to no speaker.
-        if (!echo && microphone && !virtualMic && !VirtualMicrophone::isFeed(output) && echoCancellation())
+        if (!echo && microphone && !unheard && echoCancellation())
             echo=std::make_unique<EchoCanceller>();
         if (echo && !echoCancellation()) echo.reset();
         if (echo) echo->farEnd({reinterpret_cast<const std::int16_t *>(data.constData()),std::size_t(data.size()/2)});

@@ -163,7 +163,7 @@ The app speaks 22 languages and follows your system.
 - [Compare with TeamViewer, AnyDesk, Parsec and RustDesk](https://fluxdeskk.github.io/compare/)
 - [Run your own server](https://fluxdeskk.github.io/docs/self-hosted-server/)
 - [Solve a problem](https://fluxdeskk.github.io/docs/troubleshooting/)
-- [Desktop guide](guides/desktop.md) · [Teams guide](guides/teams.md)
+- [Desktop guide](guides/desktop.md) · [Teams guide](guides/teams.md) · [Tailscale](guides/tailscale.md)
 
 ## State of 1.0.1
 

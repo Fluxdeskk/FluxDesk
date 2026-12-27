@@ -41,6 +41,6 @@
   <key>NSHumanReadableCopyright</key><string>Copyright © 2026 The FluxDesk authors. AGPL-3.0-only. Made by TLK Industries</string>
   <key>NSLocalNetworkUsageDescription</key><string>Connect directly to a computer on this network after you paste its invitation.</string>
   <key>NSMicrophoneUsageDescription</key><string>Send your microphone to a connected computer when you turn on microphone sharing.</string>
-  <key>NSCameraUsageDescription</key><string>Send camera video when you start camera assistance during an approved session.</string>
+  <key>NSCameraUsageDescription</key><string>Let programs on the computer you view use the camera of this device, when you turn that on.</string>
 </dict>
 </plist>

@@ -1,3 +1,34 @@
+%1 wird gesucht…
+Das dauert ein paar Sekunden.
+Verbindung mit %1 nicht möglich
+Dieser Computer konnte nicht gespeichert werden. Prüfen Sie den freien Speicherplatz dieses Geräts.
+Verbindung mit %1 wird hergestellt
+Tailscale bürgt für dieses Gerät.
+Geben Sie den Code ein, den er anzeigt.
+Geben Sie sein Passwort ein.
+Mit %1 verbinden
+Geben Sie sein dauerhaftes Passwort ein oder den Code, den er anzeigt.
+Geben Sie sein dauerhaftes Passwort ein. Es wurde dort in den Einstellungen unter „Zugriff“ festgelegt.
+Code
+Passwort oder Code
+Passwort
+Nächstes Mal ohne Passwort verbinden
+Jener Computer merkt sich dieses Gerät, nicht das Passwort. Er kann das in seinen Einstellungen beenden.
+Verbinden
+Passwort wird geprüft…
+Das ist nicht das Passwort. Groß- und Kleinschreibung zählt.
+Zu viele falsche Passwörter für %1.
+Versuchen Sie es in einer Minute erneut.
+Versuchen Sie es in %1 Minuten erneut.
+Es wurde kein Computer namens %1 gefunden. Prüfen Sie den Namen oder geben Sie seine Adresse ein.
+%1 ist im Internet. Eine Adresse funktioniert im eigenen Netzwerk, über Tailscale und durch ein anderes VPN. Verwenden Sie für alles andere einen Code.
+%1 ist in Tailscale, das auf diesem Gerät nicht verbunden ist.
+%1 antwortet nicht. Der Computer muss eingeschaltet sein, mit geöffnetem FluxDesk oder aktiviertem Zugriff vor der Anmeldung. Dort muss in den Einstellungen unter „Zugriff“ die Option „Über die Adresse verbinden“ aktiviert und FluxDesk so neu wie hier sein.
+Unter %1 antwortet etwas anderes als FluxDesk.
+%1 lässt niemanden über seine Adresse herein. Wählen Sie dort „Code anzeigen“ oder legen Sie in den Einstellungen unter „Zugriff“ ein Passwort fest.
+Mit %1 ist bereits jemand verbunden.
+%1 antwortet nicht mehr. Versuchen Sie es erneut.
+Erneut versuchen
 Sie: 
 Der andere Computer: 
 Noch nichts geschrieben. Nachrichten bleiben nur, solange diese Verbindung besteht.
@@ -42,7 +73,6 @@ Was dort kopiert wurde, ist als privat markiert und bleibt dort.
 Verbinden mit 
 Neue Einladung nötig
 Mehr zu %1
-Verbinden
 Ihre Computer auf diesem Gerät
 Verbinden Sie sich einmal mit der Einladung eines Computers. Erlaubt er dieses Gerät dauerhaft, erscheint er hier und öffnet sich mit einem Tippen.
 Mit einem Computer verbinden
@@ -51,7 +81,6 @@ Computer
 Teams
 Einstellungen
 Mit einem anderen Computer verbinden
-Verbindung mit %1 wird hergestellt
 Der beste Verbindungsweg wird gesucht…
 Versuch beenden
 Abbrechen
@@ -67,6 +96,7 @@ Sprache
 Wie dieses Gerät
 %1 vergessen?
 Um sich wieder damit zu verbinden, brauchen Sie eine neue Einladung.
+Um sich erneut zu verbinden, geben Sie seine Adresse ein.
 Vergessen
 Behalten
 Konnte nicht vergessen werden. Prüfen Sie den freien Speicherplatz dieses Geräts.
@@ -81,7 +111,8 @@ Für Einladungen von außerhalb Ihres Teams ist die private Nutzung nötig. Team
 Prüfen Sie die Einladung
 Die Signatur des Hosts passt nicht. Bitten Sie um eine neue Einladung.
 Geben Sie den Code ein, den der andere Computer anzeigt, oder fügen Sie eine Einladung ein.
-Geben Sie die 12 Ziffern des Codes ein oder fügen Sie die vollständige Einladung ein. Sie beginnt mit flux://.
+Dieser Link ist nicht vollständig. Kopieren Sie ihn ganz.
+Das ist weder ein Code, der 12 Ziffern hat, noch die Adresse oder der Name eines Computers.
 Prüfen Sie den Code
 Ein Code hat %1 Ziffern. Noch %2.
 Dieser Code enthält einen Tippfehler. Vergleichen Sie ihn mit dem anderen Bildschirm.
@@ -93,7 +124,6 @@ Niemand zeigt diesen Code
 Dieses Gerät hat keine Internetverbindung, und nichts in diesem Netzwerk zeigt diesen Code.
 Nichts in diesem Netzwerk zeigt diesen Code. Um weiter zu suchen, erlauben Sie in den Einstellungen ein Relay.
 Prüfen Sie, ob der Code noch auf dem Bildschirm des anderen Computers steht, oder wählen Sie dort erneut „Code anzeigen“.
-Erneut versuchen
 Bitten Sie um eine andere Einladung
 Dieses Gerät kann keine Einladungen für eine einzelne Netzwerkadresse öffnen. Wählen Sie am anderen Computer unter „Freigeben“ die Option „Automatisch“ oder „Nur im selben Netzwerk“ und senden Sie eine neue Einladung.
 Verbindung wird hergestellt
@@ -109,16 +139,16 @@ Er startet neu, oder dort meldet sich jemand an oder ab. Die Sitzung öffnet sic
 Die Verbindung wurde unterbrochen. Die Sitzung öffnet sich wieder, sobald der Computer antwortet.
 Die Verbindung wurde beendet
 Verbindung nicht möglich
-Verbindung mit %1 nicht möglich
 Neue Einladung
 Getrennt
-Der Host hat nicht rechtzeitig geantwortet. Bitten Sie um eine neue Einladung.
 %1 konnte nicht wieder erreicht werden. Verbinden Sie sich, wenn der Computer wieder da ist.
+Melden Sie sich erneut beim Arbeitsbereich an, um zu verbinden.
+Der Host hat nicht rechtzeitig geantwortet. Bitten Sie um eine neue Einladung.
 %1 erlaubt dieses Gerät nicht mehr. Bitten Sie um eine neue Einladung.
 Öffnen Sie auf dem anderen Computer %1 und wählen Sie „Code anzeigen“.
-Geben Sie hier die 12 Ziffern ein. Ein Einladungslink geht auch.
+Geben Sie hier die 12 Ziffern ein. Auch ein Einladungslink funktioniert, ebenso die Adresse oder der Name eines Computers in Ihrem Netzwerk oder in Tailscale.
 Wählen Sie am anderen Computer „Erlauben“.
-Code oder Einladungslink
+Code, Einladungslink oder Adresse
 Leeren
 Einfügen
 Die Person dort bestätigt die Verbindung und kann dieses Gerät dauerhaft erlauben. Diese App gibt nie den Bildschirm dieses Geräts frei.
@@ -130,6 +160,11 @@ Gerade eben
 vor %1 Min.
 Heute, %1
 Gestern
+Hier wurde keine Kamera gefunden
+Erlauben Sie dieser App den Kamerazugriff in den Systemeinstellungen
+Ein anderes Programm hier nutzt die Kamera
+Frontkamera
+Rückkamera
 Sitzungssteuerung
 Sitzungssteuerung öffnen oder an eine Seite des Bildschirms ziehen
  (Ton)
@@ -210,10 +245,10 @@ Arbeitsbereichsschlüssel
 Ihr privater Schlüssel
 Benutzername
 Ihr Name im Verzeichnis
-Passwort
 Ihr Verzeichnispasswort
 Authenticator-Code
 6 Ziffern, falls Ihr Team sie verwendet
+Auf diesem Gerät angemeldet bleiben
 Anmelden
 Geben Sie zuerst den HTTPS-Server Ihres Teams ein.
 Der Browser kann nicht geöffnet werden.
@@ -221,6 +256,7 @@ Der Browser kann nicht geöffnet werden.
 Einladungen für Sie
 Der Schlüssel von dieser Seite
 Aktualisieren
+Privat verwenden
 Abmelden
 Abgemeldet
 Geben Sie den Ursprung eines HTTPS-Servers ein.
@@ -349,6 +385,12 @@ Die Dateien sind nicht richtig angekommen.
 Datei konnte nicht geschrieben werden.
 Im Ordner für empfangene Dateien kann nicht gespeichert werden.
 %1 konnte nicht gespeichert werden.
+Dieser Computer konnte nicht gespeichert werden. Den Grund finden Sie im Protokoll.
+Das ist die Adresse dieses Computers.
+Tailscale bürgt für diesen Computer.
+Eingabe anzeigen
+Jener Computer merkt sich diesen, nicht das Passwort. Er kann das in seinen Einstellungen beenden.
+%1 ist in Tailscale, das auf diesem Computer nicht verbunden ist.
 Verloren
 Ihre Kamera ist aus
 Warten auf Video der Gegenseite
@@ -361,7 +403,7 @@ Klicken Sie in das andere Kamerabild, um zu zeigen. Wenn Sie diesen Tab verlasse
 Meine Kamera starten
 Erlauben Sie in den Systemeinstellungen den Kamerazugriff, um Video zu senden.
 Keine Kamera verfügbar. Prüfen Sie das Gerät und die Berechtigungen.
-Kamera gestoppt. %1
+Die Kamera liefert kein Bild. Vielleicht nutzt sie eine andere App.
 Meine Kamera stoppen
 Ihre Kamera wird geteilt. Klicken Sie in das Video der Gegenseite, um zu zeigen. Wenn Sie diesen Tab verlassen, endet das Teilen.
 Ihre Kamera ist aus.
@@ -513,9 +555,12 @@ Freigabe beenden
 Tastatur- und Mauszugriff für den Rest dieser Sitzung entziehen.
 Dieses Gerät braucht nach diesem Besuch einen neuen Code.
 Dieses Gerät braucht beim nächsten Mal eine Bestätigung. Beenden Sie die Freigabe, um diesen Besuch zu beenden.
+Deaktivieren fehlgeschlagen. Deaktivieren Sie den Zugriff vor der Anmeldung in FluxDesk.
 Der gespeicherte Zugriff konnte nicht entfernt werden. Schalten Sie in FluxDesk den Zugriff vor der Anmeldung aus.
 %1 ist verbunden - FluxDesk
 %1 ist verbunden
+Unbeaufsichtigten Support ausschalten
+Beendet diesen Besuch und lehnt neue ab, bis Sie sie unter „Teams“, „Unbeaufsichtigt“ wieder erlauben.
 Tastatur und Maus
 Nur ansehen
 Dateifreigabe
@@ -525,13 +570,10 @@ Gamepads
 Datenschutzmodus
 Besuch wird beendet…
 Mehr
-Neuer Code nötig
-Dieser Computer lässt Sie pro Code einmal ein.
 Anzeigen
 Neuen Code eingeben
 %1 anzeigen
 Neuen Code für %1 eingeben
-Mit %1 verbinden
 Ihre Computer
 Alpenseilbahn
 Nicht geteilt
@@ -560,6 +602,48 @@ Der Administratorzugriff konnte nicht starten. Lassen Sie FluxScreen.exe neben F
 %1 hat den Administratorzugriff beendet.
 Der Administratorzugriff wurde beendet, weil sein Hilfsprogramm angehalten hat.
 Der Administratorzugriff ist beendet.
+Verwenden Sie mindestens %1 Zeichen.
+Verwenden Sie höchstens %1 Zeichen.
+Lassen Sie die Leerzeichen am Anfang und Ende weg.
+Das ist leicht zu erraten. Verwenden Sie ein paar Wörter, die nicht zusammengehören.
+Über die Adresse verbinden
+Dieser Computer hat derzeit keine Adresse in einem privaten Netzwerk.
+Geben Sie auf einem anderen Computer unter „Mit einem Computer verbinden“ eine davon ein: %1
+Das funktioniert im selben Netzwerk, über Tailscale und durch andere VPNs. Anfragen aus dem Internet bleiben ohne Antwort.
+Dauerhaftes Passwort
+Wer es kennt, kann sich verbinden, wenn niemand hier ist. Nach fünf falschen Versuchen wird die Wartezeit jedes Mal länger.
+Neues Passwort
+Leer lassen, um das bisherige zu behalten
+Mindestens %1 Zeichen
+Vorschlagen
+Tailscale-Konten ohne Passwort
+FluxDesk fragt Tailscale auf diesem Computer, wem der Computer gehört, der sich verbindet.
+Konten
+Bevor sich jemand bei Windows anmeldet, ist Tailscale nur verbunden, wenn in seinem Menü „Run unattended“ aktiviert ist.
+Am Anmeldefenster funktioniert nur das Passwort, da die Tailscale-App dort nicht läuft.
+Wer so hereinkommt, darf
+Maus und Tastatur verwenden
+Dateien in beide Richtungen kopieren
+Die Auflösung ändern
+Diesen Computer neu starten und herunterfahren
+Gamepads verwenden
+Bildschirme hier während der Verbindung verdunkeln
+Der Zugriff vor der Anmeldung nutzt das ebenfalls, sobald Sie ihn unter „Start und Anmeldung“ einrichten oder aktualisieren.
+Solange Sie bei einem Arbeitsbereich angemeldet sind, können sich nur dessen Personen verbinden. Dies gilt wieder, sobald Sie „Privat“ verwenden.
+Speichern
+Gut. Schreiben Sie es auf, es wird nicht noch einmal angezeigt.
+Ein neues meldet jeden Computer ab, der mit dem bisherigen hereingekommen ist.
+Auf diesem Computer bleibt nur, was zum Prüfen nötig ist, nie das Passwort.
+%1 ist nicht das Konto einer Person bei Tailscale. Solche Konten sehen aus wie name@example.com.
+Wählen Sie höchstens %1 Konten.
+Geben Sie das Konto ein oder deaktivieren Sie dies.
+Geben Sie ein Passwort ein oder deaktivieren Sie es.
+Wird gespeichert…
+Das Passwort konnte nicht gespeichert werden. Dafür sind 64 MB freier Arbeitsspeicher nötig.
+Die Einstellungen konnten nicht gespeichert werden. Den Grund finden Sie im Protokoll.
+Niemand kann sich über die Adresse verbinden, bis ein Administrator die Änderung für den Zugriff vor der Anmeldung genehmigt.
+Wer sich ohne Nachfrage verbinden darf, hat sich geändert. Für den Zugriff vor der Anmeldung muss ein Administrator dies genehmigen.
+Einstellungen öffnen
 %1 nimmt in dieser Sitzung keine Dateien an.
 %1 Objekte
 Loslassen, um auf den Desktop dieses Computers zu kopieren
@@ -598,11 +682,9 @@ Der gewählte Ordner hat keine sichtbaren Einträge.
 %1 auf diesem Mac erlauben
 Ein Schritt, bevor Sie freigeben
 macOS bittet Sie, dies einmal zu erlauben. Schalten Sie %1 in jedem Fenster ein, das sich öffnet. Diese Seite bemerkt es selbst.
-Einstellungen öffnen
 Einstellungen für %1 öffnen
 Diesen Bildschirm zeigen
 In den Systemeinstellungen heißt das „Bildschirmaufnahme“.
-Maus und Tastatur verwenden
 In den Systemeinstellungen heißt das „Bedienungshilfen“.
 Wenn macOS anbietet, %1 zu beenden und neu zu öffnen, wählen Sie das. Danach können Sie gleich weitermachen.
 Nur zusehen lassen
@@ -615,7 +697,6 @@ Wird geprüft
 Erneut prüfen
 Fertig
 Ihre Verbindung wird geprüft…
-Das dauert ein paar Sekunden.
 Dieser Computer ist in einem Netzwerk
 Das Internet funktioniert
 Direkte Verbindungen funktionieren
@@ -638,6 +719,89 @@ Der nächste Verbindungsdienst antwortet in %1 ms.
 Direkte Verbindungen sind hier blockiert
 Direkte Verbindungen wurden nicht geprüft
 Auch so geht es. Stattdessen überträgt ein Relay das verschlüsselte Bild.
+Die Datei konnte auf diesem Computer nicht gespeichert werden.
+Auf diesem Computer ist zu wenig Speicherplatz frei.
+Der Download wurde unterbrochen. Prüfen Sie die Internetverbindung und versuchen Sie es erneut.
+Ihr Netzwerk hat mit etwas anderem geantwortet. Falls es eine Anmeldung verlangt, erledigen Sie diese zuerst im Browser.
+Der Download-Server antwortet nicht. Versuchen Sie es später erneut.
+Die Datei kam beschädigt an. Versuchen Sie es erneut.
+Zeiger mit der Hand steuern
+Halten Sie eine offene Hand vor die Kamera und bewegen Sie sie. Bilder werden nie gezeigt, gespeichert oder gesendet.
+Herunterladen
+Gesten
+Bewegen
+Bewegen Sie die offene Hand. Langsame Bewegungen sind feiner.
+Klicken
+Berühren Sie mit dem Daumen den Zeigefinger. Zweimal für einen Doppelklick.
+Ziehen
+Halten Sie die beiden Finger zusammen und bewegen Sie die Hand.
+Rechtsklick
+Berühren Sie mit dem Daumen den Mittelfinger und lassen Sie den Zeigefinger oben.
+Scrollen
+Heben Sie nur Zeige- und Mittelfinger und bewegen Sie die Hand.
+Machen Sie eine Faust oder senken Sie die Hand. Ihre Maus hat immer Vorrang.
+Tempo
+Wie weit der Zeiger läuft, wenn sich Ihre Hand bewegt.
+Langsam
+Schnell
+Ruhe
+Ruhig gleicht Zittern aus. Direkt folgt ohne Verzögerung.
+Direkt
+Ruhig
+Klickabstand
+Wie nah sich die Finger für einen Klick kommen müssen.
+Berühren
+Nah
+Hand
+Beide
+Links
+Rechts
+Welche Hand den Zeiger bewegt.
+Am besten über oder unter dem Bildschirm, etwa eine Armlänge entfernt.
+Rechtsklick mit dem Mittelfinger
+Mit zwei Fingern scrollen
+Scrollrichtung umkehren
+Die Seite bewegt sich gegen Ihre Hand.
+Links und rechts tauschen
+Für Kameras, die Sie schon spiegelverkehrt zeigen.
+Gewählte Kamera (nicht verbunden)
+Aus
+Beim ersten Mal werden %1 MB von Google geladen. Danach geht es ohne Internet.
+Der Download ist nicht abgeschlossen
+%1 von %2 MB sind hier.
+Handerkennung wird geladen
+%1 von %2 MB. Danach schaltet es sich von selbst ein.
+Download wird geprüft
+Das dauert einen Moment.
+Download fehlgeschlagen
+In dieser Sitzung nicht möglich
+Wayland lässt Apps den Zeiger nicht bewegen. Melden Sie sich mit X11 an, um die Handsteuerung zu nutzen.
+Dieser App erlauben, den Zeiger zu bewegen
+Aktivieren Sie es in den Systemeinstellungen unter „Bedienungshilfen“. Danach geht es von selbst weiter.
+Kamera wird gestartet
+Keine Kamera gefunden
+Schließen Sie eine an. Sie startet von selbst.
+Die Kamera ist nicht erlaubt
+Erlauben Sie dieser App die Kamera in den Datenschutzeinstellungen Ihres Systems.
+Die Kamera liefert kein Bild
+Vielleicht nutzt sie eine andere App, oder die Abdeckung ist zu. Es wird weiter versucht.
+Prüfen Sie auch, ob Ihr System Apps die Kamera erlaubt.
+Mit dem Download stimmt etwas nicht
+Laden Sie ihn neu, um die Handsteuerung zu nutzen.
+Bereit
+Heben Sie eine offene Hand, um den Zeiger zu übernehmen.
+Folgt Ihrer rechten Hand
+Folgt Ihrer linken Hand
+Zum Klicken Daumen und Zeigefinger zusammenführen.
+Finger zusammen
+Zum Ziehen bewegen, zum Loslassen öffnen.
+Scrollt
+Bewegen Sie die Hand auf oder ab.
+Durch die Faust pausiert
+Öffnen Sie die Hand zum Fortfahren.
+Ihre Maus hat den Zeiger
+Ihre Hand übernimmt wieder, wenn die Maus ruht.
+Download entfernen (%1 MB)
 Von %1 anhand der Anleitungen geschrieben. Prüfen Sie es mit den genannten Abschnitten.
 dem Sprachmodell des Arbeitsbereichs
 Der Assistent des Arbeitsbereichs hat nicht geantwortet.
@@ -717,7 +881,7 @@ Nur über %1
 Private Computer, Verlauf und Teams
 Team-Posteingang
 Bei %1 angemeldet. Öffnen Sie den Posteingang für Einladungen.
-Geben Sie den angezeigten Code ein.
+Geben Sie den angezeigten Code ein oder seine Adresse oder seinen Namen.
 An Ihren Team-Posteingang zugestellt
 Team-Posteingang öffnen
 Diesen Computer freigeben
@@ -773,6 +937,7 @@ Maus und Tastatur verwenden
 den Ton hören
 das Mikrofon hören
 hier sprechen
+Kamera und Mikrofon hier nutzen
 Dateien kopieren
 kopierten Text teilen
 chatten
@@ -791,9 +956,6 @@ Die Signatur dieses Links passt nicht. Bitten Sie um einen neuen.
 Terminal auf %1
 Dateien auf %1
 Geben Sie zuerst den Code vom anderen Computer ein.
-%1 verbindet mit einem Code statt mit einer Adresse. Wählen Sie am anderen Computer „Code anzeigen“.
-Dieser Link ist nicht vollständig. Kopieren Sie ihn ganz.
-Das ist kein Code. Ein Code hat 12 Ziffern.
 Verbindung mit dem anderen Computer wird hergestellt
 Er wird in diesem Netzwerk gesucht…
 Der beste Weg dorthin wird gesucht…
@@ -810,7 +972,7 @@ Das Internet hat nicht geantwortet, daher funktioniert dies nur im selben Netzwe
 Es funktioniert nur im selben Netzwerk. Sie entscheiden hier, wer hereinkommt.
 Ihr Arbeitsbereich hat das ausgeschaltet. Dieser Computer fragt jedes Mal.
 Er kann sich dann jederzeit ohne Nachfrage verbinden, auch wenn niemand hier ist. Sie können das unter „Einstellungen“, „Zugriff“ ändern.
-Den Zugriff vor der Anmeldung genehmigt Windows separat.
+Den Zugriff vor der Anmeldung genehmigt ein Administrator gesondert.
 Dieser Computer konnte nicht gespeichert werden.
 Berechtigung wird geprüft
 Der vorab genehmigte Besuch wird überprüft…
@@ -832,14 +994,18 @@ Bildschirm hinzufügen
 Dies erweitert Ihren Desktop und teilt den neuen Bildschirm bis zum Ende der Sitzung. Ihre bisherigen Steuerungsrechte bleiben gleich.
 Hauptbetrachter
 Sitzungswerkzeuge entzogen.
-Sitzungswerkzeuge entzogen. Die gespeicherte Dateifreigabe ist aus.
-Sitzungswerkzeuge für diesen Besuch entzogen. Die gespeicherte Dateifreigabe konnte nicht entfernt werden.
+Sitzungswerkzeuge entzogen. Dateien und Zwischenablage sind auch für seine nächsten Besuche deaktiviert.
+Sitzungswerkzeuge für diesen Besuch entzogen. Für den nächsten konnten sie nicht deaktiviert werden.
 Mikrofonzugriff entzogen
 Senden und Empfangen
 Mikrofon an
 Mikrofon wird empfangen
 Mikrofon verfügbar
 %1   ·   Zugriff entziehen
+Ein Programm hier nutzt die Kamera dort   ·   Stopp
+Kamera von dort für Programme hier bereit   ·   Stopp
+Der Betrachter bietet eine Kamera für Programme hier an. Einmal als Administrator bestätigen.
+Programme hier können die Kamera des Betrachters noch nicht nutzen. Siehe Einstellungen, Kamera.
 + weitere Bildschirme: %1
 Virtuellen Bildschirm entfernen
 Virtueller Bildschirm wird entfernt...
@@ -874,10 +1040,10 @@ Verwalten Sie die Berechtigungen unter „Betrachter“. Wird der Hauptbetrachte
 Die Verbindung wurde unterbrochen, und die Bildschirme hier haben sich seitdem geändert. Zeigen Sie einen neuen Code an, um fortzufahren.
 Niemand hat sich rechtzeitig verbunden, daher gilt der Code nicht mehr.
 Neuen Code anzeigen
-Windows muss den neuen Computer für den Zugriff vor der Anmeldung genehmigen.
 %1 - Für erlaubte Geräte verfügbar
 %1 öffnen
 Nach Updates suchen…
+Handsteuerung
 %1 beenden
 Gespeicherter Computer
 Mit %1 über %2 verbinden
@@ -895,16 +1061,18 @@ Alle %1 ansehen
 Verwalten
 Alle Ihre Computer ansehen
 Ihre Computer verwalten
+Ihre Computer in Tailscale
 Code vom anderen Computer
 Zwölf Ziffern. Ein Einladungslink geht auch.
 Code oder Einladungslink einfügen
 Der Code ist vollständig. Wählen Sie „Verbinden“.
 Öffnet SSH zu %1: Terminal, Dateien und Tunnel.
+Verbindet mit dem Computer unter %1.
 Signierte Host-ID · %1
 Ein Einladungslink. Wählen Sie „Verbinden“.
 Code löschen
 Es ist noch nichts kopiert. Geben Sie stattdessen den Code ein.
-Was Sie kopiert haben, ist weder ein Code noch ein Einladungslink.
+Das Kopierte ist weder ein Code noch ein Einladungslink oder eine Adresse.
 Die andere Person darf
 Optionen
 Weitere Freigabeoptionen
@@ -917,6 +1085,9 @@ So verbinden Sie zwei Computer
 Öffnen Sie %1 auf beiden Computern.
 Wählen Sie auf dem Computer, den Sie nutzen möchten, „Code anzeigen“.
 Geben Sie den Code hier ein, wählen Sie „Verbinden“ und dann dort „Erlauben“.
+Adresse kopieren
+Computer in Tailscale nicht anzeigen
+Sie können sie in den Einstellungen unter „Verbindung“ wieder anzeigen.
 Schritt %1%2
 , erledigt
 Fenster zeigen
@@ -936,6 +1107,7 @@ Name auf diesem Computer
 Aus dieser Liste entfernen…
 Computer entfernen
 %1 aus dieser Liste entfernen? Um sich wieder zu verbinden, brauchen Sie einen neuen Code von dort.
+%1 aus dieser Liste entfernen? Um sich erneut zu verbinden, geben Sie seine Adresse ein.
 Dieser Computer konnte nicht entfernt werden.
 Der andere Computer hat eine Einladung gesendet, die diese Version nicht verwenden kann. Aktualisieren Sie %1 auf beiden Computern.
 Dieser Computer hat keine Internetverbindung, und nichts in diesem Netzwerk zeigt diesen Code.
@@ -998,6 +1170,7 @@ Nicht unterstützte Bildschirmauswahl. Wählen Sie weniger oder kleinere Bildsch
 Es konnte keine TLS-Identität erstellt werden. Prüfen Sie die OpenSSL-Unterstützung.
 Dieses Netzwerk ist nicht verfügbar. Aktualisieren Sie die Liste oder wählen Sie „Automatisch“.
 Fügen Sie eine vollständige FluxDesk-Einladung ein.
+Dieser Link führt zu Tailscale, das auf diesem Computer nicht verbunden ist.
 Diese lokale Einladung erfordert dasselbe Netzwerk. Bitten Sie um einen automatischen Link, um sich über das Internet zu verbinden.
 Es kann keine sichere Einladung erstellt werden.
 Koppeln Sie diese Computer erneut mit einer neuen Einladung.
@@ -1088,6 +1261,28 @@ KI-Agenten können sich nicht verbinden
 %1 ist am Werk
 KI-Agenten können %1 über MCP bedienen. Klicken Sie, um das zu ändern.
 Virtuellen Bildschirm hinzufügen
+Kamera und Mikrofon dort dürfen hier genutzt werden
+Für Personen, die Maus und Tastatur nutzen dürfen. Ihre Kamera und ihr Mikrofon funktionieren dann in Programmen auf diesem Computer, etwa bei Videoanrufen.
+Suche läuft…
+Mikrofon für Programme hier
+Wenn Sie sich mit einem anderen Computer verbinden
+Schalten Sie Kamera oder Mikrofon im Sitzungsmenü ein. Das wird pro Computer gemerkt. Die Kamera ist nur an, solange ein Programm dort sie nutzt, und ein Symbol zeigt es.
+Die Kamera wurde nicht entfernt: %1.
+Die Kamera wurde nicht eingerichtet: %1.
+Das Mikrofon wurde nicht eingerichtet: %1.
+Das Mikrofon wurde nicht entfernt: %1.
+Bereit. Programme hier können sie auswählen.
+Hier nicht möglich: %1.
+Bereit für Programme, die Kameras über PipeWire finden. Richten Sie sie ein, damit alle Programme sie haben.
+Einmal einrichten. macOS bittet Sie dann, sie in den Systemeinstellungen zu erlauben.
+Einmal einrichten. Dafür wird ein Administrator benötigt.
+Entfernen
+Bereit. Wählen Sie in einem Programm hier „%1“ als Mikrofon.
+Einmal einrichten. Dafür wird ein Administrator benötigt, und der Ton setzt kurz aus.
+Windows braucht dafür ein virtuelles Audiokabel. VB-CABLE ist eines; der Hersteller bittet um eine Spende. Nach der Installation wird es von selbst gefunden.
+VB-CABLE holen
+Installieren Sie dafür pactl von PulseAudio oder PipeWire.
+Warten auf Ihre Bestätigung…
 Mein Mikrofon teilen
 Mikrofon auf %1 empfangen
 Dem Betrachter mein Mikrofon anbieten
@@ -1097,7 +1292,6 @@ Echo unterdrücken
 Entfernt die Stimme der Gegenseite aus Ihrem Mikrofon, wenn sie aus Ihren Lautsprechern kommt.
 Mikrofon des Betrachters wird empfangen
 Mikrofon des Hosts wird empfangen
-Aus
 Standardausgabe
 Standardausgabe
 %1 für andere Apps
@@ -1110,7 +1304,6 @@ Einladung wird vorbereitet…
 Einladung kopieren
 Steuerung erlauben
 Betrachter zulassen
-Entfernen
 Steuerung entziehen
 Übergeben
 Den ersten Betrachter trennen und die bisherigen Berechtigungen und Sitzungsgrenzen dieses Betrachters behalten. Auch Personen, die mit dem Einladungslink beigetreten sind, werden getrennt.
@@ -1178,6 +1371,10 @@ Kein Zugriff
 Dieser Computer erlaubt dieses Gerät nicht mehr. Bitten Sie um einen neuen Code.
 Verbunden
 Sie haben eine offene Sitzung mit diesem Computer.
+Neuer Code nötig
+Dieser Computer lässt Sie pro Code einmal ein.
+Bereit zum Verbinden. Er fragt nach seinem Passwort, sofern er Sie nicht kennt.
+FluxDesk antwortet dort nicht. Es ist geschlossen oder das Verbinden über die Adresse ist deaktiviert.
 es ist größer als %1
 es beginnt nicht wie ein PDF
 es hat %1 Seiten, mehr als %2
@@ -1226,6 +1423,8 @@ Mitglieder
 empfänger nachricht kontakt
 Geräte
 registrieren aufwecken
+Unbeaufsichtigt
+eigene meine computer verbinden support ohne nachfrage anmeldebildschirm neustart
 Support
 ticket anfrage
 Richtlinie
@@ -1257,10 +1456,13 @@ einstellungen öffentlich relays privat n0 netzwerk fern erlauben
 test netzwerk internet problem firewall langsam offline verbindung klappt nicht
 Anonyme Nutzungsstatistik
 telemetrie analyse datenschutz tracking einstellungen teilen aptabase
+Kamera und Mikrofon
+Webcam Kamera Mikrofon Videoanruf Videokonferenz virtuell Zoom Teams Meet Einstellungen
 Start und Anmeldung
 start login anmeldung booten remotedesktop windows passwort pin
 Erlaubte Computer
 erlaubte geräte vertraut immer erlauben entfernen zugriff bestätigung jederzeit
+dauerhaftes passwort tailscale vpn ip adresse computername unbeaufsichtigt ohne code
 Textgröße und Kontrast
 barrierefreiheit groß größer schrift zoom sehen lesbar hoher kontrast
 Helles Design verwenden
@@ -1326,6 +1528,7 @@ Ausgestellt für: %1\nAusgestellt von: %2\nGültig von %3 bis %4%5
 \nDieses Zertifikat ist abgelaufen.
 \nDieses Zertifikat ist noch nicht gültig.
 Vertrauen und verbinden
+Der Zugriff vor der Anmeldung nimmt noch das alte Passwort an. Schalten Sie ihn unter „Start und Anmeldung“ aus.
 Erlaubte Geräte (%1)
 Gespeicherter Zugriff ist aus · Von Ihrem Arbeitsbereich festgelegt
 Jede Verbindung muss bestätigt werden
@@ -1333,14 +1536,15 @@ Internet oder lokales Netzwerk
 Für künftige Verbindungen ausschalten. Zum Wiedereinschalten ist ein neuer Code nötig.
 Die gespeicherte Dateifreigabe konnte nicht ausgeschaltet werden.
 Dateifreigabe aus
+Auf einem Computer kopierte Texte und Bilder können auf dem anderen eingefügt werden.
+Diese Berechtigung konnte nicht geändert werden.
+Wählen Sie unter „Start und Anmeldung“ die Option „Zugriff vor der Anmeldung aktualisieren“, um dies am Anmeldebildschirm zu nutzen.
 Energiesteuerung erlauben
 Anzeigeänderungen erlauben
 Diesen Computer neu starten oder herunterfahren, ohne hier jemanden zu fragen.
 Die Auflösung der geteilten Bildschirme ändern, ohne hier jemanden zu fragen.
-Diese Berechtigung konnte nicht geändert werden.
-Wählen Sie unter „Start und Anmeldung“ die Option „Zugriff vor der Anmeldung aktualisieren“, um dies am Anmeldebildschirm zu nutzen.
 Auch vor der Anmeldung
-Noch nicht von Windows genehmigt
+Für den Zugriff vor der Anmeldung noch nicht genehmigt
 Zugriff entfernen
 Der Zugriff konnte nicht entfernt werden. Schließen Sie FluxDesk und prüfen Sie Ihre Einstellungen.
 Der Zugriff vor der Anmeldung konnte nicht entfernt werden. Schalten Sie ihn unter „Start und Anmeldung“ aus.
@@ -1497,13 +1701,16 @@ Innerhalb von 2 Minuten
 Innerhalb von 5 Minuten
 Nach einer unterbrochenen Verbindung
 Wen Sie hereingelassen haben, kann ohne neuen Code zurückkommen. Niemals, nachdem Sie die Sitzung beendet haben.
+Meine Computer in Tailscale
+Zeigt sie auf der Startseite, wenn Tailscale hier installiert ist.
 Computer, die sich jederzeit verbinden können
 Erlaubte Geräte
+Einrichten…
+Mit einem dauerhaften Passwort oder von Ihren Computern in Tailscale. Für den Fall, dass niemand hier ist.
 SSH für diese Computer
 Wer Maus und Tastatur benutzen darf, kann auch den SSH-Server hier erreichen. Dieser verlangt weiterhin ein Konto.
 Diesen Computer für sie wach halten
 Im Ruhezustand ist er nicht erreichbar. Nur bei Netzbetrieb. Der Bildschirm kann sich trotzdem ausschalten.
-Einrichten…
 Nach einem Neustart hereinlassen, auch bevor sich jemand anmeldet.
 Assistenten wie Claude Code oder Codex erlauben, %1 über MCP zu bedienen.
 Textgröße
@@ -1529,6 +1736,8 @@ Ihr Arbeitsbereich hat das ausgeschaltet.
 Noch keine. Jede Verbindung fragt zuerst. Um einen eigenen Computer jederzeit hereinzulassen, wählen Sie bei seiner Verbindung „Diesen Computer immer einlassen“.
 Darf diesen Computer verwenden
 Darf nur zusehen
+keine Zwischenablage
+über die Adresse hereingekommen
 selbes Netzwerk
 jedes Netzwerk
 Ändern
@@ -1538,7 +1747,6 @@ Erneut nach Bildschirmen und Netzwerken suchen
 Wählen Sie, was die andere Person bekommt. Sie entscheiden weiterhin, wer hereinkommt.
 Maus und Tastatur
 Ton dieses Computers
-Dateien in beide Richtungen kopieren
 Mikrofonberechtigungen
 Weitere Berechtigungen
 Spiele hier sehen die Gamepads des Betrachters. Geht auch ohne Tastatur- und Mausberechtigung.
@@ -1547,6 +1755,7 @@ Unter Linux nicht verfügbar. Die X11-Freigabe würde auch dem Betrachter den du
 USB-Geräte · hier nicht verfügbar
 Der Betrachter kann Sicherheitsschlüssel, Smartcard-Leser, Scanner und andere USB-Geräte verleihen. Sie bestätigen jedes einzeln.
 Benötigt einen Linux- oder Windows-Computer mit USB/IP-Client.
+Kamera und Mikrofon des Betrachters funktionieren in Programmen hier, etwa bei Videoanrufen. Hier wird nichts eingeschaltet. Erfordert Tastatur- und Mausberechtigung.
 Chat, Zwischenablage, Dateien, Whiteboard, Aufzeichnung, Limits und Wasserzeichen
 Chat, Aufzeichnung, Zeitlimits und mehr
 Sie kann jeden Bildschirm verwenden, auch einen, den Sie nicht teilen.
@@ -1587,7 +1796,6 @@ Größe
 Geändert
 Berechtigungen
 Eigentümer
-Herunterladen
 Die Auswahl in Ihren Downloads-Ordner oder den zuletzt gewählten kopieren
 Hochladen…
 Dateien in diesen Ordner kopieren. Sie können sie auch hierher ziehen.
@@ -1846,32 +2054,30 @@ Tunnel öffnen
 Geben Sie einen Namen oder eine Adresse ein, ohne URL.
 Ausschalten
 Die Einrichtung ist fehlgeschlagen. Verwenden Sie den vollständigen FluxDesk-Ordner und bestätigen Sie die Windows-Abfrage als Administrator.
-Ausschalten fehlgeschlagen. Bestätigen Sie die Windows-Abfrage als Administrator.
-Der Zugriff vor der Anmeldung ist an. %1 kann diesen PC nach einem Neustart, am Anmeldebildschirm und bei gesperrtem PC erreichen. Windows verlangt dort weiterhin ein Passwort.
-Ihr erlaubtes Gerät
-Alle %1 erlaubten Geräte
-Der Zugriff vor der Anmeldung verwendet eine andere Version von FluxDesk. Aktualisieren Sie ihn, damit er zu dieser passt.
-Ein von Ihnen erlaubtes Gerät gehört noch nicht zum Zugriff vor der Anmeldung. Aktualisieren Sie ihn, um alle erlaubten Geräte aufzunehmen.
-Zugriff vor der Anmeldung aktualisieren
-Ein anderes Konto oder eine andere Edition von FluxDesk auf diesem PC ist für den Zugriff vor der Anmeldung eingerichtet. Es kann nur eines sein.
-Stattdessen dieses Konto verwenden
-Der Datenschutzmodus ist eingerichtet. 
-Um diesen PC zu erreichen, bevor sich jemand anmeldet, erlauben Sie zuerst ein Gerät. Verbinden Sie sich einmal von dort und haken Sie „Immer erlauben“ an.
-Zugriff vor der Anmeldung einrichten
-Erlaubte Geräte können diesen PC auch nach einem Neustart, am Anmeldebildschirm und bei gesperrtem PC erreichen. Sie sehen jeden Bildschirm. Windows fragt einmal nach einem Administrator.
-Wird ausgeführt. Windows fragt vielleicht nach einem Administrator.
-Nichts geändert. Die Windows-Abfrage wurde abgebrochen.
 Die Einrichtung ist fehlgeschlagen. Verwenden Sie die App aus ihrem Ordner, nicht aus dem Disk-Image, und geben Sie das Passwort eines Administrators ein.
-Ausschalten fehlgeschlagen. Geben Sie das Passwort eines Administrators ein.
-Der Zugriff am Anmeldefenster ist an. %1 kann diesen Mac erreichen, während das Anmeldefenster angezeigt wird, zum Beispiel nach dem Abmelden. macOS verlangt dort weiterhin ein Passwort.
-Der Zugriff am Anmeldefenster verwendet eine andere Version von %1. Aktualisieren Sie ihn, damit er zu dieser passt.
-Ein von Ihnen erlaubtes Gerät gehört noch nicht zum Zugriff am Anmeldefenster. Aktualisieren Sie ihn, um alle erlaubten Geräte aufzunehmen.
-Zugriff am Anmeldefenster aktualisieren
-Ein anderes Konto oder eine andere Edition von %1 auf diesem Mac ist für den Zugriff am Anmeldefenster eingerichtet. Es kann nur eines sein.
-Um diesen Mac am Anmeldefenster zu erreichen, erlauben Sie zuerst ein Gerät. Verbinden Sie sich einmal von dort und haken Sie „Immer erlauben“ an.
-Zugriff am Anmeldefenster einrichten
-Erlaubte Geräte können diesen Mac auch erreichen, während das Anmeldefenster angezeigt wird, zum Beispiel nach dem Abmelden oder nach einem Neustart ohne FileVault. Sie sehen jeden Bildschirm. macOS fragt einmal nach einem Administrator.
-Wird ausgeführt. macOS fragt vielleicht nach einem Administrator.
+Die Einrichtung ist fehlgeschlagen. Verwenden Sie den vollständigen FluxDesk-Ordner und geben Sie das Passwort eines Administrators ein.
+Deaktivieren fehlgeschlagen. Ein Administrator muss dies genehmigen.
+Ihr erlaubtes Gerät
+Ihre %1 erlaubten Geräte
+alle, die sich über die Adresse verbinden dürfen
+die Personen, die Sie in %1 gewählt haben
+Zugriff vor der Anmeldung einrichten
+Der Zugriff vor der Anmeldung ist aktiviert für %1. Dieser PC ist nach einem Neustart, am Anmeldebildschirm und bei gesperrtem Gerät erreichbar. Windows fragt dort weiterhin nach einem Passwort.
+Der Zugriff vor der Anmeldung ist aktiviert für %1. Dieser Mac ist erreichbar, während das Anmeldefenster angezeigt wird, zum Beispiel nach dem Abmelden. macOS fragt dort weiterhin nach einem Passwort.
+Der Zugriff vor der Anmeldung ist aktiviert für %1. Dieser Computer ist nach einem Neustart und am Anmeldebildschirm erreichbar, der weiterhin nach einem Passwort fragt.
+Ein anderes Konto oder eine andere Edition von FluxDesk auf diesem Computer ist für den Zugriff vor der Anmeldung eingerichtet. Das ist nur für eines möglich.
+Stattdessen dieses Konto verwenden
+Um diesen Computer zu erreichen, bevor sich jemand anmeldet, erlauben Sie zuerst jemandem, sich ohne Nachfrage zu verbinden: Erlauben Sie ein Gerät, legen Sie in den Einstellungen unter „Zugriff“ ein dauerhaftes Passwort fest oder aktivieren Sie den unbeaufsichtigten Support in Teams.
+Der Zugriff vor der Anmeldung ist eingerichtet, aber sein Dienst läuft nicht. Aktualisieren Sie ihn, um ihn wieder zu starten.
+Zugriff vor der Anmeldung aktualisieren
+Der Zugriff vor der Anmeldung verwendet eine andere Version von FluxDesk. Aktualisieren Sie ihn, damit er zu dieser passt.
+Wer sich ohne Nachfrage verbinden darf, hat sich geändert. Aktualisieren Sie den Zugriff vor der Anmeldung entsprechend.
+Wer sich ohne Nachfrage verbinden darf, erreicht diesen PC auch nach einem Neustart, am Anmeldebildschirm und bei gesperrtem Gerät. Diese Personen sehen alle Bildschirme. Windows fragt einmal nach einem Administrator.
+Wer sich ohne Nachfrage verbinden darf, erreicht diesen Mac auch, während das Anmeldefenster angezeigt wird, zum Beispiel nach dem Abmelden oder nach einem Neustart ohne FileVault. Diese Personen sehen alle Bildschirme. macOS fragt einmal nach einem Administrator.
+Wer sich ohne Nachfrage verbinden darf, erreicht diesen Computer auch nach einem Neustart und am Anmeldebildschirm. Diese Personen sehen alle Bildschirme. Dafür wird einmal nach einem Administrator gefragt.
+Auf diesem Wayland-Desktop antwortet er auch, während Sie angemeldet sind, wo FluxDesk selbst jemanden bitten müsste, einen Bildschirm zu wählen. Er hat die Bildschirme, die Maus und die Tastatur, aber keine Zwischenablage und keine Dateien.
+Der Datenschutzmodus ist eingerichtet. 
+Wird ausgeführt. Das System fragt möglicherweise nach einem Administrator.
 Nichts geändert. Die Administratorabfrage wurde abgebrochen.
 %1 bei meiner Anmeldung öffnen
 An, sofern Sie es nicht ausschalten. %1 öffnet sich im Hintergrund in Ihrem angemeldeten Konto, damit sich erlaubte Geräte nach einem Neustart wieder verbinden können.
@@ -1894,7 +2100,7 @@ Windows-Remotedesktop-Einstellungen öffnen
 Öffnen Sie Windows-Einstellungen → System → Remotedesktop.
 Nur ein angemeldetes Konto kann freigegeben werden. 
 Der FileVault-Entsperrbildschirm nach einem Neustart ist nicht erreichbar. Die Bildschirmfreigabe in den Systemeinstellungen, zusammen mit „Computer“ → „VNC öffnen“ am anderen Computer, ist ein weiterer Weg zum Anmeldefenster. Nutzen Sie ein vertrauenswürdiges Netzwerk oder VPN.
-Nur eine angemeldete Sitzung kann freigegeben werden. Der Anmeldebildschirm ist nicht erreichbar. Nutzen Sie dafür die Fernanmeldung Ihrer Desktop-Umgebung über ein vertrauenswürdiges Netzwerk oder VPN.
+Nur eine angemeldete Sitzung kann geteilt werden, da diese Kopie von FluxDesk hier keinen Systemdienst installieren kann. Um den Anmeldebildschirm zu erreichen, nutzen Sie die Remote-Anmeldung Ihrer Desktop-Umgebung über ein vertrauenswürdiges Netzwerk oder VPN.
 Verwenden Sie die Einstellungen für Startprogramme Ihres Desktops, um das Flatpak bei der Anmeldung zu starten.
 Wird an Tagen gesendet, an denen Sie %1 nutzen, und einmal im Monat: Version und Edition, Ihr System mit Version und der Prozessortyp.
 Niemals Namen, Geräte-IDs oder etwas über Ihre Sitzungen.
@@ -1910,6 +2116,8 @@ Geben Sie den Ursprung eines HTTPS-Servers und einen gültigen Arbeitsbereichssc
 Gerätezertifikate erfordern HTTPS.
 Das Gerätezertifikat kann nicht gelesen werden. Prüfen Sie Datei, Passwort und TLS-Backend.
 Ungültige Anmeldeantwort.
+Melden Sie sich erneut an.
+Die Anmeldung auf diesem Gerät ist beendet. Melden Sie sich erneut an.
 Die Anmeldung wurde unterbrochen.
 Die Verzeichnisanmeldung ist auf diesem Server nicht verfügbar.
 Arbeitsbereich nicht verfügbar. Prüfen Sie Adresse, Zertifikat und Verbindung.
@@ -1933,8 +2141,6 @@ Dieser Computer erlaubt dieser Person keinen unbeaufsichtigten Support.
 Unbeaufsichtigter Support
 %1 ist über %2 verbunden und kann diesen Computer sehen und steuern.
 %1 ist über %2 verbunden und kann diesen Computer sehen.
-Unbeaufsichtigten Support ausschalten
-Beendet diesen Besuch und lehnt neue ab, bis Sie sie unter „Teams“, „Unbeaufsichtigt“ wieder erlauben.
 Beenden
 Unbeaufsichtigten Support beenden
 Ungültige Antwort des Arbeitsbereichs.
@@ -1944,16 +2150,18 @@ Die Liste konnte auf diesem Computer nicht gespeichert werden.
 Der unbeaufsichtigte Support wurde auf diesem Computer ausgeschaltet.
 Dieser Computer erlaubt diesen Besuch nicht mehr.
 Auf diesem Computer beendet.
+%1 kennt diesen Computer nicht mehr. Melden Sie sich für unbeaufsichtigten Support hier erneut an.
 Wayland bittet jemanden, den Bildschirm auszuwählen.
 Es kann kein Bildschirm freigegeben werden.
 Das Team verlangt ein lokales Netzwerk.
 Berechtigung fehlt.
 Unbeaufsichtigter Support für %1 wurde abgelehnt. %2
 %1 möchte sich über %2 verbinden. Dieser Computer prüft vor der Freigabe, wer den Besuch beansprucht.
-Unbeaufsichtigt
+Erreichen Sie Ihre eigenen Computer und die anderer, die zustimmen, wenn niemand dort ist. Dies ist für diesen Arbeitsbereich deaktiviert. Ein Administrator oder der Eigentümer kann es hier aktivieren.
 Richtlinie des Arbeitsbereichs
 Unbeaufsichtigten Support auf Computern erlauben, deren Nutzer ihn einschalten
 Authenticator-Code verlangen
+Jemand gibt es bei jedem Besuch ein, daher wird ein Besuch nach einem Neustart nicht von selbst fortgesetzt.
 Richtlinie speichern
 Richtlinie speichern und laufende unbeaufsichtigte Besuche beenden?
 Unbeaufsichtigten Support durch meinen Arbeitsbereich erlauben
@@ -1964,12 +2172,20 @@ Nur diese Personen
 Nur diese Personen (optional)
 Steuerung mit Tastatur und Maus erlauben
 Die Teamrichtlinie erlaubt nur Ansehen.
-Solange FluxDesk hier geöffnet und angemeldet ist, können sich die gewählten Personen ohne Nachfrage verbinden. Namentlich genannte Personen müssen auch in einer gewählten Gruppe sein. Ein Hinweis nennt, wer verbunden ist, und kann den Besuch beenden. Ausschalten beendet einen laufenden Besuch sofort.
-Speichern
-Benennen Sie diesen Computer und wählen Sie bis zu 32 Gruppen mit gültigen Namen.
+Die Teamrichtlinie erlaubt dies nicht.
+Aktualisieren Sie den Teams-Server, um dies zu nutzen.
+Die Zwischenablage mit ihnen teilen
+Mich von meinen anderen Computern mit diesem Konto verbinden lassen
+Auf diesem Wayland-Desktop antwortet der Zugriff vor der Anmeldung, der die Bildschirme zeigt und Maus und Tastatur annimmt, aber keine Zwischenablage und keine Dateien hat.
+Solange FluxDesk hier geöffnet ist, können sich die von Ihnen gewählten Personen ohne Nachfrage verbinden, auch wenn niemand beim Arbeitsbereich angemeldet ist. Namentlich genannte Personen müssen auch in einer gewählten Gruppe sein. Ein Hinweis nennt, wer verbunden ist, und kann den Besuch beenden. Deaktivieren Sie dies, endet ein laufender Besuch sofort.
+Benennen Sie diesen Computer und wählen Sie Gruppen oder Ihre eigenen Computer.
 Unbeaufsichtigter Support benötigt X11. Die Bildschirmauswahl von Wayland fragt jedes Mal jemanden.
-Wird gespeichert…
-An. Der Arbeitsbereich führt diesen Computer auf, solange FluxDesk geöffnet und angemeldet ist.
+Gespeichert. Der Zugriff vor der Anmeldung richtet sich noch nach der früheren Liste. Aktualisieren Sie ihn unter „Start und Anmeldung“.
+Gespeichert. Richten Sie auf diesem Wayland-Desktop auch den Zugriff vor der Anmeldung ein. Er antwortet, ohne dass jemand einen Bildschirm wählt.
+Aktiviert. Der Arbeitsbereich führt diesen Computer auf, solange FluxDesk geöffnet ist.
+Wer sich hier verbinden darf, hat sich seit der Einrichtung des Zugriffs vor der Anmeldung geändert. Aktualisieren Sie ihn, sonst ist dieser Computer nach einem Neustart erst erreichbar, wenn sich jemand anmeldet.
+Um diesen Computer nach einem Neustart zu erreichen, bevor sich jemand anmeldet, speichern Sie dies zuerst und richten Sie dann den Zugriff vor der Anmeldung ein.
+Start und Anmeldung…
 Aus. Ein laufender Besuch wurde beendet.
 Auf diesem Computer aus. %1
 Computer, die Sie unterstützen können
@@ -2082,7 +2298,6 @@ Später
  Die neue Version kommt in den Ordner „Programme“, wo sie sich selbst aktualisieren kann.
 Aktualisierung auf %1
 Sie können dieses Fenster schließen und weiterarbeiten. Das Update läuft weiter, und das Symbol oben holt das Fenster zurück.
-Download wird geprüft
 Er wird mit der Prüfsumme der Version verglichen.
 Neue Version wird vorbereitet
 Sie wird entpackt, und es wird geprüft, ob sie auf diesem Computer startet.
@@ -2226,6 +2441,7 @@ Vollbild
 Stummschalten (Ton)
 Mikrofon
 Mikrofon an  ·  Stopp
+Kamera an  ·  Stopp
 Ein Finger bewegt den Zeiger
 Ein Tippen klickt dort, wo Sie berühren
 Videoeinstellungen
@@ -2241,6 +2457,7 @@ Alle Bildschirme dieser Sitzung trennen
 FluxDesk  /  Sitzung %1  /  %2  ·  %3 × %4  ·  %5
   ·  Eingabe an %1 Sitzungen
   ·  Mikrofon an
+  ·  Kamera an
 Neue virtuelle Bildschirme passen zu Ihrem Monitor
 Sonst haben sie 1920 × 1080 Pixel, was einem langsamen Computer weniger Arbeit macht.
 Diesen virtuellen Bildschirm entfernen
@@ -2270,7 +2487,10 @@ Eingabe × %1  ·  Stopp
 Mikrofon  ·  Wird gesendet
 Mikrofon  ·  Wird empfangen
 Mikrofon  ·  Entzogen
+Kamera  ·  In Benutzung
+Kamera  ·  Bereit
 Vollbild beenden
+Kamera an
 %1 verwendet diesen Bildschirm
 Der andere Computer antwortet nicht. Dieses Bild ist nicht live.
  Drücken Sie Esc, um das Vollbild zu verlassen.
@@ -2332,6 +2552,8 @@ Energie
 Neu starten…
 Herunterfahren…
 Im abgesicherten Modus mit Netzwerk neu starten…
+%1 fügt ein Mikrofon für andere Programme auf diesem Mac hinzu.
+%1 entfernt sein Mikrofon für andere Programme von diesem Mac.
 Der Computer hat den VNC-Handshake nicht innerhalb von %1 Sekunden abgeschlossen.
 Der Computer hat die VNC-Verbindung geschlossen.
 Die verschlüsselte VNC-Verbindung ist fehlgeschlagen: %1
@@ -2426,6 +2648,17 @@ Unverschlüsselte VNC-Verbindung
 In meinem VPN verbinden
 Identität des Computers prüfen
 Nichts auf diesem Computer bürgt dafür, dass Sie %1 erreicht haben. Vergleichen Sie den Fingerabdruck unten mit dem, der auf jenem Computer angezeigt wird, und fahren Sie nur fort, wenn sie übereinstimmen. FluxDesk merkt ihn sich dann für %2 und lehnt einen anderen ab.
+Bestätigen Sie die Kamera einmal auf dem anderen Computer. Dort wird ein Administrator benötigt.
+Die Kamera wurde auf dem anderen Computer nicht eingerichtet. Versuchen Sie es dort erneut unter Einstellungen, Kamera.
+Programme auf dem anderen Computer können keine Kamera von hier nutzen. Sein Protokoll nennt den Grund.
+Der andere Computer nutzt Ihre Kamera nicht mehr.
+Wählen Sie dort in einem Programm „%1“ als Kamera. Ihre Kamera geht an, wenn sie genutzt wird.
+Ein Programm dort sieht jetzt Ihre Kamera
+Bereit. Ihre Kamera bleibt aus, bis ein Programm dort sie nutzt
+Warten auf Bestätigung am anderen Computer
+Auf dem anderen Computer nicht eingerichtet
+Auf dem anderen Computer nicht möglich
+Meine Kamera dort nutzen
 Keine Treffer. Versuchen Sie einen anderen Namen oder leeren Sie den Filter.
 Wann
 Läuft ab
@@ -2458,7 +2691,6 @@ Zeitlimit bei Inaktivität
 Wasserzeichen
 Die Leerlaufzeit zählt ab der letzten Ferneingabe oder Aktion der Zusammenarbeit. Reines Ansehen gilt als Leerlauf. Teamlimits und vorgeschriebene Wasserzeichen haben Vorrang.
 FluxDesk-Arbeitsbereiche
-Privat verwenden
 Trennen Sie alle Sitzungen, bevor Sie den Arbeitsbereich wechseln.
  · Abteilung: %1
 Privater Arbeitsbereich
@@ -2470,6 +2702,7 @@ Geben Sie Ihren Team-Server ein. Verwenden Sie Ihren privaten Schlüssel oder ö
 Arbeitsbereichsschlüssel oder Einmal-SSO-Schlüssel
 6-stelliger Authenticator-Code, falls aktiviert
 Für diese Anmeldung ein Gerätezertifikat (.p12 oder .pfx) verwenden
+Auf diesem Computer angemeldet bleiben
 Arbeitsbereich beitreten
 Gerätezertifikat wählen
 PKCS #12 (*.p12 *.pfx)
@@ -2481,7 +2714,7 @@ Verzeichnisanmeldung
 Geben Sie zuerst Ihren Team-Server ein.
 Verzeichnis-Benutzername für %1
 Verzeichnispasswort für %1
-Die Anmeldung gilt bis zu 12 Stunden. Schlüssel werden nie in den Einstellungen gespeichert.
+Ihr Schlüssel wird nie gespeichert. Der Arbeitsbereich bestimmt, wie lange eine Anmeldung gilt, und kann sie jederzeit beenden.
 Trennen Sie aktive Sitzungen, um den Arbeitsbereich zu wechseln.
 Betreiben Sie ein eigenes Team? Die mitgelieferte Teams-Anleitung erklärt Servereinrichtung, Rollen und Richtlinien.
 Von

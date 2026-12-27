@@ -1,0 +1,4 @@
+LIBRARY FluxCamera
+EXPORTS
+    DllGetClassObject PRIVATE
+    DllCanUnloadNow PRIVATE

@@ -165,7 +165,7 @@
 - [مقارنة مع TeamViewer وAnyDesk وParsec وRustDesk](https://fluxdeskk.github.io/compare/)
 - [تشغيل خادمك الخاص](https://fluxdeskk.github.io/docs/self-hosted-server/)
 - [حل مشكلة](https://fluxdeskk.github.io/docs/troubleshooting/)
-- [دليل سطح المكتب](../../guides/desktop.md) · [دليل Teams](../../guides/teams.md)
+- [دليل سطح المكتب](../../guides/desktop.md) · [دليل Teams](../../guides/teams.md) · [Tailscale](../../guides/tailscale.md)
 
 ## حالة الإصدار 1.0.1
 

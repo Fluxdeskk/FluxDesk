@@ -3,6 +3,7 @@
 #include "collaboration.h"
 #include "design.h"
 #include "log.h"
+#include "teamhost.h"
 #include "unattended.h"
 #include "workspace.h"
 #include <QApplication>
@@ -46,13 +47,15 @@ Companion::Companion(QLocalSocket *socket):courier(new Courier(socket,this)),cha
     connect(courier,&Courier::closed,qApp,[]{QCoreApplication::exit();});
     connect(stop,&QPushButton::clicked,this,&QWidget::close);
     connect(remove,&QPushButton::clicked,this,[this]{
+        if (TeamHost::visits(visitor())) return leaveWorkspace();
         forget();
         note->setText(tr("This device needs approval next time. Stop sharing to end this visit."));note->show();
         Workspace::log("Removed device",visit.name);
     });
     connect(viewOnly,&QPushButton::clicked,this,[this]{
         viewOnly->setEnabled(false);
-        forget(); // It could come back with control at once otherwise.
+        // It could come back with control at once otherwise. People of a workspace have no access of their own here.
+        if (!TeamHost::visits(visitor())) forget();
         courier->send(Courier::ViewOnly);
     });
     connect(qApp,&QGuiApplication::commitDataRequest,this,[this]{courier->send(Courier::SigningOut);});
@@ -60,6 +63,30 @@ Companion::Companion(QLocalSocket *socket):courier(new Courier(socket,this)),cha
 }
 Companion::~Companion() {
     if (since.isValid()) Workspace::log("Ended",visit.name+QString(" · %1 seconds").arg(since.elapsed()/1000));
+}
+Saved::Device Companion::visitor() const {
+    Saved::Device device;
+    device.key=visit.key;
+    return device;
+}
+// Whoever is here may end what the workspace can do, whoever turned it on.
+void Companion::leaveWorkspace() {
+    remove->setEnabled(false);
+    if (!Unattended::leaveTeam()) {
+        remove->setEnabled(true);
+        note->setText(tr("Could not turn it off. Turn off access before sign-in in FluxDesk."));note->show();
+        return;
+    }
+    // The list of this person goes too, and the workspace hears of it from this computer itself.
+    if (const auto computer=TeamUnattended::enrollment()) {
+        auto *team=new Team(this);
+        auto *answers=new TeamUnattended(team);
+        answers->answerAs(*computer);
+        answers->turnOff([this](const QString &){courier->send(Courier::Stop);});
+        // It ends here at once if the workspace is out of reach.
+        QTimer::singleShot(3000,this,[this]{courier->send(Courier::Stop);});
+    } else courier->send(Courier::Stop);
+    Workspace::log("Turned off unattended support",visit.name);
 }
 void Companion::forget() {
     remove->hide();
@@ -90,10 +117,12 @@ void Companion::receive(int kind,const QByteArray &body) {
         if (!body[0] && savedFiles) {
             // Like in the main window, this also ends it for later visits.
             savedFiles=false;visit.cfg.options.tools=0;
-            for (auto device:Saved::devices(true)) if (device.key==visit.key) Saved::revokeFiles(device);
+            // Everything but these two stays as it is.
             Saved::Device left;
             left.key=visit.key;left.local=visit.local;left.control=visit.cfg.control;
-            left.gamepads=visit.cfg.gamepads;left.privacy=visit.cfg.privacy;
+            left.gamepads=left.privacy=left.displayChanges=left.powerControls=left.everyDisplay=left.byItself=true;
+            for (const auto &device:Saved::devices(true)) if (device.key==visit.key) {Saved::revokeTools(device);left=device;}
+            left.files=left.clipboard=false;
             Unattended::restrict(left);
             describe();
         }
@@ -113,6 +142,11 @@ void Companion::begin(const QByteArray &body) {
     setWindowTitle(tr("%1 is connected - FluxDesk").arg(visit.name));
     title->setText(tr("%1 is connected").arg(visit.name));
     viewOnly->setVisible(visit.cfg.control || visit.cfg.gamepads);
+    if (TeamHost::visits(visitor())) {
+        remove->setText(tr("Turn off unattended support"));
+        remove->setToolTip(tr("Ends this visit and refuses new ones until you allow them again under Teams, Unattended."));
+        adjustSize();
+    }
     describe();
     tools=std::make_unique<Collaboration>(channel,true);
     tools->setWindowTitle(visit.name);

@@ -61,16 +61,20 @@ bool seal(HKEY key,const wchar_t *name,const BYTE *data,DWORD size) {
     return ok;
 }
 // Leaves a saved device only what is in `keep`.
-bool restrict(HKEY devices,const wchar_t *name,BYTE keep) {
+bool restrict(HKEY devices,const wchar_t *name,WORD keep) {
     BYTE data[8192];
     DWORD size=sizeof(data),type=0;
     if (RegQueryValueExW(devices,name,nullptr,&type,data,&size)!=ERROR_SUCCESS || type!=REG_BINARY) return false;
     DATA_BLOB sealed{size,data},plain{};
     if (!CryptUnprotectData(&sealed,nullptr,nullptr,nullptr,nullptr,CRYPTPROTECT_UI_FORBIDDEN,&plain)) return false;
-    bool ok=plain.cbData>=sizeof(fluxservice::Grant);
+    fluxservice::Grant grant{};
+    bool ok=plain.cbData>=sizeof(grant);
     if (ok) {
-        reinterpret_cast<fluxservice::Grant *>(plain.pbData)->flags&=keep;
-        ok=seal(devices,name,plain.pbData,plain.cbData);
+        memcpy(&grant,plain.pbData,sizeof(grant));
+        ok=grant.version==fluxservice::grantVersion;
+        grant.flags&=WORD(keep|fluxservice::ByItself); // How it came in stays true, and the password decides about it.
+        memcpy(plain.pbData,&grant,sizeof(grant));
+        ok=ok && seal(devices,name,plain.pbData,plain.cbData);
     }
     LocalFree(plain.pbData);
     return ok;
@@ -88,6 +92,16 @@ DWORD allowedDevices() {
     }
     return count;
 }
+// Someone who types the address of this computer can come in, or people of a workspace.
+bool openToOthers() {
+    bool open=false;
+    if (auto key=openStore(KEY_QUERY_VALUE)) {
+        open=RegQueryValueExW(key,fluxservice::entrance,nullptr,nullptr,nullptr,nullptr)==ERROR_SUCCESS ||
+             RegQueryValueExW(key,fluxservice::teamKey,nullptr,nullptr,nullptr,nullptr)==ERROR_SUCCESS;
+        RegCloseKey(key);
+    }
+    return open;
+}
 std::wstring storedText(const wchar_t *name) {
     wchar_t text[512]{};
     DWORD size=sizeof(text);
@@ -97,7 +111,7 @@ std::vector<std::wstring> deviceKeys() {
     std::vector<std::wstring> list;
     auto key=openStore(KEY_QUERY_VALUE,L"Devices");
     if (!key) return list;
-    for (DWORD i=0;i<64;++i) {
+    for (DWORD i=0;i<4096;++i) {
         wchar_t name[80]{};
         DWORD size=80;
         if (RegEnumValueW(key,i,name,&size,nullptr,nullptr,nullptr,nullptr)!=ERROR_SUCCESS) break;
@@ -105,6 +119,20 @@ std::vector<std::wstring> deviceKeys() {
     }
     RegCloseKey(key);
     return list;
+}
+// What a device may do, or nothing for a record that this version can't read.
+bool grantOf(HKEY devices,const std::wstring &name,fluxservice::Grant &head,std::vector<BYTE> *grant=nullptr) {
+    BYTE data[8192];
+    DWORD size=sizeof(data),type=0;
+    if (RegQueryValueExW(devices,name.c_str(),nullptr,&type,data,&size)!=ERROR_SUCCESS || type!=REG_BINARY) return false;
+    DATA_BLOB sealed{size,data},plain{};
+    if (!CryptUnprotectData(&sealed,nullptr,nullptr,nullptr,nullptr,CRYPTPROTECT_UI_FORBIDDEN,&plain)) return false;
+    const bool whole=plain.cbData>=sizeof(head);
+    if (whole) memcpy(&head,plain.pbData,sizeof(head));
+    const bool yes=whole && head.version==fluxservice::grantVersion;
+    if (yes && grant) grant->assign(plain.pbData,plain.pbData+plain.cbData);
+    LocalFree(plain.pbData);
+    return yes;
 }
 // Read what the application sends. The pipe has a random name, belongs to the
 // process that asked for this and is readable by administrators only.
@@ -145,8 +173,9 @@ bool writeStore(const std::vector<BYTE> &data) {
             return std::any_of(names.begin(),names.end(),[&](const wchar_t *n){return name==n;});
         };
         if (is({L"Local",L"Internet"})) ok=head.value==32 && seal(key,name.c_str(),value,32);
-        else if (is({L"Mode",L"Fps",L"Mbps",L"Resolution",L"Relays"})) ok=head.value==4 && set(key,name.c_str(),REG_DWORD,value,4);
-        else if (is({L"RelayUrl",L"Owner"})) {
+        else if (is({L"Mode",L"Fps",L"Mbps",L"Resolution",L"Relays",L"Awake",L"Lend"})) ok=head.value==4 && set(key,name.c_str(),REG_DWORD,value,4);
+        else if (is({fluxservice::entrance,fluxservice::teamKey,fluxservice::teamInfo})) ok=head.value && seal(key,name.c_str(),value,head.value);
+        else if (is({L"RelayUrl",L"Owner",fluxservice::entranceMark,fluxservice::teamMark})) {
             std::wstring text(reinterpret_cast<const wchar_t *>(value),head.value/2);
             ok=set(key,name.c_str(),REG_SZ,text.c_str(),DWORD((text.size()+1)*2));
         } else if (name.size()==71 && name.compare(0,7,L"Device.")==0 && fluxservice::hex(name.substr(7),64))
@@ -238,7 +267,8 @@ bool firewall(bool allow) {
     rule->put_Grouping(Bstr(L"FluxDesk"));
     rule->put_Description(Bstr(L"Direct connections from devices that are allowed in FluxDesk. Every connection proves its saved key."));
     rule->put_ApplicationName(Bstr(folder()+L"\\" FLUX_PROGRAM));
-    rule->put_Protocol(NET_FW_IP_PROTOCOL_UDP);
+    // UDP for sessions, and TCP for people who come with an address and a password.
+    rule->put_Protocol(256); // NET_FW_IP_PROTOCOL_ANY, which some headers lack.
     rule->put_Direction(NET_FW_RULE_DIR_IN);
     rule->put_Action(NET_FW_ACTION_ALLOW);
     rule->put_Profiles(NET_FW_PROFILE2_DOMAIN|NET_FW_PROFILE2_PRIVATE);
@@ -448,31 +478,115 @@ std::wstring answer(HANDLE pipe,const std::wstring &request) {
     DWORD client=0,session=0;
     if (!GetNamedPipeClientProcessId(pipe,&client) || !ProcessIdToSessionId(client,&session)) return L"error";
     const bool here=session==WTSGetActiveConsoleSessionId(),host=client && client==hostProcess;
+    // Also over Remote Desktop, someone can end what lets others in.
+    const auto present=[&] {
+        WTS_CONNECTSTATE_CLASS *state=nullptr;
+        DWORD size=0;
+        const bool active=here || host || (WTSQuerySessionInformationW(WTS_CURRENT_SERVER_HANDLE,session,WTSConnectState,reinterpret_cast<LPWSTR *>(&state),&size) &&
+                                           size>=sizeof(*state) && *state==WTSActive);
+        if (state) WTSFreeMemory(state);
+        return active;
+    };
+    // The app asks for an administrator again while something that was set up is missing.
+    const auto lessened=[] {
+        if (auto key=openStore(KEY_SET_VALUE)) {
+            const DWORD yes=1;
+            set(key,fluxservice::lessened,REG_DWORD,&yes,sizeof(yes));
+            RegCloseKey(key);
+        }
+    };
     const auto space=request.find(L' ');
     const auto word=request.substr(0,space),rest=space==std::wstring::npos ? L"" : request.substr(space+1);
     if (word==L"status") {
         auto text=L"" FLUX_VERSION L"\n"+storedText(L"Owner");
-        for (const auto &key:deviceKeys()) text+=L"\n"+key;
+        // An app that knows another format of the store can't use this one, whatever its version says.
+        text+=L"\nstore:"+std::to_wstring(fluxservice::grantVersion);
+        const auto devices=openStore(KEY_QUERY_VALUE,L"Devices");
+        for (const auto &key:deviceKeys()) {
+            fluxservice::Grant grant{};
+            if (text.size()>fluxservice::longest-256) break;
+            if (devices && grantOf(devices,key,grant)) text+=L"\n"+key+L"="+std::to_wstring(grant.flags);
+        }
+        if (devices) RegCloseKey(devices);
+        if (const auto mark=storedText(fluxservice::entranceMark);!mark.empty()) text+=L"\nentrance:"+mark;
+        if (const auto mark=storedText(fluxservice::teamMark);!mark.empty()) text+=L"\nteam:"+mark;
+        DWORD less=0,size=sizeof(less);
+        if (RegGetValueW(HKEY_LOCAL_MACHINE,fluxservice::store,fluxservice::lessened,RRF_RT_REG_DWORD|RRF_SUBKEY_WOW6464KEY,nullptr,&less,&size)==ERROR_SUCCESS && less)
+            text+=L"\nlessened";
         return text;
     }
-    if ((word==L"revoke" || word==L"restrict") && (here || host) && fluxservice::hex(rest.substr(0,64),64)) {
+    // The password is another one now, or it is off. Whoever came in with it goes too.
+    if (word==L"shut" && present()) {
+        bool ok=true;
+        lessened();
+        if (auto key=openStore(KEY_SET_VALUE)) {
+            for (auto *name:{fluxservice::entrance,fluxservice::entranceMark}) {
+                const auto gone=RegDeleteValueW(key,name);
+                ok=ok && (gone==ERROR_SUCCESS || gone==ERROR_FILE_NOT_FOUND);
+            }
+            RegCloseKey(key);
+        }
+        if (auto key=openStore(KEY_QUERY_VALUE|KEY_SET_VALUE,L"Devices")) {
+            // What can't be read lets nobody in, and goes as well.
+            for (const auto &device:deviceKeys()) {
+                fluxservice::Grant grant{};
+                if (!grantOf(key,device,grant) || (grant.flags&fluxservice::ByItself)) ok=RegDeleteValueW(key,device.c_str())==ERROR_SUCCESS && ok;
+            }
+            RegCloseKey(key);
+        }
+        return ok ? L"ok" : L"error";
+    }
+    // This computer no longer answers its workspace.
+    if (word==L"leave" && present()) {
+        bool ok=true;
+        lessened();
+        if (auto key=openStore(KEY_SET_VALUE)) {
+            for (auto *name:{fluxservice::teamKey,fluxservice::teamInfo,fluxservice::teamMark}) {
+                const auto gone=RegDeleteValueW(key,name);
+                ok=ok && (gone==ERROR_SUCCESS || gone==ERROR_FILE_NOT_FOUND);
+            }
+            RegCloseKey(key);
+        }
+        return ok ? L"ok" : L"error";
+    }
+    // Who came in that way while nobody was here, for the list in FluxDesk.
+    if (word==L"guests" && here) {
+        std::wstring text;
+        if (auto key=openStore(KEY_QUERY_VALUE,L"Devices")) {
+            for (const auto &device:deviceKeys()) {
+                fluxservice::Grant head{};
+                std::vector<BYTE> grant;
+                if (!grantOf(key,device,head,&grant) || !(head.flags&fluxservice::ByItself)) continue;
+                if (text.size()>fluxservice::longest-2048) break;
+                text+=device+L" ";
+                static constexpr wchar_t digit[]=L"0123456789abcdef";
+                for (const auto b:grant) {text+=digit[b>>4];text+=digit[b&15];}
+                text+=L"\n";
+            }
+            RegCloseKey(key);
+        }
+        return text.empty() ? L"none" : text;
+    }
+    if ((word==L"revoke" || word==L"restrict") && present() && fluxservice::hex(rest.substr(0,64),64)) {
         const auto device=rest.substr(0,64);
         auto key=openStore(KEY_QUERY_VALUE|KEY_SET_VALUE,L"Devices");
         const bool known=key && RegQueryValueExW(key,device.c_str(),nullptr,nullptr,nullptr,nullptr)==ERROR_SUCCESS;
         bool ok=!known;
         if (known && word==L"revoke") ok=RegDeleteValueW(key,device.c_str())==ERROR_SUCCESS;
-        if (known && word==L"restrict") ok=restrict(key,device.c_str(),BYTE(wcstoul(rest.c_str()+64,nullptr,10)));
+        if (known && word==L"restrict") ok=restrict(key,device.c_str(),WORD(wcstoul(rest.c_str()+64,nullptr,10)));
         if (key) RegCloseKey(key);
         return ok ? L"ok" : L"error";
     }
     if (word==L"settings" && here) {
-        DWORD v[5]{};
-        if (swscanf_s(rest.c_str(),L"%lu %lu %lu %lu %lu",&v[0],&v[1],&v[2],&v[3],&v[4])!=5 || v[0]>3 || v[1]<1 || v[1]>120 ||
+        // An app from before sends five.
+        DWORD v[7]{};
+        const int count=swscanf_s(rest.c_str(),L"%lu %lu %lu %lu %lu %lu %lu",&v[0],&v[1],&v[2],&v[3],&v[4],&v[5],&v[6]);
+        if (count<5 || v[5]>1 || v[6]>1 || v[0]>3 || v[1]<1 || v[1]>120 ||
             v[2]<5 || v[2]>500 || v[3]>2160 || v[4]>2) return L"error";
         auto key=openStore(KEY_SET_VALUE);
         if (!key) return L"error";
-        const wchar_t *names[]{L"Mode",L"Fps",L"Mbps",L"Resolution",L"Relays"};
-        for (int i=0;i<5;++i) set(key,names[i],REG_DWORD,&v[i],4);
+        const wchar_t *names[]{L"Mode",L"Fps",L"Mbps",L"Resolution",L"Relays",L"Awake",L"Lend"};
+        for (int i=0;i<count;++i) set(key,names[i],REG_DWORD,&v[i],4);
         RegCloseKey(key);
         return L"ok";
     }
@@ -583,7 +697,7 @@ void WINAPI serve(DWORD,wchar_t **) {
             host.clear();
         }
         // The host ends by itself when its last device is gone.
-        const bool wanted=allowedDevices()>0;
+        const bool wanted=allowedDevices()>0 || openToOthers();
         const auto session=WTSGetActiveConsoleSessionId();
         if (host.process && session!=host.session) host.end();
         if (!host.process && wanted && session!=0xffffffff && now>=again && !host.start(session)) {

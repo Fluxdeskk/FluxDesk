@@ -33,6 +33,8 @@ sha1 = { version = "0.11", optional = true }
 zeroize = { version = "1", optional = true }
 # Asks a router to open a way in. Only when a session would stay on a relay.
 portmapper = { version = "=0.20.3", default-features = false }
+# The addresses of this computer that iroh leaves out. iroh uses it as well.
+netwatch = "=0.20.3"
 
 [dev-dependencies]
 tokio = { version = "1", features = ["rt-multi-thread"] }

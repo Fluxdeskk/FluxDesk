@@ -9,11 +9,12 @@
 //! windows, never displace each other.
 use super::{Value, lock, number};
 use crate::{
-    Directory, NOTE, Pairing, SAVED_LIMIT, alternate_port, directory, note, reach_saved, routes, saved_ticket,
+    Allowed, Directory, NOTE, Pairing, SAVED_LIMIT, alternate_port, directory, note, places::whole, reach_saved, routes,
+    saved_ticket,
 };
 use iroh::{
     Endpoint, EndpointId, PublicKey, SecretKey, Signature,
-    endpoint::{Connection, Incoming, NetReportConfig, PortmapperConfig, QuicTransportConfig, RecvStream, SendStream, presets},
+    endpoint::{BindOpts, Connection, Incoming, NetReportConfig, PortmapperConfig, QuicTransportConfig, RecvStream, SendStream, presets},
 };
 use std::{
     pin::Pin,
@@ -80,6 +81,7 @@ async fn bind(dir: &Directory, relay_only: bool, key: SecretKey, port: Option<u1
         if at != 0 {
             b = b
                 .bind_addr((std::net::Ipv4Addr::UNSPECIFIED, at))
+                .and_then(|b| b.bind_addr_with_opts((std::net::Ipv6Addr::UNSPECIFIED, at), BindOpts::default().set_is_required(false)))
                 .map_err(|e| format!("Port {at} cannot be used: {e}."))?;
         }
         if relay_only {
@@ -141,7 +143,7 @@ fn unhex(text: &str) -> Option<Vec<u8>> {
 pub struct Visit {
     /// The viewer's key for that computer, as its desktop knows it.
     secret: SecretKey,
-    /// The door's key, then up to four addresses on the local network.
+    /// The door's key, then the addresses that need no relay, as in places.rs.
     peer: Vec<u8>,
     options: i32,
     name: String,
@@ -150,7 +152,7 @@ impl Visit {
     pub fn read(value: &Value) -> Option<Self> {
         let peer = unhex(value["peer"].as_str()?)?;
         let options: u8 = number(&value["options"])?;
-        ((32..=56).contains(&peer.len()) && (peer.len() - 32) % 6 == 0 && matches!(options, 1 | 3 | 5)).then_some(())?;
+        (peer.len() >= 32 && whole(peer.len() - 32) && matches!(options, 1 | 3 | 5)).then_some(())?;
         Some(Self {
             secret: SecretKey::from_bytes(&bytes(&value["seed"])?),
             peer,
@@ -361,7 +363,7 @@ pub unsafe extern "C" fn fx_door_open(
     });
     let pairing = Pairing {
         identity: SecretKey::from_bytes(unsafe { &*seed }),
-        allowed: Vec::new(),
+        allowed: Allowed::default(),
         port,
     };
     let (stop, stopped) = oneshot::channel();
@@ -462,8 +464,7 @@ mod tests {
         let local = std::net::UdpSocket::bind("0.0.0.0:0").and_then(|s| s.connect("192.0.2.1:9").and_then(|_| s.local_addr()));
         let mut peer = door.public().as_bytes().to_vec();
         if let Ok(std::net::SocketAddr::V4(a)) = local {
-            peer.extend(a.ip().octets());
-            peer.extend(port.to_be_bytes());
+            peer.extend(crate::places::pack((*a.ip(), port).into()));
         }
         Visit { secret: seed(who), peer, options: 5, name: "Box".into() }
     }

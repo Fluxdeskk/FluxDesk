@@ -1,7 +1,11 @@
 #include "virtualmic.h"
 #include "brandinfo.h"
 #include "log.h"
+#include "language.h"
 #include <QCoreApplication>
+#include <QDir>
+#include <QFileInfo>
+#include <QThread>
 #include <QProcess>
 #include <QSettings>
 #include <QStandardPaths>
@@ -142,7 +146,11 @@ std::optional<QString> VirtualMicrophone::cableInput(const QString &output) {
     if (input>=0 && (output.startsWith("CABLE",Qt::CaseInsensitive) || output.contains("VB-Audio",Qt::CaseInsensitive) ||
                      output.startsWith("VoiceMeeter",Qt::CaseInsensitive)))
         return QString(output).replace(input,5,"Output");
-    if (output.startsWith("BlackHole",Qt::CaseInsensitive) || output.startsWith("Soundflower",Qt::CaseInsensitive)) return output;
+    if (output.startsWith("BlackHole",Qt::CaseInsensitive) || output.startsWith("Soundflower",Qt::CaseInsensitive) ||
+        output.contains("(Virtual Audio Cable)",Qt::CaseInsensitive)) return output;
+    // Steam brings a pair of its own for playing from afar: what plays into
+    // these speakers can be recorded from a microphone of the same name.
+    if (const int at=output.indexOf("(Steam Streaming Microphone)",0,Qt::CaseInsensitive);at>=0) return "Microphone "+output.mid(at);
     return std::nullopt;
 }
 // The UIDs that packaging/microphone.cmake gives the driver's devices.
@@ -178,6 +186,65 @@ bool VirtualMicrophone::defaultInputIsDriver() {
     return false;
 #endif
 }
+std::optional<Audio::Output> VirtualMicrophone::find() {
+    if (available()) return Audio::Output{label(),id};
+    std::optional<Audio::Output> cable;
+    for (const auto &output:Audio::outputs()) {
+        if (isFeed(output.id)) return output;
+        if (!cable && cableInput(output.name)) cable=output;
+    }
+    return cable;
+}
+QString VirtualMicrophone::input() {
+    const auto found=find();
+    return !found?QString():found->id==id?label():isFeed(found->id)?driverInput():cableInput(found->name).value_or(found->name);
+}
+#ifdef Q_OS_MACOS
+namespace {
+constexpr char driversFolder[]="/Library/Audio/Plug-Ins/HAL/";
+QString carriedDriver() {
+    const QDir plugins(QCoreApplication::applicationDirPath()+"/../PlugIns");
+    const auto found=plugins.entryList({"*Microphone.driver"},QDir::Dirs|QDir::NoDotAndDotDot);
+    return found.isEmpty()?QString():QDir::cleanPath(plugins.filePath(found.first()));
+}
+}
+bool VirtualMicrophone::carriesDriver() {return !carriedDriver().isEmpty();}
+bool VirtualMicrophone::installDriver(bool on,QString *why) {
+    const auto from=carriedDriver();
+    if (from.isEmpty()) {if (why) *why="this copy of the app has no microphone driver";return false;}
+    const auto to=driversFolder+QFileInfo(from).fileName();
+    // Paths are arguments of the script, never part of it.
+    const QString install="on run argv\nset a to quoted form of item 1 of argv\nset b to quoted form of item 2 of argv\n"
+        "do shell script \"/bin/rm -rf \" & b & \" && /usr/bin/ditto \" & a & \" \" & b & \" && /usr/sbin/chown -R root:wheel \" & b & "
+        "\" && (/usr/bin/killall coreaudiod || true)\" with prompt (item 3 of argv) with administrator privileges\nend run";
+    const QString remove="on run argv\nset b to quoted form of item 2 of argv\n"
+        "do shell script \"/bin/rm -rf \" & b & \" && (/usr/bin/killall coreaudiod || true)\" with prompt (item 3 of argv) with administrator privileges\nend run";
+    const auto prompt=(on?tr("%1 adds a microphone for other programs on this Mac."):tr("%1 removes its microphone for other programs from this Mac."))
+        .arg(QString::fromUtf8(brand::name));
+    QProcess p;
+    p.start("/usr/bin/osascript",{"-e",on?install:remove,from,to,prompt});
+    if (!p.waitForFinished(600000)) {if (why) *why=p.errorString();p.kill();p.waitForFinished(1000);return false;}
+    const auto error=QString::fromUtf8(p.readAllStandardError()).trimmed();
+    if (p.exitStatus()!=QProcess::NormalExit || p.exitCode()) {
+        if (why) *why=error.contains("(-128)")?QString("the administrator prompt was cancelled"):error;
+        return false;
+    }
+    // The system's sound starts again, with or without the device.
+    for (int i=0;i<50;++i) {
+        const auto outputs=Audio::outputs();
+        if (std::any_of(outputs.begin(),outputs.end(),[](const auto &o){return isFeed(o.id);})==on) {
+            qCInfo(lcAudio)<<(on?"The microphone for other programs is installed.":"The microphone for other programs is removed.");
+            return true;
+        }
+        QThread::msleep(200);
+    }
+    if (why) *why="the driver is in place, but the system did not start it";
+    return false;
+}
+#else
+bool VirtualMicrophone::carriesDriver() {return false;}
+bool VirtualMicrophone::installDriver(bool,QString *) {return false;}
+#endif
 void VirtualMicrophone::setRunner(Runner run) {
     std::lock_guard lock(guard);
     replaced=std::move(run);

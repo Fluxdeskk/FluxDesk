@@ -900,12 +900,17 @@ Viewer::Viewer(int id,const Config &cfg,int sessionNumber)
                 });
             });
     }
+    camMenu=controls->addMenu("camera",tr("Camera"),Icon::Camera,[this](QMenu *menu){emit webcamMenu(menu);});
+    camMenu->setToolTipsVisible(true);
+    camMenu->parentWidget()->hide(); // Until the host offers it.
     auto badge=[this](QString id,QString text) {
         auto *b=new QPushButton(text,this);b->setObjectName(id);b->hide();
         b->setFocusPolicy(Qt::NoFocus);b->setCursor(Qt::PointingHandCursor);
         return b;
     };
     inputBadge=badge("mirrorBadge","");micBadge=badge("micBadge",tr("Mic on  ·  Stop"));
+    camBadge=badge("camBadge",tr("Camera on  ·  Stop"));
+    connect(camBadge,&QPushButton::clicked,this,&Viewer::webcamStopped);
     // Only says who else uses this display. Using it takes it over.
     userBadge=badge("userBadge","");userBadge->setAttribute(Qt::WA_TransparentForMouseEvents);
     connect(inputBadge,&QPushButton::clicked,this,&Viewer::stopMirroring);
@@ -999,6 +1004,7 @@ void Viewer::updateTitle() {
         .arg(sample.resolution.width()).arg(sample.resolution.height()).arg(sample.control?tr("Remote control"):tr("View only"));
     if (mirrored) title+=tr("  ·  Input to %1 sessions").arg(mirrored);
     if (microphones.send) title+=tr("  ·  Mic on");
+    if (!camBadge->isHidden()) title+=tr("  ·  Camera on");
     setWindowTitle(title);
     updateMenu();
 }
@@ -1337,6 +1343,13 @@ void Viewer::setMicrophones(MicSelection state,bool revoked) {
     micBadge->setVisible(microphones.send);
     updateTitle();layoutParts();
 }
+void Viewer::setWebcam(bool offered,bool on,bool live) {
+    if (!offered) camMenu->close();
+    camMenu->parentWidget()->setVisible(offered);
+    camMenu->setTitle(live?tr("Camera  ·  In use"):on?tr("Camera  ·  Ready"):tr("Camera"));
+    camBadge->setVisible(live);
+    updateTitle();layoutParts();
+}
 void Viewer::arrange(const QList<Viewer *> &windows,Viewer *origin,Layout layout,int target,QScreen *screen) {
     if (!origin || windows.isEmpty() || target<0 || target>=windows.size()) return;
     if (layout==ToggleDisplay) {
@@ -1418,15 +1431,16 @@ void Viewer::layoutParts() {
     const bool compact=width()<330;
     if (mirrored) inputBadge->setText((compact?QString("× %1"):tr("Input × %1  ·  Stop")).arg(mirrored));
     if (microphones.send) micBadge->setText(compact?tr("Mic on"):tr("Mic on  ·  Stop"));
+    camBadge->setText(compact?tr("Camera on"):tr("Camera on  ·  Stop"));
     const auto user=userBadge->property("user").toString();
     if (!user.isEmpty()) userBadge->setText(compact?user:tr("%1 is using this display").arg(user));
     int across=-4;
-    for (auto *badge:{inputBadge,micBadge,userBadge}) if (!badge->isHidden()) across+=badge->sizeHint().width()+4;
+    for (auto *badge:{inputBadge,micBadge,camBadge,userBadge}) if (!badge->isHidden()) across+=badge->sizeHint().width()+4;
     int x=(width()-qMax(across,0))/2;
-    for (auto *badge:{inputBadge,micBadge,userBadge}) if (!badge->isHidden()) {
+    for (auto *badge:{inputBadge,micBadge,camBadge,userBadge}) if (!badge->isHidden()) {
         badge->adjustSize();badge->move(x,8);x+=badge->width()+4;badge->raise();
     }
-    const int y=width()<386 || mirrored || microphones.send || !user.isEmpty() ? 42:8;
+    const int y=width()<386 || mirrored || microphones.send || !camBadge->isHidden() || !user.isEmpty() ? 42:8;
     const int w=qMin(334,width()-16),h=height()>=y+312?304:151;
     panel->setGeometry(width()-8-w,y,w,h);
     panel->raise();controls->place();

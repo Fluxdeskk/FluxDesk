@@ -163,7 +163,7 @@ Aplikacja działa w 22 językach i dopasowuje się do języka systemu.
 - [Porównanie z TeamViewer, AnyDesk, Parsec i RustDesk](https://fluxdeskk.github.io/compare/)
 - [Własny serwer](https://fluxdeskk.github.io/docs/self-hosted-server/)
 - [Rozwiązywanie problemów](https://fluxdeskk.github.io/docs/troubleshooting/)
-- [Poradnik dla komputerów](../../guides/desktop.md) · [Poradnik Teams](../../guides/teams.md)
+- [Poradnik dla komputerów](../../guides/desktop.md) · [Poradnik Teams](../../guides/teams.md) · [Tailscale](../../guides/tailscale.md)
 
 ## Stan wersji 1.0.1
 

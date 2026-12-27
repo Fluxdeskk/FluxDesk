@@ -16,6 +16,7 @@
 #include "sheet.h"
 #include "settings.h"
 #include "teams.h"
+#include "teamvisit.h"
 #include "viewer.h"
 #include "viewingsession.h"
 #include <QApplication>
@@ -37,11 +38,11 @@
 #include <QtConcurrent>
 
 namespace flux {
-namespace {
-RelayAccess relays() {
+RelayAccess Connect::relays() {
     if (!QSettings().value("publicRelays",true).toBool()) return RelayAccess::Disabled;
     return qEnvironmentVariableIsSet("FLUXDESK_RELAY_URL")?RelayAccess::Configured:RelayAccess::Automatic;
 }
+namespace {
 constexpr int retryMs=1500;
 constexpr qint64 savedWait=15*60*1000000ll;
 }
@@ -83,10 +84,11 @@ Connect::Connect(Stats::Service statistics) {
     connect(progress,&ProgressPage::cancelled,this,&Connect::stop);
     connect(progress,&ProgressPage::closed,this,[this]{turn(Page::Computers);});
     connect(progress,&ProgressPage::again,this,[this]{if (const auto next=std::exchange(retry,{})) next();});
-    connect(teams,&Teams::join,this,[this](const QString &invitation,const QString &name){
-        if (link || comeback || search) return;
+    connect(teams,&Teams::join,this,[this](const QString &invitation,const QString &name,int computer,bool control){
+        if (link || comeback || search || knock) return;
         visiting=name;progress->aim({});
         begin(invitation,false);
+        teamComputer=link?computer:0;teamControl=control;
         if (link) status(tr("Connecting to %1").arg(name),tr("Finding the best way to connect…"));
     });
     // Personal access and a team's rules do not mix, as on a desktop.
@@ -107,7 +109,7 @@ Connect::Connect(Stats::Service statistics) {
     dress();showComputers();
     QDesktopServices::setUrlHandler("flux",this,"open");
     stats->start(this,[]{return true;},[this]{
-        return Page(pages->currentIndex())==Page::Computers && !link && !search && !session && !comeback && !Sheet::shown(this);
+        return Page(pages->currentIndex())==Page::Computers && !link && !search && !knock && !session && !comeback && !Sheet::shown(this);
     });
 }
 void Connect::turn(Page page) {
@@ -138,7 +140,7 @@ void Connect::open(const QUrl &url) {
     joining->setText(url.toString(QUrl::FullyEncoded));
     if (session && session->begun) return;
     present();
-    if (!link && !comeback && !search) join(joining->text());
+    if (!link && !comeback && !search && !knock) join(joining->text());
 }
 void Connect::status(const QString &title,const QString &text,const QString &digits) {
     if (Page(pages->currentIndex())!=Page::Progress) turn(Page::Progress);
@@ -193,17 +195,17 @@ void Connect::showComputers() {
     }
     const auto card=[this](const Saved::Device &device,bool large){
         auto *c=new ComputerCard(device,large);
-        if (device.key.isEmpty()) connect(c,&QPushButton::clicked,this,[this,device]{
+        if (device.key.isEmpty() && !Places::typed(device.place)) connect(c,&QPushButton::clicked,this,[this,device]{
             refuse(tr("%1 needs a new invitation").arg(device.name),tr("The person there can then allow this device for good."));
         });
-        else connect(c,&QPushButton::clicked,this,[this,device]{connectTo(device);});
+        else connect(c,&QPushButton::clicked,this,[this,device]{reach(device);});
         connect(c,&ComputerCard::moreRequested,this,[this,device]{offer(device);});
         return c;
     };
     // They are in the order of their last use. The first one is what most
     // people open the app for.
     auto rest=devices;
-    if (!devices[0].key.isEmpty()) {front=card(rest.takeFirst(),true);split->addWidget(front,1,Qt::AlignTop);}
+    if (!devices[0].key.isEmpty() || !devices[0].place.isEmpty()) {front=card(rest.takeFirst(),true);split->addWidget(front,1,Qt::AlignTop);}
     if (!rest.isEmpty()) {
         auto *others=new QWidget;split->addWidget(others,1,Qt::AlignTop);
         auto *v=new QVBoxLayout(others);v->setContentsMargins(0,0,0,0);v->setSpacing(10);
@@ -241,7 +243,7 @@ void Connect::offer(const Saved::Device &device) {
     QStringList known;
     for (const auto &word:{seen.system,seen.used.isValid()?tr("Last used: %1").arg(LastSeen::when(seen.used).toLower()):QString()}) if (!word.isEmpty()) known.append(word);
     auto *sheet=new Sheet(this,device.name,known.join(QString::fromUtf8("  ·  ")));
-    if (!device.key.isEmpty()) connect(sheet->add(ui::Icon::Connect,tr("Connect"),"connectSaved"),&QPushButton::clicked,this,[this,device]{connectTo(device);});
+    if (!device.key.isEmpty() || Places::typed(device.place)) connect(sheet->add(ui::Icon::Connect,tr("Connect"),"connectSaved"),&QPushButton::clicked,this,[this,device]{reach(device);});
     auto *gone=sheet->add(ui::Icon::Close,tr("Forget this computer"),"forgetSaved");gone->setDanger(true);
     connect(gone,&QPushButton::clicked,this,[this,device]{forget(device);});
     sheet->open();
@@ -262,7 +264,7 @@ void Connect::askLanguage() {
     sheet->open();
 }
 void Connect::forget(const Saved::Device &device) {
-    auto *sheet=new Sheet(this,tr("Forget %1?").arg(device.name),tr("You need a new invitation to connect to it again."));
+    auto *sheet=new Sheet(this,tr("Forget %1?").arg(device.name),device.place.isEmpty()?tr("You need a new invitation to connect to it again."):tr("To connect again, type its address."));
     auto *row=new QWidget;auto *h=new QVBoxLayout(row);h->setContentsMargins(16,10,16,4);h->setSpacing(10);
     auto *yes=phoneButton(tr("Forget"),Weight::Danger,"forgetYes"),*no=phoneButton(tr("Keep"),Weight::Soft,"forgetNo");
     h->addWidget(yes);h->addWidget(no);sheet->add(row);
@@ -276,14 +278,14 @@ void Connect::forget(const Saved::Device &device) {
     sheet->open();
 }
 void Connect::showPresence() {
-    for (auto *card:home->findChildren<ComputerCard *>()) card->setState(presence->state(card->key));
+    for (auto *card:home->findChildren<ComputerCard *>()) card->setState(presence->state(card->device));
 }
 void Connect::checkPresence() {
     // Each check asks as this device, so none may run during a connection.
-    const bool look=!link && !comeback && !search && isVisible() && !teams->team()->signedIn() &&
+    const bool look=!link && !comeback && !search && !knock && isVisible() && !teams->team()->signedIn() &&
                     qApp->applicationState()!=Qt::ApplicationSuspended;
     QList<Saved::Device> devices;
-    if (look) for (const auto &d:Saved::devices(false)) if (!d.key.isEmpty()) devices.append(d);
+    if (look) for (const auto &d:Saved::devices(false)) if (!d.key.isEmpty() || !d.place.isEmpty()) devices.append(d);
     if (devices.isEmpty()) return presenceTimer.stop();
     presence->check(devices,relays());
     showPresence();presenceTimer.start();
@@ -308,7 +310,7 @@ void Connect::setup(bool internet,const QByteArray &computer) {
     session->computer=computer;
     // Whether giving up on a silent connection leads back to it, see expectReturn().
     session->returns=[s=session,this](bool resumes){
-        if (teams->team()->signedIn()) return false;
+        if (teams->team()->signedIn()) return teamComputer!=0;
         const auto all=Saved::devices(false);
         return resumes || std::any_of(all.begin(),all.end(),[s](const Saved::Device &d){return !d.key.isEmpty() && d.key==s->computer;});
     };
@@ -355,7 +357,7 @@ void Connect::setup(bool internet,const QByteArray &computer) {
     connect(session,&ViewingSession::keyboardChanged,this,[](int profile){QSettings().setValue("keyboardProfile",profile);});
 }
 void Connect::join(const QString &input) {
-    if (link || comeback || search) return;
+    if (link || comeback || search || knock) return;
     const auto text=input.trimmed();
     if (teams->team()->signedIn())
         return refuse(tr("Sign out of your team first"),tr("Invitations from outside your team need Personal use. Team invitations are under Teams."));
@@ -365,13 +367,15 @@ void Connect::join(const QString &input) {
     if (signedLink.link.isEmpty() && text.contains('#'))
         return refuse(tr("Check the invitation"),tr("The host's signature does not match. Ask for a new invitation."));
     const auto plain=signedLink.link.isEmpty()?text:signedLink.link;
+    if (const auto place=Places::typed(text);place && signedLink.link.isEmpty() && !Invite::parse(text).valid()) return joinAddress(*place);
     if (!Invite::parse(plain).valid())
         return refuse(tr("Check the invitation"),text.isEmpty()?tr("Type the code that the other computer shows, or paste an invitation."):
-                      tr("Type the 12 digits of the code, or paste the complete invitation. It begins with flux://."));
+                      text.startsWith("flux:")?tr("This link is not complete. Copy all of it."):
+                      tr("This is not a code, which has 12 digits, and not the address or name of a computer."));
     begin(plain,true);
 }
 // The digits lead to the invitation, on this network or over the internet.
-void Connect::joinCode(const QString &digits) {
+void Connect::joinCode(const QString &digits,const QList<QHostAddress> &also) {
     if (!Code::valid(digits))
         return refuse(tr("Check the code"),digits.size()<Code::length?tr("A code has %1 digits. %2 more to go.").arg(Code::length).arg(Code::length-digits.size()):
                       tr("This code has a typo. Compare it with the other screen."));
@@ -387,14 +391,14 @@ void Connect::joinCode(const QString &digits) {
             return fail(tr("This invitation cannot be used"),tr("Update %1 on both devices and try again.").arg(QString::fromUtf8(brand::name)),{},{});
         begin(plain,true);
     });
-    connect(search,&CodeSearch::failed,this,[this,digits](CodeSearch::Problem problem){
+    connect(search,&CodeSearch::failed,this,[this,digits,also](CodeSearch::Problem problem){
         dropSearch();
         fail(tr("Nobody shows that code"),problem==CodeSearch::Problem::Offline?tr("This device has no internet connection, and nothing on this network shows that code."):
              problem==CodeSearch::Problem::NoWay?tr("Nothing on this network shows that code. To look further, allow a relay in Settings."):
              tr("Check that the code is still on the screen of the other computer, or choose Show code there again."),
-             tr("Try again"),[this,digits]{joinCode(digits);});
+             tr("Try again"),[this,digits,also]{joinCode(digits,also);});
     });
-    search->start(digits,relays());
+    search->start(digits,relays(),also);
 }
 void Connect::dropSearch() {
     if (!search) return;
@@ -421,6 +425,13 @@ void Connect::begin(const QString &plain,bool personal) {
         l->joinWithOptions(plain,access);
     });
 }
+// Someone chose it on the home screen.
+void Connect::reach(const Saved::Device &device) {
+    // With an address, that computer says itself what it takes to come in again.
+    if (const auto place=Places::typed(device.place);place && (device.key.isEmpty() || presence->state(device)==Presence::Removed) && !teams->team()->signedIn())
+        return joinAddress(*place,device.name);
+    connectTo(device);
+}
 void Connect::connectTo(const Saved::Device &device) {
     if (link || teams->team()->signedIn() || device.key.size()!=32) return;
     auto secret=Saved::viewerSecret(Saved::seed(Saved::Identity::Viewer),device.key);
@@ -432,13 +443,19 @@ void Connect::connectTo(const Saved::Device &device) {
     progress->aim(LastSeen::of(device.key).picture);visiting=device.name;
     setup(true,device.key);
     if (!comeback) status(tr("Connecting to %1").arg(device.name),tr("Checking saved access…"));
-    QMetaObject::invokeMethod(link,[l=link,secret,peers=device.key+device.routes,
+    QMetaObject::invokeMethod(link,[l=link,secret,peers=device.key+device.routes,place=device.place,
                                     access=device.local?RelayAccess::Disabled:relays()]() mutable {
-        l->openSaved(0,std::move(secret),peers,access);
+        // A check a moment ago looked the name up. If not, this thread can wait.
+        QList<QHostAddress> places;
+        if (const auto typed=Places::typed(place)) {
+            places=Places::found(typed->host);
+            if (places.isEmpty()) places=Places::find(typed->host);
+        }
+        l->openSaved(0,std::move(secret),peers,access,places);
     });
 }
 void Connect::stop() {
-    dropSearch();
+    dropSearch();dropKnock();
     if (comeback) {comeback->given->store(1);comeback.reset();}
     if (link) return void(QMetaObject::invokeMethod(link,[l=link]{l->stop();}));
     busy(false);showComputers();turn(Page::Computers);
@@ -477,12 +494,20 @@ void Connect::finish(const QString &message) {
     present();
     if (began && !comeback && message.isEmpty()) toast(this,tr("Disconnected"));
     // At once after a loss, as a phone changes networks all the time.
-    if (comeback) lookForReturn(began?0:retryMs);
+    if (comeback) lookForReturn(comeback->team?(began?4000:15000):began?0:retryMs);
 }
 std::optional<Connect::Comeback> Connect::expectReturn() const {
     const auto parting=link->parting();
-    if (session->ending() || teams->team()->signedIn() || (parting!=Link::Parting::Lost && parting!=Link::Parting::Returning)) return {};
+    if (session->ending() || (parting!=Link::Parting::Lost && parting!=Link::Parting::Returning)) return {};
     Comeback next;
+    if (teams->team()->signedIn()) {
+        // The same rules as for a saved computer, but the workspace leads there.
+        next.hasty=micros()-session->begun<20000000?session->hasty+1:0;
+        if (!teamComputer || next.hasty>4) return {};
+        next.team=teamComputer;next.control=teamControl;next.device.name=visiting;
+        next.announced=parting==Link::Parting::Returning;next.until=micros()+savedWait;
+        return next;
+    }
     next.privacy=session->privacyWanted;next.announced=parting==Link::Parting::Returning;
     if (!session->computer.isEmpty())
         for (const auto &device:Saved::devices(false)) if (device.key==session->computer) {next.device=device;break;}
@@ -508,11 +533,25 @@ void Connect::tryReturn() {
         comeback->resume={};comeback->until=micros()+savedWait;
     }
     const bool visit=comeback->resume.secret.size();
-    if (micros()>=comeback->until) {
+    if (micros()>=comeback->until || (comeback->team && !teams->team()->signedIn())) {
         const auto device=comeback->device;
+        const bool team=comeback->team;
         comeback.reset();busy(false);showComputers();
+        if (team) return fail(tr("The connection ended"),teams->team()->signedIn()?tr("Could not reach %1 again. Connect when it is back.").arg(device.name):
+                              tr("Sign in to the workspace again to connect."));
         if (visit) return fail(tr("The connection ended"),tr("The host did not answer in time. Ask for a new invitation."),tr("New invitation"),[this]{turn(Page::Join);});
         return fail(tr("The connection ended"),tr("Could not reach %1 again. Connect when it is back.").arg(device.name),tr("Try again"),[this,device]{connectTo(device);});
+    }
+    if (comeback->team) {
+        // The workspace takes six requests a minute, so not all the time.
+        const int id=comeback->team;const bool control=comeback->control;
+        visitTeamComputer(teams->team(),id,control,{},this,[this,id,control,given=comeback->given](const QString &invitation,const QString &){
+            if (!comeback || comeback->given!=given || *given || link) return;
+            if (invitation.isEmpty()) return lookForReturn(15000);
+            begin(invitation,false);
+            teamComputer=link?id:0;teamControl=control;
+        });
+        return;
     }
     if (visit) {
         // It has no saved access to ask with, so it is tried directly.
@@ -535,9 +574,9 @@ void Connect::tryReturn() {
         }
         lookForReturn(retryMs);
     });
-    work->setFuture(QtConcurrent::run([secret,peer=device.key+device.routes,given=comeback->given,
+    work->setFuture(QtConcurrent::run([secret,peer=device.key+device.routes,given=comeback->given,place=device.place,
                                        access=device.local?RelayAccess::Disabled:relays()]{
-        return Link::askSaved(secret,peer,access,*given);
+        return Link::askSaved(secret,peer,access,*given,place);
     }));
 }
 // Another app is in front. The session stays for as long as Android lets this
@@ -578,7 +617,7 @@ void Connect::back() {
         return;
     }
     if (auto *sheet=Sheet::shown(this)) return sheet->close();
-    if (link || comeback || search) return stop();
+    if (link || comeback || search || knock) return stop();
     switch (Page(pages->currentIndex())) {
     case Page::Computers: return Phone::toBackground();
     case Page::About: if (!about->back()) turn(Page::Settings);return;

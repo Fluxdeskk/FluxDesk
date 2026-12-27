@@ -1,3 +1,34 @@
+%1 zoeken
+Dit duurt een paar seconden.
+Kan niet verbinden met %1
+Deze computer kan niet worden opgeslagen. Controleer de vrije ruimte op dit apparaat.
+Verbinden met %1
+Tailscale staat in voor dit apparaat.
+Typ de code die hij toont.
+Typ het wachtwoord ervan.
+Verbinden met %1
+Typ het vaste wachtwoord ervan, of de code die hij toont.
+Typ het vaste wachtwoord ervan. Iemand heeft het daar ingesteld onder Instellingen, Toegang.
+Code
+Wachtwoord of code
+Wachtwoord
+Volgende keer verbinden zonder wachtwoord
+Die computer onthoudt dit apparaat, niet het wachtwoord. Hij kan dat in zijn instellingen beëindigen.
+Verbinden
+Wachtwoord controleren…
+Dat is niet het wachtwoord. Hoofdletters tellen mee.
+Te veel foute wachtwoorden voor %1.
+Probeer het over een minuut opnieuw.
+Probeer het over %1 minuten opnieuw.
+Geen computer met de naam %1 gevonden. Controleer de naam of typ het adres.
+%1 staat op het internet. Een adres werkt op je eigen netwerk, op Tailscale en via een andere VPN. Gebruik voor al het andere een code.
+%1 staat op Tailscale, dat op dit apparaat niet verbonden is.
+%1 reageert niet. De computer moet aanstaan, met FluxDesk geopend of toegang vóór aanmelding ingeschakeld. Daar moet onder Instellingen, Toegang, Verbinden via adres aanstaan en moet FluxDesk even nieuw zijn als hier.
+Op %1 antwoordt iets anders dan FluxDesk.
+%1 laat niemand binnen via zijn adres. Kies daar Code tonen, of stel een wachtwoord in onder Instellingen, Toegang.
+Er is al iemand verbonden met %1.
+%1 reageert niet meer. Probeer het opnieuw.
+Opnieuw proberen
 Jij: 
 De andere computer: 
 Nog niets gezegd. Berichten blijven bewaard zolang deze verbinding duurt.
@@ -42,7 +73,6 @@ Wat daar is gekopieerd, is gemarkeerd als privé en blijft daar.
 Verbinden met 
 Heeft een nieuwe uitnodiging nodig
 Meer voor %1
-Verbinden
 Jouw computers, op dit apparaat
 Verbind één keer met een uitnodiging van een computer. Als die dit apparaat blijvend toestaat, verschijnt hij hier en open je hem met één tik.
 Verbinden met een computer
@@ -51,7 +81,6 @@ Computers
 Teams
 Instellingen
 Verbinden met een andere computer
-Verbinden met %1
 De beste manier om te verbinden zoeken…
 Niet meer proberen
 Annuleren
@@ -67,6 +96,7 @@ Taal
 Zelfde als dit apparaat
 %1 vergeten?
 Je hebt een nieuwe uitnodiging nodig om er weer mee te verbinden.
+Typ het adres om opnieuw te verbinden.
 Vergeten
 Bewaren
 Kan niet vergeten. Controleer de vrije ruimte op dit apparaat.
@@ -81,7 +111,8 @@ Voor uitnodigingen van buiten je team is Persoonlijk gebruik nodig. Teamuitnodig
 Controleer de uitnodiging
 De handtekening van de host klopt niet. Vraag om een nieuwe uitnodiging.
 Typ de code die de andere computer toont, of plak een uitnodiging.
-Typ de 12 cijfers van de code, of plak de volledige uitnodiging. Die begint met flux://.
+Deze link is niet volledig. Kopieer de hele link.
+Dit is geen code, die 12 cijfers heeft, en ook niet het adres of de naam van een computer.
 Controleer de code
 Een code heeft %1 cijfers. Nog %2 te gaan.
 Deze code bevat een typfout. Vergelijk hem met het andere scherm.
@@ -93,7 +124,6 @@ Niemand toont die code
 Dit apparaat heeft geen internetverbinding en niets op dit netwerk toont die code.
 Niets op dit netwerk toont die code. Sta in Instellingen een relay toe om verder te zoeken.
 Controleer of de code nog op het scherm van de andere computer staat, of kies daar opnieuw Code tonen.
-Opnieuw proberen
 Vraag om een andere uitnodiging
 Dit apparaat kan geen uitnodigingen voor één netwerkadres openen. Kies op de andere computer Automatisch of Alleen hetzelfde netwerk bij Delen en stuur een nieuwe uitnodiging.
 Verbinden
@@ -109,16 +139,16 @@ De computer start opnieuw op, of iemand meldt zich daar aan of af. De sessie gaa
 De verbinding is verbroken. De sessie gaat weer open zodra die computer antwoordt.
 De verbinding is beëindigd
 Kan niet verbinden
-Kan niet verbinden met %1
 Nieuwe uitnodiging
 Verbinding verbroken
-De host heeft niet op tijd geantwoord. Vraag om een nieuwe uitnodiging.
 Kan %1 niet meer bereiken. Verbind zodra hij terug is.
+Meld je opnieuw aan bij de werkruimte om te verbinden.
+De host heeft niet op tijd geantwoord. Vraag om een nieuwe uitnodiging.
 %1 staat dit apparaat niet meer toe. Vraag om een nieuwe uitnodiging.
 Open op de andere computer %1 en kies Code tonen.
-Typ hier de 12 cijfers. Een uitnodigingslink werkt ook.
+Typ hier de 12 cijfers. Een uitnodigingslink werkt ook, net als het adres of de naam van een computer op je netwerk of op Tailscale.
 Kies Toestaan op de andere computer.
-Code of uitnodigingslink
+Code, uitnodigingslink of adres
 Wissen
 Plakken
 De persoon daar keurt de verbinding goed en kan dit apparaat blijvend toestaan. Deze app deelt nooit het scherm van dit apparaat.
@@ -130,6 +160,11 @@ Zojuist
 %1 min geleden
 Vandaag %1
 Gisteren
+Hier is geen camera gevonden
+Sta deze app cameratoegang toe in de systeeminstellingen
+Een ander programma hier gebruikt de camera
+Camera voor
+Camera achter
 Sessiebediening
 Open de sessiebediening of sleep naar een van de zijkanten van het scherm
  audio
@@ -210,10 +245,10 @@ Werkruimtesleutel
 Je privésleutel
 Gebruikersnaam
 Je naam in de directory
-Wachtwoord
 Je directorywachtwoord
 Verificatiecode
 6 cijfers, als je team die gebruikt
+Aangemeld blijven op dit apparaat
 Aanmelden
 Voer eerst de HTTPS-server van je team in.
 Kan de browser niet openen.
@@ -221,6 +256,7 @@ Kan de browser niet openen.
 Uitnodigingen voor jou
 De sleutel van die pagina
 Vernieuwen
+Persoonlijk gebruiken
 Afmelden
 Afgemeld
 Voer de oorsprong (origin) van een HTTPS-server in.
@@ -349,6 +385,12 @@ De bestanden zijn niet goed aangekomen.
 Schrijven van het bestand mislukt.
 Kan niet opslaan in de map voor ontvangen bestanden.
 Kan %1 niet opslaan.
+Deze computer kan niet worden opgeslagen. Zie het logboek voor de reden.
+Dit is het adres van deze computer.
+Tailscale staat in voor deze computer.
+Tonen wat ik typ
+Die computer onthoudt deze, niet het wachtwoord. Hij kan dat in zijn instellingen beëindigen.
+%1 staat op Tailscale, dat op deze computer niet verbonden is.
 Kwijt
 Je camera staat uit
 Wachten op video van de ander
@@ -361,7 +403,7 @@ Klik op het andere camerabeeld om aan te wijzen. Als je dit tabblad verlaat, sto
 Mijn camera starten
 Sta toegang tot de camera toe in Systeeminstellingen om video te versturen.
 Geen camera beschikbaar. Controleer het apparaat en de toestemmingen.
-Camera gestopt. %1
+De camera geeft geen beeld. Misschien gebruikt een andere app hem.
 Mijn camera stoppen
 Je camera wordt gedeeld. Klik op de video van de ander om aan te wijzen. Als je dit tabblad verlaat, stopt het delen.
 Je camera staat uit.
@@ -513,9 +555,12 @@ Delen stoppen
 Toegang tot toetsenbord en muis intrekken voor de rest van deze sessie.
 Dit apparaat heeft na dit bezoek een nieuwe code nodig.
 Dit apparaat heeft de volgende keer goedkeuring nodig. Kies Delen stoppen om dit bezoek te beëindigen.
+Kan het niet uitschakelen. Schakel toegang vóór aanmelding uit in FluxDesk.
 Kan de opgeslagen toegang niet verwijderen. Zet toegang vóór aanmelding uit in FluxDesk.
 %1 is verbonden - FluxDesk
 %1 is verbonden
+Onbeheerde ondersteuning uitzetten
+Beëindigt dit bezoek en weigert nieuwe bezoeken tot je ze weer toestaat onder Teams, Onbeheerd.
 Toetsenbord en muis
 Alleen bekijken
 Bestanden delen
@@ -525,13 +570,10 @@ Gamepads
 Privacymodus
 Bezoek beëindigen…
 Meer
-Nieuwe code nodig
-Deze computer laat je één keer per code binnen.
 Tonen
 Nieuwe code invoeren
 %1 tonen
 Voer een nieuwe code in voor %1
-Verbinden met %1
 Jouw computers
 Kabelbaan in de Alpen
 Niet gedeeld
@@ -560,6 +602,48 @@ Beheerderstoegang kon niet starten. Laat FluxScreen.exe naast FluxDesk staan.
 %1 heeft de beheerderstoegang beëindigd.
 Beheerderstoegang is beëindigd omdat het hulpprogramma is gestopt.
 Beheerderstoegang is beëindigd.
+Gebruik minstens %1 tekens.
+Gebruik hoogstens %1 tekens.
+Laat de spaties aan het begin en einde weg.
+Dit is makkelijk te raden. Gebruik een paar woorden die niet bij elkaar horen.
+Verbinden via adres
+Deze computer heeft nu geen adres op een privénetwerk.
+Typ op een andere computer een van deze onder Verbinden met een computer: %1
+Het werkt op hetzelfde netwerk, op Tailscale en via andere VPN's. Het internet krijgt geen antwoord.
+Vast wachtwoord
+Wie het kent, kan verbinden als er niemand is. Na vijf foute pogingen wordt de wachttijd telkens langer.
+Nieuw wachtwoord
+Leeg laten om het huidige te houden
+Minstens %1 tekens
+Stel er een voor
+Tailscale-accounts zonder wachtwoord
+FluxDesk vraagt Tailscale op deze computer van wie de computer is die verbinding maakt.
+Accounts
+Voordat iemand zich bij Windows aanmeldt, is Tailscale alleen verbonden als “Run unattended” in het menu ervan aanstaat.
+In het inlogvenster werkt alleen het wachtwoord, omdat de Tailscale-app daar niet draait.
+Wie zo binnenkomt, mag
+De muis en het toetsenbord gebruiken
+Bestanden in beide richtingen kopiëren
+De resolutie wijzigen
+Deze computer herstarten en afsluiten
+Gamepads gebruiken
+De schermen hier verduisteren tijdens de verbinding
+Toegang vóór aanmelding gebruikt dit ook, zodra je die instelt of bijwerkt onder Opstarten en aanmelden.
+Zolang je bij een werkruimte bent aangemeld, kunnen alleen de mensen daarvan verbinden. Dit geldt weer zodra je Persoonlijk gebruikt.
+Opslaan
+Goed. Schrijf het op, want het wordt niet meer getoond.
+Een nieuw wachtwoord meldt elke computer af die met het huidige is binnengekomen.
+Op deze computer blijft alleen wat nodig is om het te controleren, nooit het wachtwoord.
+%1 is niet het account van een persoon op Tailscale. Die zien eruit als name@example.com.
+Kies hoogstens %1 accounts.
+Typ het account, of schakel dit uit.
+Typ een wachtwoord, of schakel het uit.
+Opslaan…
+Het wachtwoord kan niet worden opgeslagen. Hiervoor is 64 MB vrij geheugen nodig.
+De instellingen kunnen niet worden opgeslagen. Zie het logboek voor de reden.
+Niemand kan via het adres verbinden totdat een administrator de wijziging voor toegang vóór aanmelding goedkeurt.
+Wie zonder vragen mag verbinden, is gewijzigd. Voor toegang vóór aanmelding moet een administrator dit goedkeuren.
+Instellingen openen
 %1 accepteert geen bestanden in deze sessie.
 %1 onderdelen
 Laat los om naar het bureaublad van deze computer te kopiëren
@@ -598,11 +682,9 @@ De gekozen map heeft geen zichtbare onderdelen.
 %1 toestaan op deze Mac
 Nog één stap voordat je deelt
 macOS vraagt je dit één keer toe te staan. Zet %1 aan in elk venster dat opent. Deze pagina merkt het vanzelf.
-Instellingen openen
 Instellingen openen voor %1
 Dit scherm tonen
 In Systeeminstellingen heet dit Schermopname.
-De muis en het toetsenbord gebruiken
 In Systeeminstellingen heet dit Toegankelijkheid.
 Als macOS aanbiedt %1 te stoppen en opnieuw te openen, kies dat dan. Je kunt daarna meteen verder.
 Alleen laten meekijken
@@ -615,7 +697,6 @@ Controleren
 Opnieuw controleren
 Gereed
 Je verbinding controleren…
-Dit duurt een paar seconden.
 Deze computer is verbonden met een netwerk
 Het internet werkt
 Directe verbindingen werken
@@ -638,6 +719,89 @@ De dichtstbijzijnde verbindingsdienst antwoordt in %1 ms.
 Directe verbindingen worden hier geblokkeerd
 Directe verbindingen zijn niet gecontroleerd
 Dit werkt ook. Een relay geeft dan het versleutelde beeld door.
+Het bestand kon niet op deze computer worden opgeslagen.
+Er is te weinig vrije ruimte op deze computer.
+De download is gestopt. Controleer je internetverbinding en probeer het opnieuw.
+Je netwerk antwoordde met iets anders. Vraagt het om aanmelden, doe dat dan eerst in een browser.
+De downloadserver reageert niet. Probeer het later opnieuw.
+Het bestand is beschadigd aangekomen. Probeer het opnieuw.
+Bedien de aanwijzer met je hand
+Houd een open hand voor je camera en beweeg die. Beelden worden nooit getoond, bewaard of verstuurd.
+Downloaden
+Gebaren
+Bewegen
+Beweeg je open hand. Langzame bewegingen zijn fijner.
+Klikken
+Raak met je duim je wijsvinger aan. Tweemaal voor dubbelklikken.
+Slepen
+Houd de twee vingers bij elkaar en beweeg je hand.
+Rechtsklikken
+Raak met je duim je middelvinger aan en houd je wijsvinger omhoog.
+Scrollen
+Steek alleen wijs- en middelvinger op en beweeg je hand.
+Maak een vuist of laat je hand zakken. Je muis gaat altijd voor.
+Snelheid
+Hoe ver de aanwijzer gaat als je hand beweegt.
+Langzaam
+Snel
+Rust
+Stabiel dempt trillen. Vlot volgt zonder vertraging.
+Vlot
+Stabiel
+Klikafstand
+Hoe dicht je vingers moeten komen voor een klik.
+Raken
+Dichtbij
+Hand
+Beide
+Links
+Rechts
+Welke hand de aanwijzer beweegt.
+Het best boven of onder het scherm, op ongeveer een armlengte.
+Rechtsklikken met middelvinger
+Scrollen met twee vingers
+Omgekeerd scrollen
+De pagina beweegt tegen je hand in.
+Links en rechts wisselen
+Voor een camera die je al in spiegelbeeld toont.
+Gekozen camera (niet verbonden)
+Uit
+De eerste keer wordt %1 MB van Google gedownload. Daarna werkt het zonder internet.
+De download is niet voltooid
+%1 van %2 MB staat hier.
+Handherkenning downloaden
+%1 van %2 MB. Daarna gaat het vanzelf aan.
+De download controleren
+Dit duurt even.
+Downloaden mislukt
+Niet mogelijk in deze sessie
+Wayland laat apps de aanwijzer niet bewegen. Meld je aan met X11 om handbediening te gebruiken.
+Sta deze app toe de aanwijzer te bewegen
+Zet het aan in Systeeminstellingen onder Toegankelijkheid. Daarna gaat het vanzelf verder.
+Camera starten
+Geen camera gevonden
+Sluit er een aan. Die start vanzelf.
+De camera is niet toegestaan
+Sta deze app de camera toe in de privacyinstellingen van je systeem.
+De camera geeft geen beeld
+Misschien gebruikt een andere app hem of zit het klepje dicht. Het wordt steeds opnieuw geprobeerd.
+Controleer ook of je systeem apps de camera laat gebruiken.
+Er is iets mis met de download
+Haal hem opnieuw op om handbediening te gebruiken.
+Gereed
+Houd een open hand op om de aanwijzer te nemen.
+Volgt je rechterhand
+Volgt je linkerhand
+Tik duim en wijsvinger samen om te klikken.
+Vingers samen
+Beweeg om te slepen, of open ze om los te laten.
+Scrollen
+Beweeg je hand omhoog of omlaag.
+Gepauzeerd door je vuist
+Open je hand om verder te gaan.
+Je muis heeft de aanwijzer
+Je hand neemt weer over als de muis rust.
+Download verwijderen (%1 MB)
 Geschreven door %1 op basis van de handleidingen. Controleer het met de genoemde gedeelten.
 het taalmodel van de werkruimte
 De werkruimte-assistent gaf geen antwoord.
@@ -717,7 +881,7 @@ Alleen via %1
 Persoonlijke computers, geschiedenis en teams
 Team-inbox
 Aangemeld bij %1. Open de inbox voor uitnodigingen.
-Typ de code die daar staat.
+Typ de code die hij toont, of het adres of de naam ervan.
 Bezorgd in je team-inbox
 Team-inbox openen
 Deze computer delen
@@ -773,6 +937,7 @@ de muis en het toetsenbord gebruiken
 het geluid horen
 de microfoon horen
 hier praten
+hun camera en microfoon hier gebruiken
 bestanden kopiëren
 gekopieerde tekst delen
 chatten
@@ -791,9 +956,6 @@ De handtekening van deze link klopt niet. Vraag om een nieuwe.
 Terminal op %1
 Bestanden op %1
 Typ eerst de code van de andere computer.
-%1 verbindt met een code in plaats van een adres. Kies Code tonen op de andere computer.
-Deze link is niet volledig. Kopieer de hele link.
-Dit is geen code. Een code heeft 12 cijfers.
 Verbinden met de andere computer
 Deze zoeken op dit netwerk…
 De beste weg erheen zoeken…
@@ -810,7 +972,7 @@ Het internet gaf geen antwoord, dus dit werkt alleen in hetzelfde netwerk. Jij b
 Werkt alleen in hetzelfde netwerk. Jij beslist hier wie er binnenkomt.
 Je werkruimte heeft dit uitgezet. Deze computer vraagt het elke keer.
 Hij kan dan altijd verbinden zonder te vragen, ook als er niemand is. Je kunt dit wijzigen in Instellingen, Toegang.
-Windows keurt toegang vóór aanmelding apart goed.
+Een administrator keurt toegang vóór aanmelding apart goed.
 Kan deze computer niet opslaan.
 Autorisatie controleren
 Het vooraf goedgekeurde bezoek verifiëren…
@@ -832,14 +994,18 @@ Scherm toevoegen
 Dit breidt je bureaublad uit en deelt het nieuwe scherm tot de sessie eindigt. De huidige besturingsrechten blijven hetzelfde.
 Eerste kijker
 Sessiehulpmiddelen ingetrokken.
-Sessiehulpmiddelen ingetrokken. Het delen van opgeslagen bestanden staat uit.
-Sessiehulpmiddelen ingetrokken voor dit bezoek. Kan het delen van opgeslagen bestanden niet verwijderen.
+Sessiehulpmiddelen ingetrokken. Bestanden en het klembord staan ook bij volgende bezoeken uit.
+Sessiehulpmiddelen ingetrokken voor dit bezoek. Ze konden niet worden uitgeschakeld voor het volgende.
 Microfoontoegang ingetrokken
 Versturen en ontvangen
 Microfoon aan
 Microfoon ontvangen
 Microfoon beschikbaar
 %1   ·   Toegang intrekken
+Een programma hier gebruikt hun camera   ·   Stop
+Hun camera is klaar voor programma's hier   ·   Stop
+De kijker biedt een camera voor programma's hier. Keur dit eenmaal goed als beheerder.
+Programma's hier kunnen de camera van de kijker nog niet gebruiken. Zie Instellingen, Camera.
 Nog %1 schermen
 Virtueel scherm verwijderen
 Virtueel scherm verwijderen...
@@ -874,10 +1040,10 @@ Beheer rechten bij Kijkers. Als de hoofdkijker de verbinding verbreekt, stopt he
 De verbinding is verbroken en de schermen hier zijn sindsdien veranderd. Toon een nieuwe code om door te gaan.
 Niemand is op tijd verbonden, dus de code werkt niet meer.
 Nieuwe code tonen
-Windows moet de nieuwe computer goedkeuren voor toegang vóór aanmelding.
 %1 - Beschikbaar voor toegestane apparaten
 %1 openen
 Controleren op updates…
+Handbediening
 %1 afsluiten
 Opgeslagen computer
 Verbinden met %1 via %2
@@ -895,16 +1061,18 @@ Alle %1 bekijken
 Beheren
 Al je computers bekijken
 Je computers beheren
+Je computers op Tailscale
 Code van de andere computer
 Twaalf cijfers. Een uitnodigingslink werkt ook.
 Plak een code of een uitnodigingslink
 Dat is een volledige code. Kies Verbinden.
 Opent SSH naar %1: een terminal, bestanden en tunnels.
+Maakt verbinding met de computer op %1.
 Ondertekende host-ID · %1
 Een uitnodigingslink. Kies Verbinden.
 Code wissen
 Er is nog niets gekopieerd. Typ de code in plaats daarvan.
-Wat je hebt gekopieerd, is geen code of uitnodigingslink.
+Wat je hebt gekopieerd is geen code, uitnodigingslink of adres.
 De andere persoon kan
 Opties
 Meer deelopties
@@ -917,6 +1085,9 @@ Zo verbind je twee computers
 Open %1 op beide computers.
 Kies op de computer die je wilt gebruiken Code tonen.
 Typ die code hier in, kies Verbinden en daarna daar Toestaan.
+Adres kopiëren
+Computers op Tailscale niet tonen
+Je kunt ze weer tonen onder Instellingen, Verbinding.
 Stap %1%2
 , klaar
 Venster tonen
@@ -936,6 +1107,7 @@ Naam op deze computer
 Uit deze lijst verwijderen…
 Computer verwijderen
 %1 uit deze lijst verwijderen? Om weer te verbinden heb je een nieuwe code van die computer nodig.
+%1 uit deze lijst verwijderen? Typ het adres om opnieuw te verbinden.
 Kan deze computer niet verwijderen.
 De andere computer heeft een uitnodiging gestuurd die deze versie niet kan gebruiken. Werk %1 op beide computers bij.
 Deze computer heeft geen internetverbinding en niets op dit netwerk toont die code.
@@ -998,6 +1170,7 @@ Niet-ondersteunde schermselectie. Selecteer minder of kleinere schermen.
 Kan geen TLS-identiteit maken. Controleer de OpenSSL-ondersteuning.
 Dit netwerk is niet beschikbaar. Vernieuw de lijst of kies Automatisch.
 Plak een volledige FluxDesk-uitnodiging.
+Deze link leidt naar Tailscale, dat op deze computer niet verbonden is.
 Deze lokale uitnodiging vereist hetzelfde netwerk. Vraag om een Automatisch-link om via internet te verbinden.
 Kan geen beveiligde uitnodiging maken.
 Koppel deze computers opnieuw met een nieuwe uitnodiging.
@@ -1088,6 +1261,28 @@ AI-agents kunnen niet verbinden
 %1 aan het werk
 AI-agents kunnen %1 bedienen via MCP. Klik om dat te wijzigen.
 Virtueel scherm toevoegen
+Hun camera en microfoon hier laten gebruiken
+Voor wie muis en toetsenbord mag gebruiken. Hun camera en microfoon werken dan in programma's op deze computer, zoals videogesprekken.
+Zoeken…
+Microfoon voor programma's hier
+Als je met een andere computer verbindt
+Zet je camera of microfoon aan in het sessiemenu. Dat wordt per computer onthouden. Je camera staat alleen aan zolang een programma daar hem gebruikt, en een badge toont dat.
+De camera is niet verwijderd: %1.
+De camera is niet ingesteld: %1.
+De microfoon is niet ingesteld: %1.
+De microfoon is niet verwijderd: %1.
+Gereed. Programma's hier kunnen hem kiezen.
+Hier niet mogelijk: %1.
+Klaar voor programma's die camera's via PipeWire vinden. Stel hem in om hem in elk programma te hebben.
+Stel hem eenmaal in. macOS vraagt je dan hem toe te staan in Systeeminstellingen.
+Stel hem eenmaal in. Er is een beheerder voor nodig.
+Verwijderen
+Gereed. Kies “%1” als microfoon in een programma hier.
+Stel hem eenmaal in. Er is een beheerder voor nodig, en het geluid stopt even.
+Windows heeft hiervoor een virtuele audiokabel nodig. VB-CABLE is er een, en de maker vraagt om een donatie. Na installatie wordt hij vanzelf gevonden.
+VB-CABLE ophalen
+Installeer hiervoor pactl van PulseAudio of PipeWire.
+Wachten op je goedkeuring…
 Mijn microfoon delen
 Microfoon ontvangen op %1
 Mijn microfoon aan de kijker aanbieden
@@ -1097,7 +1292,6 @@ Echo onderdrukken
 Haalt de stem van de andere kant uit je microfoon als die uit je luidsprekers komt.
 Microfoon van kijker ontvangen aan
 Microfoon van host ontvangen aan
-Uit
 Standaarduitvoer
 standaarduitvoer
 %1 voor andere apps
@@ -1110,7 +1304,6 @@ Uitnodiging voorbereiden…
 Uitnodiging kopiëren
 Besturing toestaan
 Kijker toestaan
-Verwijderen
 Besturing intrekken
 Overdragen
 Verbreek de verbinding met de eerste kijker en behoud de huidige rechten en sessielimieten van deze kijker. Mensen die met de uitnodigingslink meededen, worden ook losgekoppeld.
@@ -1178,6 +1371,10 @@ Geen toegang
 Deze computer staat dit apparaat niet meer toe. Vraag om een nieuwe code.
 Verbonden
 Je hebt een open sessie met deze computer.
+Nieuwe code nodig
+Deze computer laat je één keer per code binnen.
+Klaar om te verbinden. Hij vraagt om zijn wachtwoord, tenzij hij je kent.
+FluxDesk reageert daar niet. Het is gesloten, of verbinden via adres staat uit.
 het is groter dan %1
 het begint niet als een PDF
 het telt %1 pagina's, meer dan %2
@@ -1226,6 +1423,8 @@ Leden
 ontvanger bericht contact
 Apparaten
 inschrijven wekken
+Onbeheerd
+mijn eigen computers verbinden ondersteuning zonder vragen aanmeldscherm herstart
 Ondersteuning
 ticket verzoek
 Beleid
@@ -1257,10 +1456,13 @@ instellingen openbare relays privé n0 netwerk extern toestaan
 testen netwerk internet probleem firewall traag offline kan niet verbinden
 Anonieme gebruiksstatistieken
 telemetrie analyse privacy tracking instellingen delen aptabase
+Camera en microfoon
+webcam camera microfoon videogesprek videobellen virtueel zoom teams meet instellingen
 Opstarten en aanmelden
 starten inloggen opstarten extern bureaublad windows wachtwoord pincode
 Toegestane computers
 toegestane apparaten vertrouwd altijd toestaan verwijderen toegang goedkeuring altijd
+vast wachtwoord tailscale vpn ip adres computernaam onbeheerd zonder code
 Tekstgrootte en contrast
 toegankelijkheid groot groter lettertype zoomen zicht leesbaar hoog contrast
 Licht thema gebruiken
@@ -1326,6 +1528,7 @@ Verleend aan: %1\nVerleend door: %2\nGeldig van %3 tot %4%5
 \nDit certificaat is verlopen.
 \nDit certificaat is nog niet geldig.
 Vertrouwen en verbinden
+Toegang vóór aanmelding accepteert nog het oude wachtwoord. Zet die uit onder Opstarten en aanmelden.
 Toegestane apparaten (%1)
 Opgeslagen toegang staat uit · Ingesteld door je werkruimte
 Elke verbinding heeft goedkeuring nodig
@@ -1333,14 +1536,15 @@ Internet of lokaal netwerk
 Uitzetten voor toekomstige verbindingen. Om het weer aan te zetten is een nieuwe code nodig.
 Kan het delen van opgeslagen bestanden niet uitzetten.
 Bestanden delen uit
+Tekst en afbeeldingen die je op de ene computer kopieert, kun je op de andere plakken.
+Kan dit recht niet wijzigen.
+Kies Toegang vóór aanmelding bijwerken onder Opstarten en aanmelden om dit op het aanmeldscherm te gebruiken.
 Aan-uitknoppen toestaan
 Schermwijzigingen toestaan
 Deze computer herstarten of afsluiten zonder het hier aan iemand te vragen.
 De resolutie van de gedeelde schermen wijzigen zonder het hier aan iemand te vragen.
-Kan dit recht niet wijzigen.
-Kies Toegang vóór aanmelding bijwerken onder Opstarten en aanmelden om dit op het aanmeldscherm te gebruiken.
 Ook vóór aanmelding
-Nog niet goedgekeurd door Windows
+Nog niet goedgekeurd voor toegang vóór aanmelding
 Toegang intrekken
 Kan de toegang niet intrekken. Sluit FluxDesk en controleer je instellingen.
 Kan de toegang vóór aanmelding niet intrekken. Zet die uit onder Opstarten en aanmelden.
@@ -1497,13 +1701,16 @@ Binnen 2 minuten
 Binnen 5 minuten
 Na een verbroken verbinding
 Iemand die je hebt binnengelaten, kan zonder nieuwe code terugkomen. Nooit nadat jij de sessie beëindigt.
+Mijn computers op Tailscale
+Toont ze op Start als Tailscale hier is geïnstalleerd.
 Computers die altijd kunnen verbinden
 Toegestane apparaten
+Instellen…
+Met een vast wachtwoord, of vanaf je computers op Tailscale. Voor als er niemand is.
 SSH voor deze computers
 Computers die de muis en het toetsenbord mogen gebruiken, kunnen ook de SSH-server hier bereiken. Die vraagt nog steeds om een account.
 Deze computer voor hen wakker houden
 In slaapstand is hij niet bereikbaar. Alleen als de stekker erin zit. Het scherm kan wel uitgaan.
-Instellen…
 Laat ze na een herstart binnen, ook voordat iemand zich aanmeldt.
 Laat assistenten zoals Claude Code of Codex %1 bedienen via MCP.
 Tekstgrootte
@@ -1529,6 +1736,8 @@ Je werkruimte heeft dit uitgezet.
 Nog geen. Elke verbinding vraagt het eerst. Wil je een van je eigen computers altijd binnenlaten, kies dan Deze computer altijd binnenlaten als hij verbindt.
 Kan deze computer gebruiken
 Kan alleen meekijken
+geen klembord
+binnengekomen via adres
 hetzelfde netwerk
 elk netwerk
 Wijzigen
@@ -1538,7 +1747,6 @@ Opnieuw zoeken naar schermen en netwerken
 Kies wat de ander krijgt. Jij beslist nog steeds wie er binnenkomt.
 Muis en toetsenbord
 Geluid van deze computer
-Bestanden in beide richtingen kopiëren
 Microfoonrechten
 Meer rechten
 Games hier zien de gamepads van de kijker. Werkt zonder toestemming voor toetsenbord en muis.
@@ -1547,6 +1755,7 @@ Niet beschikbaar op Linux. Bij delen via X11 zou de kijker het donkere scherm oo
 USB-apparaten · hier niet beschikbaar
 De kijker mag beveiligingssleutels, smartcardlezers, scanners en andere USB-apparaten uitlenen. Jij keurt elk apparaat goed.
 Hiervoor is een Linux- of Windows-computer met een USB/IP-client nodig.
+De camera en microfoon van de kijker werken in programma's hier, zoals videogesprekken. Hier wordt niets aangezet. Vereist toestemming voor toetsenbord en muis.
 Chat, klembord, bestanden, whiteboard, opname, limieten en watermerk
 Chat, opname, tijdslimieten en meer
 Ze kunnen elk scherm gebruiken, ook schermen die je niet deelt.
@@ -1587,7 +1796,6 @@ Grootte
 Gewijzigd
 Rechten
 Eigenaar
-Downloaden
 Het geselecteerde kopiëren naar je map Downloads, of de laatst gekozen map
 Uploaden…
 Bestanden naar deze map kopiëren. Je kunt ze ook hier neerzetten.
@@ -1846,32 +2054,30 @@ Tunnel openen
 Voer een naam of adres in, zonder URL.
 Uitzetten
 Kan het niet instellen. Gebruik de volledige FluxDesk-map en keur de Windows-vraag goed als administrator.
-Kan het niet uitzetten. Keur de Windows-vraag goed als administrator.
-Toegang vóór aanmelding staat aan voor: %1. Zo is deze pc na een herstart bereikbaar, op het aanmeldscherm en als hij vergrendeld is. Windows vraagt daar nog steeds om een wachtwoord.
-Je toegestane apparaat
-Alle %1 toegestane apparaten
-Toegang vóór aanmelding gebruikt een andere versie van FluxDesk. Werk die bij zodat ze overeenkomen.
-Een apparaat dat je hebt toegestaan, hoort nog niet bij toegang vóór aanmelding. Werk die bij zodat elk toegestaan apparaat erbij hoort.
-Toegang vóór aanmelding bijwerken
-Een ander account of een andere editie van FluxDesk op deze pc is ingesteld voor toegang vóór aanmelding. Dat kan er maar één zijn.
-Dit account gebruiken
-De privacymodus is ingesteld. 
-Wil je deze pc bereiken voordat iemand zich aanmeldt, sta dan eerst een apparaat toe. Verbind er één keer vanaf en vink Altijd toestaan aan.
-Toegang vóór aanmelding instellen
-Toegestane apparaten kunnen deze pc ook na een herstart bereiken, op het aanmeldscherm en als hij vergrendeld is. Ze zien elk scherm. Windows vraagt één keer om een administrator.
-Bezig. Windows kan om een administrator vragen.
-Er is niets veranderd. De Windows-vraag is geannuleerd.
 Kan het niet instellen. Gebruik de app vanuit zijn map, niet vanaf de schijfkopie, en voer het wachtwoord van een beheerder in.
-Kan het niet uitzetten. Voer het wachtwoord van een beheerder in.
-Toegang bij het inlogvenster staat aan voor: %1. Zo is deze Mac bereikbaar terwijl het inlogvenster zichtbaar is, bijvoorbeeld nadat je bent uitgelogd. macOS vraagt daar nog steeds om een wachtwoord.
-Toegang bij het inlogvenster gebruikt een andere versie van %1. Werk die bij zodat ze overeenkomen.
-Een apparaat dat je hebt toegestaan, hoort nog niet bij toegang bij het inlogvenster. Werk die bij zodat elk toegestaan apparaat erbij hoort.
-Toegang bij het inlogvenster bijwerken
-Een ander account of een andere editie van %1 op deze Mac is ingesteld voor toegang bij het inlogvenster. Dat kan er maar één zijn.
-Wil je deze Mac bij het inlogvenster bereiken, sta dan eerst een apparaat toe. Verbind er één keer vanaf en vink Altijd toestaan aan.
-Toegang bij het inlogvenster instellen
-Toegestane apparaten kunnen deze Mac ook bereiken terwijl het inlogvenster zichtbaar is, bijvoorbeeld nadat je bent uitgelogd of na een herstart zonder FileVault. Ze zien elk scherm. macOS vraagt één keer om een beheerder.
-Bezig. macOS kan om een beheerder vragen.
+Kan het niet instellen. Gebruik de volledige FluxDesk-map en voer het wachtwoord van een administrator in.
+Kan het niet uitschakelen. Een administrator moet dit goedkeuren.
+je toegestane apparaat
+je %1 toegestane apparaten
+iedereen die via het adres mag verbinden
+de mensen die je in %1 hebt gekozen
+Toegang vóór aanmelding instellen
+Toegang vóór aanmelding staat aan voor %1. Deze pc is bereikbaar na een herstart, op het aanmeldscherm en terwijl hij vergrendeld is. Windows vraagt daar nog steeds om een wachtwoord.
+Toegang vóór aanmelding staat aan voor %1. Deze Mac is bereikbaar zolang het inlogvenster zichtbaar is, bijvoorbeeld nadat je bent uitgelogd. macOS vraagt daar nog steeds om een wachtwoord.
+Toegang vóór aanmelding staat aan voor %1. Deze computer is bereikbaar na een herstart en op het aanmeldscherm, dat nog steeds om een wachtwoord vraagt.
+Een ander account of een andere editie van FluxDesk op deze computer is ingesteld voor toegang vóór aanmelding. Dat kan er maar één zijn.
+Dit account gebruiken
+Wil je deze computer bereiken voordat iemand zich aanmeldt, laat dan eerst iemand zonder vragen verbinden: sta een apparaat toe, stel een vast wachtwoord in onder Instellingen, Toegang, of zet onbeheerde ondersteuning aan in Teams.
+Toegang vóór aanmelding is ingesteld, maar de service ervan draait niet. Werk die bij om hem weer te starten.
+Toegang vóór aanmelding bijwerken
+Toegang vóór aanmelding gebruikt een andere versie van FluxDesk. Werk die bij zodat ze overeenkomen.
+Wie zonder vragen mag verbinden, is gewijzigd. Werk toegang vóór aanmelding hierop bij.
+Wie zonder vragen mag verbinden, kan deze pc ook bereiken na een herstart, op het aanmeldscherm en terwijl hij vergrendeld is. Diegene ziet alle schermen. Windows vraagt één keer om een administrator.
+Wie zonder vragen mag verbinden, kan deze Mac ook bereiken zolang het inlogvenster zichtbaar is, bijvoorbeeld nadat je bent uitgelogd of na een herstart zonder FileVault. Diegene ziet alle schermen. macOS vraagt één keer om een administrator.
+Wie zonder vragen mag verbinden, kan deze computer ook bereiken na een herstart en op het aanmeldscherm. Diegene ziet alle schermen. Hiervoor wordt één keer om een administrator gevraagd.
+Op dit Wayland-bureaublad reageert het ook terwijl je bent aangemeld, waar FluxDesk zelf iemand zou moeten vragen een scherm te kiezen. Het heeft de schermen, de muis en het toetsenbord, maar geen klembord en geen bestanden.
+De privacymodus is ingesteld. 
+Bezig. Het systeem kan om een administrator vragen.
 Er is niets veranderd. De beheerdersvraag is geannuleerd.
 %1 openen als ik me aanmeld
 Aan, tenzij je het uitzet. %1 opent op de achtergrond in je aangemelde account, zodat toegestane apparaten na een herstart weer kunnen verbinden.
@@ -1894,7 +2100,7 @@ Instellingen voor Extern bureaublad openen
 Open Windows-instellingen → Systeem → Extern bureaublad.
 Alleen een aangemeld account kan worden gedeeld. 
 Het FileVault-ontgrendelscherm na een herstart is niet bereikbaar. Schermdeling in Systeeminstellingen, met Computers → VNC openen op de andere computer, is een andere weg naar het inlogvenster. Gebruik een vertrouwd netwerk of VPN.
-Alleen een aangemelde sessie kan worden gedeeld. Het aanmeldscherm is niet bereikbaar. Gebruik daarvoor de externe aanmelding van je desktopomgeving via een vertrouwd netwerk of VPN.
+Alleen een aangemelde sessie kan worden gedeeld, omdat deze kopie van FluxDesk hier geen systeemservice kan installeren. Gebruik voor het aanmeldscherm de externe aanmelding van je desktopomgeving via een vertrouwd netwerk of VPN.
 Gebruik de instellingen voor opstartprogramma's van je bureaublad om de Flatpak te starten als je je aanmeldt.
 Verstuurd op dagen dat je %1 gebruikt en één keer per maand: de versie en editie ervan, je systeem en de versie daarvan, en het type processor.
 Nooit namen, apparaat-ID's of iets over je sessies.
@@ -1910,6 +2116,8 @@ Voer de oorsprong (origin) van een HTTPS-server en een geldige werkruimtesleutel
 Voor apparaatcertificaten is HTTPS nodig.
 Kan het apparaatcertificaat niet lezen. Controleer het bestand, het wachtwoord en de TLS-backend.
 Ongeldig aanmeldantwoord.
+Meld je opnieuw aan.
+De aanmelding op dit apparaat is beëindigd. Meld je opnieuw aan.
 Het aanmelden is onderbroken.
 Aanmelden via de directory is niet beschikbaar op deze server.
 Werkruimte niet beschikbaar. Controleer het adres, het certificaat en de verbinding.
@@ -1933,8 +2141,6 @@ Deze computer staat geen onbeheerde ondersteuning door deze persoon toe.
 Onbeheerde ondersteuning
 %1 is verbonden via %2 en kan deze computer zien en besturen.
 %1 is verbonden via %2 en kan deze computer zien.
-Onbeheerde ondersteuning uitzetten
-Beëindigt dit bezoek en weigert nieuwe bezoeken tot je ze weer toestaat onder Teams, Onbeheerd.
 Beëindigen
 Onbeheerde ondersteuning beëindigen
 Ongeldig antwoord van de werkruimte.
@@ -1944,16 +2150,18 @@ Kan de lijst niet op deze computer opslaan.
 Onbeheerde ondersteuning is op deze computer uitgezet.
 Deze computer staat dit bezoek niet meer toe.
 Beëindigd op deze computer.
+%1 kent deze computer niet meer. Meld je hier opnieuw aan voor onbeheerde ondersteuning.
 Wayland vraagt iemand om het scherm te kiezen.
 Er kan geen scherm worden gedeeld.
 Het team vereist een lokaal netwerk.
 Recht ontbreekt.
 Onbeheerde ondersteuning voor %1 is geweigerd. %2
 %1 heeft gevraagd om via %2 te verbinden. Deze computer controleert wie het bezoek aanvraagt voordat er wordt gedeeld.
-Onbeheerd
+Bereik je eigen computers, en die van anderen die ermee instemmen, als daar niemand is. Het staat uit voor deze werkruimte. Een administrator of de eigenaar kan het hier aanzetten.
 Werkruimtebeleid
 Onbeheerde ondersteuning toestaan op computers waarvan de gebruikers dit aanzetten
 Een verificatiecode vereisen
+Iemand typt het bij elk bezoek, dus een bezoek komt na een herstart niet vanzelf terug.
 Beleid opslaan
 Het beleid opslaan en lopende onbeheerde bezoeken beëindigen?
 Onbeheerde ondersteuning vanuit mijn werkruimte toestaan
@@ -1964,12 +2172,20 @@ Alleen deze mensen
 Alleen deze mensen (optioneel)
 Besturing met toetsenbord en muis toestaan
 Het teambeleid staat alleen meekijken toe.
-Zolang FluxDesk hier open en aangemeld is, kunnen de mensen die je kiest zonder vragen verbinden. Genoemde mensen moeten ook in een gekozen groep zitten. Een melding noemt wie verbonden is en kan het bezoek beëindigen. Als je dit uitzet, stopt een lopend bezoek meteen.
-Opslaan
-Geef deze computer een naam en kies maximaal 32 groepen met geldige namen.
+Het teambeleid staat dit niet toe.
+Werk de Teams-server bij om dit te gebruiken.
+Het klembord met hen delen
+Laat me vanaf mijn andere computers met dit account verbinden
+Op dit Wayland-bureaublad reageert toegang vóór aanmelding, die de schermen toont en muis en toetsenbord aanneemt, maar geen klembord en geen bestanden heeft.
+Zolang FluxDesk hier openstaat, kunnen de mensen die je kiest zonder vragen verbinden, ook als niemand bij de werkruimte is aangemeld. Genoemde personen moeten ook in een gekozen groep zitten. Een melding noemt wie er verbonden is en kan het bezoek beëindigen. Als je dit uitschakelt, eindigt een lopend bezoek meteen.
+Geef deze computer een naam en kies groepen of je eigen computers.
 Voor onbeheerde ondersteuning is X11 nodig. De schermkiezer van Wayland vraagt het elke keer aan iemand.
-Opslaan…
-Aan. De werkruimte toont deze computer zolang FluxDesk open en aangemeld is.
+Opgeslagen. Toegang vóór aanmelding volgt nog de eerdere lijst. Werk die bij onder Opstarten en aanmelden.
+Opgeslagen. Stel op dit Wayland-bureaublad ook toegang vóór aanmelding in. Die reageert zonder dat iemand een scherm kiest.
+Aan. De werkruimte vermeldt deze computer zolang FluxDesk openstaat.
+Wie hier mag verbinden, is gewijzigd sinds toegang vóór aanmelding is ingesteld. Werk die bij, anders is deze computer na een herstart niet bereikbaar totdat iemand zich aanmeldt.
+Wil je deze computer na een herstart bereiken, voordat iemand zich aanmeldt, sla dit dan eerst op en stel daarna toegang vóór aanmelding in.
+Opstarten en aanmelden…
 Uit. Een lopend bezoek is beëindigd.
 Uit op deze computer. %1
 Computers die je kunt ondersteunen
@@ -2082,7 +2298,6 @@ Later
  De nieuwe versie komt in de map Apps, waar die zichzelf kan bijwerken.
 Bijwerken naar %1
 Je kunt dit venster sluiten en doorwerken. De update gaat door, en de badge bovenaan haalt dit venster terug.
-De download controleren
 Deze vergelijken met de controlesom van de release.
 De nieuwe versie voorbereiden
 Uitpakken en testen of ze op deze computer start.
@@ -2226,6 +2441,7 @@ Volledig scherm
 Geluid dempen
 Microfoon
 Microfoon aan  ·  Stoppen
+Camera aan  ·  Stop
 Eén vinger verplaatst de aanwijzer
 Een tik klikt waar je aanraakt
 Video-instellingen
@@ -2241,6 +2457,7 @@ Alle schermen in deze sessie loskoppelen
 FluxDesk  /  Sessie %1  /  %2  ·  %3 × %4  ·  %5
   ·  Invoer naar %1 sessies
   ·  Microfoon aan
+  ·  Camera aan
 Nieuwe virtuele schermen passen bij uw monitor
 Anders hebben ze 1920 × 1080 pixels, wat minder werk is voor een trage computer.
 Dit virtuele scherm verwijderen
@@ -2270,7 +2487,10 @@ Invoer × %1  ·  Stoppen
 Microfoon  ·  Versturen
 Microfoon  ·  Ontvangen
 Microfoon  ·  Ingetrokken
+Camera  ·  In gebruik
+Camera  ·  Gereed
 Volledig scherm verlaten
+Camera aan
 %1 gebruikt dit scherm
 De andere computer antwoordt niet. Dit beeld is niet live.
  Druk op Esc om het volledige scherm te verlaten.
@@ -2332,6 +2552,8 @@ Aan/uit
 Herstarten…
 Afsluiten…
 Herstarten in veilige modus met netwerk…
+%1 voegt een microfoon toe voor andere programma's op deze Mac.
+%1 verwijdert zijn microfoon voor andere programma's van deze Mac.
 De computer heeft de VNC-handshake niet binnen %1 seconden voltooid.
 De computer heeft de VNC-verbinding gesloten.
 De versleutelde VNC-verbinding is mislukt: %1
@@ -2426,6 +2648,17 @@ Niet-versleutelde VNC-verbinding
 Verbinden binnen mijn VPN
 Controleer de identiteit van de computer
 Niets op deze computer garandeert dat je %1 hebt bereikt. Vergelijk de vingerafdruk hieronder met die op die computer en ga alleen door als ze overeenkomen. FluxDesk onthoudt die dan voor %2 en weigert een andere.
+Keur de camera eenmaal goed op de andere computer. Daar is een beheerder voor nodig.
+De camera is niet ingesteld op de andere computer. Probeer het daar opnieuw via Instellingen, Camera.
+Programma's op de andere computer kunnen geen camera van hier gebruiken. Het logboek daar zegt waarom.
+De andere computer gebruikt je camera niet meer.
+Kies “%1” als camera in een programma daar. Je camera gaat aan als hij wordt gebruikt.
+Een programma daar ziet nu je camera
+Gereed. Je camera blijft uit tot een programma daar hem gebruikt
+Wachten op goedkeuring op de andere computer
+Niet ingesteld op de andere computer
+Niet mogelijk op de andere computer
+Mijn camera daar gebruiken
 Geen resultaten. Probeer een andere naam of wis het filter.
 Wanneer
 Verloopt
@@ -2458,7 +2691,6 @@ Time-out bij inactiviteit
 Watermerk
 Inactieve tijd telt vanaf de laatste invoer op afstand of samenwerkingsactie. Alleen meekijken telt als inactief. Teamlimieten en verplichte watermerken gaan voor.
 FluxDesk-werkruimten
-Persoonlijk gebruiken
 Verbreek alle sessies voordat je van werkruimte wisselt.
  · Afdeling: %1
 Persoonlijke werkruimte
@@ -2470,6 +2702,7 @@ Voer je teamserver in. Gebruik je privésleutel, of open eenmalige aanmelding en
 Werkruimtesleutel of eenmalige SSO-sleutel
 Verificatiecode van 6 cijfers, indien ingeschakeld
 Een apparaatcertificaat (.p12 of .pfx) voor deze aanmelding gebruiken
+Aangemeld blijven op deze computer
 Lid worden van werkruimte
 Kies een apparaatcertificaat
 PKCS #12 (*.p12 *.pfx)
@@ -2481,7 +2714,7 @@ Aanmelden via directory
 Voer eerst je teamserver in.
 Gebruikersnaam in de directory voor %1
 Directorywachtwoord voor %1
-Aanmelding duurt maximaal 12 uur. Sleutels worden nooit in de instellingen opgeslagen.
+Je sleutel wordt nooit opgeslagen. De werkruimte bepaalt hoe lang een aanmelding geldt en kan die altijd beëindigen.
 Verbreek actieve sessies om van werkruimte te wisselen.
 Beheer je zelf een team? De meegeleverde Teams-handleiding beschrijft het instellen van de server, rollen en beleid.
 Van

@@ -100,16 +100,29 @@ class Tenants(unittest.TestCase):
         self.assertEqual(report["usage"][0]["approvals"], 1)
         # Suspension answers 503, ends sign-ins and survives a restart.
         self.assertEqual(self.admin("tenant-suspend", slug="alpha", suspended="yes")[0], 400)
+        with ws.lock, ws.db:
+            computer = ws.add_login(1, self.now, self.now + 10**9, computer="a" * 32)
         self.assertEqual(self.admin("tenant-suspend", slug="alpha", suspended=True)[0], 200)
         self.assertEqual(self.tenant("alpha.desk.test", "directory", owner)[0], 503)
         self.assertEqual(self.tenant("alpha.desk.test", "login", key)[0], 503)
-        self.assertFalse(ws.sessions)
+        self.assertEqual(self.tenant("alpha.desk.test", "unattended-poll", computer)[0], 503)
+        # Its computers keep their own keys, as nobody may be there to enroll them again.
+        self.assertEqual(list(ws.sessions), list(ws.computers))
+        self.assertEqual(len(ws.sessions), 1)
         restarted = Provider(self.root, lambda: self.now, self.config)
         self.addCleanup(restarted.close)
         self.assertIn("alpha", restarted.suspended)
         self.assertEqual(self.admin("tenant-suspend", slug="alpha", suspended=False)[0], 200)
         self.assertEqual(self.tenant("alpha.desk.test", "directory", owner)[0], 401)
-        self.assertEqual(self.tenant("alpha.desk.test", "login", key)[0], 200)
+        status, again = self.tenant("alpha.desk.test", "login", key)
+        self.assertEqual(status, 200)
+        # The same for a workspace that nobody used since the server started.
+        fresh = Provider(self.root, lambda: self.now, self.config)
+        self.addCleanup(fresh.close)
+        self.assertNotIn("alpha", fresh.loaded)
+        fresh.suspend("alpha", True, fresh.db.execute("SELECT * FROM tenants WHERE slug='alpha'").fetchone())
+        self.assertEqual(list(fresh.loaded["alpha"].sessions), list(ws.computers))
+        self.assertEqual(ws.db.execute("SELECT COUNT(*) FROM sign_ins WHERE computer IS NULL").fetchone()[0], 0)
         events = [e["action"] for e in self.admin("events")[1]["events"]]
         for action in ("tenant created", "tenant limits", "tenant suspended", "tenant resumed", "tenant export"):
             self.assertIn(action, events)

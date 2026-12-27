@@ -26,6 +26,10 @@ struct HelperLease {
 // Starts a program beside this one as an administrator, but only if it is the
 // one this build came with. Windows shows its prompt in front of `owner`.
 bool startElevated(const wchar_t *program,const char *hash,const std::wstring &params,HANDLE &process,HWND owner=nullptr);
+// Has the helper set up the camera for programs here ("camera") or remove it
+// ("nocamera"), and waits for it. False, with GetLastError, when it did not
+// run. An approval remembered for virtual screens covers it. Needs COM.
+bool runCameraHelper(const wchar_t *what,DWORD &code);
 // Starts the helper and watches it, whether the task scheduler or an elevation
 // prompt ran it. Needs COM and stays on one thread.
 class HelperRun {

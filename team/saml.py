@@ -299,6 +299,7 @@ def unbind(ctx):
     uid = integer(ctx.body.get("member"))
     require(ctx.db.execute("DELETE FROM identities WHERE uid=? AND issuer=? AND managed=0",
                            (uid, s.entity_id)).rowcount, "No linked local account.", 404)
+    ctx.ws.invalidate(uid)
     ctx.log("SAML removed", str(uid))
     return {}
 

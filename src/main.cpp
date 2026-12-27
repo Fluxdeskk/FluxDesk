@@ -14,7 +14,7 @@
 #include "agent.h"
 #include "companion.h"
 #endif
-#ifdef Q_OS_MACOS
+#ifdef FLUX_LOGIN_AGENT
 #include "loginwindow.h"
 #endif
 #include <QApplication>
@@ -69,7 +69,7 @@ int main(int argc,char **argv) {
     // Started by the service that answers allowed devices before sign-in.
     if (argc==3 && !qstrcmp(argv[1],"--agent")) return flux::runAgent(argc,argv);
 #endif
-#ifdef Q_OS_MACOS
+#ifdef FLUX_LOGIN_AGENT
     // Access at the login window: the agent that macOS starts there, and the
     // steps that set it up and remove it. See loginwindow.h.
     if (argc>=2 && !strncmp(argv[1],"--login-window",14)) {
@@ -249,6 +249,7 @@ int main(int argc,char **argv) {
     if (!request.empty() || request.rejected) window.open(request);
     if (!app.arguments().contains("--ui-check") && !offscreen) window.startStatistics();
     if (!app.arguments().contains("--ui-check")) window.startUpdates();
+    if (!app.arguments().contains("--ui-check") && !offscreen) window.startHands();
     if (!app.arguments().contains("--ui-check") && !offscreen) {
         if (flux::Log::stumbled()) qCWarning(flux::lcApp)<<"The sessions of the last run stay closed, as it ended within a minute.";
         else window.reopenSessions();

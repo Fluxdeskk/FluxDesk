@@ -1,3 +1,5 @@
+#import <AppKit/AppKit.h>
+#import <CoreServices/CoreServices.h>
 #import <Foundation/Foundation.h>
 #import <ServiceManagement/ServiceManagement.h>
 #include "startup.h"
@@ -16,6 +18,14 @@
 // Earlier versions registered an app bundle as a login item instead, which
 // could not pass an argument. That item goes when the agent takes its place.
 namespace flux::Startup {
+bool atScreen() {
+    const auto session=CGSessionCopyCurrentDictionary();
+    if (!session) return true;
+    const auto on=static_cast<CFBooleanRef>(CFDictionaryGetValue(session,kCGSessionOnConsoleKey));
+    const bool here=!on || CFBooleanGetValue(on);
+    CFRelease(session);
+    return here;
+}
 namespace {
 bool bundled() {
     NSBundle *main=[NSBundle mainBundle];
@@ -119,5 +129,12 @@ bool setEnabled(bool on) {
         return false;
     }
     return enabled();
+}
+bool systemQuits() {
+    // Only while the request to quit is being answered.
+    NSAppleEventDescriptor *event=[[NSAppleEventManager sharedAppleEventManager] currentAppleEvent];
+    if (!event || event.eventID!=kAEQuitApplication) return false;
+    const OSType why=[event attributeDescriptorForKeyword:kAEQuitReason].typeCodeValue;
+    return why==kAEShutDown || why==kAERestart || why==kAEReallyLogOut;
 }
 }

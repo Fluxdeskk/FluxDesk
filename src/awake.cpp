@@ -19,6 +19,8 @@
 #include <QDBusInterface>
 #include <QDBusMessage>
 #include <QDBusObjectPath>
+#include <QDBusUnixFileDescriptor>
+#include "linuxscreen.h"
 #endif
 #endif
 
@@ -50,8 +52,25 @@ bool hold(bool on) {
 }
 #elif defined(Q_OS_LINUX) && !defined(FLUX_X11_ONLY)
 QString ticket;
+// The service before sign-in has no desktop to ask. It holds a lock of the
+// login manager, which ends when this is closed.
+QDBusUnixFileDescriptor lock;
+bool holdForAll(bool on) {
+    if (!on) {lock=QDBusUnixFileDescriptor();return true;}
+    auto ask=QDBusMessage::createMethodCall("org.freedesktop.login1","/org/freedesktop/login1","org.freedesktop.login1.Manager","Inhibit");
+    ask<<QStringLiteral("sleep:idle")<<QString::fromUtf8(brand::name)<<QStringLiteral("Other computers may connect before anyone signs in")<<QStringLiteral("block");
+    const auto answer=QDBusConnection::systemBus().call(ask,QDBus::Block,3000);
+    if (answer.type()!=QDBusMessage::ReplyMessage || answer.arguments().isEmpty()) {
+        static bool told=false;
+        if (!std::exchange(told,true)) qCInfo(lcApp).noquote()<<"The login manager gave no lock against sleep:"<<answer.errorMessage();
+        return false;
+    }
+    lock=answer.arguments().first().value<QDBusUnixFileDescriptor>();
+    return lock.isValid();
+}
 // GNOME, KDE and others ask the same portal. It ends with this program.
 bool hold(bool on) {
+    if (Kernel::serving()) return holdForAll(on);
     const QString service="org.freedesktop.portal.Desktop";
     auto bus=QDBusConnection::sessionBus();
     if (!on) {

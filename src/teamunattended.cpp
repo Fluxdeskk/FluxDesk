@@ -1,9 +1,15 @@
 #include "teamunattended.h"
+#include "startup.h"
+#include "unattended.h"
 #include "language.h"
 #include "home.h"
 #include "log.h"
+#ifdef FLUX_LOGIN_AGENT
+#include "loginwindow.h"
+#endif
 #include "managed.h"
 #include "saveddevices.h"
+#include "places.h"
 #include "teamvisit.h"
 #include "workspace.h"
 #include <QApplication>
@@ -47,7 +53,12 @@ QString settingsKey(const QUrl &origin) {
 QJsonObject fields(const UnattendedConsent &consent) {
     QJsonArray members;
     for (int id:consent.members) members.append(id);
-    return {{"groups",QJsonArray::fromStringList(consent.groups)},{"members",members},{"name",consent.name},{"control",consent.control}};
+    QJsonObject result{{"groups",QJsonArray::fromStringList(consent.groups)},{"members",members},{"name",consent.name},{"control",consent.control}};
+    // Only what was granted, so that a list from before stays signed, and an older workspace understands it.
+    if (consent.own) {result["own"]=true;result["owner"]=consent.owner;}
+    if (consent.clipboard) result["clipboard"]=true;
+    if (consent.files) result["files"]=true;
+    return result;
 }
 QByteArray tag(const UnattendedConsent &consent,const QUrl &origin,const QByteArray &key) {
     // The origin is part of it, so a list cannot move to another workspace either.
@@ -113,22 +124,35 @@ private:
 }
 
 bool UnattendedConsent::valid() const {
-    if (groups.isEmpty() || groups.size()>32 || members.size()>64 || !label(name)) return false;
+    if ((groups.isEmpty() && !own) || (own && owner<=0) || groups.size()>32 || members.size()>64 || !label(name)) return false;
     for (const auto &group:groups) if (!label(group) || groups.count(group)>1) return false;
     for (int id:members) if (id<=0 || members.count(id)>1) return false;
     return true;
 }
 bool UnattendedConsent::admits(int member,const QString &group) const {
+    if (own && member>0 && member==owner) return true;
     return member>0 && groups.contains(group) && (members.isEmpty() || members.contains(member));
 }
 std::optional<UnattendedConsent> UnattendedConsent::load(const QUrl &origin) {
     if (!origin.isValid() || origin.host().isEmpty()) return {};
     const auto stored=QSettings().value(settingsKey(origin)).toByteArray();
+    const auto data=QJsonDocument::fromJson(stored.size()>16384?QByteArray():stored).object();
+    const auto read=unpack(stored);
+    if (!read || !data["tag"].isString()) return {};
+    const auto &consent=*read;
+    const auto key=Saved::seed(Saved::Identity::GrantIntegrity);
+    const auto given=QByteArray::fromBase64(data["tag"].toString().toLatin1());
+    const auto expected=key.size()==32?tag(consent,origin,key):QByteArray();
+    if (!consent.valid() || given.size()!=32 || expected.size()!=32 || CRYPTO_memcmp(given.constData(),expected.constData(),32)) return {};
+    return consent;
+}
+QByteArray UnattendedConsent::pack() const {return QJsonDocument(fields(*this)).toJson(QJsonDocument::Compact);}
+std::optional<UnattendedConsent> UnattendedConsent::unpack(const QByteArray &stored) {
     if (stored.isEmpty() || stored.size()>16384) return {};
     const auto data=QJsonDocument::fromJson(stored).object();
-    if (!data["groups"].isArray() || !data["members"].isArray() || !data["name"].isString() || !data["control"].isBool()
-        || !data["tag"].isString()) return {};
+    if (!data["groups"].isArray() || !data["members"].isArray() || !data["name"].isString() || !data["control"].isBool()) return {};
     UnattendedConsent consent;
+    consent.own=data["own"].toBool();consent.owner=data["owner"].toInt();consent.clipboard=data["clipboard"].toBool();consent.files=data["files"].toBool();
     for (const auto &group:data["groups"].toArray()) {
         if (!group.isString()) return {};
         consent.groups.append(group.toString());
@@ -138,10 +162,7 @@ std::optional<UnattendedConsent> UnattendedConsent::load(const QUrl &origin) {
         consent.members.append(member.toInt());
     }
     consent.name=data["name"].toString();consent.control=data["control"].toBool();
-    const auto key=Saved::seed(Saved::Identity::GrantIntegrity);
-    const auto given=QByteArray::fromBase64(data["tag"].toString().toLatin1());
-    const auto expected=key.size()==32?tag(consent,origin,key):QByteArray();
-    if (!consent.valid() || given.size()!=32 || expected.size()!=32 || CRYPTO_memcmp(given.constData(),expected.constData(),32)) return {};
+    if (!consent.valid()) return {};
     return consent;
 }
 bool UnattendedConsent::save(const QUrl &origin) const {
@@ -161,6 +182,7 @@ std::optional<UnattendedRequest> UnattendedRequest::parse(const QJsonObject &ent
     request.viewer=entry["viewer"].toInt();request.control=entry["control"].toBool();
     if (!id.match(request.id).hasMatch() || !entry["viewer"].isDouble() || request.viewer<=0
         || entry["viewer"].toDouble()!=request.viewer || !label(request.name) || !label(request.group) || !entry["control"].isBool()) return {};
+    if (entry["flags"].isDouble()) request.flags=entry["flags"].toInt()&511;
     return request;
 }
 
@@ -177,8 +199,9 @@ void TeamUnattended::start() {automatic=true;sync();}
 void TeamUnattended::sync() {
     const auto origin=team && team->signedIn()?team->origin():QUrl();
     if (origin!=loaded) {
-        loaded=origin;current=origin.isEmpty()?std::nullopt:UnattendedConsent::load(origin);
-        reported=false;handled.clear();status.clear();resume=QDeadlineTimer();
+        loaded=origin;current=origin.isEmpty()?std::nullopt:team->computer()?given:UnattendedConsent::load(origin);
+        reported=false;number=0;handled.clear();status.clear();resume=QDeadlineTimer();
+        busy=false; // Answers to what was under way no longer arrive.
     }
     if (!automatic || !current) return timer.stop();
     if (!timer.isActive()) {timer.start();QTimer::singleShot(0,this,&TeamUnattended::poll);}
@@ -187,35 +210,52 @@ std::optional<UnattendedConsent> TeamUnattended::consent() const {
     if (!team || !team->signedIn() || team->origin()!=loaded) return {};
     return current;
 }
-void TeamUnattended::pause(const QString &why) {
+void TeamUnattended::pause(const QString &why,int code) {
+    if (team->computer() && code==401) {
+        // Its owner or an administrator ended it there. The next sign-in here enrolls it again.
+        qCWarning(lcTeam).noquote()<<"The workspace at"<<originOf(loaded)<<"no longer knows the key of this computer.";
+        current.reset();timer.stop();
+        emit enrolled(false);
+        return;
+    }
     // An older workspace, a policy that is off or a lost connection: ask again in a minute.
     if (status.isEmpty()) qCWarning(lcTeam).noquote()<<QString("Unattended support through %1 is paused because %2. This computer asks again every minute.")
         .arg(originOf(loaded),why.isEmpty()?"the workspace does not allow it or sent an invalid answer":"a workspace request failed");
     status=why.isEmpty()?tr("Invalid workspace response."):why;reported=false;
-    resume.setRemainingTime(60000);
+    // Right after a start the network may take a moment.
+    resume.setRemainingTime(code?60000:10000);
 }
 QJsonObject TeamUnattended::report(const UnattendedConsent &consent) const {
-    auto body=fields(consent);body["installation"]=place;body["enabled"]=true;return body;
+    auto body=fields(consent);body.remove("owner");body["installation"]=place;body["enabled"]=true;return body;
 }
 void TeamUnattended::poll() {
     const auto list=consent();
-    if (busy || !list || !resume.hasExpired()) return;
-    place=Managed::installation(team->origin(),true);
+    if (busy || !list || !resume.hasExpired() || (elsewhere && reported)) return;
+    if (!team->computer()) place=Managed::installation(team->origin(),true);
     if (place.isEmpty()) return;
     busy=true;
+    if (team->computer()) reported=true; // Its owner did that.
     if (!reported) {
-        team->call("unattended-report",report(*list),this,[this](QJsonObject reply,QString error){
+        team->send("unattended-report",report(*list),this,[this](int code,QJsonObject reply,QString error){
             busy=false;
-            if (!error.isEmpty() || !reply["enabled"].toBool()) return pause(error);
+            if (!error.isEmpty() || !reply["enabled"].toBool()) return pause(error,code);
             if (current) serving(loaded,*current);
-            reported=true;status.clear();poll();
+            reported=true;status.clear();
+            settled(reply,false);
+            poll();
         });
         return;
     }
-    team->call("unattended-poll",{{"installation",place}},this,[this](QJsonObject reply,QString error){
+    team->send("unattended-poll",{{"installation",place}},this,[this](int code,QJsonObject reply,QString error){
         busy=false;
-        if (!error.isEmpty() || !reply["requests"].isArray()) return pause(error);
+        if (!error.isEmpty() || !reply["requests"].isArray()) return pause(error,code);
         status.clear();
+        // The window that shows a visit at this computer can turn it off as well, in a process of its own.
+        if (!team->computer() && !reply["requests"].toArray().isEmpty()) {
+            QSettings().sync();
+            current=UnattendedConsent::load(loaded);
+            if (!current) return timer.stop();
+        }
         for (const auto &item:reply["requests"].toArray()) {
             auto request=UnattendedRequest::parse(item.toObject());
             if (!request || handled.contains(request->id)) continue;
@@ -229,9 +269,74 @@ void TeamUnattended::poll() {
                 refuse(request->id);continue;
             }
             request->control=request->control && list->control;
+            if (team->computer()) team->learn(reply["policy"].toObject(),request->viewer,request->name,request->group,qMax(0,request->flags));
             emit requested(*request);
         }
     });
+}
+namespace {
+constexpr char enrolledAt[]="teamComputer/origin",enrolledTitle[]="teamComputer/title",enrolledPlace[]="teamComputer/place";
+// Kept as the keys of saved access are, which also let someone in while nobody is here.
+constexpr char enrolledKey[]="reconnect/team-computer";
+}
+// The workspace has this list now. A key it gave out before still works with it.
+void TeamUnattended::settled(const QJsonObject &reply,bool chosen) {
+    number=reply["computer"].toInt();
+    // One workspace at a time has this computer when nobody is signed in. Only a choice made here changes which.
+    const auto at=QSettings().value(enrolledAt).toString();
+    if (!chosen && !at.isEmpty() && at!=originOf(loaded)) return;
+    const auto mine=enrollment();
+    if (reply["enrolled"].toBool() && mine && originOf(mine->origin)==originOf(loaded) && mine->place==place) emit enrolled(true);
+    else enroll();
+}
+// With a key of its own this computer is there after a restart, although
+// nobody signs in to the workspace. A workspace from before has no such keys.
+void TeamUnattended::enroll() {
+    // A key made with a device certificate works only with it, and that is with the person.
+    if (team->computer() || team->tls() || team->features()["unattended"].toObject()["version"].toInt()<2) return;
+    team->call("unattended-enroll",{{"installation",place}},this,[this,origin=loaded,title=team->title(),installed=place](QJsonObject reply,QString error){
+        const auto key=reply["key"].toString().toLatin1();
+        if (!error.isEmpty() || key.size()!=43 || origin!=loaded) {qCWarning(lcTeam).noquote()<<"This computer could not be enrolled:"<<error;return;}
+        if (!Saved::keep(enrolledKey,key)) {
+            qCWarning(lcTeam)<<"The key of this computer could not be kept, so it answers only while someone is signed in.";
+            return;
+        }
+        QSettings prefs;prefs.setValue(enrolledAt,originOf(origin));prefs.setValue(enrolledTitle,title);prefs.setValue(enrolledPlace,installed);
+        qCInfo(lcTeam).noquote()<<"This computer is enrolled at"<<originOf(origin)+". It answers although nobody is signed in there.";
+        emit enrolled(true);
+    });
+}
+std::optional<TeamUnattended::Enrolled> TeamUnattended::enrollment() {
+    const QUrl origin(QSettings().value(enrolledAt).toString());
+    if (!origin.isValid() || origin.host().isEmpty()) return {};
+    const auto consent=UnattendedConsent::load(origin);
+    const auto key=Saved::kept(enrolledKey);
+    const auto place=QSettings().value(enrolledPlace).toString();
+    if (!consent || key.size()!=43 || place.size()!=32) return {};
+    return Enrolled{origin,key,QSettings().value(enrolledTitle).toString().left(80),place,*consent};
+}
+QByteArray TeamUnattended::mark() {const auto computer=enrollment();return computer?computer->mark():QByteArray();}
+QByteArray TeamUnattended::Enrolled::mark() const {
+    return QCryptographicHash::hash("FluxDesk team computer v1\n"+key+"\n"+pack(),QCryptographicHash::Sha256).toHex();
+}
+QByteArray TeamUnattended::Enrolled::pack() const {
+    return QJsonDocument(QJsonObject{{"origin",originOf(origin)},{"title",title},{"place",place},{"consent",QString::fromUtf8(consent.pack())}}).toJson(QJsonDocument::Compact);
+}
+std::optional<TeamUnattended::Enrolled> TeamUnattended::Enrolled::unpack(const QByteArray &info,const QByteArray &key) {
+    const auto o=QJsonDocument::fromJson(info).object();
+    const auto consent=UnattendedConsent::unpack(o["consent"].toString().toUtf8());
+    const QUrl origin(o["origin"].toString());
+    if (!consent || key.size()!=43 || origin.host().isEmpty() || o["place"].toString().size()!=32) return {};
+    return Enrolled{origin,key,o["title"].toString().left(80),o["place"].toString(),*consent};
+}
+void TeamUnattended::forget() {
+    if (Saved::kept(enrolledKey).isEmpty() && !QSettings().contains(enrolledAt)) return;
+    Saved::keep(enrolledKey,{});
+    QSettings().remove("teamComputer");
+}
+void TeamUnattended::answerAs(const Enrolled &computer) {
+    given=computer.consent;place=computer.place;
+    if (team->actAs(computer.origin,computer.key,computer.title)) start();
 }
 void TeamUnattended::allow(const UnattendedConsent &next,Done done) {
     if (!done) done=[](QString){};
@@ -239,17 +344,19 @@ void TeamUnattended::allow(const UnattendedConsent &next,Done done) {
     if (!next.valid()) return done(tr("Name this computer and choose at least one group."));
     if (!next.save(team->origin())) return done(tr("Could not save the list on this computer."));
     loaded=team->origin();current=next;handled.clear();resume=QDeadlineTimer();
-    // Visits in progress follow the new list at once.
+    // Visits in progress follow the new list at once, and so does what answers before sign-in.
     emit changed();
+    if (enrollment()) emit enrolled(true);
     place=Managed::installation(loaded,true);
     busy=true;reported=false;
-    team->call("unattended-report",report(next),this,[this,done](QJsonObject reply,QString error){
+    team->send("unattended-report",report(next),this,[this,done](int code,QJsonObject reply,QString error){
         busy=false;
         if (error.isEmpty() && reply["enabled"].toBool()) {
             if (current) serving(loaded,*current);
             reported=true;status.clear();
+            settled(reply,true);
         }
-        else pause(error);
+        else pause(error,code);
         sync();
         done(status);
     });
@@ -261,11 +368,22 @@ void TeamUnattended::turnOff(Done done) {
     emit changed();
     if (origin.isEmpty()) return done?done({}):void();
     qCInfo(lcTeam).noquote()<<"Turned off unattended support through"<<originOf(origin)+".";
+    const auto installation=team && team->computer()?place:Managed::installation(origin);
+    const auto own=enrollment();
+    const bool mine=own && originOf(own->origin)==originOf(origin);
+    if (mine) forget();
     UnattendedConsent::clear(origin);
-    const auto installation=Managed::installation(origin);
+    emit enrolled(false);
     if (!team || !team->signedIn() || team->origin()!=origin || installation.isEmpty()) return done?done({}):void();
-    team->call("unattended-report",{{"installation",installation},{"enabled",false}},this,[done](QJsonObject,QString error){
-        if (done) done(error);
+    team->call("unattended-report",{{"installation",installation},{"enabled",false}},this,[done,own,again=mine && !team->computer()](QJsonObject,QString error){
+        if (error.isEmpty() || !again) return done?done(error):void();
+        // The sign-in may have ended there. The computer's own key can still say so.
+        auto *station=new Team(qApp);
+        if (!station->actAs(own->origin,own->key,own->title)) {station->deleteLater();return done?done(error):void();}
+        station->call("unattended-report",{{"installation",own->place},{"enabled",false}},station,[station,done](QJsonObject,QString problem){
+            station->deleteLater();
+            if (done) done(problem);
+        });
     });
 }
 bool TeamUnattended::admits(const QJsonObject &claimer,int expected) const {
@@ -300,14 +418,15 @@ void TeamUnattended::attach(TeamShare *share,Link *link,const UnattendedRequest 
     });
     // No prompt: the first lease names the person, and capture starts only if this computer agrees.
     connect(link,&Link::pending,share,[share]{if (share->ready()) share->approve();});
-    connect(this,&TeamUnattended::changed,share,[this,visit,stop,expected=request.viewer]{
+    connect(this,&TeamUnattended::changed,share,[this,visit,stop,expected=request.viewer,tools=share->tools()&(Clipboard|Files)]{
         const auto list=consent();
         if (!list) return stop(tr("Unattended support was turned off on this computer."));
-        if (!list->admits(expected,visit->group) || (visit->control && !list->control))
+        if (!list->admits(expected,visit->group) || (visit->control && !list->control) || (tools&~((list->clipboard?Clipboard:0)|(list->files?Files:0))))
             stop(tr("This computer no longer allows this visit."));
     });
     connect(link,&Link::started,share,[self=QPointer<TeamUnattended>(this),visit,stop,workspace=team?team->title():QString()](const Config &cfg,bool){
         visit->control=cfg.control;
+        if (!qobject_cast<QApplication *>(qApp)) return; // The companion window says it, once someone is signed in.
         visit->notice=new Notice(visit->name,workspace,cfg.control,[stop]{stop(tr("Ended on this computer."));},
                                  [self]{if (self) self->turnOff();});
         visit->notice->show();
@@ -321,84 +440,171 @@ void TeamUnattended::visit(Team *team,int computer,bool control,const QString &c
     visitTeamComputer(team,computer,control,code,context,std::move(done));
 }
 
-void Home::hostUnattended(const UnattendedRequest &request) {
+// While nobody is signed in to the workspace here, this computer answers for
+// itself, unless the process at the sign-in screen does. That one goes by the
+// list it was given, so after a change here it has to leave the workspace.
+void Home::takeStation() {
+    // A visit through it goes on. The next look comes when that is over.
+    if (teamShare && station && teamShare->client()==station) return;
+    const auto computer=TeamUnattended::enrollment();
+    const auto service=Unattended::status();
+    bool theirs=service.answersTeam();
+    if (theirs && (!computer || computer->mark()!=service.team)) theirs=!Unattended::leaveTeam(); // Two would answer, one of them by the old list.
+    servedTeam=theirs;
+    // Behind a sign-in screen, the process there answers as well.
+    const bool here=!theirs && !aside;
+    unattended->leaveTo(!here);
+    if (computer && here && !team->signedIn() && !going) {
+        if (stationMark==computer->mark() && station) return;
+    } else if (!station) return;
+    if (station) std::exchange(station,nullptr)->deleteLater();
+    stationMark.clear();
+    if (computer && here && !team->signedIn() && !going) {
+        station=new Team(this);
+        stationMark=computer->mark();
+        auto *answers=new TeamUnattended(station);
+        connect(answers,&TeamUnattended::requested,this,[this,answers](const UnattendedRequest &request){hostUnattended(answers,request);});
+        connect(answers,&TeamUnattended::enrolled,this,[this,title=computer->title](bool on){
+            enrolled(on);
+            // Nobody turned it off here, so the person should know that this computer is no longer there for others.
+            if (!on) showNotice(tr("%1 no longer knows this computer. For unattended support, sign in to it here again.").arg(title));
+        });
+        answers->answerAs(*computer);
+        qCInfo(lcTeam).noquote()<<"This computer answers requests from"<<originOf(computer->origin)<<"with its own key.";
+    }
+    keepAwake();
+}
+void Home::enrolled(bool on) {
+    // Its key is worth nothing anymore, or the list is gone.
+    if (!on) TeamUnattended::forget();
+#ifdef FLUX_LOGIN_AGENT
+    LoginWindow::publish(Saved::devices(true));
+#endif
+    QTimer::singleShot(0,this,&Home::takeStation);
+}
+// Whether people of a workspace can come in through this window without anyone here.
+bool Home::answersWorkspace() const {
+    return station || (team->signedIn() && unattended->answers());
+}
+bool Home::comesBack() const {
+    return (reconnecting && pendingDevice.control && pendingDevice.key.size()==32) ||
+           (teamShare && teamShare->unattended() && shareRequest.resumable && shareRequest.control);
+}
+void Home::hostUnattended(TeamUnattended *by,const UnattendedRequest &request) {
+    auto *team=by->client();
+    if (team->computer()) {
+        QSettings().sync();
+        if (TeamUnattended::mark()!=stationMark) {
+            by->refuse(request.id);
+            QTimer::singleShot(0,this,&Home::takeStation);
+            return;
+        }
+    }
     // Only an idle window takes a visit, as with saved Personal access.
-    const auto idle=[this]{
-        return !busy() && sessions.isEmpty() && team->signedIn() && !workspaceDialog
+    const auto idle=[this,by]{
+        return !busy() && sessions.isEmpty() && by->client()->signedIn() && !workspaceDialog
                && !QApplication::activeModalWidget() && !QApplication::activePopupWidget();
     };
     if (!idle()) {
         qCInfo(lcTeam).noquote()<<QString("Refused an unattended support request from member #%1: this computer is busy.").arg(request.viewer);
-        return unattended->refuse(request.id);
+        return by->refuse(request.id);
     }
     // Answer with the policy and permissions of this moment.
-    team->call("directory",{},this,[this,request,idle](QJsonObject,QString error){
-        const auto consent=unattended->consent();
+    const auto answer=[this,by,request,idle](QJsonObject,QString error){
+        const auto consent=by->consent();
         if (!error.isEmpty() || !idle() || !consent || !consent->admits(request.viewer,request.group)) {
             qCWarning(lcTeam).noquote()<<QString("Refused an unattended support request from member #%1: %2.").arg(QString::number(request.viewer),
                 !error.isEmpty()?"the workspace directory could not be loaded":!idle()?"this computer became busy":"this computer's list does not allow them");
-            return unattended->refuse(request.id);
+            return by->refuse(request.id);
         }
-        const auto rules=team->rules();
-        const int allowed=team->permissions(request.viewer);
-        Config cfg;
-        cfg.mode=Mode(modes->checkedId());cfg.fps=rates->currentData().toInt();cfg.mbps=mbps->value();
-        cfg.resolution=resolutions->currentData().toInt();
-        cfg.control=request.control && consent->control && (allowed&32);
-        QString why;
-        // Every display the policy allows. The Wayland screen picker needs someone here.
-        for (const auto &display:displays()) {
-            if (display.portal) why=tr("Wayland asks someone to pick the screen.");
-            else if (supported(display.pixels) && cfg.screens.size()<rules["displays"].toInt()) cfg.screens.append(display);
-        }
-        // Chat and the board let someone who is there talk to the visitor. Nothing else was agreed to.
-        cfg.options=Managed::shareDefaults();
-        cfg.options.tools=Team::tools(allowed)&(Chat|Board);
-        Managed::enforce(cfg.options);
-        cfg.options.invitationSeconds=120;
-        QHostAddress ip;
-        online=!rules["lan"].toBool();cfg.automaticNetwork=online;cfg.relays=online?relayAccess():RelayAccess::Disabled;
-        if (!online) for (const auto &net:QNetworkInterface::allInterfaces()) {
-            if (!net.flags().testFlag(QNetworkInterface::IsUp) || net.flags().testFlag(QNetworkInterface::IsLoopBack)) continue;
-            for (const auto &entry:net.addressEntries())
-                if (ip.isNull() && entry.ip().protocol()==QAbstractSocket::IPv4Protocol && entry.ip().isPrivateUse()) ip=entry.ip();
-        }
-        if (why.isEmpty() && (cfg.screens.isEmpty() || !cfg.supportedDisplays())) why=tr("No display can be shared.");
-        if (why.isEmpty() && !online && ip.isNull()) why=tr("The team requires a local network.");
-        if (why.isEmpty()) why=team->apply(cfg,request.viewer,online);
-        if (why.isEmpty() && !requestPermissions(cfg.control,why) && why.isEmpty()) why=tr("Permission missing.");
-        if (!why.isEmpty()) {
-            qCWarning(lcTeam).noquote()<<QString("Refused an unattended support request from member #%1: %2").arg(QString::number(request.viewer),why);
-            unattended->refuse(request.id);
-            return showNotice(tr("Unattended support for %1 was refused. %2").arg(request.name,why));
-        }
-        qCInfo(lcTeam).noquote()<<QString("Hosting unattended support for member #%1 of group \"%2\" on %3 display(s), %4, %5.")
-            .arg(QString::number(request.viewer),request.group,QString::number(cfg.screens.size()),cfg.control?"with control":"view only",
-                 online?"over the internet":"on the local network");
-        setup(Role::Host);
-        shareRequest=cfg;
-        teamShare=new TeamShare(team,link,request.viewer,cfg,this);
-        unattended->attach(teamShare,link,request);
-        connect(teamShare,&TeamShare::published,this,[this,name=request.name]{
-            status(tr("Unattended support"),tr("Waiting for %1 to connect through %2.").arg(name,team->title()));
-        });
-        status(tr("Unattended support"),tr("%1 asked to connect through %2. This computer checks who claims the visit before sharing.").arg(request.name,team->title()));
-        access->setText(QString(cfg.control?tr("Keyboard and mouse"):tr("View only"))+"   ·   "+tr("Unattended support"));
-        cancel->setText(tr("End"));
-        QMetaObject::invokeMethod(link,[l=link,cfg,ip,remote=online]{if (remote) l->hostInternet(cfg);else l->host(cfg,ip);});
+        const auto present=displays();
+        if (!present.isEmpty() || !request.control || !consent->control) {hostFor(by,request,present);return;}
+        // The screen only sleeps, or there is no monitor. Whoever controls this computer gets one made, as a saved device does.
+        Saved::Device visitor;
+        visitor.key=QByteArray(32,0);visitor.name=request.name;visitor.control=visitor.everyDisplay=true;
+        const QPointer<TeamUnattended> still(by);
+        admitWithoutDisplays(visitor,std::make_shared<std::atomic_bool>(false),
+            [this,still,request](const Config &found){return still && hostFor(still,request,found.screens);},
+            [still,request]{if (still) still->refuse(request.id);});
+    };
+    // The request itself brought all of that to an enrolled computer.
+    if (team->computer()) answer({},{});
+    else team->call("directory",{},this,answer);
+}
+// Whether it hosts that visit now. It starts once the workspace names who claimed it.
+bool Home::hostFor(TeamUnattended *by,const UnattendedRequest &request,const QVector<Display> &present) {
+    auto *team=by->client();
+    const auto consent=by->consent();
+    if (!consent || busy()) {by->refuse(request.id);return false;}
+    const auto rules=team->rules();
+    const int allowed=team->permissions(request.viewer);
+    Config cfg;
+    cfg.mode=Mode(modes->checkedId());cfg.fps=rates->currentData().toInt();cfg.mbps=mbps->value();
+    cfg.resolution=resolutions->currentData().toInt();
+    cfg.control=request.control && consent->control && (allowed&32);
+    QString why;
+    // Every display the policy allows. The Wayland screen picker needs someone here.
+    for (const auto &display:present) {
+        if (display.portal) why=tr("Wayland asks someone to pick the screen.");
+        else if (supported(display.pixels) && cfg.screens.size()<rules["displays"].toInt()) cfg.screens.append(display);
+    }
+    // Chat and the board let someone who is there talk to the visitor. The rest is what was agreed to.
+    cfg.options=Managed::shareDefaults();
+    cfg.options.tools=Team::tools(allowed)&(Chat|Board|(cfg.control && consent->clipboard?Clipboard:0)|(cfg.control && consent->files?Files:0));
+    Managed::enforce(cfg.options);
+    cfg.options.invitationSeconds=120;
+    // A workspace from before takes only the address of one adapter as local.
+    const bool local=rules["lan"].toBool();
+    const bool one=local && !team->computer() && team->features()["unattended"].toObject()["version"].toInt()<2;
+    QHostAddress ip;
+    if (one) for (const auto &a:Places::adapters())
+        if (ip.isNull() && a.ip.protocol()==QAbstractSocket::IPv4Protocol && Places::direct(a.ip)) ip=a.ip;
+    cfg.automaticNetwork=!one;cfg.relays=local?RelayAccess::Disabled:relayAccess();
+    cfg.resumable=!one;
+    if (why.isEmpty() && (cfg.screens.isEmpty() || !cfg.supportedDisplays())) why=tr("No display can be shared.");
+    if (why.isEmpty() && one && ip.isNull()) why=tr("The team requires a local network.");
+    if (why.isEmpty()) why=team->apply(cfg,request.viewer,!local,consent->own && request.viewer==consent->owner);
+    if (why.isEmpty() && !requestPermissions(cfg.control,why) && why.isEmpty()) why=tr("Permission missing.");
+    if (!why.isEmpty()) {
+        qCWarning(lcTeam).noquote()<<QString("Refused an unattended support request from member #%1: %2").arg(QString::number(request.viewer),why);
+        by->refuse(request.id);
+        showNotice(tr("Unattended support for %1 was refused. %2").arg(request.name,why));
+        return false;
+    }
+    qCInfo(lcTeam).noquote()<<QString("Hosting unattended support for member #%1 of group \"%2\" on %3 display(s), %4, %5.")
+        .arg(QString::number(request.viewer),request.group,QString::number(cfg.screens.size()),cfg.control?"with control":"view only",
+             local?"on the local network":"over the internet");
+    online=!one;
+    setup(Role::Host);
+    shareRequest=cfg;
+    teamShare=new TeamShare(team,link,request.viewer,cfg,this);
+    by->attach(teamShare,link,request);
+    connect(teamShare,&TeamShare::published,this,[this,title=team->title(),name=request.name]{
+        status(tr("Unattended support"),tr("Waiting for %1 to connect through %2.").arg(name,title));
     });
+    status(tr("Unattended support"),tr("%1 asked to connect through %2. This computer checks who claims the visit before sharing.").arg(request.name,team->title()));
+    access->setText(QString(cfg.control?tr("Keyboard and mouse"):tr("View only"))+"   ·   "+tr("Unattended support"));
+    cancel->setText(tr("End"));
+    QMetaObject::invokeMethod(link,[l=link,cfg,ip,one]{if (one) l->host(cfg,ip);else l->hostInternet(cfg);});
+    return true;
 }
 
 void Workspace::unattended() {
     const auto info=features("unattended");
     const bool workspaceAdmin=admin && data["department"].toString().isEmpty();
-    if (info.isEmpty() || (!info["enabled"].toBool() && !workspaceAdmin)) return;
+    if (info.isEmpty() || (!info["enabled"].toBool() && !workspaceAdmin && team->role()!="member")) return;
     auto *v=page(tr("Unattended"));
+    if (!info["enabled"].toBool() && !workspaceAdmin) {
+        v->addWidget(note(tr("Reach your own computers, and those of others who agree, when nobody is there. "
+                             "It is off for this workspace. An administrator or the owner can turn it on here.")));
+        return v->addStretch();
+    }
     if (workspaceAdmin) {
         v->addWidget(note(tr("Workspace policy"),"field"));
         auto *row=new QHBoxLayout;v->addLayout(row);
         auto *on=new QCheckBox(tr("Allow unattended support on computers whose people turn it on"));
         auto *code=new QCheckBox(tr("Require an authenticator code"));
+        code->setToolTip(tr("Someone types it for each visit, so a visit does not come back by itself after a restart."));
         on->setChecked(info["enabled"].toBool());code->setChecked(info["mfa"].toBool());
         auto *rules=new QVBoxLayout;rules->addWidget(on);rules->addWidget(code);row->addLayout(rules,1);
         push(row,tr("Save policy"),[this,on,code]{
@@ -434,28 +640,74 @@ void Workspace::unattended() {
         control->setEnabled(team->rules()["allow"].toInt()&32);control->setChecked(control->isEnabled() && consent && consent->control);
         if (!control->isEnabled()) control->setToolTip(tr("The team policy allows viewing only."));
         fieldsLayout->addRow(QString(),control);
-        v->addWidget(note(tr("While FluxDesk is open and signed in here, the people you choose can connect without asking. "
+        // A workspace from before knows neither these nor computers with their own key.
+        const bool newer=info["version"].toInt()>=2;
+        const auto extra=[&](const QString &text,const char *id,int flag,bool on) {
+            auto *box=new QCheckBox(text);box->setObjectName(id);
+            const bool offered=newer && (!flag || (team->rules()["allow"].toInt()&flag));
+            box->setEnabled(offered);box->setChecked(offered && on);
+            if (!offered) box->setToolTip(newer?tr("The team policy does not allow this."):tr("Update the Teams server to use this."));
+            fieldsLayout->addRow(QString(),box);
+            return box;
+        };
+        auto *clipboard=extra(tr("Share the clipboard with them"),"unattendedClipboard",2,consent && consent->clipboard);
+        auto *files=extra(tr("Copy files both ways"),"unattendedFiles",4,consent && consent->files);
+        auto *own=extra(tr("Let me connect from my other computers with this account"),"unattendedOwn",0,!consent || consent->own);
+        const auto follow=[clipboard,files](bool on){
+            for (auto *box:{clipboard,files}) {
+                if (!box->property("offered").isValid()) box->setProperty("offered",box->isEnabled());
+                box->setEnabled(on && box->property("offered").toBool());
+                if (!on) box->setChecked(false);
+            }
+        };
+        follow(control->isChecked());
+        connect(control,&QCheckBox::toggled,clipboard,follow);
+#if defined(Q_OS_LINUX) && defined(FLUX_LOGIN_AGENT)
+        if (LoginWindow::status().serving() && Unattended::status().answersTeam())
+            v->addWidget(note(tr("On this Wayland desktop access before sign-in answers, which shows the screens and takes the mouse and keyboard, but has no clipboard and no files.")));
+#endif
+        v->addWidget(note(tr("While FluxDesk is open here, the people you choose can connect without asking, also when nobody is signed in to the workspace. "
                           "Named people must also be in a chosen group. A notice names whoever is connected and can end the visit. "
                           "Turning this off ends a visit in progress at once.")));
         auto *row=new QHBoxLayout;v->addLayout(row);
         auto *state=note(client->state(),"warning");row->addWidget(state,1);
-        auto *save=push(row,tr("Save"),[this,client,alias,groups,other,people,control,state]{
+        auto *save=push(row,tr("Save"),[this,client,alias,groups,other,people,control,clipboard,files,own,state]{
             UnattendedConsent next;next.name=alias->text().trimmed();next.control=control->isEnabled() && control->isChecked();
+            next.clipboard=next.control && clipboard->isChecked();next.files=next.control && files->isChecked();
+            next.own=own->isChecked();next.owner=next.own?data["me"].toInt():0;
             for (int i=0;i<groups->count();++i) if (groups->item(i)->checkState()==Qt::Checked) next.groups.append(groups->item(i)->text());
             if (!other->text().trimmed().isEmpty()) next.groups.append(other->text().trimmed());
             next.groups.removeDuplicates();
             for (int i=0;i<people->count();++i) if (people->item(i)->checkState()==Qt::Checked) next.members.append(people->item(i)->data(Qt::UserRole).toInt());
-            if (!next.valid()) return state->setText(tr("Name this computer and choose up to 32 groups with valid names."));
+            if (!next.valid()) return state->setText(tr("Name this computer, and choose groups or your own computers."));
             // Ask for screen and input access now, while someone is here to answer.
             QString why;
-            for (const auto &display:displays()) if (display.portal) why=tr("Unattended support needs X11. The Wayland screen picker asks someone each time.");
+            bool picker=false;
+            for (const auto &display:displays()) picker|=display.portal;
+#ifndef FLUX_LOGIN_AGENT
+            if (picker) why=tr("Unattended support needs X11. The Wayland screen picker asks someone each time.");
+#endif
             if (why.isEmpty() && !requestPermissions(next.control,why) && why.isEmpty()) why=tr("Permission missing.");
             if (!why.isEmpty()) return state->setText(why);
             state->setText(tr("Saving…"));
-            client->allow(next,[w=QPointer<Workspace>(this),state](QString error){
-                if (w) state->setText(error.isEmpty()?tr("On. The workspace lists this computer while FluxDesk is open and signed in."):error);
+            client->allow(next,[w=QPointer<Workspace>(this),state,picker](QString error){
+                if (!w) return;
+                state->setText(!error.isEmpty()?error:
+                    Startup::accessDiffers()?tr("Saved. Access before sign-in still goes by the earlier list. Update it under Startup and sign-in."):
+                    picker?tr("Saved. On this Wayland desktop, also set up access before sign-in. It answers without someone who picks a screen."):
+                           tr("On. The workspace lists this computer while FluxDesk is open."));
             });
         },"primary");
+#if defined(Q_OS_WIN) || defined(FLUX_LOGIN_AGENT)
+        // With its own key it can also answer while nobody is signed in to it.
+        if (newer) {
+            auto *before=new QHBoxLayout;v->addLayout(before);
+            before->addWidget(note(Startup::accessDiffers()?
+                tr("Who may connect here changed since access before sign-in was set up. Update it, or this computer can't be reached after a restart until someone signs in."):
+                tr("To reach this computer after a restart, before anyone signs in to it, save this first and then set up access before sign-in.")),1);
+            push(before,tr("Startup and sign-in…"),[this]{accept();emit beforeSignIn();})->setObjectName("unattendedBeforeSignIn");
+        }
+#endif
         form->setEnabled(allow->isChecked());save->setEnabled(allow->isChecked());
         connect(allow,&QCheckBox::toggled,this,[this,client,form,save,state](bool on){
             form->setEnabled(on);save->setEnabled(on);
@@ -471,8 +723,11 @@ void Workspace::unattended() {
     list->verticalHeader()->hide();list->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     list->setEditTriggers(QAbstractItemView::NoEditTriggers);list->setSelectionBehavior(QAbstractItemView::SelectRows);
     list->setSelectionMode(QAbstractItemView::SingleSelection);list->setMinimumHeight(78);v->addWidget(list,1);
+    const auto *here=TeamUnattended::of(team);
     for (const auto &entry:info["computers"].toArray()) {
-        const auto c=entry.toObject();const int r=list->rowCount();list->insertRow(r);
+        const auto c=entry.toObject();
+        if (here && here->consent() && here->self()==c["id"].toInt()) continue; // This very computer.
+        const int r=list->rowCount();list->insertRow(r);
         const QStringList cells{c["name"].toString(),name(c["owner"].toInt()),c["online"].toBool()?tr("Online"):tr("Offline"),
                                 c["control"].toBool()?tr("Keyboard and mouse"):tr("View only")};
         for (int i=0;i<cells.size();++i) {
@@ -484,6 +739,15 @@ void Workspace::unattended() {
     row->addWidget(note(list->rowCount()?tr("The person there sees a notice naming you and can end the visit."):
                         tr("No computer allows unattended support from you yet.")),1);
     auto *control=new QCheckBox(tr("Ask for keyboard and mouse"));row->addWidget(control);
+    control->setObjectName("askControl");
+    // Someone who goes to a computer of their own wants to use it.
+    connect(list,&QTableWidget::currentItemChanged,control,[this,list,control,info](QTableWidgetItem *item){
+        if (!item) return;
+        const int id=item->data(Qt::UserRole).toInt();
+        control->setEnabled(item->data(Qt::UserRole+1).toBool());
+        for (const auto &entry:info["computers"].toArray()) if (const auto c=entry.toObject();c["id"].toInt()==id)
+            control->setChecked(control->isEnabled() && c["owner"].toInt()==data["me"].toInt());
+    });
     auto *go=push(row,tr("Connect"),[this,list,control,info]{
         auto *item=list->currentItem();
         if (!item) return status->setText(tr("Select a computer first."));
@@ -495,11 +759,15 @@ void Workspace::unattended() {
         }
         tabs->setEnabled(false);status->setText(tr("Waiting for %1 to answer…").arg(list->item(item->row(),0)->text()));
         TeamUnattended::visit(team,item->data(Qt::UserRole).toInt(),control->isChecked() && item->data(Qt::UserRole+1).toBool(),code,this,
-            [w=QPointer<Workspace>(this)](QString link,QString error){
+            [w=QPointer<Workspace>(this),id=item->data(Qt::UserRole).toInt(),asks=control->isChecked() && item->data(Qt::UserRole+1).toBool(),
+             again=!info["mfa"].toBool() && !data["stepUp"].toBool(),title=list->item(item->row(),0)->text()](QString link,QString error){
                 if (!w) return;
                 w->tabs->setEnabled(true);w->status->setText(error);
                 if (link.isEmpty()) return;
-                w->accept();emit w->connectTo(link);
+                w->accept();
+                // With an authenticator, someone has to be here each time.
+                if (again) emit w->connectToComputer(link,id,asks,title);
+                else emit w->connectTo(link);
             });
     },"primary");
     go->setEnabled(list->rowCount()>0);

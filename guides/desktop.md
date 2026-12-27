@@ -46,6 +46,8 @@ Use the same 1.0.1 release on both computers. It still connects to 1.0.0, withou
 
 **Someone in another place**  Read the code to them, or choose **Copy link** below the code and send the link privately. They paste it into the same field and choose **Connect**.
 
+**By address**  If both computers are on the same network, on Tailscale or on another VPN, type the address or name of the other one instead of a code, such as `192.168.1.20` or `office-pc`. It asks for its permanent password, or for the code on its screen. Nobody can come in this way until you set a password or choose accounts under **Settings → Access → Connect by address** there. The [Tailscale guide](tailscale.md) describes both in detail, and most of it applies to every private network.
+
 **Any network (recommended)** gives the connection service’s approved relay address and any matching private addresses to a single connection attempt. This avoids waiting two seconds when the computers are on different networks with similar local addresses. If the internet did not answer, the page says that the code works on the same network only. Check the internet connection and show a new code for a viewer on another network. A Teams policy may require a specific local adapter.
 
 For a quick test without sharing a desktop, run `./FluxPath.exe --host` on one Windows PC and `./FluxPath.exe --viewer` on the other. Paste just the host’s private link into the viewer console and press Enter. Compare the printed codes. The test automatically accepts only a generated pattern session, exchanges test data, revokes tools and ends. Add `--relay` on both sides to test with direct UDP disabled. Run `./FluxPath.exe --pair` for a self-test with two processes on one PC. FluxPath ignores saved desktop preferences. Use the same private relay environment on both PCs or explicitly add `--public-relays` on each side to allow n0. `--relay` forces a relay route and grants no consent by itself.
@@ -137,7 +139,7 @@ You can still choose **Connect** on an offline computer, for example right after
 
 To keep the device but stop future file sharing, uncheck **File sharing** under **Settings → Access → Change** beside the device. During a visit, **Revoke session tools** also removes saved file sharing for that device.
 
-The computers check their saved keys on each connection. No code, invitation or account password is saved. During a Personal invitation, compatible devices exchange public IDs and the viewer’s computer name. Each host gets a separate viewer ID. A saved connection uses the same displays and control permission. Gamepads and privacy mode come along if you allowed them. Duration, inactivity limits and watermarks still apply. The clipboard is shared. Sound, microphones and all other session tools stay off. The host must be idle in Personal mode. If a display changes or a local address stops working, use a new code. Teams uses its own [unattended support](#unattended-support-in-teams) instead, and the Wayland screen picker asks someone at the host each time.
+The computers check their saved keys on each connection. No code, invitation or account password is saved. During a Personal invitation, compatible devices exchange public IDs and the viewer’s computer name. Each host gets a separate viewer ID. A saved connection uses the same displays and control permission. Gamepads and privacy mode come along if you allowed them. Duration, inactivity limits and watermarks still apply. The clipboard is shared, unless you turn it off for that device under **Settings → Access → Change → Clipboard**. Sound, microphones and all other session tools stay off. The host must be idle in Personal mode. If a display changes or a local address stops working, use a new code. Teams uses its own [unattended support](#unattended-support-in-teams) instead, and the Wayland screen picker asks someone at the host each time.
 
 **When a saved computer goes away**, the viewer keeps trying for 15 minutes and opens the session again by itself, with its windows where they were. This covers a restart, someone signing in or out, a new screen resolution and a lost connection. Choose **Stop trying** to give up earlier. A session that someone ends at the host stays closed.
 
@@ -149,9 +151,15 @@ If your workspace allows it, chosen people from your workspace can connect to th
 
 1. Sign in to the workspace and open **Teams → Unattended**.
 2. Choose **Allow unattended support from my workspace**. Name the computer, check the groups whose members may connect and, to narrow it further, the people from those groups. Check **Allow keyboard and mouse control** only if they need it, then choose **Save**. On a Mac, allow Screen Recording and, for control, Accessibility when asked.
-3. Keep FluxDesk open and signed in. While it is idle, people on your list see this computer under **Computers you can support** and can choose **Connect**.
+3. If the people on your list may copy and paste or copy files, check **Share the clipboard with them** and **Copy files both ways**. Both need control and are off until you check them.
+4. Leave **Let me connect from my other computers with this account** checked to reach this computer yourself. You need no code and no pairing: sign in to the same workspace on the other computer, open **Teams → Unattended** and choose **Connect**.
+5. To be reachable after a restart, set up [access before sign-in](#access-before-sign-in) as well. **Startup and sign-in…** on the same page opens it.
 
-A visit starts without a prompt. A notice in front of other windows names the person. **End** ends the visit. **Turn off unattended support** on the notice, or clearing **Allow unattended support from my workspace**, ends a visit in progress at once and stops new ones. Your list stays on this computer and decides who may connect, even if the workspace would allow more. A visit shows the displays your team allows, with view or control as you chose, plus chat and the board. Files, clipboard, recording, sound and microphones stay off, and team hours, length, idle and watermark rules apply. It does not reach the lock or sign-in screen or work with the Wayland screen picker. Signing out or closing FluxDesk ends it, and a workspace sign-in lasts up to 12 hours. The [Teams guide](teams.md#unattended-support) describes the workspace side.
+This computer is enrolled once. From then on it has its own key and answers the workspace whenever FluxDesk runs, also when nobody is signed in to the workspace. A visit starts without a prompt. A notice in front of other windows names the person. **End** ends the visit. **Turn off unattended support** on the notice, or clearing **Allow unattended support from my workspace**, ends a visit in progress at once and stops new ones. Your list stays on this computer and decides who may connect, even if the workspace would allow more. A visit shows the displays your team allows, with view or control as you chose, plus chat and the board. Recording, sound and microphones stay off, and team hours, length, idle and watermark rules apply.
+
+If the computer restarts or someone signs in or out during a visit, the visitor's FluxDesk waits and opens the session again by itself, as for a saved computer. That does not work where the workspace asks for an authenticator code each time. After you change the list, access before sign-in keeps out of the workspace until you choose **Update access before sign-in**, because only an administrator can give it a new list. The [Teams guide](teams.md#unattended-support) describes the workspace side.
+
+**Stay signed in on this computer** is checked when you sign in to a workspace. FluxDesk then signs in again by itself, for as long as the workspace allows, and starts where you left it: in Teams or in Personal. **Sign out** ends that. **Use Personal** keeps it for next time.
 
 ## Startup and sign-in
 
@@ -163,7 +171,7 @@ To turn it off, turn off **Settings → General → Open when I sign in**. The w
 - **macOS** adds a LaunchAgent to `~/Library/LaunchAgents`, which macOS lists in **System Settings → General → Login Items**, where you can also turn it off. If you turned it off there, FluxDesk opens that page. The agent also starts FluxDesk again if it crashes, but not after you quit it. It replaces the login item of earlier versions and takes effect at your next sign-in. Nothing is added while FluxDesk runs from a disk image.
 - **Linux** adds an entry to the `autostart` folder in `$XDG_CONFIG_HOME`, usually `~/.config/autostart`. In a Flatpak, use your desktop’s startup settings.
 
-FluxDesk only opens after a restart if the computer turns on and someone signs in. A computer that shuts down stays off until it is switched on, or until power returns if its firmware or **System Settings → Energy → Start up automatically after a power failure** says so. FileVault, BitLocker with a PIN, and a sign-in password all wait for a person, unless the computer signs in automatically. [Access before sign-in](#access-before-sign-in) on Windows and [access at the login window](#access-at-the-login-window-on-a-mac) on a Mac don’t need anyone to sign in.
+FluxDesk only opens after a restart if the computer turns on and someone signs in. A computer that shuts down stays off until it is switched on, or until power returns if its firmware or **System Settings → Energy → Start up automatically after a power failure** says so. FileVault, BitLocker with a PIN, and a sign-in password all wait for a person, unless the computer signs in automatically. [Access before sign-in](#access-before-sign-in) on Windows and [Linux](#access-before-sign-in-on-linux) and [access at the login window](#access-at-the-login-window-on-a-mac) on a Mac don’t need anyone to sign in.
 
 FluxDesk never replaces a startup entry that it did not create. Turning the option off removes only its own entry.
 
@@ -177,16 +185,16 @@ A computer with a saved device that may control it can also be reached with the 
 
 ### Access before sign-in
 
-On Windows, your allowed devices can also connect after a restart, at the sign-in screen and while the computer is locked.
+On Windows, whoever may connect without asking can also connect after a restart, at the sign-in screen and while the computer is locked: your allowed devices, those who know the [permanent password](tailscale.md#the-permanent-password) and the people you chose in [Teams](#unattended-support-in-teams).
 
-1. Allow at least one device, as described [above](#connect-again-without-asking).
+1. Allow at least one device, as described [above](#connect-again-without-asking), or set a password or turn on unattended support in Teams.
 2. Under **Settings → Access → Startup and sign-in**, choose **Set up…**. In the window that opens, choose **Set up access before sign-in** and approve the Windows prompt as an administrator.
 3. Connect from that device as usual. At the sign-in screen, sign in with your Windows password or PIN. **Sessions → Keyboard → Send Ctrl+Alt+Del** opens the Windows security screen.
 
 | What changes | Details |
 |---|---|
 | What is added | A Windows service named **FluxDesk unattended access**, a copy of FluxDesk in **Program Files\FluxDesk Service** that only administrators can change, and a firewall rule for private and work networks. |
-| Who can connect | Only the devices under **Settings → Access → Computers that can connect anytime**, each with the permissions you gave it. They see every display. A device you allow later needs **Update access before sign-in**, which asks for an administrator again. Removing a device works at once. |
+| Who can connect | Only the devices under **Settings → Access → Computers that can connect anytime**, whoever may connect by address, and the people on your list in Teams, each with the permissions you gave them. They see every display. Anyone you add later needs **Update access before sign-in**, which asks for an administrator again. Taking access away works at once. |
 | What people there see | While someone is signed in, a small window names the connected device. It can stop the visit, switch it to view only or remove saved access. Files are saved with the rights of the person who is signed in. With nobody signed in, file sharing waits. |
 | Elevated programs | These visits can also use programs that run as administrator and answer User Account Control prompts. Ordinary sessions can ask for [administrator access](#administrator-access-on-a-windows-host) instead, which leaves the prompts out of reach. |
 | Switching users | When another Windows user signs in or takes over the screen, the service moves to that user, and an allowed device connects again by itself. Only access before sign-in follows such a switch. An ordinary session ends when its user locks the computer, signs out or switches. |
@@ -196,23 +204,35 @@ The computer has to be on and awake. One account on a computer can use this at a
 
 ### Access at the login window on a Mac
 
-On a Mac, your allowed devices can also connect while the login window shows, for example after you log out, or after a restart when FileVault is off. Signing in ends the visit, and the device connects again to the FluxDesk in your account by itself if it is open there.
+On a Mac, whoever may connect without asking can also connect while the login window shows, for example after you log out, or after a restart when FileVault is off. Signing in ends the visit, and the device connects again to the FluxDesk in your account by itself if it is open there.
 
 1. Allow at least one device, as described [above](#connect-again-without-asking). Use FluxDesk from its app bundle, as made by `packaging/mac.sh`.
-2. Under **Settings → Access → Startup and sign-in**, choose **Set up…**. In the window that opens, choose **Set up access at the login window** and enter an administrator's name and password.
+2. Under **Settings → Access → Startup and sign-in**, choose **Set up…**. In the window that opens, choose **Set up access before sign-in** and enter an administrator's name and password.
 3. Log out. At the login window, connect from that device as usual and sign in with the Mac's password.
 
 | What changes | Details |
 |---|---|
 | What is added | A copy of FluxDesk in `/Library/Application Support/io.github.fluxdeskk.FluxDesk/LoginWindow` that only administrators can change, a LaunchAgent in `/Library/LaunchAgents` that macOS starts as root only while the login window shows, and a log in `/Library/Logs`. The Lite edition uses names ending in `Lite`. |
-| Who can connect | Only allowed devices that are in both lists: the one the administrator approved and the one under **Settings → Access → Computers that can connect anytime**, each with the permissions both give. Removing a device or a permission works at once, also during a visit, without an administrator. A device you allow later needs **Update access at the login window**. |
+| Who can connect | Only allowed devices that are in both lists: the one the administrator approved and the one under **Settings → Access → Computers that can connect anytime**, each with the permissions both give. Removing a device or a permission works at once, also during a visit, without an administrator. Those who know the permanent password and the people on your list in Teams can connect too. Anyone you add later needs **Update access before sign-in**. |
 | What a visit can do | See every display and, with control, use the keyboard and mouse, change the display mode and restart or shut down if the device may. Files, clipboard, sound, microphones, gamepads and privacy mode stay off, because nobody is signed in. |
 | Permissions | The copy needs the same Screen Recording and Accessibility permissions as FluxDesk. The log says whether Screen Recording is allowed. |
 | Turning it off | Choose **Turn off** in the same place. This removes the LaunchAgent, the copy and the keys. |
 
-The FileVault unlock screen after a restart is out of reach: macOS shows it before any program starts. Fast user switching shows a login window while someone stays signed in. Their FluxDesk keeps answering then. This was tested with generated displays and visits on one Mac. It has not yet run at a real login window. Screen Sharing in System Settings, with **Computers → Open with → VNC** on the other computer over a trusted network or VPN, is another way to a Mac's login window.
+The FileVault unlock screen after a restart is out of reach: macOS shows it before any program starts. Fast user switching shows a login window while someone stays signed in. Then the login window answers, and their FluxDesk again once they are back. This was tested with generated displays and visits on one Mac. It has not yet run at a real login window. Screen Sharing in System Settings, with **Computers → Open with → VNC** on the other computer over a trusted network or VPN, is another way to a Mac's login window.
 
-On Linux, FluxDesk serves only a signed-in session. The sign-in screen is out of reach, because capture there needs a privileged system service that FluxDesk does not install. Use the remote login of your desktop environment if it has one.
+### Access before sign-in on Linux
+
+On Linux with systemd, whoever may connect without asking can also connect after a restart and at the sign-in screen. Set it up in the same place as on Windows. It asks for an administrator through polkit.
+
+| What changes | Details |
+|---|---|
+| What is added | A service of the system named `fluxdesk-login` (Lite: `fluxdesk-lite-login`) and its settings in `/var/lib`, which only root can read. If you use FluxDesk from a folder of your own, a copy in `/opt` that only root can change. |
+| How it works | It reads the picture that the graphics card shows and has a keyboard and a mouse of its own, so it needs no desktop. It shows every monitor and takes the keyboard and mouse. There is no clipboard, no files, no sound, no gamepads and no privacy mode. |
+| After signing in | With X11, FluxDesk in your account takes over once it is open, and the visitor's session opens again by itself a moment later. With Wayland, the service goes on, because there FluxDesk itself would have to ask someone to pick a screen each time. |
+| Other people | Nobody gets in while someone else is signed in at the screen. |
+| Turning it off | Choose **Turn off** in the same place. This removes the service, its settings and the copy. |
+
+The AppImage and the Flatpak can't have it, as root can't use them. `journalctl -u fluxdesk-login` shows what it does. This was tested in a virtual machine with Ubuntu 26.04: with GNOME on Wayland and with LightDM and Openbox on X11, including a restart during a visit. It has not run on a computer with a real graphics card and several monitors yet.
 
 ### Other ways to sign in
 
@@ -565,6 +585,28 @@ If a visit by code or link loses its connection, for example during sleep or a n
 
 At approval, the host gives the viewer a random secret for this one device. The secret works once, and a new one follows after each return. There is no way back after either side ends the session, after a restart or shutdown, or after the host takes a permission back, such as with **Switch to only watching**, or session tools or microphones. A new viewer still needs a new code. Both computers need this build and a code or link made with **Any network (recommended)**, **Same network only** or **Only over the internet**. Codes and links made with **Only through** one adapter, Teams sessions and saved computers work as before. It was tested with both ends on one Mac only.
 
+## Use your camera and microphone on the other computer
+
+Programs on the other computer, such as video calls or a browser, can use the camera and microphone of the computer or phone in front of you. Use this version on both.
+
+1. Connect to a computer that lets you use its mouse and keyboard.
+2. Open **Camera** in the session's menu and choose **Use my camera there**. To speak there, choose **Microphone → Send my microphone to the host**.
+3. In the program there, choose **FluxDesk Camera** as the camera.
+
+FluxDesk remembers both choices for each saved computer. Your camera is only on while a program there takes pictures from it. A **Camera on · Stop** badge shows it, and a click turns it off. The picture is 1280 × 720 at up to 30 pictures a second, and gets smaller on a slow connection. If you have several cameras, choose one in the same menu.
+
+The other computer needs a setup once. It starts by itself the first time you share your camera, or in advance under **Settings → Camera** there:
+
+| Other computer | Camera | Microphone |
+| --- | --- | --- |
+| Windows 11 and 10 | An administrator approves it once. | Needs a virtual audio cable, such as VB-CABLE. FluxDesk finds it by itself. |
+| Linux | An administrator approves it once, and FluxDesk loads the `v4l2loopback` module. Without that, programs that ask PipeWire for cameras see it at once. | Nothing to do with PulseAudio or PipeWire. |
+| Mac | Allow the camera extension in System Settings. This needs a FluxDesk that is signed for camera extensions and is in Applications. The project's own packages are not signed for it yet. | Click **Set up** once. |
+
+On Windows 10, 32-bit programs don't see the camera. The Flatpak offers the camera through PipeWire only.
+
+Whoever sits at the other computer sees **A program here uses their camera** in FluxDesk and can stop it. To leave this off for everyone, turn off **Let them use their camera and microphone here** under **Settings → Camera**. For one share, turn off **More → Camera and microphone** before you show the code. Computers of a workspace don't have it.
+
 ## Share a microphone
 
 Use this build on both computers. Microphones start off and use the default recording input. Open **Share → Microphones off** before you show the code to choose which directions to permit.
@@ -574,7 +616,7 @@ Use this build on both computers. Microphones start off and use the default reco
 - The receiving side can choose speakers or headphones. Avoid routing microphone playback into a shared system-audio loop.
 - To let other apps on the receiving computer use the stream as a microphone:
   - On Linux with PulseAudio or PipeWire, choose **FluxDesk microphone for other apps**. While the other side's microphone plays, FluxDesk adds an input called **FluxDesk microphone** with `pactl` and removes it when the microphone stops. An input that a crash left behind is removed at the next start. Without `pactl`, the menu says what to install. This was tested with a simulated `pactl` only.
-  - On a Mac, an administrator can install the **FluxDesk Microphone** driver that comes inside the app. The menu then offers **For other apps, as “FluxDesk Microphone”**. Choose **FluxDesk Microphone** as the input in the other app. The driver adds that input and a **FluxDesk Microphone Feed** output that FluxDesk plays into. The feed never becomes your speakers and the Sound settings don't list it. Both run at 48 kHz in mono, record silence while nothing plays, and keep nothing. If **FluxDesk Microphone** is the default input, FluxDesk refuses to send it back to the other side. To install it, copy `FluxDesk.app/Contents/PlugIns/FluxDeskMicrophone.driver` to `/Library/Audio/Plug-Ins/HAL` and restart Core Audio, as described in the [distribution guide](distribution.md). The driver was tested in this process, not yet inside Core Audio.
+  - On a Mac, an administrator can install the **FluxDesk Microphone** driver that comes inside the app. The menu then offers **For other apps, as “FluxDesk Microphone”**. Choose **FluxDesk Microphone** as the input in the other app. The driver adds that input and a **FluxDesk Microphone Feed** output that FluxDesk plays into. The feed never becomes your speakers and the Sound settings don't list it. Both run at 48 kHz in mono, record silence while nothing plays, and keep nothing. If **FluxDesk Microphone** is the default input, FluxDesk refuses to send it back to the other side. To install it, choose **Set up** beside **Microphone for programs here** under **Settings → Camera**. The [distribution guide](distribution.md) has the commands for it. The driver was tested in this process, not yet inside Core Audio.
   - Windows needs a virtual audio cable, such as VB-CABLE, and so does a Mac without the driver, for example with BlackHole. Once a cable is installed, the menu offers **For other apps, as “CABLE Output …”**. Choose that name as the input in the other app. Without a cable, the menu says one is needed.
 - **Cancel echo** is on by default. When the other side's voice plays on your speakers, it removes that voice from your microphone, so the other side does not hear itself. It starts when the other side's microphone plays here and adds about 21 ms of delay. It finds delays of up to half a second and follows sound cards whose clocks drift apart. In the first seconds the other side talks, while it learns the room, it also lowers your voice if you talk at the same time. With headphones there is no echo, and you can turn it off in the same menu. It does not remove the echo of shared system audio. It has been measured in simulated rooms, not yet with real speakers and microphones.
 - On Mac, allow the microphone permission when prompted. Click **Mic on** to stop sending from a viewer, or choose **Off** to stop receiving. The sharing computer can revoke both directions for the rest of the session. Minimizing video and muting system audio leave microphone sharing active.

@@ -1,7 +1,9 @@
 #include "startup.h"
+#include "teamunattended.h"
 #include "language.h"
 #include "brandinfo.h"
 #include "log.h"
+#include "managed.h"
 #include "model.h"
 #include "virtualscreen.h"
 #include <QSettings>
@@ -32,8 +34,11 @@
 #include <appmodel.h>
 #include <shlobj.h>
 #endif
-#ifdef Q_OS_MACOS
+#ifdef FLUX_LOGIN_AGENT
 #include "loginwindow.h"
+#ifdef Q_OS_LINUX
+#include "linuxseat.h"
+#endif
 #endif
 #ifndef Q_OS_WIN
 #include <sys/statvfs.h>
@@ -258,10 +263,38 @@ void applyDefault() {
                               <<"Settings, Startup and sign-in turns that off.";
 }
 
-#ifdef Q_OS_WIN
+#if defined(Q_OS_WIN) || defined(FLUX_LOGIN_AGENT)
 namespace {
-// Devices that may connect before anyone signs in. Windows asks for an
-// administrator, and FluxDesk copies itself to where only those can change it.
+#ifdef Q_OS_WIN
+namespace Guard=Unattended;
+bool installed(const Unattended::Status &now) {return now.running;}
+#else
+namespace Guard=LoginWindow;
+bool installed(const LoginWindow::Status &now) {return now.installed;}
+#endif
+// Whom it is for. Access for one visit is not something to ask an administrator about.
+QList<Saved::Device> known() {
+    auto result=Managed::personalAccess()?Saved::devices(true):QList<Saved::Device>();
+    result.removeIf([](const Saved::Device &d){return d.until>0;});
+    return result;
+}
+// Whether it is set up for this person, and for those who may connect now.
+struct Compared {bool on=false,same=false;};
+Compared compare(const decltype(Guard::status()) &now,const QList<Saved::Device> &allowed) {
+    const auto entrance=Entrance::settings();
+    const auto computer=TeamUnattended::enrollment();
+#ifdef Q_OS_WIN
+    const bool lessened=now.lessened; // Nobody may be left in it.
+#else
+    const bool lessened=false;
+#endif
+    return {installed(now) && now.ours && (lessened || !now.devices.isEmpty() || !now.entrance.isEmpty() || !now.team.isEmpty()),
+            now.entrance==Unattended::mark(entrance) && now.team==(computer?computer->mark():QByteArray()) &&
+            std::all_of(allowed.begin(),allowed.end(),[&](const Saved::Device &d){return now.knows(d);})};
+}
+// Whoever may connect without asking can also reach this computer before
+// anyone signs in. An administrator lets a copy of this app answer there,
+// where only administrators can change it. See unattended.h and loginwindow.h.
 class BeforeSignIn final : public QWidget {
 public:
     BeforeSignIn(const Unattended::Settings &stream,std::function<void(bool)> service):stream(stream),service(std::move(service)) {
@@ -270,61 +303,117 @@ public:
         for (auto **l:{&about,&error}) {
             *l=new QLabel;(*l)->setWordWrap(true);(*l)->setFixedWidth(390);v->addWidget(*l);
         }
+        about->setObjectName("beforeSignInAbout");error->setObjectName("beforeSignInError");
         auto *row=new QHBoxLayout;v->addLayout(row);
         set=new QPushButton;off=new QPushButton(tr("Turn off"));
         set->setObjectName("beforeSignIn");off->setObjectName("beforeSignInOff");
         for (auto *b:{set,off}) row->addWidget(b);
-        QObject::connect(set,&QPushButton::clicked,this,[this]{
-            change([stream=this->stream,allowed=Saved::devices(true)]{return Unattended::setUp(stream,allowed);},
-                   tr("Could not set it up. Use the complete FluxDesk folder and approve the Windows prompt as an administrator."));
+        row->addStretch();
+#ifdef Q_OS_WIN
+        const auto failed=tr("Could not set it up. Use the complete FluxDesk folder and approve the Windows prompt as an administrator.");
+#elif defined(Q_OS_MACOS)
+        const auto failed=tr("Could not set it up. Use the app from its folder, not the disk image, and enter an administrator's password.");
+#else
+        const auto failed=tr("Could not set it up. Use the complete FluxDesk folder and enter an administrator's password.");
+#endif
+        QObject::connect(set,&QPushButton::clicked,this,[this,failed]{
+            change([stream=this->stream,allowed=known()]{return Guard::setUp(stream,allowed);},failed);
         });
         QObject::connect(off,&QPushButton::clicked,this,[this]{
-            change([]{return Unattended::turnOff();},tr("Could not turn it off. Approve the Windows prompt as an administrator."));
+            change([]{return Guard::turnOff();},tr("Could not turn it off. An administrator has to approve it."));
         });
         describe();
     }
 private:
     void describe() {
-        const auto now=Unattended::status();
-        const auto allowed=Saved::devices(true);
-        const bool all=std::all_of(allowed.begin(),allowed.end(),[&](const Saved::Device &d){return now.devices.contains(d.key);});
-        error->hide();off->setVisible(now.running);set->show();
+        const auto now=Guard::status();
+        const auto allowed=known();
+        const auto entrance=Entrance::settings();
+        const auto computer=TeamUnattended::enrollment();
+        QStringList who;
+        if (allowed.size()==1) who<<tr("your allowed device");
+        else if (!allowed.isEmpty()) who<<tr("your %1 allowed devices").arg(allowed.size());
+        if (entrance.open()) who<<tr("whoever may connect by address");
+        if (computer) who<<tr("the people you chose in %1").arg(computer->title);
+        const auto [on,same]=compare(now,allowed);
+        error->hide();off->setVisible(installed(now));set->show();
         for (auto *b:{set,off}) b->setEnabled(true);
-        if (now.ours && now.current && all && !allowed.isEmpty()) {
-            about->setText(tr("Access before sign-in is on. %1 can reach this PC after a restart, at the sign-in screen and while it is locked. "
-                                   "Windows still asks for a password there.").arg(allowed.size()==1?tr("Your allowed device"):tr("All %1 allowed devices").arg(allowed.size())));
+        set->setText(tr("Set up access before sign-in"));
+#ifdef FLUX_LOGIN_AGENT
+        const bool works=now.runs;
+#else
+        const bool works=true;
+#endif
+        if (on && works && now.current && same && !who.isEmpty()) {
+#ifdef Q_OS_WIN
+            const auto text=tr("Access before sign-in is on for %1. This PC can be reached after a restart, at the sign-in screen and while it is locked. "
+                               "Windows still asks for a password there.");
+#elif defined(Q_OS_MACOS)
+            const auto text=tr("Access before sign-in is on for %1. This Mac can be reached while the login window shows, for example after you log out. "
+                               "macOS still asks for a password there.");
+#else
+            const auto text=tr("Access before sign-in is on for %1. This computer can be reached after a restart and at the sign-in screen, "
+                               "which still asks for a password.");
+#endif
+            about->setText(text.arg(who.join(", ")));
             set->hide();
-        } else if (now.serving() && !allowed.isEmpty()) {
-            about->setText(!now.current?tr("Access before sign-in uses another version of FluxDesk. Update it to match this one."):
-                           tr("A device you allowed is not part of access before sign-in yet. Update it to include every allowed device."));
+        } else if (installed(now) && !now.ours) {
+            about->setText(tr("Another account or edition of FluxDesk on this computer is set up for access before sign-in. Only one can be."));
+            set->setText(tr("Use this account instead"));set->setEnabled(!who.isEmpty());
+        } else if (who.isEmpty()) {
+            about->setText(ready(now)+tr("To reach this computer before anyone signs in, first let someone connect without asking: allow a device, set a permanent "
+                                         "password under Settings, Access, or turn on unattended support in Teams."));
+            set->setEnabled(false);
+#ifdef FLUX_LOGIN_AGENT
+        } else if (on && !now.runs) {
+            about->setText(tr("Access before sign-in is set up, but its service does not run. Update it to start it again."));
             set->setText(tr("Update access before sign-in"));
-        } else if (now.running && !now.ours) {
-            about->setText(tr("Another account or edition of FluxDesk on this PC is set up for access before sign-in. Only one can be."));
-            set->setText(tr("Use this account instead"));set->setEnabled(!allowed.isEmpty());
-        } else if (allowed.isEmpty()) {
-            about->setText(QString(now.ours?tr("Privacy mode is set up. "):"")+
-                           tr("To reach this PC before anyone signs in, first allow a device. Connect from it once and check Always allow."));
-            set->setText(tr("Set up access before sign-in"));set->setEnabled(false);
+#endif
+        } else if (on) {
+            about->setText(!now.current?tr("Access before sign-in uses another version of FluxDesk. Update it to match this one."):
+                           tr("Who may connect without asking changed. Update access before sign-in to match."));
+            set->setText(tr("Update access before sign-in"));
         } else {
-            about->setText(QString(now.ours?tr("Privacy mode is set up. "):"")+tr("Allowed devices can also reach this PC after a restart, at the sign-in screen and while it is locked. "
-                           "They see every display. Windows asks for an administrator once."));
-            set->setText(tr("Set up access before sign-in"));
+#ifdef Q_OS_WIN
+            const auto text=tr("Whoever may connect without asking can also reach this PC after a restart, at the sign-in screen and while it is locked. "
+                               "They see every display. Windows asks for an administrator once.");
+#elif defined(Q_OS_MACOS)
+            const auto text=tr("Whoever may connect without asking can also reach this Mac while the login window shows, for example after you log out "
+                               "or after a restart without FileVault. They see every display. macOS asks for an administrator once.");
+#else
+            const auto text=tr("Whoever may connect without asking can also reach this computer after a restart and at the sign-in screen. "
+                               "They see every display. This asks for an administrator once.");
+#endif
+            about->setText(ready(now)+text);
         }
+#ifdef Q_OS_LINUX
+        if (!who.isEmpty() && (installed(now)?now.ours:true) && (qgetenv("XDG_SESSION_TYPE")=="wayland" || !qEnvironmentVariableIsEmpty("WAYLAND_DISPLAY")))
+            about->setText(about->text()+" "+tr("On this Wayland desktop it also answers while you are signed in, where FluxDesk itself would have to ask someone to pick a screen. "
+                                              "It has the screens, the mouse and the keyboard, but no clipboard and no files."));
+#endif
     }
-    void change(std::function<Unattended::Outcome()> work,const QString &failure) {
+    // The service of Windows also covers the displays for privacy mode.
+    static QString ready(const decltype(Guard::status()) &now) {
+#ifdef Q_OS_WIN
+        return now.running && now.ours?tr("Privacy mode is set up. "):QString();
+#else
+        Q_UNUSED(now);return {};
+#endif
+    }
+    void change(std::function<Guard::Outcome()> work,const QString &failure) {
         for (auto *b:{set,off}) b->setEnabled(false);
-        error->hide();about->setText(tr("Working. Windows may ask for an administrator."));
-        service(true);
-        // The window may close before Windows has its answer.
-        auto *watcher=new QFutureWatcher<Unattended::Outcome>(qApp);
+        error->hide();about->setText(tr("Working. The system may ask for an administrator."));
+        if (service) service(true);
+        // The window may close before the system has its answer.
+        auto *watcher=new QFutureWatcher<Guard::Outcome>(qApp);
         QObject::connect(watcher,&QFutureWatcherBase::finished,watcher,[this,watcher,failure,here=QPointer(this),done=service]{
             const auto result=watcher->result();
             watcher->deleteLater();
-            done(false);
+            if (done) done(false);
             if (!here) return;
             describe();
-            if (result==Unattended::Outcome::Done) return;
-            error->setText(result==Unattended::Outcome::Cancelled?tr("Nothing changed. The Windows prompt was cancelled."):failure);
+            if (result==Guard::Outcome::Done) return;
+            error->setText(result==Guard::Outcome::Cancelled?tr("Nothing changed. The administrator prompt was cancelled."):failure);
             error->show();
         });
         watcher->setFuture(QtConcurrent::run(std::move(work)));
@@ -334,84 +423,26 @@ private:
     QLabel *about,*error;
     QPushButton *set,*off;
 };
+// Someone signed in to a workspace sees it too, once this computer answers it
+// or while access from before goes on, which only this turns off.
+bool offers(bool personal) {
+    return (personal && Managed::personalAccess()) || TeamUnattended::enrollment() || installed(Guard::status());
 }
+}
+#ifdef Q_OS_LINUX
+bool atScreen() {return Seat::atScreen();}
+#elif !defined(Q_OS_MACOS)
+bool atScreen() {return true;} // One service of Windows answers for all of them.
 #endif
-#ifdef Q_OS_MACOS
-namespace {
-// Allowed devices at the login window. macOS asks for an administrator, who
-// lets a copy of this app answer them there. See loginwindow.h.
-class AtLoginWindow final : public QWidget {
-public:
-    explicit AtLoginWindow(const Unattended::Settings &stream):stream(stream) {
-        auto *v=new QVBoxLayout(this);
-        v->setContentsMargins(0,0,0,0);v->setSpacing(8);
-        for (auto **l:{&about,&error}) {
-            *l=new QLabel;(*l)->setWordWrap(true);(*l)->setFixedWidth(390);v->addWidget(*l);
-        }
-        error->setObjectName("loginWindowError");about->setObjectName("loginWindowAbout");
-        auto *row=new QHBoxLayout;v->addLayout(row);
-        set=new QPushButton;off=new QPushButton(tr("Turn off"));
-        set->setObjectName("loginWindow");off->setObjectName("loginWindowOff");
-        for (auto *b:{set,off}) row->addWidget(b);
-        row->addStretch();
-        QObject::connect(set,&QPushButton::clicked,this,[this]{
-            change([stream=this->stream,allowed=Saved::devices(true)]{return LoginWindow::setUp(stream,allowed);},
-                   tr("Could not set it up. Use the app from its folder, not the disk image, and enter an administrator's password."));
-        });
-        QObject::connect(off,&QPushButton::clicked,this,[this]{
-            change([]{return LoginWindow::turnOff();},tr("Could not turn it off. Enter an administrator's password."));
-        });
-        describe();
-    }
-private:
-    void describe() {
-        const auto now=LoginWindow::status();
-        const auto allowed=Saved::devices(true);
-        const bool all=std::all_of(allowed.begin(),allowed.end(),[&](const Saved::Device &d){return now.devices.contains(d.key);});
-        error->hide();off->setVisible(now.installed);set->show();
-        for (auto *b:{set,off}) b->setEnabled(true);
-        const QString product=QString::fromUtf8(brand::name);
-        if (now.ours && now.current && all && !allowed.isEmpty()) {
-            about->setText(tr("Access at the login window is on. %1 can reach this Mac while the login window shows, "
-                                   "for example after you log out. macOS still asks for a password there.")
-                           .arg(allowed.size()==1?tr("Your allowed device"):tr("All %1 allowed devices").arg(allowed.size())));
-            set->hide();
-        } else if (now.installed && now.ours && !allowed.isEmpty()) {
-            about->setText(!now.current?tr("Access at the login window uses another version of %1. Update it to match this one.").arg(product):
-                           tr("A device you allowed is not part of access at the login window yet. Update it to include every allowed device."));
-            set->setText(tr("Update access at the login window"));
-        } else if (now.installed && !now.ours) {
-            about->setText(tr("Another account or edition of %1 on this Mac is set up for access at the login window. Only one can be.").arg(product));
-            set->setText(tr("Use this account instead"));set->setEnabled(!allowed.isEmpty());
-        } else if (allowed.isEmpty()) {
-            about->setText(tr("To reach this Mac at the login window, first allow a device. Connect from it once and check Always allow."));
-            set->setText(tr("Set up access at the login window"));set->setEnabled(false);
-        } else {
-            about->setText(tr("Allowed devices can also reach this Mac while the login window shows, for example after you log out "
-                           "or after a restart without FileVault. They see every display. macOS asks for an administrator once."));
-            set->setText(tr("Set up access at the login window"));
-        }
-    }
-    void change(std::function<LoginWindow::Outcome()> work,const QString &failure) {
-        for (auto *b:{set,off}) b->setEnabled(false);
-        error->hide();about->setText(tr("Working. macOS may ask for an administrator."));
-        auto *watcher=new QFutureWatcher<LoginWindow::Outcome>(qApp);
-        QObject::connect(watcher,&QFutureWatcherBase::finished,watcher,[this,watcher,failure,here=QPointer(this)]{
-            const auto result=watcher->result();
-            watcher->deleteLater();
-            if (!here) return;
-            describe();
-            if (result==LoginWindow::Outcome::Done) return;
-            error->setText(result==LoginWindow::Outcome::Cancelled?tr("Nothing changed. The administrator prompt was cancelled."):failure);
-            error->show();
-        });
-        watcher->setFuture(QtConcurrent::run(std::move(work)));
-    }
-    Unattended::Settings stream;
-    QLabel *about,*error;
-    QPushButton *set,*off;
-};
+bool accessDiffers() {
+    const auto [on,same]=compare(Guard::status(),known());
+    return on && !same;
 }
+#else
+bool accessDiffers() {return false;}
+#ifndef Q_OS_MACOS
+bool atScreen() {return true;}
+#endif
 #endif
 void settings(QWidget *parent,bool personal,const Unattended::Settings &stream,std::function<void(bool)> service) {
     QDialog dialog(parent);
@@ -451,9 +482,9 @@ void settings(QWidget *parent,bool personal,const Unattended::Settings &stream,s
         error->setVisible(!ok || login->isChecked()!=on);
     });
 #ifdef Q_OS_WIN
+    if (offers(personal) && QFile::exists(QCoreApplication::applicationDirPath()+"/FluxService.exe"))
+        layout->addWidget(new BeforeSignIn(stream,service));
     if (personal) {
-        if (service && QFile::exists(QCoreApplication::applicationDirPath()+"/FluxService.exe"))
-            layout->addWidget(new BeforeSignIn(stream,service));
         if (windowsSecurityAvailable()) {
             auto *sas=new QCheckBox(tr("Allow Ctrl+Alt+Del with keyboard control"));
             sas->setChecked(QSettings().value("allowWindowsSecurity",false).toBool());
@@ -506,17 +537,16 @@ void settings(QWidget *parent,bool personal,const Unattended::Settings &stream,s
         });
     }
 #else
-    Q_UNUSED(service);
 #ifdef Q_OS_MACOS
-    if (personal) layout->addWidget(new AtLoginWindow(stream));
+    if (offers(personal)) layout->addWidget(new BeforeSignIn(stream,service));
     note(QString(personal?"":tr("Only a signed-in account can be shared. "))+tr("The FileVault unlock screen after a restart is out of reach. "
          "Screen Sharing in System Settings, with Computers → Open VNC on the other computer, is another way to the login window. "
          "Use a trusted network or VPN."));
 #else
-    Q_UNUSED(personal);Q_UNUSED(stream);
-    // Before sign-in only a privileged service could capture the screen, and this build has none here.
-    note(tr("Only a signed-in session can be shared. The sign-in screen is out of reach. "
-         "To reach it, use the remote login of your desktop environment over a trusted network or VPN."));
+    if (LoginWindow::available()) {
+        if (offers(personal)) layout->addWidget(new BeforeSignIn(stream,service));
+    } else note(tr("Only a signed-in session can be shared, as this copy of FluxDesk cannot install a system service here. "
+                   "To reach the sign-in screen, use the remote login of your desktop environment over a trusted network or VPN."));
 #endif
 #ifdef Q_OS_LINUX
     if (QFile::exists("/.flatpak-info")) {

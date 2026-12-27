@@ -11,7 +11,7 @@
 //! tell them the code: every guess costs a slow, memory hungry derivation.
 use crate::{
     DETAIL, Directory, LOCAL_ONLY, NOTE, Result, TICKET, WRONG_TOKEN, cause, directory, note,
-    relay_routes,
+    places, relay_routes,
 };
 use iroh::{
     Endpoint, EndpointAddr, SecretKey,
@@ -76,10 +76,12 @@ async fn bind(dir: &Directory, relay_only: bool, host: Option<SecretKey>) -> Res
         .map_err(|e| cause("Could not start the connection.", e))
 }
 
+/// Where visitors without the internet come in, with IPv4 and with IPv6.
+type Ports = Arc<[AtomicU16; 2]>;
 /// The host's side of one code.
 pub struct Desk {
     words: watch::Sender<Vec<u8>>,
-    port: Arc<AtomicU16>,
+    ports: Ports,
     stop: oneshot::Sender<()>,
     thread: thread::JoinHandle<()>,
 }
@@ -124,14 +126,15 @@ async fn tend(
     secret: Secret,
     options: i32,
     words: watch::Receiver<Vec<u8>>,
-    port: Arc<AtomicU16>,
+    ports: Ports,
     mut stop: oneshot::Receiver<()>,
 ) -> Result<()> {
     let mut ticket = vec![0; TICKET];
     let (dir, relay_only) = directory(true, &mut ticket, options | 1, false)?;
     let ep = bind(&dir, relay_only, Some(identity(&secret))).await?;
-    let bound = ep.bound_sockets().into_iter().find(|a| a.is_ipv4());
-    port.store(bound.map_or(0, |a| a.port()), Relaxed);
+    for at in ep.bound_sockets() {
+        ports[usize::from(at.is_ipv6())].store(at.port(), Relaxed);
+    }
     let proof: [u8; 16] = secret[32..].try_into().unwrap();
     let mut visits = JoinSet::new();
     loop {
@@ -158,8 +161,8 @@ pub unsafe extern "C" fn fx_code_open(secret: *const Secret, options: i32) -> *m
     let secret = unsafe { *secret };
     let (words, given) = watch::channel(Vec::new());
     let (stop, stopped) = oneshot::channel();
-    let port = Arc::new(AtomicU16::new(0));
-    let place = port.clone();
+    let ports = Ports::default();
+    let places = ports.clone();
     let worker = thread::Builder::new()
         .name("FluxDesk code".into())
         .spawn(move || {
@@ -169,7 +172,7 @@ pub unsafe extern "C" fn fx_code_open(secret: *const Secret, options: i32) -> *m
             else {
                 return;
             };
-            if let Err(why) = rt.block_on(tend(secret, options, given, place, stopped)) {
+            if let Err(why) = rt.block_on(tend(secret, options, given, places, stopped)) {
                 note(NOTE, format_args!("No one can use the code: {why}"));
             }
             rt.shutdown_timeout(Duration::from_millis(100));
@@ -179,7 +182,7 @@ pub unsafe extern "C" fn fx_code_open(secret: *const Secret, options: i32) -> *m
     };
     Box::into_raw(Box::new(Desk {
         words,
-        port,
+        ports,
         stop,
         thread,
     }))
@@ -196,12 +199,13 @@ pub unsafe extern "C" fn fx_code_offer(desk: *const Desk, text: *const u8, len: 
 }
 
 /// The UDP port for visitors on the same network, or 0 while it is not open.
+/// IPv6 has another one than IPv4.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn fx_code_port(desk: *const Desk) -> u16 {
+pub unsafe extern "C" fn fx_code_port(desk: *const Desk, six: i32) -> u16 {
     if desk.is_null() {
         return 0;
     }
-    unsafe { &*desk }.port.load(Relaxed)
+    unsafe { &*desk }.ports[usize::from(six != 0)].load(Relaxed)
 }
 
 /// Called once. Waits up to about a second for the endpoint to close.
@@ -249,12 +253,10 @@ async fn look(ep: Endpoint, addr: EndpointAddr, proof: Vec<u8>) -> Option<Vec<u8
 
 /// The addresses behind a code, which are the same relays a saved computer has
 /// and whatever answered on this network.
-fn places(secret: &Secret, dir: &Directory, routes: &[u8]) -> Result<EndpointAddr> {
+fn whereabouts(secret: &Secret, dir: &Directory, routes: &[u8]) -> Result<EndpointAddr> {
     let mut addr = EndpointAddr::new(identity(secret).public());
-    for item in routes.chunks_exact(6) {
-        let ip = std::net::Ipv4Addr::new(item[0], item[1], item[2], item[3]);
-        let port = u16::from_be_bytes([item[4], item[5]]);
-        addr = addr.with_ip_addr((ip, port).into());
+    for at in routes.chunks_exact(places::ROUTE).filter_map(places::unpack) {
+        addr = addr.with_ip_addr(at);
     }
     relay_routes(addr, dir, LOCAL_ONLY, true)
 }
@@ -271,7 +273,7 @@ async fn find(
     let ep = bind(&dir, relay_only, None).await.map_err(|_| OFFLINE)?;
     let mut tries = JoinSet::new();
     for secret in &secrets {
-        let addr = places(secret, &dir, &routes).map_err(|_| NO_ROUTE)?;
+        let addr = whereabouts(secret, &dir, &routes).map_err(|_| NO_ROUTE)?;
         tries.spawn(look(ep.clone(), addr, secret[32..].to_vec()));
     }
     // Tells a wrong code from a computer that is not on the internet.
@@ -308,8 +310,8 @@ async fn find(
 }
 
 /// Look for the computer that shows a code. `secrets` has one or more secrets of
-/// 48 bytes, since a code depends on the day. `routes` are private addresses of
-/// 6 bytes that answered on this network. Blocks for up to 20 seconds, or until
+/// 48 bytes, since a code depends on the day. `routes` are the addresses that
+/// answered without the internet, as in places.rs. Blocks for up to 20 seconds, or until
 /// `cancel` is no longer zero. Writes the invitation to `out` and returns its
 /// size. Otherwise 0: nobody shows this code, -1: canceled, -2: this computer is
 /// offline, -3: there is no permitted way to look.
@@ -329,8 +331,7 @@ pub unsafe extern "C" fn fx_code_find(
         || cancel.is_null()
         || out.is_null()
         || (routes.is_null() && len != 0)
-        || len > 48
-        || len % 6 != 0
+        || !places::whole(len)
         || !(0..16).contains(&options)
     {
         return NOTHING;
@@ -400,9 +401,9 @@ mod tests {
         /// Loopback, as the host's port would be found on the network.
         fn route(&self) -> Vec<u8> {
             for _ in 0..200 {
-                let port = unsafe { fx_code_port(self.desk) };
+                let port = unsafe { fx_code_port(self.desk, 0) };
                 if port != 0 {
-                    return [&[127, 0, 0, 1][..], &port.to_be_bytes()].concat();
+                    return places::pack(([127, 0, 0, 1], port).into()).to_vec();
                 }
                 thread::sleep(Duration::from_millis(20));
             }
@@ -473,10 +474,11 @@ mod tests {
 
     #[test]
     fn canceling_ends_a_search_at_once() {
-        let cancel = AtomicU8::new(0);
+        let cancel = &AtomicU8::new(0);
         thread::scope(|s| {
             // Nobody listens there.
-            let visitor = s.spawn(|| search(&[secret(4)], &[127, 0, 0, 1, 4, 1], &cancel));
+            let nowhere = places::pack(([127, 0, 0, 1], 1025).into());
+            let visitor = s.spawn(move || search(&[secret(4)], &nowhere, cancel));
             thread::sleep(Duration::from_millis(300));
             let begun = std::time::Instant::now();
             cancel.store(1, Relaxed);
@@ -494,7 +496,7 @@ mod tests {
     fn every_relay_leads_to_a_code() {
         let dir =
             Directory::configured(Some("https://one.example,https://two.example"), true).unwrap();
-        let addr = places(&secret(6), &dir, &[10, 0, 0, 7, 100, 0]).unwrap();
+        let addr = whereabouts(&secret(6), &dir, &places::pack(([10, 0, 0, 7], 25600).into())).unwrap();
         assert_eq!(addr.relay_urls().count(), 2);
         assert_eq!(addr.ip_addrs().count(), 1);
         assert_eq!(addr.id, identity(&secret(6)).public());

@@ -8,7 +8,7 @@
 #include "sshwindow.h"
 #include "team.h"
 #include "viewingsession.h"
-#ifdef Q_OS_MACOS
+#ifdef FLUX_LOGIN_AGENT
 #include "loginwindow.h"
 #endif
 #include <QApplication>
@@ -284,7 +284,7 @@ void Home::startUpdates() {
     showUpdates();
 }
 void Home::checkAccessVersion() {
-#if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
+#if defined(Q_OS_WIN) || defined(FLUX_LOGIN_AGENT)
     auto *work=new QFutureWatcher<bool>(this);
     connect(work,&QFutureWatcherBase::finished,this,[this,work]{
         work->deleteLater();
@@ -296,7 +296,7 @@ void Home::checkAccessVersion() {
     work->setFuture(QtConcurrent::run([]{
 #ifdef Q_OS_WIN
         const auto access=Unattended::status();
-        return access.serving() && !access.current;
+        return (access.serving() || access.answersTeam()) && !access.current;
 #else
         const auto access=LoginWindow::status();
         return access.serving() && !access.current;

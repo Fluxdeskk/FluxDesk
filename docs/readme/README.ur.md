@@ -165,7 +165,7 @@ Claude Code، Codex یا Cursor کو MCP کے ذریعے [FluxDesk چلانے](.
 - [TeamViewer، AnyDesk، Parsec اور RustDesk سے موازنہ](https://fluxdeskk.github.io/compare/)
 - [اپنا سرور چلائیں](https://fluxdeskk.github.io/docs/self-hosted-server/)
 - [مسئلہ حل کریں](https://fluxdeskk.github.io/docs/troubleshooting/)
-- [ڈیسک ٹاپ گائیڈ](../../guides/desktop.md) · [Teams گائیڈ](../../guides/teams.md)
+- [ڈیسک ٹاپ گائیڈ](../../guides/desktop.md) · [Teams گائیڈ](../../guides/teams.md) · [Tailscale](../../guides/tailscale.md)
 
 ## 1.0.1 کی صورتحال
 

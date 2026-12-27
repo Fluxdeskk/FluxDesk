@@ -404,7 +404,9 @@ class Providers(Base):
         self.assertRaises(Error, self.ws.call, key, "login", {})
         self.assertRaises(Error, self.ws.call, self.owner, "oidc-unbind", {"member": user["id"]})
         self.signin("partner", 403, sub="p-1")
-        self.assertEqual(self.ws.call(admin, "directory", {})["me"], user["id"])
+        # Whoever had that account may be signed in for weeks. All of that ends, and the member's own key still works.
+        self.assertRaises(Error, self.ws.call, admin, "directory", {})
+        self.assertEqual(self.ws.call(self.ws.call(user["key"], "login", {})["session"], "directory", {})["me"], user["id"])
 
     def test_configuration(self):
         def broken(change=None, drop=None, **settings):

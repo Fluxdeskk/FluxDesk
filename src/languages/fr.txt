@@ -1,3 +1,34 @@
+Recherche de %1
+Cela prend quelques secondes.
+Impossible de se connecter à %1
+Impossible d’enregistrer cet ordinateur. Vérifiez l’espace libre de cet appareil.
+Connexion à %1
+Tailscale se porte garant de cet appareil.
+Saisissez le code qu’il affiche.
+Saisissez son mot de passe.
+Se connecter à %1
+Saisissez son mot de passe permanent, ou le code qu’il affiche.
+Saisissez son mot de passe permanent. Quelqu’un l’a défini là-bas sous Réglages, Accès.
+Code
+Mot de passe ou code
+Mot de passe
+La prochaine fois, se connecter sans le mot de passe
+Cet ordinateur retient cet appareil, pas le mot de passe. Il peut y mettre fin dans ses réglages.
+Se connecter
+Vérification du mot de passe…
+Ce n’est pas le mot de passe. Les majuscules comptent.
+Trop de mots de passe erronés pour %1.
+Réessayez dans une minute.
+Réessayez dans %1 minutes.
+Aucun ordinateur nommé %1 n’a été trouvé. Vérifiez le nom ou saisissez son adresse.
+%1 est sur Internet. Une adresse fonctionne sur votre propre réseau, sur Tailscale et via un autre VPN. Pour tout le reste, utilisez un code.
+%1 est sur Tailscale, qui n’est pas connecté sur cet appareil.
+%1 ne répond pas. L’ordinateur doit être allumé, avec FluxDesk ouvert ou l’accès avant ouverture de session activé. Là-bas, sous Réglages, Accès, Connexion par adresse doit être activé, et FluxDesk aussi récent qu’ici.
+Quelque chose d’autre que FluxDesk répond à %1.
+%1 ne laisse entrer personne par son adresse. Là-bas, choisissez Afficher le code, ou définissez un mot de passe sous Réglages, Accès.
+Quelqu’un est déjà connecté à %1.
+%1 a cessé de répondre. Réessayez.
+Réessayer
 Vous : 
 L’autre ordinateur : 
 Aucun message pour l’instant. Les messages durent le temps de cette connexion.
@@ -42,7 +73,6 @@ Ce qui a été copié là-bas est marqué comme privé et y reste.
 Se connecter à 
 Nouvelle invitation requise
 Plus d’options pour %1
-Se connecter
 Vos ordinateurs, sur cet appareil
 Connectez-vous une fois avec une invitation d’un ordinateur. S’il autorise cet appareil définitivement, il apparaît ici et s’ouvre d’une seule touche.
 Se connecter à un ordinateur
@@ -51,7 +81,6 @@ Ordinateurs
 Teams
 Réglages
 Se connecter à un autre ordinateur
-Connexion à %1
 Recherche du meilleur chemin de connexion…
 Arrêter d’essayer
 Annuler
@@ -67,6 +96,7 @@ Langue
 Comme cet appareil
 Oublier %1 ?
 Il vous faudra une nouvelle invitation pour vous y reconnecter.
+Pour vous reconnecter, saisissez son adresse.
 Oublier
 Conserver
 Impossible de l’oublier. Vérifiez l’espace libre de cet appareil.
@@ -81,7 +111,8 @@ Les invitations extérieures à votre équipe nécessitent l’usage personnel. 
 Vérifiez l’invitation
 La signature de l’hôte ne correspond pas. Demandez une nouvelle invitation.
 Saisissez le code qu’affiche l’autre ordinateur, ou collez une invitation.
-Saisissez les 12 chiffres du code, ou collez l’invitation complète. Elle commence par flux://.
+Ce lien n’est pas complet. Copiez-le en entier.
+Ce n’est ni un code, qui compte 12 chiffres, ni l’adresse ou le nom d’un ordinateur.
 Vérifiez le code
 Un code comporte %1 chiffres. Encore %2.
 Ce code contient une faute de frappe. Comparez-le avec l’autre écran.
@@ -93,7 +124,6 @@ Personne n’affiche ce code
 Cet appareil n’a pas de connexion Internet, et rien sur ce réseau n’affiche ce code.
 Rien sur ce réseau n’affiche ce code. Pour chercher plus loin, autorisez un relais dans les Réglages.
 Vérifiez que le code est toujours à l’écran de l’autre ordinateur, ou choisissez à nouveau Afficher le code là-bas.
-Réessayer
 Demandez une autre invitation
 Cet appareil ne peut pas ouvrir les invitations limitées à une seule adresse réseau. Sur l’autre ordinateur, choisissez Automatique ou Même réseau uniquement dans Partager et envoyez une nouvelle invitation.
 Connexion
@@ -109,16 +139,16 @@ Il redémarre, ou quelqu’un y ouvre ou ferme sa session. La session se rouvre 
 La connexion a été perdue. La session se rouvre dès que cet ordinateur répond.
 La connexion est terminée
 Connexion impossible
-Impossible de se connecter à %1
 Nouvelle invitation
 Déconnecté
-L’hôte n’a pas répondu à temps. Demandez une nouvelle invitation.
 Impossible de joindre à nouveau %1. Connectez-vous quand il sera de retour.
+Ouvrez à nouveau une session dans l’espace de travail pour vous connecter.
+L’hôte n’a pas répondu à temps. Demandez une nouvelle invitation.
 %1 n’autorise plus cet appareil. Demandez une nouvelle invitation.
 Sur l’autre ordinateur, ouvrez %1 et choisissez Afficher le code.
-Saisissez ici les 12 chiffres. Un lien d’invitation fonctionne aussi.
+Saisissez ici les 12 chiffres. Un lien d’invitation convient aussi, tout comme l’adresse ou le nom d’un ordinateur de votre réseau ou sur Tailscale.
 Choisissez Autoriser sur l’autre ordinateur.
-Code ou lien d’invitation
+Code, lien d’invitation ou adresse
 Effacer
 Coller
 La personne sur place approuve la connexion et peut autoriser cet appareil définitivement. Cette application ne partage jamais l’écran de cet appareil.
@@ -130,6 +160,11 @@ Fermer
 Il y a %1 min
 Aujourd’hui %1
 Hier
+Aucune caméra trouvée ici
+Autorisez cette app à utiliser la caméra dans les réglages du système
+Un autre programme ici utilise la caméra
+Caméra avant
+Caméra arrière
 Commandes de session
 Ouvrez les commandes de session ou faites-les glisser vers un côté de l’écran
  audio
@@ -210,10 +245,10 @@ Clé de l’espace de travail
 Votre clé privée
 Nom d’utilisateur
 Votre nom dans l’annuaire
-Mot de passe
 Votre mot de passe d’annuaire
 Code d’authentification
 6 chiffres, si votre équipe en utilise
+Rester connecté sur cet appareil
 S’identifier
 Saisissez d’abord le serveur HTTPS de votre équipe.
 Impossible d’ouvrir le navigateur.
@@ -221,6 +256,7 @@ Impossible d’ouvrir le navigateur.
 Invitations pour vous
 La clé de cette page
 Actualiser
+Utiliser Personnel
 Se déconnecter
 Déconnecté
 Saisissez l’origine d’un serveur HTTPS.
@@ -349,6 +385,12 @@ Les fichiers ne sont pas arrivés correctement.
 Échec de l’écriture du fichier.
 Impossible d’enregistrer dans le dossier des fichiers reçus.
 Impossible d’enregistrer %1.
+Impossible d’enregistrer cet ordinateur. Consultez le journal pour connaître la raison.
+C’est l’adresse de cet ordinateur.
+Tailscale se porte garant de cet ordinateur.
+Afficher ce que je saisis
+Cet ordinateur retient celui-ci, pas le mot de passe. Il peut y mettre fin dans ses réglages.
+%1 est sur Tailscale, qui n’est pas connecté sur cet ordinateur.
 Perdu
 Votre caméra est éteinte
 En attente de la vidéo de l’autre personne
@@ -361,7 +403,7 @@ Cliquez sur l’image de l’autre caméra pour désigner un point. Quitter cet 
 Démarrer ma caméra
 Autorisez l’accès à la caméra dans les Réglages Système pour envoyer la vidéo.
 Aucune caméra disponible. Vérifiez l’appareil et les autorisations.
-Caméra arrêtée. %1
+La caméra ne donne pas d’image. Une autre app l’utilise peut-être.
 Arrêter ma caméra
 Votre caméra est partagée. Cliquez sur la vidéo de l’autre pour désigner un point. Quitter cet onglet arrête le partage.
 Votre caméra est éteinte.
@@ -513,9 +555,12 @@ Arrêter le partage
 Révoquer l’accès au clavier et à la souris pour le reste de cette session.
 Cet appareil aura besoin d’un nouveau code après cette session.
 Cet appareil nécessitera une approbation la prochaine fois. Arrêtez le partage pour terminer cette session.
+Impossible de le désactiver. Désactivez l’accès avant ouverture de session dans FluxDesk.
 Impossible de supprimer l’accès enregistré. Désactivez l’accès avant ouverture de session dans FluxDesk.
 %1 a rejoint la session - FluxDesk
 %1 a rejoint la session
+Désactiver l’assistance sans surveillance
+Met fin à cette session et en refuse de nouvelles jusqu’à ce que vous les autorisiez de nouveau sous Teams, Sans surveillance.
 Clavier et souris
 Affichage seul
 Partage de fichiers
@@ -525,13 +570,10 @@ Manettes
 Mode confidentialité
 Fin de la session…
 Plus
-Nouveau code requis
-Cet ordinateur vous laisse entrer une seule fois par code.
 Afficher
 Saisir un nouveau code
 Afficher %1
 Saisissez un nouveau code pour %1
-Se connecter à %1
 Vos ordinateurs
 Téléphérique alpin
 Non partagé
@@ -560,6 +602,48 @@ L’accès administrateur n’a pas pu démarrer. Gardez FluxScreen.exe à côt�
 %1 a mis fin à l’accès administrateur.
 L’accès administrateur a pris fin parce que son assistant s’est arrêté.
 L’accès administrateur a pris fin.
+Utilisez au moins %1 caractères.
+Utilisez au maximum %1 caractères.
+Retirez les espaces au début et à la fin.
+C’est facile à deviner. Utilisez quelques mots sans rapport entre eux.
+Connexion par adresse
+Cet ordinateur n’a actuellement aucune adresse sur un réseau privé.
+Sur un autre ordinateur, saisissez l’une de celles-ci sous Se connecter à un ordinateur : %1
+Cela fonctionne sur le même réseau, sur Tailscale et via d’autres VPN. Internet n’obtient aucune réponse.
+Mot de passe permanent
+Toute personne qui le connaît peut se connecter quand il n’y a personne ici. Après cinq essais erronés, l’attente s’allonge à chaque fois.
+Nouveau mot de passe
+Laisser vide pour garder l’actuel
+Au moins %1 caractères
+En proposer un
+Comptes Tailscale sans mot de passe
+FluxDesk demande à Tailscale, sur cet ordinateur, à qui appartient l’ordinateur qui se connecte.
+Comptes
+Avant toute ouverture de session Windows, Tailscale n’est connecté que si “Run unattended” est activé dans son menu.
+À la fenêtre d’ouverture de session, seul le mot de passe fonctionne, car l’app Tailscale n’y tourne pas.
+Qui entre ainsi peut
+Utiliser la souris et le clavier
+Copier des fichiers dans les deux sens
+Changer la résolution
+Redémarrer et éteindre cet ordinateur
+Utiliser des manettes
+Noircir les écrans ici pendant la connexion
+L’accès avant ouverture de session l’utilise aussi, dès que vous le configurez ou le mettez à jour sous Démarrage et ouverture de session.
+Tant qu’une session est ouverte dans un espace de travail, seules ses personnes peuvent se connecter. Ceci s’applique à nouveau dès que vous utilisez Personnel.
+Enregistrer
+Bien. Notez-le, car il ne sera plus affiché.
+Un nouveau déconnecte tous les ordinateurs entrés avec l’actuel.
+Seul ce qui permet de le vérifier reste sur cet ordinateur, jamais le mot de passe.
+%1 n’est pas le compte d’une personne sur Tailscale. Ces comptes ressemblent à name@example.com.
+Choisissez au maximum %1 comptes.
+Saisissez le compte, ou désactivez cette option.
+Saisissez un mot de passe, ou désactivez-le.
+Enregistrement…
+Impossible d’enregistrer le mot de passe. Il faut 64 Mo de mémoire libre.
+Impossible d’enregistrer les réglages. Consultez le journal pour connaître la raison.
+Personne ne peut se connecter par adresse tant qu’un administrateur n’a pas approuvé la modification pour l’accès avant ouverture de session.
+Les personnes pouvant se connecter sans demander ont changé. Pour l’accès avant ouverture de session, un administrateur doit l’approuver.
+Ouvrir les réglages
 %1 n’accepte pas de fichiers dans cette session.
 %1 éléments
 Relâchez pour copier sur le bureau de cet ordinateur
@@ -598,11 +682,9 @@ Le dossier sélectionné ne contient aucune entrée visible.
 Autorisez %1 sur ce Mac
 Une étape avant de partager
 macOS vous demande de l’autoriser une fois. Activez %1 dans chaque fenêtre qui s’ouvre. Cette page le détecte toute seule.
-Ouvrir les réglages
 Ouvrir les réglages pour %1
 Afficher cet écran
 Dans les Réglages Système, cela s’appelle Enregistrement de l’écran.
-Utiliser la souris et le clavier
 Dans les Réglages Système, cela s’appelle Accessibilité.
 Si macOS propose de quitter et de rouvrir %1, acceptez. Vous pourrez continuer juste après.
 Autoriser seulement à regarder
@@ -615,7 +697,6 @@ Vérification
 Vérifier à nouveau
 Terminé
 Vérification de votre connexion…
-Cela prend quelques secondes.
 Cet ordinateur est sur un réseau
 Internet fonctionne
 Les connexions directes fonctionnent
@@ -638,6 +719,89 @@ Le service de connexion le plus proche répond en %1 ms.
 Les connexions directes sont bloquées ici
 Les connexions directes n’ont pas été vérifiées
 Cela fonctionne aussi. Un relais transporte alors l’image chiffrée.
+Impossible d’enregistrer le fichier sur cet ordinateur.
+Il reste trop peu d’espace libre sur cet ordinateur.
+Le téléchargement s’est arrêté. Vérifiez votre connexion Internet et réessayez.
+Votre réseau a répondu autre chose. S’il demande une connexion, faites-la d’abord dans un navigateur.
+Le serveur de téléchargement ne répond pas. Réessayez plus tard.
+Le fichier est arrivé endommagé. Réessayez.
+Piloter le pointeur avec la main
+Levez une main ouverte devant la caméra et bougez-la. Les images ne sont jamais affichées, enregistrées ni envoyées.
+Télécharger
+Gestes
+Déplacer
+Bougez la main ouverte. Les gestes lents sont plus précis.
+Cliquer
+Touchez l’index avec le pouce. Deux fois pour un double-clic.
+Glisser
+Gardez les deux doigts joints et bougez la main.
+Clic droit
+Touchez le majeur avec le pouce, en gardant l’index levé.
+Défiler
+Levez seulement l’index et le majeur, puis bougez la main.
+Fermez le poing ou baissez la main. Votre souris reste prioritaire.
+Vitesse
+La distance parcourue par le pointeur quand la main bouge.
+Lent
+Rapide
+Stabilité
+Stable masque les tremblements. Vif suit sans délai.
+Vif
+Stable
+Distance de clic
+À quelle distance les doigts déclenchent un clic.
+Contact
+Proche
+Main
+Au choix
+Gauche
+Droite
+La main qui déplace le pointeur.
+Idéalement au-dessus ou au-dessous de l’écran, à environ un bras.
+Clic droit avec le majeur
+Défiler avec deux doigts
+Inverser le défilement
+La page se déplace à l’opposé de la main.
+Inverser gauche et droite
+Pour une caméra qui vous montre déjà comme dans un miroir.
+Caméra choisie (non connectée)
+Désactivé
+La première fois, %1 Mo sont téléchargés depuis Google. Ensuite, Internet n’est plus nécessaire.
+Le téléchargement n’est pas terminé
+%1 sur %2 Mo sont ici.
+Téléchargement de la reconnaissance de la main
+%1 sur %2 Mo. L’activation sera automatique à la fin.
+Vérification du téléchargement
+Cela prend un moment.
+Échec du téléchargement
+Impossible dans cette session
+Wayland interdit aux apps de déplacer le pointeur. Ouvrez une session X11 pour le contrôle par la main.
+Autoriser cette app à déplacer le pointeur
+Activez-le dans Réglages Système, sous Accessibilité. La suite est automatique.
+Démarrage de la caméra
+Aucune caméra trouvée
+Branchez-en une. Elle démarre seule.
+La caméra n’est pas autorisée
+Autorisez cette app à utiliser la caméra dans les réglages de confidentialité du système.
+La caméra ne donne pas d’image
+Une autre app l’utilise peut-être, ou son cache est fermé. Nouvelles tentatives en cours.
+Vérifiez aussi que votre système autorise les apps à utiliser la caméra.
+Un problème avec le téléchargement
+Téléchargez-le à nouveau pour le contrôle par la main.
+Prêt
+Levez une main ouverte pour prendre le pointeur.
+Suit votre main droite
+Suit votre main gauche
+Joignez le pouce et l’index pour cliquer.
+Doigts joints
+Bougez pour glisser, ou écartez-les pour lâcher.
+Défilement
+Bougez la main vers le haut ou le bas.
+En pause (poing fermé)
+Ouvrez la main pour continuer.
+Votre souris a le pointeur
+Votre main reprend quand elle s’arrête.
+Supprimer le téléchargement (%1 Mo)
 Rédigé par %1 à partir des guides. Vérifiez avec les sections citées.
 le modèle de langage de l’espace de travail
 L’assistant de l’espace de travail n’a pas répondu.
@@ -717,7 +881,7 @@ Uniquement via %1
 Ordinateurs personnels, historique et équipes
 Boîte d’équipe
 Identification effectuée sur %1. Ouvrez la boîte de réception pour les invitations.
-Saisissez le code qu’il affiche.
+Saisissez le code qu’il affiche, ou son adresse ou son nom.
 Remis dans la boîte de votre équipe
 Ouvrir la boîte d’équipe
 Partager cet ordinateur
@@ -773,6 +937,7 @@ utiliser la souris et le clavier
 entendre le son
 entendre le microphone
 parler ici
+utiliser sa caméra et son micro ici
 copier des fichiers
 partager le texte copié
 discuter
@@ -791,9 +956,6 @@ La signature de ce lien ne correspond pas. Demandez-en un nouveau.
 Terminal sur %1
 Fichiers sur %1
 Saisissez d’abord le code de l’autre ordinateur.
-%1 se connecte avec un code au lieu d’une adresse. Choisissez Afficher le code sur l’autre ordinateur.
-Ce lien n’est pas complet. Copiez-le en entier.
-Ce n’est pas un code. Un code comporte 12 chiffres.
 Connexion à l’autre ordinateur
 Recherche sur ce réseau…
 Recherche du meilleur chemin…
@@ -810,7 +972,7 @@ Internet n’a pas répondu, ceci ne fonctionne donc que sur le même réseau. V
 Il ne fonctionne que sur le même réseau. Vous décidez ici qui entre.
 Votre espace de travail a désactivé cette option. Cet ordinateur demande à chaque fois.
 Il pourra alors se connecter à tout moment sans demander, même en l’absence de toute personne ici. Vous pouvez changer cela dans Réglages, Accès.
-Windows approuve séparément l’accès avant ouverture de session.
+Un administrateur approuve séparément l’accès avant ouverture de session.
 Impossible d’enregistrer cet ordinateur.
 Vérification de l’autorisation
 Vérification de la session préapprouvée…
@@ -832,14 +994,18 @@ Ajouter un écran
 Ceci étend votre bureau et partage le nouvel écran jusqu’à la fin de la session. Vos autorisations de contrôle actuelles restent inchangées.
 Personne connectée principale
 Outils de session révoqués.
-Outils de session révoqués. Le partage de fichiers enregistré est désactivé.
-Outils de session révoqués pour cette session. Impossible de supprimer le partage de fichiers enregistré.
+Outils de session révoqués. Les fichiers et le presse-papiers sont aussi désactivés pour ses prochaines sessions.
+Outils de session révoqués pour cette session. Impossible de les désactiver pour la suivante.
 Accès au microphone révoqué
 Envoi et réception
 Micro activé
 Réception du micro
 Micro disponible
 %1   ·   Révoquer l’accès
+Un programme ici utilise sa caméra   ·   Arrêter
+Sa caméra est prête pour les programmes ici   ·   Arrêter
+Le visionneur propose une caméra pour les programmes ici. Approuvez-la une fois en administrateur.
+Les programmes ici ne peuvent pas encore utiliser la caméra du visionneur. Voir Réglages, Caméra.
 + %1 autres écrans
 Supprimer l’écran virtuel
 Suppression de l’écran virtuel...
@@ -874,10 +1040,10 @@ Gérez les autorisations sous Personnes connectées. Déconnecter la personne pr
 La connexion a été perdue, et les écrans ont changé ici depuis. Affichez un nouveau code pour continuer.
 Aucune connexion n’a eu lieu à temps, le code ne fonctionne donc plus.
 Afficher un nouveau code
-Windows doit approuver le nouvel ordinateur pour l’accès avant ouverture de session.
 %1 - Disponible pour les appareils autorisés
 Ouvrir %1
 Rechercher des mises à jour…
+Contrôle par la main
 Quitter %1
 Ordinateur enregistré
 Se connecter à %1 avec %2
@@ -895,16 +1061,18 @@ Voir les %1
 Gérer
 Voir tous vos ordinateurs
 Gérer vos ordinateurs
+Vos ordinateurs sur Tailscale
 Code de l’autre ordinateur
 Douze chiffres. Un lien d’invitation fonctionne aussi.
 Collez un code ou un lien d’invitation
 Le code est complet. Choisissez Se connecter.
 Ouvre SSH vers %1 : un terminal, des fichiers et des tunnels.
+Se connecte à l’ordinateur à l’adresse %1.
 ID d’hôte signé · %1
 Un lien d’invitation. Choisissez Se connecter.
 Effacer le code
 Rien n’est encore copié. Saisissez plutôt le code.
-Ce que vous avez copié n’est ni un code ni un lien d’invitation.
+Ce que vous avez copié n’est ni un code, ni un lien d’invitation, ni une adresse.
 L’autre personne peut
 Options
 Plus d’options de partage
@@ -917,6 +1085,9 @@ Comment connecter deux ordinateurs
 Ouvrez %1 sur les deux ordinateurs.
 Sur l’ordinateur que vous voulez utiliser, choisissez Afficher le code.
 Saisissez ce code ici, choisissez Se connecter, puis Autoriser là-bas.
+Copier l’adresse
+Ne pas afficher les ordinateurs sur Tailscale
+Vous pouvez les réafficher sous Réglages, Connexion.
 Étape %1%2
 , terminée
 Afficher la fenêtre
@@ -936,6 +1107,7 @@ Nom sur cet ordinateur
 Retirer de cette liste…
 Retirer l’ordinateur
 Retirer %1 de cette liste ? Pour vous reconnecter, il vous faudra un nouveau code de sa part.
+Supprimer %1 de cette liste ? Pour vous reconnecter, saisissez son adresse.
 Impossible de retirer cet ordinateur.
 L’autre ordinateur a envoyé une invitation que cette version ne peut pas utiliser. Mettez à jour %1 sur les deux ordinateurs.
 Cet ordinateur n’a pas de connexion Internet, et rien sur ce réseau n’affiche ce code.
@@ -998,6 +1170,7 @@ Sélection d’écrans non prise en charge. Sélectionnez des écrans moins nomb
 Impossible de créer une identité TLS. Vérifiez la prise en charge d’OpenSSL.
 Ce réseau est indisponible. Actualisez la liste ou choisissez Automatique.
 Collez une invitation FluxDesk complète.
+Ce lien mène à Tailscale, qui n’est pas connecté sur cet ordinateur.
 Cette invitation locale exige le même réseau. Demandez un lien Automatique pour vous connecter via Internet.
 Impossible de créer une invitation sécurisée.
 Associez de nouveau ces ordinateurs avec une nouvelle invitation.
@@ -1088,6 +1261,28 @@ Les agents IA ne peuvent pas se connecter
 %1 à l’œuvre
 Les agents IA peuvent piloter %1 via MCP. Cliquez pour modifier cela.
 Ajouter un écran virtuel
+Lui permettre d’utiliser sa caméra et son micro ici
+Pour les personnes pouvant utiliser la souris et le clavier. Leur caméra et leur micro fonctionnent alors dans les programmes de cet ordinateur, comme les appels vidéo.
+Recherche…
+Micro pour les programmes ici
+Quand vous vous connectez à un autre ordinateur
+Activez votre caméra ou votre micro dans le menu de la session. Ce choix est mémorisé par ordinateur. La caméra n’est allumée que si un programme là-bas l’utilise, et un badge l’indique.
+La caméra n’a pas été supprimée : %1.
+La caméra n’a pas été configurée : %1.
+Le micro n’a pas été configuré : %1.
+Le micro n’a pas été supprimé : %1.
+Prêt. Les programmes ici peuvent la choisir.
+Impossible ici : %1.
+Prête pour les programmes qui trouvent les caméras via PipeWire. Configurez-la pour l’avoir partout.
+Configurez-la une fois. macOS vous demande ensuite de l’autoriser dans Réglages Système.
+Configurez-la une fois. Un administrateur est requis.
+Retirer
+Prêt. Choisissez “%1” comme micro dans un programme ici.
+Configurez-le une fois. Un administrateur est requis, et le son se coupe un instant.
+Windows a besoin pour cela d’un câble audio virtuel. VB-CABLE en est un, et son auteur demande un don. Une fois installé, il est détecté automatiquement.
+Obtenir VB-CABLE
+Installez pour cela pactl de PulseAudio ou PipeWire.
+En attente de votre approbation…
 Partager mon microphone
 Recevoir le micro sur %1
 Proposer mon microphone à la personne connectée
@@ -1097,7 +1292,6 @@ Annuler l’écho
 Retire de votre microphone la voix de l’autre côté quand elle sort de vos haut-parleurs.
 Réception du micro de la personne connectée activée
 Réception du micro de l’hôte activée
-Désactivé
 Sortie par défaut
 sortie par défaut
 %1 pour les autres applications
@@ -1110,7 +1304,6 @@ Préparation d’une invitation…
 Copier l’invitation
 Autoriser le contrôle
 Autoriser la personne
-Retirer
 Retirer le contrôle
 Transmettre
 Déconnecter la première personne et conserver les autorisations et les limites de session de celle-ci. Les personnes entrées avec le lien d’invitation sont aussi déconnectées.
@@ -1178,6 +1371,10 @@ Aucun accès
 Cet ordinateur n’autorise plus cet appareil. Demandez un nouveau code.
 Connecté
 Vous avez une session ouverte avec cet ordinateur.
+Nouveau code requis
+Cet ordinateur vous laisse entrer une seule fois par code.
+Prêt à se connecter. Il demande son mot de passe, sauf s’il vous connaît.
+FluxDesk ne répond pas là-bas. Il est fermé, ou la connexion par adresse est désactivée.
 il dépasse %1
 il ne commence pas comme un PDF
 il compte %1 pages, plus que %2
@@ -1226,6 +1423,8 @@ Membres
 destinataire message contact
 Appareils
 inscrire réveil
+Sans surveillance
+mes propres ordinateurs connecter assistance sans demander écran ouverture de session redémarrage
 Assistance
 ticket demande
 Politique
@@ -1257,10 +1456,13 @@ réglages public relais privé n0 réseau distant autoriser
 tester réseau internet problème pare-feu lent hors ligne connexion impossible
 Statistiques d’utilisation anonymes
 télémétrie analyses confidentialité suivi réglages partager aptabase
+Caméra et micro
+webcam caméra micro microphone appel vidéo visio virtuel zoom teams meet réglages
 Démarrage et ouverture de session
 démarrage session amorçage bureau à distance windows mot de passe code pin
 Ordinateurs autorisés
 autorisés appareils fiables toujours autoriser retirer accès approbation à tout moment
+mot de passe permanent tailscale vpn ip adresse nom ordinateur sans surveillance sans code
 Taille du texte et contraste
 accessibilité grand plus gros police zoom vision lisible contraste élevé
 Utiliser le thème clair
@@ -1326,6 +1528,7 @@ Délivré à : %1\nDélivré par : %2\nValide du %3 au %4%5
 \nCe certificat a expiré.
 \nCe certificat n’est pas encore valide.
 Approuver et se connecter
+L’accès avant ouverture de session accepte encore l’ancien mot de passe. Désactivez-le sous Démarrage et ouverture de session.
 Appareils autorisés (%1)
 L’accès enregistré est désactivé · Défini par votre espace de travail
 Chaque connexion nécessite une approbation
@@ -1333,14 +1536,15 @@ Internet ou réseau local
 Désactiver pour les connexions futures. Un nouveau code sera nécessaire pour le réactiver.
 Impossible de désactiver le partage de fichiers enregistré.
 Partage de fichiers désactivé
+Les textes et les images copiés sur un ordinateur peuvent être collés sur l’autre.
+Impossible de modifier cette autorisation.
+Choisissez Mettre à jour l’accès avant ouverture de session sous Démarrage et ouverture de session pour l’utiliser sur l’écran d’ouverture de session.
 Autoriser les commandes d’alimentation
 Autoriser les changements d’écran
 Redémarrer ou éteindre cet ordinateur sans demander à personne ici.
 Changer la résolution des écrans partagés sans demander à personne ici.
-Impossible de modifier cette autorisation.
-Choisissez Mettre à jour l’accès avant ouverture de session sous Démarrage et ouverture de session pour l’utiliser sur l’écran d’ouverture de session.
 Aussi avant l’ouverture de session
-Pas encore approuvé par Windows
+Pas encore approuvé pour l’accès avant ouverture de session
 Retirer l’accès
 Impossible de retirer l’accès. Fermez FluxDesk et vérifiez vos réglages.
 Impossible de retirer l’accès avant ouverture de session. Désactivez-le sous Démarrage et ouverture de session.
@@ -1497,13 +1701,16 @@ En moins de 2 minutes
 En moins de 5 minutes
 Après une connexion perdue
 Une personne que vous avez laissée entrer peut revenir sans nouveau code. Jamais après que vous avez mis fin à la session.
+Mes ordinateurs sur Tailscale
+Les affiche sur Accueil quand Tailscale est installé ici.
 Ordinateurs pouvant se connecter à tout moment
 Appareils autorisés
+Configurer…
+Avec un mot de passe permanent, ou depuis vos ordinateurs sur Tailscale. Pour quand il n’y a personne ici.
 SSH pour ces ordinateurs
 Ceux qui peuvent utiliser la souris et le clavier peuvent aussi accéder au serveur SSH d’ici. Celui-ci demande toujours un compte.
 Garder cet ordinateur éveillé pour eux
 Il est injoignable en veille. Uniquement lorsqu’il est branché. L’écran peut tout de même s’éteindre.
-Configurer…
 Les laisser entrer après un redémarrage, même avant toute ouverture de session.
 Permettre à des assistants comme Claude Code ou Codex de piloter %1 via MCP.
 Taille du texte
@@ -1529,6 +1736,8 @@ Votre espace de travail a désactivé cette option.
 Aucun pour l’instant. Chaque connexion demande d’abord. Pour laisser entrer l’un de vos ordinateurs à tout moment, choisissez Toujours laisser entrer cet ordinateur quand il se connecte.
 Peut utiliser cet ordinateur
 Peut seulement regarder
+pas de presse-papiers
+entré par adresse
 même réseau
 tout réseau
 Modifier
@@ -1538,7 +1747,6 @@ Rechercher à nouveau les écrans et les réseaux
 Choisissez ce que l’autre personne obtient. C’est toujours vous qui décidez qui entre.
 Souris et clavier
 Le son de cet ordinateur
-Copier des fichiers dans les deux sens
 Autorisations du microphone
 Autres autorisations
 Les jeux d’ici voient les manettes de la personne connectée. Fonctionne sans l’autorisation clavier et souris.
@@ -1547,6 +1755,7 @@ Non disponible sous Linux. Le partage X11 montrerait aussi l’écran noir à la
 Périphériques USB · non disponibles ici
 La personne connectée peut prêter des clés de sécurité, des lecteurs de cartes à puce, des scanners et d’autres périphériques USB. Vous approuvez chacun d’eux.
 Nécessite un ordinateur Linux ou Windows avec un client USB/IP.
+La caméra et le micro du visionneur fonctionnent dans les programmes ici, comme les appels vidéo. Rien n’est allumé ici. Nécessite l’autorisation clavier et souris.
 Discussion, presse-papiers, fichiers, tableau blanc, enregistrement, limites et filigrane
 Discussion, enregistrement, limites de durée et plus
 Cette personne peut utiliser tous les écrans, même ceux que vous ne partagez pas.
@@ -1587,7 +1796,6 @@ Taille
 Modifié
 Autorisations
 Propriétaire
-Télécharger
 Copier la sélection dans votre dossier Téléchargements, ou le dernier choisi
 Envoyer…
 Copier des fichiers dans ce dossier. Vous pouvez aussi les déposer ici.
@@ -1846,32 +2054,30 @@ Ouvrir le tunnel
 Saisissez un nom ou une adresse, sans URL.
 Désactiver
 Impossible de le configurer. Utilisez le dossier FluxDesk complet et approuvez l’invite Windows en tant qu’administrateur.
-Impossible de le désactiver. Approuvez l’invite Windows en tant qu’administrateur.
-L’accès avant ouverture de session est activé. %1 peut joindre ce PC après un redémarrage, sur l’écran d’ouverture de session et lorsqu’il est verrouillé. Windows y demande toujours un mot de passe.
-Votre appareil autorisé
-Les %1 appareils autorisés
-L’accès avant ouverture de session utilise une autre version de FluxDesk. Mettez-le à jour pour qu’il corresponde à celle-ci.
-Un appareil que vous avez autorisé ne fait pas encore partie de l’accès avant ouverture de session. Mettez-le à jour pour inclure tous les appareils autorisés.
-Mettre à jour l’accès avant ouverture de session
-Un autre compte ou une autre édition de FluxDesk sur ce PC est configuré pour l’accès avant ouverture de session. Un seul peut l’être.
-Utiliser plutôt ce compte
-Le mode confidentialité est configuré. 
-Pour joindre ce PC avant toute ouverture de session, autorisez d’abord un appareil. Connectez-vous depuis celui-ci une fois et cochez Toujours autoriser.
-Configurer l’accès avant ouverture de session
-Les appareils autorisés peuvent aussi joindre ce PC après un redémarrage, sur l’écran d’ouverture de session et lorsqu’il est verrouillé. Ils voient tous les écrans. Windows demande un administrateur une fois.
-En cours. Windows peut demander un administrateur.
-Rien n’a changé. L’invite Windows a été annulée.
 Impossible de le configurer. Utilisez l’application depuis son dossier, pas depuis l’image disque, et saisissez le mot de passe d’un administrateur.
-Impossible de le désactiver. Saisissez le mot de passe d’un administrateur.
-L’accès à la fenêtre d’ouverture de session est activé. %1 peut joindre ce Mac tant que la fenêtre d’ouverture de session est affichée, par exemple après une déconnexion. macOS y demande toujours un mot de passe.
-L’accès à la fenêtre d’ouverture de session utilise une autre version de %1. Mettez-le à jour pour qu’il corresponde à celle-ci.
-Un appareil que vous avez autorisé ne fait pas encore partie de l’accès à la fenêtre d’ouverture de session. Mettez-le à jour pour inclure tous les appareils autorisés.
-Mettre à jour l’accès à la fenêtre d’ouverture de session
-Un autre compte ou une autre édition de %1 sur ce Mac est configuré pour l’accès à la fenêtre d’ouverture de session. Un seul peut l’être.
-Pour joindre ce Mac à la fenêtre d’ouverture de session, autorisez d’abord un appareil. Connectez-vous depuis celui-ci une fois et cochez Toujours autoriser.
-Configurer l’accès à la fenêtre d’ouverture de session
-Les appareils autorisés peuvent aussi joindre ce Mac tant que la fenêtre d’ouverture de session est affichée, par exemple après une déconnexion ou un redémarrage sans FileVault. Ils voient tous les écrans. macOS demande un administrateur une fois.
-En cours. macOS peut demander un administrateur.
+Impossible de le configurer. Utilisez le dossier FluxDesk complet et saisissez le mot de passe d’un administrateur.
+Impossible de le désactiver. Un administrateur doit l’approuver.
+votre appareil autorisé
+vos %1 appareils autorisés
+toute personne autorisée à se connecter par adresse
+les personnes que vous avez choisies dans %1
+Configurer l’accès avant ouverture de session
+L’accès avant ouverture de session est activé pour %1. Ce PC est joignable après un redémarrage, sur l’écran d’ouverture de session et lorsqu’il est verrouillé. Windows y demande toujours un mot de passe.
+L’accès avant ouverture de session est activé pour %1. Ce Mac est joignable tant que la fenêtre d’ouverture de session est affichée, par exemple après une déconnexion. macOS y demande toujours un mot de passe.
+L’accès avant ouverture de session est activé pour %1. Cet ordinateur est joignable après un redémarrage et sur l’écran d’ouverture de session, qui demande toujours un mot de passe.
+Un autre compte ou une autre édition de FluxDesk sur cet ordinateur est configuré pour l’accès avant ouverture de session. Un seul peut l’être.
+Utiliser plutôt ce compte
+Pour joindre cet ordinateur avant toute ouverture de session, autorisez d’abord quelqu’un à se connecter sans demander : autorisez un appareil, définissez un mot de passe permanent sous Réglages, Accès, ou activez l’assistance sans surveillance dans Teams.
+L’accès avant ouverture de session est configuré, mais son service ne tourne pas. Mettez-le à jour pour le redémarrer.
+Mettre à jour l’accès avant ouverture de session
+L’accès avant ouverture de session utilise une autre version de FluxDesk. Mettez-le à jour pour qu’il corresponde à celle-ci.
+Les personnes pouvant se connecter sans demander ont changé. Mettez à jour l’accès avant ouverture de session en conséquence.
+Toute personne autorisée à se connecter sans demander peut aussi joindre ce PC après un redémarrage, sur l’écran d’ouverture de session et lorsqu’il est verrouillé. Elle voit tous les écrans. Windows demande un administrateur une fois.
+Toute personne autorisée à se connecter sans demander peut aussi joindre ce Mac tant que la fenêtre d’ouverture de session est affichée, par exemple après une déconnexion ou un redémarrage sans FileVault. Elle voit tous les écrans. macOS demande un administrateur une fois.
+Toute personne autorisée à se connecter sans demander peut aussi joindre cet ordinateur après un redémarrage et sur l’écran d’ouverture de session. Elle voit tous les écrans. Un administrateur est demandé une fois.
+Sur ce bureau Wayland, il répond aussi pendant que votre session est ouverte, là où FluxDesk lui-même devrait demander à quelqu’un de choisir un écran. Il dispose des écrans, de la souris et du clavier, mais ni du presse-papiers ni des fichiers.
+Le mode confidentialité est configuré. 
+Traitement en cours. Le système peut demander un administrateur.
 Rien n’a changé. L’invite d’administrateur a été annulée.
 Ouvrir %1 à l’ouverture de session
 Activé sauf si vous le désactivez. %1 s’ouvre en arrière-plan dans votre session, pour que les appareils autorisés puissent se reconnecter après un redémarrage.
@@ -1894,7 +2100,7 @@ Ouvrir les paramètres Bureau à distance de Windows
 Ouvrez Paramètres Windows → Système → Bureau à distance.
 Seul un compte avec une session ouverte peut être partagé. 
 L’écran de déverrouillage FileVault après un redémarrage est hors d’atteinte. Le Partage d’écran dans Réglages Système, avec Ordinateurs → Ouvrir VNC sur l’autre ordinateur, est un autre moyen d’atteindre la fenêtre d’ouverture de session. Utilisez un réseau de confiance ou un VPN.
-Seule une session ouverte peut être partagée. L’écran d’ouverture de session est hors d’atteinte. Pour l’atteindre, utilisez la connexion à distance de votre environnement de bureau via un réseau de confiance ou un VPN.
+Seule une session ouverte peut être partagée, car cette copie de FluxDesk ne peut pas installer de service système ici. Pour atteindre l’écran d’ouverture de session, utilisez la connexion à distance de votre environnement de bureau via un réseau ou un VPN de confiance.
 Utilisez les réglages des applications au démarrage de votre bureau pour lancer le Flatpak à l’ouverture de session.
 Envoyées les jours où vous utilisez %1 et une fois par mois : sa version et son édition, votre système et sa version, et le type de processeur.
 Jamais de noms, d’identifiants d’appareil ni rien sur vos sessions.
@@ -1910,6 +2116,8 @@ Saisissez l’origine d’un serveur HTTPS et une clé d’espace de travail val
 Les certificats d’appareil nécessitent HTTPS.
 Impossible de lire le certificat d’appareil. Vérifiez le fichier, le mot de passe et le module TLS.
 Réponse d’identification non valide.
+Ouvrez à nouveau une session.
+La session sur cet appareil a pris fin. Ouvrez-en une nouvelle.
 L’identification a été interrompue.
 L’identification par annuaire n’est pas disponible sur ce serveur.
 Espace de travail indisponible. Vérifiez l’adresse, le certificat et la connexion.
@@ -1933,8 +2141,6 @@ Cet ordinateur n’autorise pas l’assistance sans surveillance de la part de c
 Assistance sans surveillance
 %1 est connecté via %2 et peut voir et contrôler cet ordinateur.
 %1 est connecté via %2 et peut voir cet ordinateur.
-Désactiver l’assistance sans surveillance
-Met fin à cette session et en refuse de nouvelles jusqu’à ce que vous les autorisiez de nouveau sous Teams, Sans surveillance.
 Terminer
 Mettre fin à l’assistance sans surveillance
 Réponse de l’espace de travail non valide.
@@ -1944,16 +2150,18 @@ Impossible d’enregistrer la liste sur cet ordinateur.
 L’assistance sans surveillance a été désactivée sur cet ordinateur.
 Cet ordinateur n’autorise plus cette session.
 Terminée sur cet ordinateur.
+%1 ne connaît plus cet ordinateur. Pour l’assistance sans surveillance, ouvrez à nouveau ici une session dans cet espace.
 Wayland demande à quelqu’un de choisir l’écran.
 Aucun écran ne peut être partagé.
 L’équipe exige un réseau local.
 Autorisation manquante.
 L’assistance sans surveillance pour %1 a été refusée. %2
 %1 a demandé à se connecter via %2. Cet ordinateur vérifie qui demande la session avant de partager.
-Sans surveillance
+Accédez à vos ordinateurs, et à ceux des personnes qui l’acceptent, quand il n’y a personne. C’est désactivé pour cet espace de travail. Un administrateur ou le propriétaire peut l’activer ici.
 Politique de l’espace de travail
 Autoriser l’assistance sans surveillance sur les ordinateurs dont les utilisateurs l’activent
 Exiger un code d’authentification
+Quelqu’un le saisit à chaque session, donc une session ne reprend pas toute seule après un redémarrage.
 Enregistrer la politique
 Enregistrer la politique et mettre fin aux sessions sans surveillance en cours ?
 Autoriser l’assistance sans surveillance de mon espace de travail
@@ -1964,12 +2172,20 @@ Seulement ces personnes
 Seulement ces personnes (facultatif)
 Autoriser le contrôle du clavier et de la souris
 La politique d’équipe autorise seulement l’affichage.
-Tant que FluxDesk est ouvert avec votre identification ici, les personnes que vous choisissez peuvent se connecter sans demander. Les personnes nommées doivent aussi faire partie d’un groupe choisi. Un avis indique qui est connecté et permet de mettre fin à la session. Désactiver cette option met immédiatement fin à une session en cours.
-Enregistrer
-Nommez cet ordinateur et choisissez jusqu’à 32 groupes avec des noms valides.
+La politique d’équipe ne l’autorise pas.
+Mettez à jour le serveur Teams pour utiliser ceci.
+Partager le presse-papiers avec ces personnes
+Me laisser me connecter depuis mes autres ordinateurs avec ce compte
+Sur ce bureau Wayland, c’est l’accès avant ouverture de session qui répond : il montre les écrans et prend la souris et le clavier, mais n’a ni presse-papiers ni fichiers.
+Tant que FluxDesk est ouvert ici, les personnes que vous choisissez peuvent se connecter sans demander, même quand personne n’a de session ouverte dans l’espace de travail. Les personnes nommées doivent aussi appartenir à un groupe choisi. Un avis indique qui est connecté et permet de mettre fin à la session. Désactiver ceci met aussitôt fin à une session en cours.
+Nommez cet ordinateur et choisissez des groupes ou vos propres ordinateurs.
 L’assistance sans surveillance nécessite X11. Le sélecteur d’écran Wayland demande à quelqu’un à chaque fois.
-Enregistrement…
-Activée. L’espace de travail répertorie cet ordinateur tant que FluxDesk est ouvert avec une identification.
+Enregistré. L’accès avant ouverture de session suit encore l’ancienne liste. Mettez-le à jour sous Démarrage et ouverture de session.
+Enregistré. Sur ce bureau Wayland, configurez aussi l’accès avant ouverture de session. Il répond sans que personne ait à choisir un écran.
+Activé. L’espace de travail répertorie cet ordinateur tant que FluxDesk est ouvert.
+Les personnes pouvant se connecter ici ont changé depuis la configuration de l’accès avant ouverture de session. Mettez-le à jour, sinon cet ordinateur reste injoignable après un redémarrage tant que personne n’ouvre de session.
+Pour joindre cet ordinateur après un redémarrage, avant toute ouverture de session, enregistrez d’abord ceci, puis configurez l’accès avant ouverture de session.
+Démarrage et ouverture de session…
 Désactivée. Une session en cours a pris fin.
 Désactivée sur cet ordinateur. %1
 Ordinateurs que vous pouvez assister
@@ -2082,7 +2298,6 @@ Plus tard
  La nouvelle version va dans le dossier Applications, où elle peut se mettre à jour elle-même.
 Mise à jour vers %1
 Vous pouvez fermer cette fenêtre et continuer à travailler. La mise à jour se poursuit, et le badge en haut fait revenir cette fenêtre.
-Vérification du téléchargement
 Comparaison avec la somme de contrôle de la version.
 Préparation de la nouvelle version
 Décompression et essai de démarrage sur cet ordinateur.
@@ -2226,6 +2441,7 @@ Plein écran
 Couper le son
 Microphone
 Micro activé  ·  Arrêter
+Caméra activée  ·  Arrêter
 Un doigt déplace le pointeur
 Un toucher clique à l’endroit touché
 Réglages vidéo
@@ -2241,6 +2457,7 @@ Déconnecter tous les écrans de cette session
 FluxDesk  /  Session %1  /  %2  ·  %3 × %4  ·  %5
   ·  Saisie vers %1 sessions
   ·  Micro activé
+  ·  Caméra activée
 Les nouveaux écrans virtuels s’adaptent à votre moniteur
 Sinon, ils ont 1920 × 1080 pixels, ce qui demande moins de travail à un ordinateur lent.
 Supprimer cet écran virtuel
@@ -2270,7 +2487,10 @@ Saisie × %1  ·  Arrêter
 Microphone  ·  Envoi
 Microphone  ·  Réception
 Microphone  ·  Révoqué
+Caméra  ·  Utilisée
+Caméra  ·  Prête
 Quitter le plein écran
+Caméra activée
 %1 utilise cet écran
 L’autre ordinateur ne répond pas. Cette image n’est pas en direct.
  Appuyez sur Esc pour quitter le plein écran.
@@ -2332,6 +2552,8 @@ Alimentation
 Redémarrer…
 Éteindre…
 Redémarrer en mode sans échec avec réseau…
+%1 ajoute un micro pour les autres programmes sur ce Mac.
+%1 retire de ce Mac son micro pour les autres programmes.
 L’ordinateur n’a pas terminé la négociation VNC en %1 secondes.
 L’ordinateur a fermé la connexion VNC.
 La connexion VNC chiffrée a échoué : %1
@@ -2426,6 +2648,17 @@ Connexion VNC non chiffrée
 Se connecter dans mon VPN
 Vérifiez l’identité de l’ordinateur
 Rien sur cet ordinateur ne garantit que vous avez atteint %1. Comparez l’empreinte ci-dessous avec celle affichée sur cet ordinateur, et continuez uniquement si elles correspondent. FluxDesk la mémorise ensuite pour %2 et en refusera une différente.
+Approuvez la caméra une fois sur l’autre ordinateur. Un administrateur y est requis.
+La caméra n’a pas été configurée sur l’autre ordinateur. Réessayez là-bas, dans Réglages, Caméra.
+Les programmes de l’autre ordinateur ne peuvent pas utiliser une caméra d’ici. Son journal indique pourquoi.
+L’autre ordinateur n’utilise plus votre caméra.
+Choisissez “%1” comme caméra dans un programme là-bas. Votre caméra s’allume quand elle sert.
+Un programme là-bas voit maintenant votre caméra
+Prêt. Votre caméra reste éteinte tant qu’aucun programme là-bas ne l’utilise
+En attente d’approbation sur l’autre ordinateur
+Non configurée sur l’autre ordinateur
+Impossible sur l’autre ordinateur
+Utiliser ma caméra là-bas
 Aucune correspondance. Essayez un autre nom ou effacez le filtre.
 Date
 Expiration
@@ -2458,7 +2691,6 @@ Délai d’inactivité
 Filigrane
 Le temps d’inactivité compte depuis la dernière saisie à distance ou action de collaboration. Un simple affichage compte comme inactif. Les limites d’équipe et les filigranes obligatoires ont la priorité.
 Espaces de travail FluxDesk
-Utiliser Personnel
 Déconnectez toutes les sessions avant de changer d’espace de travail.
  · Service : %1
 Espace de travail personnel
@@ -2470,6 +2702,7 @@ Saisissez votre serveur d’équipe. Utilisez votre clé privée ou ouvrez l’a
 Clé d’espace de travail ou clé SSO à usage unique
 Code d’authentification à 6 chiffres, s’il est activé
 Utiliser un certificat d’appareil (.p12 ou .pfx) pour cette identification
+Rester connecté sur cet ordinateur
 Rejoindre l’espace de travail
 Choisir un certificat d’appareil
 PKCS #12 (*.p12 *.pfx)
@@ -2481,7 +2714,7 @@ Identification par annuaire
 Saisissez d’abord votre serveur d’équipe.
 Nom d’utilisateur d’annuaire pour %1
 Mot de passe d’annuaire pour %1
-L’identification dure jusqu’à 12 heures. Les clés ne sont jamais enregistrées dans les réglages.
+Votre clé n’est jamais enregistrée. L’espace de travail décide de la durée d’une session et peut y mettre fin à tout moment.
 Déconnectez les sessions actives pour changer d’espace de travail.
 Vous gérez votre propre équipe ? Le guide Teams inclus traite de l’installation du serveur, des rôles et de la politique.
 De

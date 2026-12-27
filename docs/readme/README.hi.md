@@ -163,7 +163,7 @@ Claude Code, Codex या Cursor को MCP के ज़रिए [FluxDesk च
 - [TeamViewer, AnyDesk, Parsec और RustDesk से तुलना](https://fluxdeskk.github.io/compare/)
 - [अपना सर्वर चलाएँ](https://fluxdeskk.github.io/docs/self-hosted-server/)
 - [समस्या हल करें](https://fluxdeskk.github.io/docs/troubleshooting/)
-- [डेस्कटॉप गाइड](../../guides/desktop.md) · [Teams गाइड](../../guides/teams.md)
+- [डेस्कटॉप गाइड](../../guides/desktop.md) · [Teams गाइड](../../guides/teams.md) · [Tailscale](../../guides/tailscale.md)
 
 ## 1.0.1 की स्थिति
 

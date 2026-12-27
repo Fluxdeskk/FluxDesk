@@ -46,8 +46,8 @@ void ScreenView::paintEvent(QPaintEvent *) {
 namespace {
 constexpr int wordsHigh=66;
 }
-ComputerCard::ComputerCard(const Saved::Device &device,bool large,QWidget *parent) : QPushButton(parent),key(device.key),large(large) {
-    const bool usable=!key.isEmpty();
+ComputerCard::ComputerCard(const Saved::Device &device,bool large,QWidget *parent) : QPushButton(parent),device(device),key(device.key),large(large) {
+    const bool usable=!key.isEmpty() || !device.place.isEmpty(); // With an address, it says itself what it takes to come in.
     setObjectName("computer");setAccessibleName((usable?tr("Connect to "):"")+device.name);setAutoDefault(false);
     setProperty("large",large);setFocusPolicy(Qt::TabFocus);
     setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Fixed);
@@ -92,8 +92,8 @@ void ComputerCard::resizeEvent(QResizeEvent *event) {
     screen->setFixedHeight(width()*10/16);setFixedHeight(high(width()));
 }
 void ComputerCard::setState(Presence::State state) {
-    if (key.isEmpty()) return;
-    about->setText(Presence::label(state).text);about->setProperty("status",int(state));
+    if (key.isEmpty() && device.place.isEmpty()) return;
+    about->setText(Presence::labelOf(device,state).text);about->setProperty("status",int(state));
     about->style()->unpolish(about);about->style()->polish(about);
     screen->setDim(state==Presence::Offline || state==Presence::Removed);
 }

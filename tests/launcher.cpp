@@ -26,6 +26,7 @@
 #include <QTimer>
 #include <QDebug>
 #include <cstdio>
+#include <algorithm>
 #include <stdexcept>
 #ifdef Q_OS_WIN
 #include <windows.h>
@@ -292,10 +293,17 @@ int main(int argc,char **argv) {
         capture(ws,"team-login");
         button(*ws,"","Done")->click();settle();
         button(window,"nav","Home")->click();settle();
-        for (auto wrong:{"123456","4821 0937 5515","192.168.1.20","flux://auto/AAAA","something"}) {
+        for (auto wrong:{"123456","4821 0937 5515","192.168.1.300","flux://auto/AAAA","two words"}) {
             entry->setText(wrong);button(window,"primary","Connect")->click();settle();
             check(pages->currentIndex()==0 && window.findChild<QLabel *>("error")->isVisible(),"An unusable code or link is not explained");
         }
+        // An address is looked up, and one on the internet leads nowhere.
+        entry->setText("192.0.2.77");settle();
+        check(std::ranges::any_of(window.findChildren<QLabel *>(),[](auto *l){return l->text().contains("Connects to the computer at 192.0.2.77");}),"An address is not recognized");
+        button(window,"primary","Connect")->click();
+        for (int i=0;i<200 && !window.findChild<QLabel *>("noticeText")->text().contains("internet");++i) {QThread::msleep(10);settle();}
+        check(window.findChild<QLabel *>("noticeText")->text().contains("is on the internet") && pages->currentIndex()==0,"An address on the internet is not explained");
+        entry->setText("again");
         button(window,"paste","Clear")->click();
         check(entry->text().isEmpty() && !window.findChild<QLabel *>("error")->isVisible(),"Clear did not reset error");
         button(window,"link","More sharing options")->click();settle();

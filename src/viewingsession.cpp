@@ -19,6 +19,7 @@
 #include <QPushButton>
 
 namespace flux {
+namespace {constexpr char micComputers[]="microphoneComputers";}
 ViewingSession::ViewingSession(Link *link,QString path,QObject *parent)
     : QObject(parent),transport(link),route(std::move(path)) {
     tools=std::make_unique<Collaboration>(link,false);
@@ -74,6 +75,7 @@ ViewingSession::ViewingSession(Link *link,QString path,QObject *parent)
         abilities=allowed;
         hdrOffered|=bool(allowed&DeepColor);
         for (auto &v:views) if (v) v->setAbilities(allowed);
+        if (webcam) webcam->allow(allowed&Webcams);
         settleGamepads();
         if (dark) setPrivacy(true); // It was on before a break.
     });
@@ -280,6 +282,12 @@ void ViewingSession::start(const Config &cfg,int id,QScreen *destination) {
     tools->setWindowTitle(tr("FluxDesk · Session %1 tools").arg(number));
     QList<Viewer *> windows;
     config=cfg;
+    if (WebcamSource::supported()) {
+        webcam=new WebcamShare(transport,computer,this);
+        connect(webcam,&WebcamShare::changed,this,[this]{for (auto &v:views) if (v) showWebcam(v);});
+        connect(webcam,&WebcamShare::notice,this,&ViewingSession::tell);
+        connect(transport,&Link::finished,webcam,[this]{webcam->allow(false);});
+    }
     views.resize(cfg.screens.size());
     for (int i=0;i<cfg.screens.size();++i) windows.append(addView(i));
     if (windows.size()>1) Viewer::arrange(windows,windows.first(),destination?Viewer::Tile:Viewer::Spread,0,destination);
@@ -289,6 +297,13 @@ void ViewingSession::start(const Config &cfg,int id,QScreen *destination) {
     ScreenMap::here().add(this);
 #endif
     focus();
+    if (webcam) webcam->allow(abilities&Webcams);
+    // As it was the last time with this computer. A badge shows it.
+    if (cfg.viewerMic && WebcamShare::remembered(micComputers,computer))
+        QMetaObject::invokeMethod(transport,[l=transport]{l->selectMicrophones(true,false,{});});
+}
+void ViewingSession::showWebcam(Viewer *w) {
+    if (webcam) w->setWebcam(webcam->offered(),webcam->on(),webcam->live());
 }
 Viewer *ViewingSession::addView(int i) {
     const int profile=QSettings().value("keyboardProfile",0).toInt();
@@ -391,8 +406,12 @@ Viewer *ViewingSession::addView(int i) {
     connect(w,&Viewer::microphoneRequested,this,[this](MicSelection state){
         if (stopping) return;
         microphones.output=state.output;
+        WebcamShare::remember(micComputers,computer,state.send);
         QMetaObject::invokeMethod(transport,[l=transport,state]{l->selectMicrophones(state.send,state.listen,state.output.id);});
     });
+    connect(w,&Viewer::webcamMenu,this,[this](QMenu *menu){if (webcam) webcam->fill(menu);});
+    connect(w,&Viewer::webcamStopped,this,[this]{if (webcam) webcam->choose(false);});
+    showWebcam(w);
     connect(w,&Viewer::displayed,transport,[l=transport,i](quint32 seq){l->presented(i,seq);});
     connect(w,&Viewer::input,this,[this,i](Input event){if (canControl()) emit input(i,event);});
     w->setCarry([this,i](Action action,QPoint global,QPointF part,int button,bool held){return carry(i,action,global,part,button,held);});

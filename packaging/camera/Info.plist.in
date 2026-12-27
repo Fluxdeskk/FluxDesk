@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>CFBundleExecutable</key><string>@flux_camera_id@</string>
+  <key>CFBundleIdentifier</key><string>@flux_camera_id@</string>
+  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+  <key>CFBundleName</key><string>@flux_camera_bundle_name@</string>
+  <key>CFBundleDisplayName</key><string>@flux_camera_bundle_name@</string>
+  <key>CFBundlePackageType</key><string>SYSX</string>
+  <key>CFBundleShortVersionString</key><string>@PROJECT_VERSION@</string>
+  <key>CFBundleVersion</key><string>@PROJECT_VERSION@</string>
+  <key>LSMinimumSystemVersion</key><string>@CMAKE_OSX_DEPLOYMENT_TARGET@</string>
+  <key>NSSystemExtensionUsageDescription</key><string>Lets programs on this Mac use the camera of the computer you connect from.</string>
+  <key>CMIOExtension</key>
+  <dict>
+    <!-- Starts with the app group of the entitlements. packaging/mac.sh puts the team in front. -->
+    <key>CMIOExtensionMachServiceName</key><string>@FLUX_BUNDLE_ID@.camera</string>
+  </dict>
+</dict>
+</plist>

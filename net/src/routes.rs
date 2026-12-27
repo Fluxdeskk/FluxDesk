@@ -5,6 +5,7 @@
 //! round trips, so a server on another continent can beat one next door. A
 //! session then starts at half a second per round trip. And when the first
 //! attempt at a direct path fails, iroh waits up to a minute for the next.
+use crate::places;
 use iroh::{Endpoint, EndpointAddr, RelayUrl, SecretKey, endpoint::Connection};
 use std::{
     cell::Cell,
@@ -106,7 +107,8 @@ pub fn direct(conn: &Connection) -> bool {
 /// lists the guesses `made` so far, which say nothing about the router.
 fn guesses(listed: &[SocketAddr], bound: &[SocketAddr], made: &[SocketAddr]) -> [SocketAddr; 2] {
     let outside = |a: &&SocketAddr| match a.ip() {
-        IpAddr::V4(ip) => !(ip.is_private() || ip.is_loopback() || ip.is_link_local()),
+        // An address of Tailscale says nothing about the router either.
+        IpAddr::V4(ip) => !(places::direct(a.ip()) || ip.is_loopback() || ip.is_link_local()),
         IpAddr::V6(_) => false,
     };
     let real = || listed.iter().filter(|a| !made.contains(a));
@@ -198,6 +200,11 @@ pub async fn seek_direct(
     let mut extra: Vec<SocketAddr> = Vec::new();
     let (mut router, mut opened): (Option<Opened>, Option<SocketAddr>) = (None, None);
     let mut tries = 0;
+    if !direct(conn) {
+        for addr in places::beyond(ep).await {
+            ep.add_external_addr(addr).await;
+        }
+    }
     loop {
         let news = async {
             match &mut router {

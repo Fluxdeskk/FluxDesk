@@ -29,13 +29,15 @@ inline std::wstring folder() {
     CoTaskMemFree(base);
     return path;
 }
+inline constexpr size_t longest=24576; // Characters in an answer.
 // The answer of the service, or nothing if it does not run.
 inline std::wstring ask(const std::wstring &request,DWORD ms=3000) {
-    wchar_t answer[4096]{};
+    std::wstring answer(longest,L'\0');
     DWORD size=0;
     if (!CallNamedPipeW(pipe,const_cast<wchar_t *>(request.data()),DWORD(request.size()*sizeof(wchar_t)),
-                        answer,sizeof(answer)-sizeof(wchar_t),&size,ms)) return {};
-    return std::wstring(answer,size/sizeof(wchar_t));
+                        answer.data(),DWORD(answer.size()*sizeof(wchar_t)),&size,ms)) return {};
+    answer.resize(size/sizeof(wchar_t));
+    return answer;
 }
 inline bool hex(const std::wstring &text,size_t size) {
     return text.size()==size && text.find_first_not_of(L"0123456789abcdef")==std::wstring::npos;
@@ -45,9 +47,18 @@ inline bool hex(const std::wstring &text,size_t size) {
 // What a device may do starts with a Grant. Its name and watermark follow.
 #pragma pack(push,1)
 struct Record {WORD name;DWORD value;};
-struct Grant {BYTE version,flags;DWORD duration,idle;WORD name,watermark;};
+struct Grant {BYTE version;WORD flags;DWORD duration,idle;LONGLONG until;WORD name,watermark;};
 #pragma pack(pop)
-enum : BYTE {Control=1,Files=2,Gamepads=4,Privacy=8,Local=16,DisplayChanges=32,PowerControls=64};
+enum : WORD {Control=1,Files=2,Gamepads=4,Privacy=8,Local=16,DisplayChanges=32,PowerControls=64,Clipboard=128,
+             EveryDisplay=256,ByItself=512}; // See Saved::Device.
+inline constexpr BYTE grantVersion=2;
+// A workspace for which this computer answers with its own key. See src/teamhost.h.
+inline constexpr wchar_t teamKey[]=L"TeamKey",teamInfo[]=L"TeamInfo",teamMark[]=L"TeamMark";
+// The permanent password and the Tailscale accounts, sealed, and a digest that
+// tells the application whether they are the present ones. See src/entrance.h.
+inline constexpr wchar_t entrance[]=L"Entrance",entranceMark[]=L"EntranceMark";
+// Without an administrator someone took a way in away, and may want the new one there.
+inline constexpr wchar_t lessened[]=L"Lessened";
 #endif
 
 // Safe mode with networking for one start. FluxDesk copies the boot entry that

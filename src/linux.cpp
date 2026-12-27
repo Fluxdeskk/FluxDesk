@@ -4,6 +4,7 @@
 #include "portal.h"
 #include "virtualscreen.h"
 #include "linuxinput.h"
+#include "linuxscreen.h"
 #include "x11.h"
 #include "x11watch.h"
 #include "log.h"
@@ -346,6 +347,7 @@ thread_local Connection input;
 QSet<int> buttons,keys;
 }
 QVector<Display> displays() {
+    if (Kernel::serving()) return Kernel::displays();
     if (wayland()) return {{"portal","Wayland screen picker",{0,0,1920,1080},{1920,1080},true}};
     if (!x11()) return {};
     // Hosts ask twice each second. A new connection every time takes the X
@@ -357,10 +359,12 @@ QVector<Display> displays() {
     return one.monitors();
 }
 void wakeDisplays() {
+    if (Kernel::serving()) {Kernel::wake(2500);return;}
     if (auto *x=openX11()) {XResetScreenSaver(x);XCloseDisplay(x);}
 }
 VirtualScreen createVirtualScreen(const CancelScreen &cancelled) {
     if (cancelled->load()) return {};
+    if (Kernel::serving()) return VirtualScreen::failed("Sign in to a desktop that supports virtual screens.");
 #ifndef FLUX_X11_ONLY
     if (wayland()) {
         if (!portalVirtualAvailable())
@@ -382,6 +386,7 @@ VirtualScreen createVirtualScreen(const CancelScreen &cancelled) {
     return RandrDesk::add(desk,cancelled);
 }
 bool requestPermissions(bool control,QString &why) {
+    if (Kernel::serving()) return true;
     if (wayland()) {
         if (control) why="Wayland screen sharing is view only.";
         return !control;
@@ -402,6 +407,7 @@ bool requestPermissions(bool control,QString &why) {
     return true;
 }
 std::unique_ptr<Capture> capture(const Display &d,int,Sound) {
+    if (Kernel::serving()) return Kernel::capture(d);
 #ifndef FLUX_X11_ONLY
     if (d.portal && wayland()) return portalCapture(d.pixels,d.virtualScreen);
 #endif
@@ -417,12 +423,14 @@ QPoint cursorPosition() {
     return {x,y};
 }
 int nativeKey(int value) {
+    if (Kernel::serving()) return Kernel::nativeKey(value);
     const auto sym=symbol(value);
     const int key=input.display && sym?XKeysymToKeycode(input.display,sym):0;
     return key?key:-1;
 }
 // The character a key makes now, with the group and locks of this moment.
 std::optional<char32_t> keyMakes(int code,bool shift) {
+    if (Kernel::serving()) return Kernel::keyMakes(code,shift);
     const int key=nativeKey(code);
     XkbStateRec state{};
     if (key<0 || XkbGetState(input.display,XkbUseCoreKbd,&state)!=Success) return std::nullopt;
@@ -463,10 +471,14 @@ bool terminalInFront() {
 }
 std::optional<bool> textSelected() {return std::nullopt;}
 std::optional<bool> editingText() {return std::nullopt;}
-bool textSupported() {return x11() && textReady(input.display);}
+bool textSupported() {return Kernel::serving() || (x11() && textReady(input.display));}
 bool penSupported() {return x11() && tabletReady();}
-void keepPen() {settleText(input.display,false);settleTablet(false);}
+void keepPen() {
+    if (Kernel::serving()) return;
+    settleText(input.display,false);settleTablet(false);
+}
 void releaseInput() {
+    if (Kernel::serving()) return Kernel::releaseInput();
     settleTablet(true);
     if (!input.display) return;
     settleText(input.display,true);
@@ -475,6 +487,7 @@ void releaseInput() {
     keys.clear();buttons.clear();XFlush(input.display);
 }
 void inject(const Display &d,Input e) {
+    if (Kernel::serving()) return Kernel::inject(d,e);
     if (d.portal || !x11() || e.action==Action::WindowsSecurity) return;
     auto *x=input.display;
     if (!x) return;

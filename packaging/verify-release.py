@@ -106,7 +106,7 @@ def verify(path):
                          "Qt6Concurrent.dll","Qt6Multimedia.dll","multimedia/windowsmediaplugin.dll","imageformats/qjpeg.dll",
                          "PolicyDefinitions/FluxDesk.admx","PolicyDefinitions/en-US/FluxDesk.adml"):
                 assert prefix+name in entries
-            for name in ("README.md","guides/desktop.md","guides/distribution.md","docs/mark.svg"):
+            for name in ("README.md","guides/desktop.md","guides/tailscale.md","guides/distribution.md","docs/mark.svg"):
                 assert archive.read(prefix+name)==Path(name).read_bytes()
         else:
             prefix = ""
@@ -130,8 +130,8 @@ def verify(path):
                              "packaging/check-update.py","packaging/archive.py","packaging/rebuild-windows.py",
                              "src/folder.cpp","src/filelist.cpp","src/linux.cpp","src/movie.cpp","src/camera.cpp","src/browser.cpp",
                              "packaging/source-archives.py","tests/path.cpp","tests/watch.cjs","tests/teams.cpp","tests/identity_service.py",
-                             "src/brandinfo.h.in","src/ssh.cpp","src/sshwindow.cpp","net/src/ssh/mod.rs","third_party/russh/src/lib.rs","third_party/russh/LICENSE","src/stats.cpp","src/stats.h","packaging/stats-relay/worker.mjs","src/loginwindow.cpp","src/macstream.mm","packaging/microphone.cmake",
-                             "packaging/microphone/driver.c","packaging/microphone/Info.plist.in","tests/loginwindow.cpp","tests/micdriver.cpp"]:
+                             "src/brandinfo.h.in","src/ssh.cpp","src/sshwindow.cpp","net/src/ssh/mod.rs","third_party/russh/src/lib.rs","third_party/russh/LICENSE","src/stats.cpp","src/stats.h","packaging/stats-relay/worker.mjs","src/loginwindow.cpp","src/loginmac.cpp","src/loginlinux.cpp","src/linuxscreen.cpp","src/linuxseat.cpp","src/macstream.mm","src/places.cpp","src/pake.cpp","src/knock.cpp","src/reception.cpp","src/entrance.cpp","src/tailscale.cpp","src/teamhost.cpp","net/src/places.rs","packaging/microphone.cmake",
+                             "packaging/microphone/driver.c","packaging/microphone/Info.plist.in","packaging/camera.cmake","packaging/camera/extension.mm","packaging/camera/Info.plist.in","packaging/camera/windows.cpp","packaging/camera/directshow.cpp","packaging/screencamera.cpp","src/webcam.cpp","src/virtualcamwin.cpp","src/virtualcamlinux.cpp","src/virtualcammac.mm","tests/loginwindow.cpp","tests/micdriver.cpp"]:
                     assert name in entries
         for name in ("LICENSE","NOTICE","TRADEMARKS.md","guides/teams.md","team/service.py","team/identity.py","team/operations.py","team/reports.py","team/access.py","team/audit.py",
                      "team/console.js","team/console.css","team/console.html","team/browser.py",

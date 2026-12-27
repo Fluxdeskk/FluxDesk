@@ -1,7 +1,13 @@
 #include "agent.h"
+#include "awake.h"
 #include "log.h"
+#include "reception.h"
+#include "teamhost.h"
+#include "webcam.h"
 #include "../packaging/servicelink.h"
+#include <wtsapi32.h>
 #include <QCoreApplication>
+#include <QDateTime>
 #include <QFutureWatcher>
 #include <QLocalServer>
 #include <QSslSocket>
@@ -10,6 +16,7 @@
 #include <QUuid>
 #include <QWinEventNotifier>
 #include <QtConcurrentRun>
+#include <algorithm>
 #ifndef FLUX_LITE
 extern "C" {
 #include <libavutil/log.h>
@@ -28,6 +35,13 @@ QVector<Display> usable() {
     }
     return cfg.screens;
 }
+bool personHere() {
+    LPWSTR name=nullptr;
+    DWORD size=0;
+    const bool some=WTSQuerySessionInformationW(WTS_CURRENT_SERVER_HANDLE,WTSGetActiveConsoleSessionId(),WTSUserName,&name,&size) && size>sizeof(wchar_t);
+    if (name) WTSFreeMemory(name);
+    return some;
+}
 // The agent asks for a companion every two seconds until one comes, so what
 // stands in its way is noted once until that changes.
 void companionTrouble(const QString &problem) {
@@ -38,7 +52,8 @@ QString answerText(const QByteArray &answer) {
     return answer.isEmpty()?QString("no answer."):"\""+QString::fromUtf8(answer.left(40))+"\".";
 }
 }
-Agent::Agent(void *leaveEvent):calling(new QTimer(this)),reload(new QTimer(this)) {
+Agent::Agent(void *leaveEvent):reception(new Reception(this)),calling(new QTimer(this)),reload(new QTimer(this)) {
+    reception->admit=[this](const Saved::Device &device){return admit(device);};
     auto *go=new QWinEventNotifier(leaveEvent,this);
     connect(go,&QWinEventNotifier::activated,this,[this,go]{go->setEnabled(false);leave();});
     calling->setInterval(2000);
@@ -48,6 +63,9 @@ Agent::Agent(void *leaveEvent):calling(new QTimer(this)),reload(new QTimer(this)
     changed=CreateEventW(nullptr,FALSE,FALSE,nullptr);
     if (const auto opened=RegOpenKeyExW(HKEY_LOCAL_MACHINE,fluxservice::store,0,KEY_NOTIFY|KEY_WOW64_64KEY,&key);opened==ERROR_SUCCESS) watched=key;
     else qCWarning(lcAccess).noquote()<<"Could not watch the service's store, so changes to access apply after a visit:"<<Log::systemError(opened);
+    auto *people=new QTimer(this);
+    connect(people,&QTimer::timeout,this,[this]{if (!leaving && deskOpen!=personHere()) receive();});
+    people->start(3000);
     reload->setSingleShot(true);reload->setInterval(300);
     connect(reload,&QTimer::timeout,this,&Agent::storeChanged);
     auto *look=new QWinEventNotifier(changed,this);
@@ -84,15 +102,75 @@ void Agent::closeListeners() {
         QMetaObject::invokeMethod(l,[l]{l->stop();l->deleteLater();},Qt::QueuedConnection);
     }
 }
+// On a computer under management, only its workspace decides who comes in.
+std::optional<Unattended::Store> Agent::read() const {
+    auto store=Unattended::store();
+    if (store && onlyWorkspace) {store->devices.clear();store->entrance={};}
+    return store;
+}
+// Also while someone is connected, to say so.
+void Agent::receive() {
+    Reception::House house;
+    if (const auto store=leaving?std::nullopt:read()) {
+        house.rules=store->entrance;
+        house.local=Saved::publicKey(store->local);house.internet=Saved::publicKey(store->internet);
+        house.known=!store->devices.isEmpty();house.busy=link!=nullptr;house.trusted=true;
+        // Someone who is signed in may show a code in the app, which leads there and not here.
+        house.code=deskOpen=personHere();
+    }
+    reception->update(house);
+}
+bool Agent::admit(const Saved::Device &device) {
+    if (link || leaving || !listeners[0]) return false;
+    // Whoever someone allowed here keeps that, whatever they come with now.
+    const auto before=read();
+    const bool byHand=before && std::ranges::any_of(before->devices,[&](const Saved::Device &d){return d.key==device.key && d.local && !d.byItself;});
+    if (!byHand && !Unattended::welcome(device)) return false;
+    const auto store=read();
+    if (!store) return false;
+    known=store->digest();
+    QByteArray keys;
+    for (const auto &d:store->devices) if (d.local) keys+=d.key;
+    QMetaObject::invokeMethod(listeners[0],[l=listeners[0],keys]{l->allowSaved(keys);},Qt::BlockingQueuedConnection);
+    return true;
+}
+void Agent::answerWorkspace(const Unattended::Store &store) {
+    const auto computer=leaving?std::nullopt:TeamUnattended::Enrolled::unpack(store.teamInfo,store.teamKey);
+    if (workspace && computer && workspace->same(*computer)) return workspace->use(store.settings);
+    delete std::exchange(workspace,nullptr);
+    if (!computer) return;
+    workspace=new TeamHost(*computer,store.settings,this);
+    connect(workspace,&TeamHost::gone,this,[]{(void)QtConcurrent::run([]{Unattended::leaveTeam();});});
+    workspace->screens=[this](Link *l,std::function<void(QVector<Display>)> ready){findScreens(l,std::move(ready));};
+    workspace->take=[this](const Saved::Device &device)->Link * {
+        if (link || leaving) return nullptr;
+        auto participant=std::make_shared<SharedInput>();
+        auto *l=new Link(&capture,{},participant->participant());
+        startTransport(l);
+        connect(l,&Link::finished,this,[this,l](QString error){if (link==l) finished(error);});
+        begin(l,participant,device,true);
+        return l;
+    };
+}
 void Agent::listen() {
     if (link || leaving) return;
-    auto store=Unattended::store();
-    if (!store || store->devices.isEmpty()) {
+    auto store=read();
+    if (!std::exchange(settled,true) && store) {
+        // Nobody visits yet. Who did when the last process ended without a word has a while to come back, and no more.
+        const auto soon=QDateTime::currentSecsSinceEpoch()+Saved::comeBackSeconds;
+        for (auto device:store->devices) if (device.until>soon) {device.until=soon;Unattended::welcome(device);}
+        store=read();
+    }
+    if (!store || (store->devices.isEmpty() && !store->entrance.open() && store->teamKey.isEmpty())) {
         qCInfo(lcAccess)<<(store?"No device is allowed before sign-in anymore, so the agent ends.":
                                  "Access before sign-in is off or its store can't be read, so the agent ends.");
         return QCoreApplication::quit();
     }
-    settings=store->settings;
+    settings=store->settings;known=store->digest();
+    // Nobody else keeps the computer awake at the sign-in screen.
+    Awake::keep(settings.awake);
+    receive();
+    answerWorkspace(*store);
     if (!store->relayUrl.isEmpty()) qputenv("FLUXDESK_RELAY_URL",store->relayUrl.toUtf8());
     for (int index=0;index<2;++index) {
         if (listeners[index]) continue;
@@ -103,7 +181,7 @@ void Agent::listen() {
         for (const auto &d:store->devices) if (d.local==local) keys+=d.key;
         if (!keys.isEmpty() && !port)
             qCWarning(lcAccess)<<"Saved access over the"<<(local?"local network":"internet")<<"is unavailable: the store has no usable host key for it.";
-        if (keys.isEmpty() || !port) continue;
+        if ((keys.isEmpty() && !(local && store->entrance.open())) || !port) continue;
         auto participant=std::make_shared<SharedInput>();
         auto *l=new Link(&capture,{},participant->participant());
         listeners[index]=l;
@@ -120,7 +198,7 @@ void Agent::listen() {
         connect(l,&Link::returning,this,[this,l,index,participant,local](QByteArray peer){
             if (listeners[index]!=l) return;
             // Look again. Access may have ended since this connection began.
-            const auto now=Unattended::store();
+            const auto now=read();
             std::optional<Saved::Device> device;
             if (now && !link && !leaving) for (const auto &d:now->devices) if (d.key==peer && d.local==local) device=d;
             if (!device) {
@@ -136,12 +214,18 @@ void Agent::listen() {
         });
     }
 }
-void Agent::begin(Link *l,std::shared_ptr<SharedInput> participant,const Saved::Device &device) {
+void Agent::begin(Link *l,std::shared_ptr<SharedInput> participant,const Saved::Device &device,bool invited) {
     closeListeners();
     link=l;input=std::move(participant);visitor=device;visit={};connected=signingOut=extended=false;tools=-1;pads=0;route.clear();
     qCInfo(lcAccess).noquote()<<"Visit from"<<device.name<<"("+Log::fingerprint(device.key)+")"<<(device.control?"with control":"view only")
                               <<(device.local?"over the local network.":"over the internet.");
     companionTrouble({});
+    receive();
+    if (visitor.until) {
+        // For one visit, however long. A week, in case this process ends before it can say more.
+        visitor.until=QDateTime::currentSecsSinceEpoch()+7*86400;
+        Unattended::welcome(visitor);
+    }
     connect(l,&Link::started,this,[this](const Config &cfg,bool){live(cfg);});
     connect(l,&Link::route,this,[this](const QString &path){
         route=path;
@@ -186,13 +270,17 @@ void Agent::begin(Link *l,std::shared_ptr<SharedInput> participant,const Saved::
         pads=count;
         if (companion) companion->send(Courier::PadCount,QByteArray(1,char(count)));
     });
+    // A visit for the workspace asks for the screens itself, and for what else it may offer.
+    if (!invited) findScreens(l,[this](const QVector<Display> &screens){accept(screens);});
+}
+void Agent::findScreens(Link *l,std::function<void(QVector<Display>)> ready) {
     const auto screens=usable();
-    if (!screens.isEmpty()) return accept(screens);
+    if (!screens.isEmpty()) return ready(screens);
     // There is no monitor, or its lid is closed. The viewer waits a minute.
     qCInfo(lcAccess)<<"No display is on, so the visit gets a virtual screen.";
     cancelled=std::make_shared<std::atomic_bool>(false);
     auto *work=new QFutureWatcher<VirtualScreen>(this);
-    connect(work,&QFutureWatcherBase::finished,this,[this,work,l]{
+    connect(work,&QFutureWatcherBase::finished,this,[this,work,l,ready=std::move(ready)]{
         work->deleteLater();
         auto screen=work->result();
         if (link!=l) return;
@@ -202,7 +290,7 @@ void Agent::begin(Link *l,std::shared_ptr<SharedInput> participant,const Saved::
             return;
         }
         onlyScreen=std::move(screen.lease);
-        accept({screen.display});
+        ready({screen.display});
     });
     work->setFuture(QtConcurrent::run([stop=cancelled]{return createVirtualScreen(stop);}));
 }
@@ -215,10 +303,11 @@ void Agent::accept(QVector<Display> screens) {
 #endif
     cfg.relays=visitor.local?RelayAccess::Disabled:settings.relays;
     cfg.control=visitor.control;cfg.gamepads=visitor.gamepads;cfg.privacy=visitor.privacy;
-    cfg.options.tools=(visitor.files?Files:0)|Clipboard; // The window after sign-in shares the clipboard.
+    cfg.options.tools=(visitor.files?Files:0)|(visitor.clipboard?Clipboard:0); // For the window after sign-in.
     cfg.options.durationSeconds=visitor.duration;cfg.options.idleSeconds=visitor.idle;
     cfg.options.watermark=visitor.watermark;
     cfg.unattended=true;
+    lending::allow(cfg,settings.lend);
     QMetaObject::invokeMethod(link,[l=link,cfg]{l->acceptSaved(cfg);});
 }
 void Agent::live(const Config &cfg) {
@@ -248,6 +337,15 @@ void Agent::finished(const QString &error) {
     SetThreadExecutionState(ES_CONTINUOUS);
     std::exchange(link,nullptr)->deleteLater();
     input.reset();onlyScreen.reset();
+    if (visitor.until) {
+        // Unless someone took the access away meanwhile, it may come back for a while.
+        // Its permissions are those of now, as some may be gone since it came.
+        if (const auto store=read()) for (auto device:store->devices) if (device.key==visitor.key && device.until) {
+            device.until=QDateTime::currentSecsSinceEpoch()+Saved::comeBackSeconds;
+            Unattended::welcome(device);
+            break;
+        }
+    }
     qCInfo(lcAccess).noquote()<<"Visit from"<<visitor.name<<"ended"+(error.isEmpty()?QString("."):": "+error);
     if (leaving) return QCoreApplication::quit();
     QTimer::singleShot(0,this,&Agent::listen);
@@ -255,13 +353,30 @@ void Agent::finished(const QString &error) {
 void Agent::leave() {
     if (std::exchange(leaving,true)) return;
     qCInfo(lcAccess)<<"The service asked the agent to leave, as Windows shuts down or someone else signs in.";
-    closeListeners();
+    closeListeners();receive();
     if (!link) return QCoreApplication::quit();
     QMetaObject::invokeMethod(link,&Link::leave);
     QTimer::singleShot(3000,this,&QCoreApplication::quit);
 }
 void Agent::storeChanged() {
-    if (link || leaving) return; // Read again after this visit.
+    if (leaving) return;
+    if (link) {
+        // The rest is read again after this visit. It ends now if what let it in is gone.
+        const auto store=read();
+        bool holds=true;
+        if (TeamHost::visits(visitor)) {
+            const auto computer=store?TeamUnattended::Enrolled::unpack(store->teamInfo,store->teamKey):std::nullopt;
+            holds=workspace && computer && workspace->same(*computer);
+        } else if (visitor.byItself) holds=store && store->entrance.open() &&
+            std::ranges::any_of(store->devices,[this](const Saved::Device &d){return d.key==visitor.key;});
+        if (!holds) {
+            qCInfo(lcAccess).noquote()<<"What let"<<visitor.name<<"in has changed. The visit ends.";
+            QMetaObject::invokeMethod(link,[l=link]{l->stop();});
+        }
+        return;
+    }
+    // This process writes there too, when someone comes in with the password.
+    if (const auto store=read();store && store->digest()==known) return;
     closeListeners();
     listen();
 }
@@ -381,11 +496,14 @@ int runAgent(int argc,char **argv) {
         return Log::finish(2);
     }
     // A computer under management accepts only people signed in to its team.
+    const auto kept=Unattended::store();
+    bool onlyWorkspace=false;
     HKEY policy=nullptr;
     if (RegOpenKeyExW(HKEY_LOCAL_MACHINE,L"SOFTWARE\\Policies\\FluxDesk",0,KEY_QUERY_VALUE|KEY_WOW64_64KEY,&policy)==ERROR_SUCCESS) {
         const bool managed=RegQueryValueExW(policy,L"WorkspaceOrigin",nullptr,nullptr,nullptr,nullptr)==ERROR_SUCCESS;
         RegCloseKey(policy);
-        if (managed) {
+        onlyWorkspace=managed;
+        if (managed && (!kept || kept->teamKey.isEmpty())) {
             qCInfo(lcAccess)<<"A workspace manages this computer, so access before sign-in stays off.";
             return Log::finish(3);
         }
@@ -401,6 +519,7 @@ int runAgent(int argc,char **argv) {
     // A resolution a visit changed comes back if this process ended first.
     if (!ModeRecord::entries().isEmpty()) if (auto modes=resolutions()) ModeRecord::restore(*modes,displays());
     Agent agent(event);
+    agent.onlyWorkspace=onlyWorkspace;
     QTimer::singleShot(0,&agent,&Agent::listen);
     const int code=app.exec();
     CloseHandle(event);

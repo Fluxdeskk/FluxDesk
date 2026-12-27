@@ -42,16 +42,16 @@ JoinPage::JoinPage(QWidget *parent) : QWidget(parent) {
     connect(back,&QPushButton::clicked,this,&JoinPage::closed);
     v->addSpacing(14);
     v->addWidget(new Step(1,tr("On the other computer, open %1 and choose Show code.").arg(product)));
-    v->addWidget(new Step(2,tr("Type the 12 digits here. An invitation link works too.")));
+    v->addWidget(new Step(2,tr("Type the 12 digits here. An invitation link works too, and so does the address or name of a computer on your network or on Tailscale.")));
     v->addWidget(new Step(3,tr("Choose Allow on the other computer.")));
     v->addSpacing(22);
     auto *row=new QHBoxLayout;row->setSpacing(8);v->addLayout(row);
-    row->addWidget(phoneText("field",tr("Code or invitation link")),1);
+    row->addWidget(phoneText("field",tr("Code, invitation link or address")),1);
     clear=phoneButton(tr("Clear"),Weight::Quiet,"clearInvitation");clear->setMinimumHeight(0);clear->setProperty("compact",true);clear->setFixedHeight(36);row->addWidget(clear);
     v->addSpacing(4);
     field=new QPlainTextEdit;field->setObjectName("invitation");
     field->setPlaceholderText("0000 0000 0000");field->setTabChangesFocus(true);
-    field->setAccessibleName(tr("Code or invitation link"));field->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    field->setAccessibleName(tr("Code, invitation link or address"));field->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     field->setFixedHeight(QFontMetrics(phoneFont(16)).lineSpacing()*2+32);
     // The invitation is a secret for a few minutes. Keyboards should not learn it.
     field->setInputMethodHints(Qt::ImhPreferNumbers|Qt::ImhNoPredictiveText|Qt::ImhNoAutoUppercase|Qt::ImhSensitiveData);

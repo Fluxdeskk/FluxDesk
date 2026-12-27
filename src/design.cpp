@@ -264,6 +264,10 @@ void draw(QPainter &p,Icon id,const QColor &color) {
     case Icon::Pencil:path({{4,20},{5,15},{16,4},{20,8},{9,19},{4,20}});line(13.5,6.5,17.5,10.5);break;
     case Icon::Bolt:path({{13,2},{4,14},{11,14},{10,22},{20,9},{13,9},{13,2}});break;
     case Icon::Phone:box(6.5,2,11,20);line(10.5,18.5,13.5,18.5);break;
+    case Icon::Hand: // Four fingers, a thumb and the palm.
+        path({{7,13},{7,5},{10,5},{10,3},{13,3},{13,4},{16,4},{16,6},{19,6},{19,17},{15,22},{9,22},{3,15},{5,12},{7,14}});
+        line(10,5,10,11);line(13,4,13,11);line(16,6,16,11);break;
+    case Icon::Camera:box(2.5,6,13,12);path({{15.5,10.5},{21.5,7},{21.5,17},{15.5,13.5}});break;
     }
 }
 // Buttons, menu actions and already-open viewers keep their icons when the
@@ -481,7 +485,7 @@ void liftByName(QWidget *widget) {
     if (qobject_cast<QPushButton *>(widget)) {
         if (widget->parentWidget() && widget->parentWidget()->objectName()=="sessionMenu") return; // Rows of a list.
         static const QSet<QString> flat{"nav","help","library","teamSpace","link","quiet","dismiss","step","paste","segment","theme","section",
-            "workspace","agents","updates","soft","activeSessions","sessionOptions","mirrorBadge","micBadge","userBadge"};
+            "workspace","agents","updates","soft","activeSessions","sessionOptions","mirrorBadge","micBadge","camBadge","userBadge"};
         if (!flat.contains(name)) Shadows::here().add(widget,name=="primary"?Depth::Key:Depth::Control);
     } else if (qobject_cast<QFrame *>(widget) && QStringList{"panel","card","sshCard"}.contains(name)) Shadows::here().add(widget,Depth::Card);
     else if (name=="display" || name=="themeSwitch" || qobject_cast<QComboBox *>(widget)) Shadows::here().add(widget,Depth::Control);

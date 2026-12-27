@@ -9,4 +9,5 @@ void Managed::enrolled() {}
 void Managed::heartbeat() {}
 QString Managed::installation(const QUrl &,bool) {return {};}
 QString Managed::requiredOrigin() {return {};}
+bool Managed::personalAccess() {return true;}
 }

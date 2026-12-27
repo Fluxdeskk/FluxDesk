@@ -147,7 +147,7 @@ void SessionMenu::place() {
     const int height=parentWidget()->height();
     const int right=parentWidget()->width()-8;
     handle->move(dockRight ? right-handle->width() : 8,8+qRound((height-16-handle->height())*heightFraction));
-    const int n=int(rows.size());
+    const int n=qMax(1,int(std::count_if(rows.begin(),rows.end(),[](const Row *row){return !row->isHidden();})));
     // Spend margins before shrinking the keyboard and pointer targets.
     const int margin=qBound(0,(height-n*22-3)/2,8);
     const int room=height-2*margin;

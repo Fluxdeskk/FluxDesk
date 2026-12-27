@@ -84,7 +84,7 @@ appstreamcli compose --no-net --prefix=/ --origin="$id" \
     --data-dir="$app/files/share/app-info/xmls" --icons-dir="$app/files/share/app-info/icons/flatpak" \
     "$app/files"
 flatpak build-finish --command="$program" --share=network --share=ipc --socket=wayland \
-    --socket=fallback-x11 --socket=pulseaudio --device=dri "$app"
+    --socket=fallback-x11 --socket=pulseaudio --filesystem=xdg-run/pipewire-0 --device=all "$app"
 flatpak build --runtime --env=QT_QPA_PLATFORM=offscreen "$app" "/app/bin/$program" --check-runtime
 flatpak build --runtime --env=QT_QPA_PLATFORM=offscreen --bind-mount="/run/fluxdesk=$src" \
     "$app" /run/fluxdesk/build/FluxCheck

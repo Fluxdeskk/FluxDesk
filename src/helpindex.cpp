@@ -57,6 +57,7 @@ public:
     Guides() {
         add("Desktop",":/guides/desktop.md");
         add("Teams",":/guides/teams.md");
+        add("Tailscale",":/guides/tailscale.md");
         if (!passages.isEmpty()) mean/=passages.size();
     }
     QString search(const QString &query) const {

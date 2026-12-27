@@ -2,6 +2,7 @@
 #include "pointershape.h"
 #include "language.h"
 #include "log.h"
+#include "places.h"
 #include "printqueue.h"
 #include "soundcodec.h"
 #include <QCryptographicHash>
@@ -26,6 +27,7 @@ Net *fx_open_saved(quint16 port,const uint8_t *seed,const uint8_t *peers,size_t 
                    uintptr_t owner,int (*callback)(uintptr_t,quint32,const uint8_t *,size_t));
 Net *fx_adopt(quint64 guest,uintptr_t owner,int (*callback)(uintptr_t,quint32,const uint8_t *,size_t));
 void fx_turn_away(quint64 guest,int full);
+void fx_allow(const Net *,const uint8_t *keys,size_t size);
 int fx_probe(const uint8_t *seed,const uint8_t *peer,size_t size,int options,const std::atomic<quint8> *cancel);
 int fx_send_parts(const Net *,quint8 kind,quint8 id,int more,const uint8_t *prefix,size_t prefixLen,
                   const uint8_t *data,size_t len);
@@ -63,7 +65,8 @@ void hearTransport() {
 QString messageName(int kind,int id,qsizetype size) {
     static const char *names[]={"?","Hello","Offer","Video","Ack","Control","Ping","Pong","Cursor","Pcm","Waiting","Ready",
         "Timing","Preferences","Revoke","MicPcm","MicState","Collaboration","Bulk","CameraFrame","ViewerInfo","HostInfo",
-        "Screen","Shape","Opus","Able","PenPoint","Hold","Pad","Privacy","Profile","Machine","Users"};
+        "Screen","Shape","Opus","Able","PenPoint","Hold","Pad","Privacy","Profile","Machine","Users",
+        "WebcamFrame","WebcamState"};
     const auto name=kind>0 && kind<int(std::size(names)) ? QString::fromLatin1(names[kind]) : QString("kind %1").arg(kind);
     return QString("%1 for display %2 with %3 bytes").arg(name).arg(id+1).arg(size);
 }
@@ -145,18 +148,19 @@ bool onLocalNetwork(QHostAddress ip,QHostAddress adapter={}) {
     }
     return false;
 }
-// A saved computer's key, with the routes that lead to one of our networks.
-// Empty if there is no permitted way to reach it from here.
-QByteArray savedRoutes(const QByteArray &peer,RelayAccess relays) {
-    auto result=peer.left(32);
-    for (int i=32;i<peer.size();i+=6) {
-        QHostAddress ip(get<quint32>(peer,i));
-        if (ip.isPrivateUse() && onLocalNetwork(ip)) result+=peer.mid(i,6);
-    }
-    return relays==RelayAccess::Disabled && result.size()==32?QByteArray():result;
+// A saved computer's key, with the routes that can lead there without a relay:
+// what it told us, and the addresses behind the name that someone typed for
+// it. Empty if there is no permitted way to reach it from here.
+QByteArray savedRoutes(const QByteArray &peer,RelayAccess relays,const QList<QHostAddress> &places={},quint16 port=0) {
+    auto routes=Places::routes(peer.mid(32));
+    // A name leads there now, while the list is as old as the saved access.
+    QByteArray first;
+    for (const auto &ip:places) if (Places::reach(ip)!=Places::Reach::No) Places::add(first,Places::route(ip,port?port:resumePort(peer.left(32))));
+    Places::add(first,routes);
+    return relays==RelayAccess::Disabled && first.isEmpty()?QByteArray():peer.left(32)+first;
 }
 bool validPeer(const QByteArray &peer) {
-    return peer.size()>=32 && peer.size()<=56 && (peer.size()-32)%6==0;
+    return peer.size()>=32 && peer.size()<=56 && (peer.size()-32)%Places::toldSize==0;
 }
 }
 bool Invite::valid() const {
@@ -169,12 +173,14 @@ bool Invite::valid() const {
         const auto relay=quint8(internet[48]);
         return relay<=3 || (relay>=128 && relay<136) || (relay==255 && internet.size()>49);
     }
-    return address.protocol()==QAbstractSocket::IPv4Protocol && !address.isNull()
-        && !address.isMulticast() && address!=QHostAddress::AnyIPv4 && port && pin.size()==16 && key.size()==16;
+    // Earlier versions only open links to IPv4. Tailscale can be without it.
+    const bool known=address.protocol()==QAbstractSocket::IPv4Protocol || (address.protocol()==QAbstractSocket::IPv6Protocol && Places::direct(address));
+    return known && !address.isNull() && !address.isMulticast() && address!=QHostAddress::AnyIPv4 && port && pin.size()==16 && key.size()==16;
 }
 QString Invite::text() const {
     if (!internet.isEmpty()) return (internet.size()==49?"flux://internet/":"flux://auto/")+QString::fromLatin1(internet.toBase64(encoding));
-    return QStringLiteral("flux://%1:%2/%3").arg(address.toString()).arg(port)
+    const auto place=address.protocol()==QAbstractSocket::IPv6Protocol?'['+address.toString()+']':address.toString();
+    return QStringLiteral("flux://%1:%2/%3").arg(place).arg(port)
         .arg(QString::fromLatin1((pin+key).toBase64(QByteArray::Base64UrlEncoding|QByteArray::OmitTrailingEquals)));
 }
 Invite Invite::parse(const QString &text) {
@@ -277,8 +283,9 @@ void Link::joinWithOptions(const QString &text,RelayAccess relays) {
     invite = Invite::parse(text);
     if (!invite.valid()) return stop(tr("Paste a complete FluxDesk invitation."));
     if (!invite.internet.isEmpty()) return openInternet();
-    if (!invite.address.isLoopback() && !onLocalNetwork(invite.address))
-        return stop(tr("This local invitation requires the same network. Ask for an Automatic link to connect over the internet."));
+    if (Places::reach(invite.address)==Places::Reach::No)
+        return stop(Places::tailscale(invite.address)?tr("This link leads to Tailscale, which is not connected on this computer."):
+            tr("This local invitation requires the same network. Ask for an Automatic link to connect over the internet."));
     qCInfo(lcSession).noquote()<<tag()<<"connects to"<<QString("%1:%2").arg(invite.address.toString()).arg(invite.port)
                                <<"on the local network.";
     setup();
@@ -298,7 +305,7 @@ int Link::savedOptions(RelayAccess relays) {
     return relays==RelayAccess::Disabled?5:relays==RelayAccess::Automatic?3:1;
 }
 void Link::hear() {hearTransport();}
-Link::DoorRoute Link::doorRoute(const QByteArray &door,const QByteArray &routes,RelayAccess relays) {
+Link::DoorRoute Link::doorRoute(const QByteArray &door,const QByteArray &routes,RelayAccess relays,const QString &place) {
     const auto port=resumePort(door);
     if (door.size()!=32 || routes.size()>24 || routes.size()%6 || !port) return {};
     auto peer=door;
@@ -310,7 +317,8 @@ Link::DoorRoute Link::doorRoute(const QByteArray &door,const QByteArray &routes,
     }
     if (directOnly()) relays=RelayAccess::Disabled;
     hear();
-    return {savedRoutes(peer,relays),savedOptions(relays)};
+    const auto typed=Places::typed(place);
+    return {savedRoutes(peer,relays,typed?Places::found(typed->host):QList<QHostAddress>(),port),savedOptions(relays)};
 }
 bool Link::directOnly() {
 #ifdef Q_OS_WIN
@@ -332,15 +340,15 @@ void Link::allowPairing(HostIdentity identity) {
 void Link::offerPairing(ViewerProof proof) {
     if (phase==Phase::Idle) viewerProof=std::move(proof);
 }
-void Link::openSaved(quint16 listenPort,QByteArray seed,QByteArray peers,RelayAccess relays) {
+void Link::openSaved(quint16 listenPort,QByteArray seed,QByteArray peers,RelayAccess relays,QList<QHostAddress> places) {
     if (phase!=Phase::Idle) return;
     hosting=listenPort!=0;
     saved=true;
-    if (seed.size()!=32 || peers.isEmpty()) return stop(tr("Pair these computers again with a new invitation."));
+    if (seed.size()!=32 || (!hosting && peers.isEmpty())) return stop(tr("Pair these computers again with a new invitation."));
     cfg.relays=directOnly()?RelayAccess::Disabled:relays;
     if (!hosting) {
         if (!validPeer(peers)) return stop(tr("Invalid saved computer."));
-        peers=savedRoutes(peers,cfg.relays);
+        peers=savedRoutes(peers,cfg.relays,places);
         if (peers.isEmpty()) return stop(tr("Join the same network or ask for a new invitation."));
     }
     // This fixed framing field has no authority on the paired protocol.
@@ -351,7 +359,7 @@ void Link::openSaved(quint16 listenPort,QByteArray seed,QByteArray peers,RelayAc
     if (!hosting) timer->start(1000);
     if (hosting) qCDebug(lcSession).noquote()<<tag()<<"waits for"<<peers.size()/32<<"saved device(s) on port"<<listenPort;
     else qCInfo(lcSession).noquote()<<tag()<<"connects to saved computer"<<Log::fingerprint(peers.left(32))
-                                    <<QString("with %1 local route(s), relays %2.").arg((peers.size()-32)/6)
+                                    <<QString("with %1 local route(s), relays %2.").arg((peers.size()-32)/Places::routeSize)
                                        .arg(cfg.relays==RelayAccess::Disabled?"off":"allowed");
     net=fx_open_saved(listenPort,reinterpret_cast<const uint8_t *>(seed.constData()),
                       reinterpret_cast<const uint8_t *>(peers.constData()),size_t(peers.size()),savedOptions(cfg.relays),
@@ -360,10 +368,16 @@ void Link::openSaved(quint16 listenPort,QByteArray seed,QByteArray peers,RelayAc
     lanes=net!=nullptr;
     if (!net) stop(tr("Could not open the saved device connection."));
 }
-Link::Answer Link::askSaved(QByteArray seed,const QByteArray &peer,RelayAccess relays,const std::atomic<quint8> &cancel) {
+void Link::allowSaved(const QByteArray &peers) {
+    if (saved && hosting && net && phase==Phase::Listening && peers.size()%32==0)
+        fx_allow(net,reinterpret_cast<const uint8_t *>(peers.constData()),size_t(peers.size()));
+}
+Link::Answer Link::askSaved(QByteArray seed,const QByteArray &peer,RelayAccess relays,const std::atomic<quint8> &cancel,const QString &place) {
     if (directOnly()) relays=RelayAccess::Disabled;
     hearTransport();
-    const auto routes=seed.size()==32 && validPeer(peer)?savedRoutes(peer,relays):QByteArray();
+    const auto typed=Places::typed(place); // It can have a port and brackets.
+    const auto places=typed?Places::find(typed->host):QList<QHostAddress>();
+    const auto routes=seed.size()==32 && validPeer(peer)?savedRoutes(peer,relays,places):QByteArray();
     // Same routes and relays as a connection. A computer that can only be
     // reached on another network is never looked for through a server.
     const int answer=routes.isEmpty()?0:fx_probe(reinterpret_cast<const uint8_t *>(seed.constData()),
@@ -374,10 +388,7 @@ Link::Answer Link::askSaved(QByteArray seed,const QByteArray &peer,RelayAccess r
 void Link::openInternet() {
     phase=Phase::Rendezvous;limit=micros()+42000000;
     timer->start(1000);
-    auto routes=invite.internet.left(49);
-    for (int i=49;i<invite.internet.size();i+=6) {
-        if (onLocalNetwork(QHostAddress(get<quint32>(invite.internet,i)))) routes+=invite.internet.mid(i,6);
-    }
+    const auto routes=invite.internet.left(49)+(hosting?QByteArray():Places::routes(invite.internet.mid(49)));
     // Apply local restrictions before binding. A local invitation should
     // never contact a server, even on a device with a private relay list.
     const bool local=directOnly() || cfg.relays==RelayAccess::Disabled || (!hosting && invite.localOnly());
@@ -392,7 +403,7 @@ void Link::openInternet() {
     const int options=int(cfg.automaticNetwork) | (local?4:allowPublic?2:0) | (hosting && cfg.guests>0?8:0);
     const QString relayText=local?"off":allowPublic?"public or bundled":qEnvironmentVariableIsSet("FLUXDESK_RELAY_URL")?"configured":"none";
     qCInfo(lcSession).noquote()<<tag()<<(hosting?"prepares an internet invitation":"connects over the internet")
-        <<QString("with %1 local route(s), relays %2.").arg((routes.size()-49)/6).arg(relayText);
+        <<QString("with %1 local route(s), relays %2.").arg((routes.size()-49)/Places::routeSize).arg(relayText);
     net=fx_open_v3(int(hosting),reinterpret_cast<const uint8_t *>(routes.constData()),size_t(routes.size()),options,
                 reinterpret_cast<uintptr_t>(this),&Link::postInternet);
     lanes=net!=nullptr;
@@ -505,7 +516,7 @@ void Link::incomingConnection(qintptr fd) {
         return fail(tr("Connection failed."));
     }
     const auto peer=socket->peerAddress();
-    if (!peer.isLoopback() && !onLocalNetwork(peer,invite.address))
+    if (!peer.isLoopback() && !onLocalNetwork(peer,invite.address) && !Places::direct(peer))
         return fail(tr("This viewer is outside the selected local network."));
     qCInfo(lcSession).noquote()<<tag()<<"has a connection from"<<peer.toString()+".";
     socket->setLocalCertificate(cert);
@@ -592,6 +603,7 @@ void Link::stop(QString message) {
     phase = Phase::Ended; timer->stop(); pointer->stop(); close();
     if (cancelScreen) cancelScreen->store(true);
     if (microphones) microphones->stop();
+    webcams.reset();
     virtualPads.reset();
     // Nobody there may see what this session leaves open.
     if (cover && covered) cover->lock();
@@ -629,14 +641,15 @@ void Link::lost() {
     stop(tr("The other device stopped responding."));
 }
 bool Link::send(Kind kind,int id,QByteArrayView data,const QByteArray &prefix,bool more) {
-    if (stalledAt && (kind==Control || kind==PenPoint || kind==Cursor || kind==Pcm || kind==Opus || kind==MicPcm || kind==CameraFrame))
+    if (stalledAt && (kind==Control || kind==PenPoint || kind==Cursor || kind==Pcm || kind==Opus || kind==MicPcm || kind==CameraFrame ||
+                      kind==WebcamFrame))
         return false;
     if (net) {
         int result=fx_send_parts(net,kind,quint8(id),int(more),
             reinterpret_cast<const uint8_t *>(prefix.constData()),size_t(prefix.size()),
             reinterpret_cast<const uint8_t *>(data.constData()),size_t(data.size()));
         // Once the transport is gone, it reports why in a moment.
-        if (!result && kind!=Pcm && kind!=Opus && kind!=MicPcm && kind!=Cursor && kind!=CameraFrame && kind!=Pad &&
+        if (!result && kind!=Pcm && kind!=Opus && kind!=MicPcm && kind!=Cursor && kind!=CameraFrame && kind!=WebcamFrame && kind!=Pad &&
                  !(kind==Control && !(quint8(data[0])&~freeAction))) {
             qCWarning(lcNet).noquote()<<tag()<<"found the transport queue full for"<<messageName(kind,id,prefix.size()+data.size())+".";
             stop(tr("Network queues are full. Lower the stream rate and reconnect."));
@@ -675,6 +688,7 @@ void Link::read() {
             (phase==Phase::Live && hasTools && (kind==Collaboration || kind==Bulk || kind==CameraFrame)) ? maxTool :
             (phase==Phase::Live && !hosting && kind==Collaboration && can(ColorProfiles) && profilesAt) ? maxTool :
             (phase==Phase::Live && microphones && kind==MicPcm) ? 4100 :
+            (phase==Phase::Live && webcams && kind==WebcamFrame) ? webcam::most :
             (phase==Phase::Live && modern && !hosting && kind==Shape) ? maxTool :
             (phase==Phase::Live && !hosting && kind==Pcm ? 65536 : 128);
         if (id>=maxDisplays || len>max) {
@@ -842,6 +856,8 @@ bool Link::handle(Kind kind,int id,QByteArray b) {
     if (kind==Collaboration) return id==0 && handleTool(b);
     if (kind==MicPcm) return microphones && id==0 && microphones->receive(std::move(b));
     if (kind==MicState) return microphones && id==0 && microphones->control(b);
+    if (kind==WebcamFrame) return id==0 && webcamPicture(std::move(b));
+    if (kind==WebcamState) return id==0 && webcamMessage(b);
     if (kind==Ping && b==secondGeneration) {
         if (modern) return true;
         qCDebug(lcSession).noquote()<<tag()<<"and the other side both speak Weave 2.";
@@ -1158,7 +1174,7 @@ void Link::approve() {
 // What this side may do. Permissions and the platform limit the host's part.
 quint32 Link::abilities() const {
     quint32 result=FreePointer|PenInput|ManyScreens|Gamepads|PrivacyMode|DeepColor|DisplayModes|PowerControl|ResumeVisit|
-        ArrangeDisplays|SecureShell|SmartKeys|FinerWeave|ScreenWishes;
+        ArrangeDisplays|SecureShell|SmartKeys|FinerWeave|ScreenWishes|Webcams;
     // A host tells only when several viewers can share its displays.
     if (!hosting || displayUsers) result|=DisplayUsers;
     result|=ColorProfiles; // A host that cannot read one says so.
@@ -1190,6 +1206,7 @@ quint32 Link::abilities() const {
         if (!penSupported()) result&=~quint32(PenInput);
         if (!screenFactory || cfg.options.managed) result&=~quint32(ManyScreens);
         if (!cfg.gamepads || !padFactory) result&=~quint32(Gamepads);
+        if (!cfg.viewerCam || !VirtualCamera::possible()) result&=~quint32(Webcams);
         if (!cfg.privacy || !cfg.control || revoked || !coverFactory) result&=~quint32(PrivacyMode);
     }
     return result&allowedAbilities;
@@ -1517,7 +1534,7 @@ void Link::startDisplay(int i) {
     const bool temporary=cfg.screens.at(i).virtualScreen;
     const auto serial=places[i].serial;
     // The viewer comes back at once, to whatever displays there are then.
-    const bool returns=cfg.unattended || (hosting && saved && cfg.control);
+    const bool returns=cfg.unattended || (hosting && (saved || cfg.resumable) && cfg.control);
     auto failure=[this,i,temporary,serial,returns](const QString &reason){
         if (phase==Phase::Live && serial==places[i].serial)
             qCWarning(lcSession).noquote()<<tag()<<"lost"<<cfg.displayName(i)+":"<<reason

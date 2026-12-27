@@ -1,11 +1,12 @@
 import base64
+import json
 import pathlib
 import sys
 import tempfile
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-from team.service import Workspace, DEFAULT, Error, CHAT, CONTROL, FILES, totp
+from team.service import Workspace, DEFAULT, Error, BOARD, CHAT, CLIPBOARD, CONTROL, FILES, totp
 
 PLACE = "ab" * 16
 ROUTES = {"FLUX_GROUP_ROUTES": '[["Desk","IT"],["Desk","Sales"],["Desk","Support"]]',
@@ -60,12 +61,114 @@ class Unattended(unittest.TestCase):
     def actions(self):
         return [e["action"] for e in self.call(self.owner, "audit")["events"]]
 
+    ALL = CHAT | CLIPBOARD | FILES | BOARD | CONTROL
+
+    def permit(self, allow):
+        rules = dict(DEFAULT, allow=allow)
+        with self.ws.db:
+            self.ws.db.execute("UPDATE settings SET rules=?", (json.dumps(rules),))
+        return rules
+
+    def own(self, user=None, place=PLACE, **more):
+        body = dict(installation=place, enabled=True, name="Studio PC", groups=[], members=[], control=True, own=True, clipboard=True, files=True)
+        return self.call(user or self.hana, "unattended-report", **dict(body, **more))["computer"]
+
+    def test_own_computer_with_the_same_account(self):
+        self.policy()
+        rules = self.permit(self.ALL)
+        computer = self.own()
+        second = dict(id=self.hana["id"], session=self.ws.call(self.hana["key"], "login", {})["session"])
+        listed = self.call(second, "directory")["features"]["unattended"]["computers"]
+        self.assertEqual(listed, [dict(id=computer, name="Studio PC", owner=self.hana["id"], online=True, control=True, clipboard=True, files=True)])
+        # Nobody else is on its list, and an owner who did not say so is no exception.
+        self.assertEqual(self.call(self.tess, "directory")["features"]["unattended"]["computers"], [])
+        self.denied(403, self.tess, "unattended-connect", computer=computer, control=False)
+        rid = self.ask(second, computer, True)
+        sid = self.answer(rid, viewer=self.hana, flags=self.ALL, policy=rules)
+        self.denied(403, self.hana, "claim", id=sid)  # Only the sign-in that asked.
+        self.call(second, "claim", id=sid)
+        self.assertEqual(self.call(self.hana, "approve", id=sid)["claimer"]["id"], self.hana["id"])
+        # Less than that ends the visit, and a share with oneself needs a request.
+        self.own(files=False)
+        self.assertNotIn(sid, self.ws.active)
+        self.denied(403, self.hana, "publish", viewer=self.hana["id"], link=self.invite, flags=CHAT, ttl=60, displays=1, policy=rules)
+        self.own(own=False, groups=["IT"])
+        self.denied(404, second, "unattended-connect", computer=computer, control=False)
+
+    def test_only_what_the_computer_and_the_workspace_offer(self):
+        self.policy()
+        rules = self.permit(self.ALL)
+        computer = self.own(own=False, groups=["IT"], files=False)
+        rid = self.ask(computer=computer, control=True)
+        self.denied(403, self.hana, "publish", viewer=self.tess["id"], link=self.invite, flags=self.ALL, ttl=60, displays=1, policy=rules, unattended=rid)
+        self.answer(rid, flags=CHAT | CLIPBOARD | CONTROL, policy=rules)
+        # To look only means nothing else.
+        self.own(own=False, groups=["IT"], control=False)
+        row = self.ws.db.execute("SELECT * FROM unattended_hosts").fetchone()
+        self.assertEqual((row["clipboard"], row["files"]), (0, 0))
+
+    def test_enrolled_computer_answers_after_a_restart(self):
+        self.policy()
+        rules = self.permit(self.ALL)
+        self.denied(410, self.hana, "unattended-enroll", installation=PLACE)
+        computer = self.own(groups=["IT"])
+        machine = dict(id=self.hana["id"], session=self.call(self.hana, "unattended-enroll", installation=PLACE)["key"])
+        self.assertTrue(self.call(self.hana, "unattended-report", installation=PLACE, enabled=True, name="Studio PC", groups=["IT"], members=[],
+                                  control=True, own=True, clipboard=True, files=True)["enrolled"])
+        # Its key opens nothing else in the name of its owner.
+        for action, body in (("directory", {}), ("unattended-connect", dict(computer=1, control=False)), ("logins", {}), ("unattended-enroll", dict(installation=PLACE)),
+                             ("unattended-report", dict(installation="b" * 32, enabled=False)), ("unattended-poll", dict(installation="b" * 32)),
+                             ("unattended-report", dict(installation=PLACE, enabled=True, name="Studio PC", groups=["IT"], members=[], control=True)),
+                             ("publish", dict(viewer=self.tess["id"], link=self.invite, flags=1, ttl=60, displays=1, policy=rules))):
+            self.denied(403, machine, action, **body)
+        # Nobody signs in there again: the service restarts, and most of a day goes by.
+        self.call(self.hana, "logout")
+        self.ws.db.close()
+        self.now += 80000
+        self.ws = Workspace(self.path, lambda: self.now, ROUTES)
+        tess = dict(id=self.tess["id"], session=self.ws.call(self.tess["key"], "login", {})["session"])
+        self.denied(409, tess, "unattended-connect", computer=computer, control=True)
+        self.assertEqual(self.call(machine, "unattended-poll", installation=PLACE), dict(requests=[], policy=rules))
+        rid = self.ask(tess, computer, True)
+        asked = self.call(machine, "unattended-poll", installation=PLACE)["requests"]
+        self.assertEqual(asked, [dict(id=rid, viewer=tess["id"], name="Tess", team="IT", control=True, flags=self.ALL)])
+        sid = self.call(machine, "publish", viewer=tess["id"], link=self.invite, flags=self.ALL, ttl=60, displays=1, policy=rules, unattended=rid)["id"]
+        self.call(tess, "claim", id=sid)
+        self.assertEqual(self.call(machine, "approve", id=sid)["claimer"]["name"], "Tess")
+        self.call(machine, "lease", id=sid)
+        # Another computer of the same person shares at the same time.
+        hana = dict(id=self.hana["id"], session=self.ws.call(self.hana["key"], "login", {})["session"])
+        other = self.own(hana, "c" * 32, groups=["IT"])
+        again = self.ask(tess, other, False)
+        self.call(hana, "publish", viewer=tess["id"], link=self.invite, flags=CHAT, ttl=60, displays=1, policy=rules, unattended=again)
+        self.assertTrue(any(item["computer"] for item in self.call(hana, "logins")["logins"]))
+        # Turned off there, its key is worth nothing, also after another restart.
+        self.call(hana, "unattended-report", installation=PLACE, enabled=False)
+        self.assertNotIn(sid, self.ws.active)
+        self.denied(401, machine, "unattended-poll", installation=PLACE)
+        self.own(hana, "d" * 32, groups=["IT"])
+        fourth = dict(id=hana["id"], session=self.call(hana, "unattended-enroll", installation="d" * 32)["key"])
+        # Someone at that computer turns it off there, whoever is signed in.
+        self.assertEqual(self.call(fourth, "unattended-report", installation="d" * 32, enabled=False), dict(enabled=False))
+        self.denied(401, fourth, "unattended-poll", installation="d" * 32)
+        self.assertEqual(self.ws.db.execute("SELECT COUNT(*) FROM unattended_hosts WHERE installation=?", ("d" * 32,)).fetchone()[0], 0)
+        third = dict(id=hana["id"], session=self.call(hana, "unattended-enroll", installation="c" * 32)["key"])
+        self.call(self.owner_again(), "revoke", id=hana["id"])
+        self.denied(401, third, "unattended-poll", installation="c" * 32)
+        self.ws.db.close()
+        self.ws = Workspace(self.path, lambda: self.now, ROUTES)
+        self.addCleanup(self.ws.db.close)
+        self.assertEqual(len(self.ws.computers), 0)
+
+    def owner_again(self):
+        return dict(id=1, session=self.ws.call(self.master, "login", {})["session"])
+
     def test_authorized_visit(self):
         self.policy()
         computer = self.opt_in(control=True)
         listed = self.call(self.tess, "directory")["features"]["unattended"]
         self.assertEqual(listed["computers"], [dict(id=computer, name="Front desk", owner=self.hana["id"],
-                                                    online=True, control=False)])
+                                                    online=True, control=False, clipboard=False, files=False)])
         self.denied(403, self.tess, "unattended-connect", computer=computer, control=True)
         rules = dict(DEFAULT, allow=CHAT | CONTROL)
         self.call(self.owner, "policy", **rules)
@@ -108,7 +211,8 @@ class Unattended(unittest.TestCase):
         self.assertNotIn("claimer", self.call(self.hana, "approve", id=plain))
 
     def test_policy_off_denied(self):
-        self.assertEqual(self.call(self.tess, "directory")["features"]["unattended"], dict(enabled=False, mfa=False))
+        self.assertEqual(self.call(self.tess, "directory")["features"]["unattended"],
+                         dict(enabled=False, mfa=False, version=2))
         self.denied(404, self.hana, "unattended-report", installation=PLACE, enabled=True, name="Front desk",
                     groups=["IT"], members=[], control=False)
         self.denied(404, self.tess, "unattended-connect", computer=1, control=False)

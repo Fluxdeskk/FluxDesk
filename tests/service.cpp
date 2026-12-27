@@ -4,12 +4,19 @@
 // needs an administrator and a complete folder, such as an extracted package
 // with this program in it. It shows a FluxDesk window for a moment and switches
 // to another desktop and back, so it is never part of the automatic tests.
+// With --address, someone comes in with the permanent password instead, and
+// with --workspace PYTHON team/service.py through a Teams workspace on this
+// computer. .github/workflows/windows-access.yml runs all three.
 #include "collaboration.h"
 #include "companion.h"
 #include "design.h"
 #include "home.h"
 #include "privacy.h"
 #include "startup.h"
+#include "entrance.h"
+#include "knock.h"
+#include "team.h"
+#include "teamunattended.h"
 #include "unattended.h"
 #include "viewingsession.h"
 #include "../packaging/curtain.h"
@@ -20,10 +27,13 @@
 #include <QDropEvent>
 #include <QElapsedTimer>
 #include <QFile>
+#include <QJsonArray>
+#include <QJsonObject>
 #include <QLabel>
 #include <QLocalServer>
 #include <QMimeData>
 #include <QNetworkInterface>
+#include <QProcess>
 #include <QPushButton>
 #include <QScopeGuard>
 #include <QSettings>
@@ -348,7 +358,7 @@ void run() {
     qInfo()<<"Connected after"<<clock.elapsed()<<"ms, displays"<<visit->cfg.screens.size()<<"control"<<visit->cfg.control
            <<"Ctrl+Alt+Del"<<visit->cfg.securityKeys;
     check(visit->cfg.control && visit->cfg.securityKeys,"control is missing");
-    check(until(15000,[&]{return visit->flags==Files;}),"no companion for files");
+    check(until(15000,[&]{return (visit->flags&~int(Clipboard))==Files;}),"no companion for files");
     const auto seen=until(5000,[]{return titleOf(processes(L"FluxDesk.exe")).startsWith("Service test is connected");});
     qInfo()<<"Companion window"<<seen<<"after"<<clock.elapsed()<<"ms";
     check(seen,"nobody here sees the visit");
@@ -550,6 +560,133 @@ void run() {
     check(until(60000,[&]{return refused.ended;}) && !refused.live,"a revoked device connected");
     qInfo()<<"Revoked device was refused."<<refused.why;
 }
+// What removes the service again, however the check ends.
+auto removal() {
+    return qScopeGuard([]{
+        qInfo()<<"Removed"<<int(Unattended::turnOff())<<"left"<<QDir(qEnvironmentVariable("ProgramFiles")+"/FluxDesk Service").exists();
+        Entrance::save({});TeamUnattended::forget();
+    });
+}
+const Unattended::Settings plain{Mode::Weave,30,80,0,RelayAccess::Disabled};
+void byAddress() {
+    check(!Unattended::status().running,"a service is already installed");
+    const auto right=QStringLiteral("olive-train-49 moon"),next=QStringLiteral("another-lamp 77 sky");
+    Entrance::Settings rules;rules.password=Pake::record(right);rules.gamepads=false;
+    check(Entrance::save(rules),"cannot save the password");
+    check(Unattended::setUp(plain,{})==Unattended::Outcome::Done,"set up failed");
+    const auto remove=removal();
+    auto now=Unattended::status();
+    check(now.running && now.ours && now.current && now.devices.isEmpty() && now.entrance==Unattended::mark(Entrance::settings()) && now.serving() && !Startup::accessDiffers(),"wrong status");
+    Knock knock;
+    bool answered=false;std::optional<Knock::Problem> problem;std::optional<Saved::Device> got;
+    QObject::connect(&knock,&Knock::answered,&knock,[&]{answered=true;});
+    QObject::connect(&knock,&Knock::failed,&knock,[&](Knock::Problem p){problem=p;});
+    QObject::connect(&knock,&Knock::admitted,&knock,[&](Saved::Device d){got=d;});
+    const auto ask=[&]{answered=false;problem.reset();knock.start(*Places::typed("127.0.0.1"));until(8000,[&]{return answered || problem;});return answered;};
+    const auto enter=[&](const QString &password,bool remember){got.reset();problem.reset();knock.enter(password,remember);until(12000,[&]{return got || problem;});return got.has_value();};
+    check(until(30000,[&]{return ask() && knock.wantsPassword();}),"the service does not ask for the password");
+    check(knock.is(Saved::publicKey(Saved::seed(Saved::Identity::LocalHost))),"it is another computer");
+    check(!enter("not this one",true) && problem==Knock::Problem::Wrong && Unattended::status().devices.isEmpty(),"a wrong password");
+    check(enter(right,false) && got->until>0,"the right password");
+    now=Unattended::status();
+    check(now.devices.size()==1 && Unattended::guests().size()==1 && Unattended::guests()[0].byItself && Unattended::guests()[0].until,"who came in is not in the list");
+    const auto secret=Saved::viewerSecret(Saved::seed(Saved::Identity::Viewer),got->key);
+    auto visit=std::make_unique<Visit>(secret,got->key+got->routes);
+    check(until(20000,[&]{return visit->frames>0;}) && visit->cfg.control && visit->cfg.securityKeys,"no picture or no control");
+    check(until(15000,[&]{return (visit->flags&~int(Clipboard))==Files;}),"no companion for files");
+    check(until(5000,[]{return titleOf(processes(L"FluxDesk.exe")).contains("is connected");}),"nobody here sees the visit");
+    check(ask() && knock.busy(),"someone else is not told that it is in use");
+    qInfo()<<"Password visit with"<<visit->cfg.screens.size()<<"display(s)";
+    // It restarts during the visit. Whoever is not remembered may come back for a while.
+    service(L"stop");
+    check(until(25000,[&]{return visit->ended;}) && visit->link.parting()!=Link::Parting::Ended,"the visit did not notice the restart");
+    visit.reset();service(L"start");
+    const auto back=until(40000,[&]{
+        visit=std::make_unique<Visit>(secret,got->key+got->routes);
+        return until(8000,[&]{return visit->frames>0 || visit->ended;}) && !visit->ended;
+    });
+    check(back,"the visit did not come back after a restart");
+    const auto left=Unattended::guests();
+    check(left.size()==1 && left[0].until>QDateTime::currentSecsSinceEpoch()+3600,"a visit has an end");
+    // Someone with the old password must not stay, and nobody needs an administrator for that.
+    rules.password=Pake::record(next);
+    check(Entrance::save(rules) && Unattended::shut() && until(10000,[&]{return visit->ended;}),"the visit goes on with the old password");
+    now=Unattended::status();
+    check(now.devices.isEmpty() && now.entrance.isEmpty() && Unattended::guests().isEmpty(),"something of the old password is left");
+    check(now.running && now.lessened && Startup::accessDiffers(),"nothing asks for an administrator again");
+    until(3000,[&]{return processes(L"FluxDesk.exe").isEmpty();});
+    check(!ask() || !knock.wantsPassword(),"it still asks for the old password");
+    check(Unattended::setUp(plain,{})==Unattended::Outcome::Done && until(30000,[&]{return ask() && knock.wantsPassword();}),"the new password was not taken");
+    check(!Unattended::status().lessened && !Startup::accessDiffers(),"it still asks for an administrator");
+    check(!enter(right,true) && enter(next,true) && !got->until && Unattended::guests().size()==1 && !Unattended::guests()[0].until,"the new password");
+    qInfo()<<"By address: password, visit, restart, another password passed";
+}
+void byWorkspace(const QString &python,const QString &program) {
+    check(!Unattended::status().running,"a service is already installed");
+    QTemporaryDir folder;
+    QProcess server;
+    const QStringList run{"-B",program,"--db",folder.filePath("workspace.sqlite")};
+    server.start(python,run+QStringList{"--init","Studio","--owner","Sam"});
+    check(server.waitForFinished(30000) && !server.exitCode(),"a workspace");
+    const auto master=server.readAllStandardOutput().trimmed();
+    server.start(python,run+QStringList{"--port","0"});
+    check(server.waitForReadyRead(30000),"the workspace starts");
+    const auto close=qScopeGuard([&]{server.kill();server.waitForFinished(5000);});
+    const QUrl url("http://127.0.0.1:"+QString::fromUtf8(server.readLine()).trimmed().section(':',-1));
+    QObject keep;
+    const auto call=[](Team &team,const QString &action,const QJsonObject &body={}) {
+        QJsonObject result;bool ready=false;
+        team.call(action,body,&team,[&](QJsonObject data,QString error){result=data;ready=true;if (!error.isEmpty()) qWarning()<<action<<error;});
+        until(10000,[&]{return ready;});
+        return result;
+    };
+    const auto sign=[&](Team &team,const QByteArray &key) {
+        team.signIn(url,key,[](QJsonObject,QString){});
+        check(until(10000,[&]{return team.signedIn();}),"signed in");
+    };
+    Team owner(&keep),desk(&keep),elsewhere(&keep);
+    sign(owner,master);
+    const auto key=call(owner,"issue",{{"name","Hana"},{"role","member"},{"team","Desk"},{"days",30}})["key"].toString().toLatin1();
+    auto rules=owner.rules();rules["allow"]=511;rules["lan"]=true;
+    call(owner,"policy",rules);call(owner,"unattended-policy",{{"enabled",true},{"mfa",false}});
+    sign(desk,key);
+    UnattendedConsent list;
+    list.name="Hana PC";list.own=list.control=list.files=list.clipboard=true;list.owner=call(desk,"directory")["me"].toInt();
+    TeamUnattended consent(&desk);
+    bool told=false;
+    QObject::connect(&consent,&TeamUnattended::enrolled,&keep,[&](bool on){told|=on;});
+    consent.allow(list,{});
+    check(until(10000,[&]{return told;}),"this computer has no key of its own");
+    const auto place=TeamUnattended::enrollment()->place;
+    desk.signOut(); // Nobody is signed in to the workspace here from now on.
+    check(Unattended::setUp(plain,{})==Unattended::Outcome::Done,"set up failed");
+    const auto remove=removal();
+    const auto now=Unattended::status();
+    check(now.answersTeam() && now.team==TeamUnattended::mark() && now.devices.isEmpty(),"wrong status");
+    sign(elsewhere,key);
+    QJsonObject row;
+    check(until(30000,[&]{
+        until(500,[]{return false;});
+        const auto found=call(elsewhere,"directory")["features"].toObject()["unattended"].toObject()["computers"].toArray();
+        row=found.isEmpty()?QJsonObject():found[0].toObject();
+        return row["online"].toBool();
+    }),"the service does not answer the workspace");
+    QString invitation,trouble;
+    TeamUnattended::visit(&elsewhere,row["id"].toInt(),true,{},&keep,[&](QString link,QString error){invitation=link;trouble=error;});
+    until(30000,[&]{return !invitation.isEmpty() || !trouble.isEmpty();});
+    if (invitation.isEmpty()) {qWarning()<<trouble;throw std::runtime_error("it lets nobody in");}
+    Link link;
+    int frames=0;bool control=false,ended=false;
+    QObject::connect(&link,&Link::started,&link,[&](const Config &c,bool){control=c.control;});
+    QObject::connect(&link,&Link::finished,&link,[&](const QString &why){ended=true;qInfo()<<"Team visit ended"<<why;});
+    QObject::connect(&link,&Link::frame,&link,[&](int id,const Picture &p){++frames;link.presented(id,p.sequence);});
+    link.joinWithOptions(invitation,RelayAccess::Disabled);
+    check(until(20000,[&]{return frames>0 || ended;}) && !ended && control,"no picture or no control");
+    check(until(15000,[]{return titleOf(processes(L"FluxDesk.exe")).contains("is connected");}),"nobody here sees the visit");
+    // Turned off here, it ends at once.
+    check(Unattended::leaveTeam() && until(10000,[&]{return ended;}) && !Unattended::status().answersTeam(),"the visit goes on after it was turned off");
+    qInfo()<<"Through a workspace: own key, visit, turned off passed"<<place.size();
+}
 }
 int main(int argc,char **argv) {
     QApplication app(argc,argv);
@@ -563,6 +700,8 @@ int main(int argc,char **argv) {
     if (at>0) styleApp();
     try {
         if (args.contains("--real")) run();
+        else if (args.contains("--address")) byAddress();
+        else if (const auto by=args.indexOf("--workspace");by>0) byWorkspace(args.value(by+1),args.value(by+2));
         else {coverRules();coverSignals();companion(at>0?args.value(at+1):QString());}
         if (at>0) {
             for (const bool allowed:{false,true}) {

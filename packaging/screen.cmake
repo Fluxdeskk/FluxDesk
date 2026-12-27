@@ -33,11 +33,34 @@ file(CONFIGURE OUTPUT "${vdd_dir}/driver.rc" CONTENT [=[
 112 RCDATA "@pad_dir@/ViGEmBus.cat"
 113 RCDATA "@pad_dir@/ViGEmBus.sys"
 ]=] @ONLY)
+# The camera for programs here. Windows' camera service and other programs load
+# it, so it brings its C runtime along and takes libraries from System32 only.
+add_library(FluxCamera SHARED packaging/camera/windows.cpp packaging/camera/directshow.cpp packaging/camera/pictures.h packaging/camera/wire.h
+            packaging/camera/camera.def)
+set_target_properties(FluxCamera PROPERTIES AUTOMOC OFF MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>"
+  RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/camera/built")
+target_link_libraries(FluxCamera PRIVATE mfplat mfuuid strmiids ole32 uuid delayimp)
+if(MSVC)
+  # Editions of Windows without Media Foundation can still use the part for Windows 10.
+  target_link_options(FluxCamera PRIVATE /DEPENDENTLOADFLAG:0x800 /DELAYLOAD:mfplat.dll)
+endif()
+flux_details(FluxCamera "FluxCamera.dll" VFT_DLL "FluxDesk camera for other programs")
+target_sources(FluxCamera PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/details/FluxCamera.rc")
+flux_sign(FluxCamera)
+# FluxScreen carries it, after it was signed, and installs it.
+add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/camera/FluxCamera.dll"
+  COMMAND "${CMAKE_COMMAND}" -E copy "$<TARGET_FILE:FluxCamera>" "${CMAKE_CURRENT_BINARY_DIR}/camera/FluxCamera.dll"
+  DEPENDS FluxCamera VERBATIM)
+file(CONFIGURE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/camera/camera.rc" CONTENT "121 RCDATA \"@CMAKE_CURRENT_BINARY_DIR@/camera/FluxCamera.dll\"\n" @ONLY)
+set_source_files_properties("${CMAKE_CURRENT_BINARY_DIR}/camera/camera.rc" PROPERTIES
+  OBJECT_DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/camera/FluxCamera.dll")
 # packaging/screeninput.cpp is the administrator input helper for one session.
 add_executable(FluxScreen WIN32 packaging/screen.cpp packaging/screentask.h packaging/screeninput.cpp packaging/screeninput.h
-               "${vdd_dir}/driver.rc")
+               packaging/screencamera.cpp packaging/screencamera.h "${CMAKE_CURRENT_BINARY_DIR}/camera/FluxCamera.dll"
+               "${CMAKE_CURRENT_BINARY_DIR}/camera/camera.rc" "${vdd_dir}/driver.rc")
+set_source_files_properties(packaging/screencamera.cpp PROPERTIES COMPILE_DEFINITIONS "FLUX_CAMERA_NAME=L\"${FLUX_BRAND_NAME} Camera\"")
 set_target_properties(FluxScreen PROPERTIES AUTOMOC OFF MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
-target_link_libraries(FluxScreen PRIVATE swdevice setupapi advapi32 ole32 oleaut32 crypt32 shell32 taskschd user32)
+target_link_libraries(FluxScreen PRIVATE strmiids swdevice setupapi advapi32 ole32 oleaut32 crypt32 shell32 taskschd user32)
 # It runs elevated, also from a portable folder its user can write to, and swdevice.dll and
 # crypt32.dll are not KnownDLLs. The loader takes static imports from System32 only, so a copy
 # planted beside it never loads. wWinMain does the same for everything loaded later.

@@ -6,7 +6,7 @@ use iroh::{
     Endpoint, EndpointAddr, EndpointId, RelayMode, RelayUrl, SecretKey,
     defaults::prod,
     endpoint::{
-        AckFrequencyConfig, Connection, ConnectionError, Incoming, NetReportConfig,
+        AckFrequencyConfig, BindOpts, Connection, ConnectionError, Incoming, NetReportConfig,
         PortmapperConfig, QuicTransportConfig, RecvStream, SendStream, ServerConfig, presets,
     },
 };
@@ -35,6 +35,7 @@ mod code;
 #[cfg(feature = "emulate")]
 mod emulate;
 mod pilot;
+mod places;
 mod repair;
 mod routes;
 #[cfg(feature = "ssh")]
@@ -59,11 +60,20 @@ const FULL_TEXT: &str = "This session already has as many viewers as it allows. 
 const BUSY: &[u8] = b"busy";
 const BUSY_TEXT: &str =
     "Someone else joined with this link at the same moment. Open the link again.";
+/// Who may come in. The application changes it while a host listens.
+type Allowed = Arc<Mutex<Vec<EndpointId>>>;
 struct Pairing {
     identity: SecretKey,
-    allowed: Vec<EndpointId>,
+    allowed: Allowed,
     port: u16,
 }
+fn guest_list(keys: &[u8]) -> Vec<EndpointId> {
+    keys.chunks_exact(32)
+        .filter_map(|key| EndpointId::from_bytes(key.try_into().unwrap()).ok())
+        .collect()
+}
+/// More than the application remembers, for those who come once.
+const KNOWN: usize = 96;
 // Keep the original four display IDs and system sound lane for older peers.
 const DISPLAYS: usize = 31; // 4-byte header + 31 sizes in a 128-byte offer
 const SOUND: usize = 5;
@@ -74,7 +84,7 @@ const LANES: usize = CAMERA + 1;
 const LOCAL_ONLY: u8 = 255;
 const NO_RELAY: &str = "These computers use different connection settings. Check Internet settings on both computers or join the same network.";
 const TICKET: usize = 49;
-const MAX_TICKET: usize = TICKET + 4 * 6;
+const MAX_TICKET: usize = TICKET + places::ROUTES * places::ROUTE;
 const MAX_FRAME: usize = 64 * 1024 * 1024;
 const INVITE: u32 = 1;
 const CONNECTED: u32 = 2;
@@ -168,10 +178,11 @@ pub struct Net {
     thread: thread::JoinHandle<()>,
     queue: [Sender; LANES],
     gauge: Arc<Gauge>,
+    allowed: Option<Allowed>, // Of a host that listens for saved devices.
 }
 
 // The invitation selects a locally configured relay by index. Automatic
-// mode also allows private IPv4 candidates on the viewer’s active subnets.
+// mode also allows addresses that need no relay, see places.rs.
 struct Directory {
     mode: RelayMode,
     entries: Vec<(u8, RelayUrl)>,
@@ -353,6 +364,11 @@ async fn bind_endpoint(
         if host && !relay_only {
             b = b
                 .bind_addr((std::net::Ipv4Addr::UNSPECIFIED, port))
+                // Tailscale can be without IPv4, and a computer without IPv6.
+                .and_then(|b| b.bind_addr_with_opts(
+                    (std::net::Ipv6Addr::UNSPECIFIED, port),
+                    BindOpts::default().set_is_required(false),
+                ))
                 .map_err(|e| cause("Could not open the saved device connection.", e))?;
         }
     }
@@ -386,6 +402,10 @@ async fn bind_endpoint(
 type Admitted = (Session, Option<Arc<Gauge>>);
 type Checks = JoinSet<std::result::Result<Option<Admitted>, tokio::time::error::Elapsed>>;
 
+fn known(keys: &Allowed, who: &EndpointId) -> bool {
+    keys.lock().unwrap_or_else(|poisoned| poisoned.into_inner()).contains(who)
+}
+
 /// Check one connection attempt within five seconds: a paired device must be
 /// allowed here, and everyone must show the invitation's key. With `own`, the
 /// connection gets a configuration and a measure of its own.
@@ -393,7 +413,7 @@ fn check(
     checks: &mut Checks,
     incoming: Incoming,
     key: &[u8],
-    allowed: Option<Vec<EndpointId>>,
+    allowed: Option<Allowed>,
     own: Option<(ServerConfig, Arc<Gauge>)>,
 ) {
     let token = key.to_vec();
@@ -413,7 +433,7 @@ fn check(
             .inspect_err(|e| note(DETAIL, format_args!("A connection attempt failed: {e}.")))
             .ok()?;
         // Use the identity authenticated by QUIC, never a device name.
-        if allowed.is_some_and(|keys| !keys.contains(&conn.remote_id())) {
+        if allowed.is_some_and(|keys| !known(&keys, &conn.remote_id())) {
             note(
                 DETAIL,
                 format_args!("Turned away a device that is not allowed here."),
@@ -641,22 +661,18 @@ async fn reach(
     let id = EndpointId::from_bytes(ticket[16..48].try_into().unwrap())
         .map_err(|e| cause("Invalid host identity.", e))?;
     let mut addr = EndpointAddr::new(id);
-    // Qt has already removed candidates outside the viewer's active subnets.
-    for item in ticket[TICKET..].chunks_exact(6) {
-        let ip = std::net::Ipv4Addr::new(item[0], item[1], item[2], item[3]);
-        let port = u16::from_be_bytes([item[4], item[5]]);
-        if !ip.is_private() || port < 1024 {
-            return Err("Invalid local route.");
-        }
+    // Qt has already removed candidates that cannot lead there from here.
+    for item in ticket[TICKET..].chunks_exact(places::ROUTE) {
+        let at = places::unpack(item).ok_or("Invalid local route.")?;
         #[cfg(feature = "emulate")]
         if env::var_os("FLUXDESK_EMULATE").is_some() {
-            addr = EndpointAddr::new(id).with_ip_addr(emulate::through((ip, port).into()));
+            addr = EndpointAddr::new(id).with_ip_addr(emulate::through(at));
             break;
         }
-        addr = addr.with_ip_addr((ip, port).into());
+        addr = addr.with_ip_addr(at);
         if protocol != ALPN {
-            if let Some(other) = alternate_port(port) {
-                addr = addr.with_ip_addr((ip, other).into());
+            if let Some(other) = alternate_port(at.port()) {
+                addr = addr.with_ip_addr((at.ip(), other).into());
             }
         }
     }
@@ -740,7 +756,9 @@ fn lane(kind: u8, id: u8) -> Option<usize> {
         15 if id == 0 => Some(MIC),
         16 | 17 | 20..=23 if id == 0 => Some(0),
         18 if id == 0 => Some(BULK),
-        19 if id == 0 => Some(CAMERA),
+        // Video of the camera tool, and of the viewer's camera for programs there.
+        19 | 33 if id == 0 => Some(CAMERA),
+        34 if id == 0 => Some(0),
         1..=2 | 4..=8 | 10..=14 | 26 => Some(0),
         _ => None,
     }
@@ -1108,9 +1126,8 @@ async fn establish(
     // already has the host's relay and can dial while its own endpoint starts.
     let mut relay_ready = false;
     if host && !dir.entries.is_empty() {
-        let can_fall_back = automatic && !relay_only && ep.addr().ip_addrs().any(|a| {
-            matches!(a, std::net::SocketAddr::V4(v4) if v4.ip().is_private() && v4.port() >= 1024)
-        });
+        let can_fall_back =
+            automatic && !relay_only && ep.addr().ip_addrs().any(|at| places::direct(at.ip()));
         let wait = Duration::from_secs(if can_fall_back { 8 } else { 18 });
         relay_ready = timeout(wait, ep.online()).await.is_ok();
         if !relay_ready {
@@ -1136,13 +1153,8 @@ async fn establish(
     let session = if host {
         let addr = ep.addr();
         if automatic && !relay_only {
-            for socket in addr.ip_addrs() {
-                if let std::net::SocketAddr::V4(v4) = socket {
-                    if v4.ip().is_private() && v4.port() >= 1024 && ticket.len() < MAX_TICKET {
-                        ticket.extend_from_slice(&v4.ip().octets());
-                        ticket.extend_from_slice(&v4.port().to_be_bytes());
-                    }
-                }
+            for named in places::offered(addr.ip_addrs().copied(), places::outside()) {
+                ticket.extend_from_slice(&named);
             }
         }
         ticket[48] = if let Some(url) = addr.relay_urls().next().filter(|_| relay_ready) {
@@ -1398,7 +1410,7 @@ pub unsafe extern "C" fn fx_open_v3(
     if !(0..=15).contains(&options)
         || (host == 0 && options & GROUP != 0)
         || !(TICKET..=MAX_TICKET).contains(&len)
-        || (len - TICKET) % 6 != 0
+        || !places::whole(len - TICKET)
         || (host != 0 && len != TICKET)
     {
         return std::ptr::null_mut();
@@ -1434,8 +1446,9 @@ pub extern "C" fn fx_turn_away(guest: u64, full: i32) {
     turn_away(guest, if full != 0 { FULL } else { ENDED });
 }
 
-/// A listening host supplies a nonempty list of trusted public keys. A
-/// viewer supplies one host key and up to four already filtered LAN routes.
+/// A listening host supplies the public keys it trusts, which can be none if
+/// fx_allow adds them later. A viewer supplies one host key and up to eight
+/// already filtered routes that need no relay, as in places.rs.
 /// The seed is always local and never part of a message or invitation.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn fx_open_saved(
@@ -1451,8 +1464,8 @@ pub unsafe extern "C" fn fx_open_saved(
     if seed.is_null()
         || peers.is_null()
         || !matches!(options, 1 | 3 | 5)
-        || (host && (port < 1024 || !(32..=32 * 32).contains(&len) || len % 32 != 0))
-        || (!host && (!(32..=56).contains(&len) || (len - 32) % 6 != 0))
+        || (host && (port < 1024 || len > KNOWN * 32 || len % 32 != 0))
+        || (!host && (len < 32 || !places::whole(len - 32)))
     {
         return std::ptr::null_mut();
     }
@@ -1460,12 +1473,8 @@ pub unsafe extern "C" fn fx_open_saved(
     let mut allowed = Vec::new();
     let mut ticket = vec![0; TICKET];
     if host {
-        for key in bytes.chunks_exact(32) {
-            if let Ok(id) = EndpointId::from_bytes(key.try_into().unwrap()) {
-                allowed.push(id);
-            }
-        }
-        if allowed.is_empty() {
+        allowed = guest_list(bytes);
+        if allowed.is_empty() && len != 0 {
             return std::ptr::null_mut();
         }
     } else {
@@ -1474,7 +1483,7 @@ pub unsafe extern "C" fn fx_open_saved(
     let identity = SecretKey::from_bytes(unsafe { &*seed });
     let keys = Pairing {
         identity,
-        allowed,
+        allowed: Arc::new(Mutex::new(allowed)),
         port,
     };
     launch(
@@ -1485,6 +1494,20 @@ pub unsafe extern "C" fn fx_open_saved(
         Some(keys),
         None,
     )
+}
+
+/// Replace whom a listening saved host lets in, without giving up its place.
+/// A visit that has begun is not affected.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn fx_allow(net: *const Net, keys: *const u8, len: usize) {
+    if net.is_null() || keys.is_null() || len > KNOWN * 32 || len % 32 != 0 {
+        return;
+    }
+    let Some(allowed) = (unsafe { &(*net).allowed }) else {
+        return;
+    };
+    let keys = guest_list(unsafe { slice::from_raw_parts(keys, len) });
+    *allowed.lock().unwrap_or_else(|poisoned| poisoned.into_inner()) = keys;
 }
 
 /// Ask whether a saved host would accept this viewer, without starting a
@@ -1503,8 +1526,8 @@ pub unsafe extern "C" fn fx_probe(
         || peer.is_null()
         || cancel.is_null()
         || !matches!(options, 1 | 3 | 5)
-        || !(32..=56).contains(&len)
-        || (len - 32) % 6 != 0
+        || len < 32
+        || !places::whole(len - 32)
     {
         return SILENT;
     }
@@ -1512,7 +1535,7 @@ pub unsafe extern "C" fn fx_probe(
     let cancel = unsafe { &*cancel };
     let keys = Pairing {
         identity: SecretKey::from_bytes(unsafe { &*seed }),
-        allowed: Vec::new(),
+        allowed: Allowed::default(),
         port: 0,
     };
     let Ok(rt) = tokio::runtime::Builder::new_current_thread()
@@ -1538,7 +1561,7 @@ pub unsafe extern "C" fn fx_probe(
     answer
 }
 
-/// A dial ticket from a host key, followed by its filtered LAN routes.
+/// A dial ticket from a host key, followed by its filtered routes.
 fn saved_ticket(peer: &[u8]) -> Vec<u8> {
     let mut ticket = vec![0; TICKET];
     ticket[16..48].copy_from_slice(&peer[..32]);
@@ -1575,6 +1598,7 @@ fn launch(
         None => (None, Gauge::new()),
     };
     let shared = gauge.clone();
+    let allowed = paired.as_ref().filter(|_| host).map(|keys| keys.allowed.clone());
     let worker = thread::Builder::new()
         .name("FluxDesk QUIC".into())
         .spawn(move || {
@@ -1609,6 +1633,7 @@ fn launch(
         thread,
         queue: tx.try_into().ok().unwrap(),
         gauge,
+        allowed,
     }))
 }
 
@@ -1702,6 +1727,7 @@ pub unsafe extern "C" fn fx_close(net: *mut Net, returning: i32) {
         thread,
         queue,
         gauge: _,
+        allowed: _,
     } = *unsafe { Box::from_raw(net) };
     let _ = cancel.send(returning != 0);
     let _ = thread.join();
@@ -1838,7 +1864,7 @@ mod tests {
             .unwrap();
         let grant = Pairing {
             identity: SecretKey::generate(),
-            allowed: vec![],
+            allowed: Allowed::default(),
             port,
         };
         let server = endpoint(
@@ -1865,7 +1891,7 @@ mod tests {
         let approved = SecretKey::generate();
         let grant = Pairing {
             identity: SecretKey::generate(),
-            allowed: vec![approved.public()],
+            allowed: Arc::new(Mutex::new(vec![approved.public()])),
             port: 0,
         };
         let server = endpoint(
@@ -1908,6 +1934,40 @@ mod tests {
         server.close().await;
     }
 
+    // The person allows or removes a device while the host waits.
+    #[tokio::test(flavor = "current_thread")]
+    async fn who_may_come_in_can_change_while_a_host_listens() {
+        let local = Directory::disabled();
+        let friend = SecretKey::from_bytes(&[3; 32]);
+        let keys = Pairing {
+            identity: SecretKey::from_bytes(&[4; 32]),
+            allowed: Allowed::default(),
+            port: 0,
+        };
+        let server = endpoint(true, &local, false, Some(&keys), &Gauge::new()).await.unwrap();
+        let port = server.bound_sockets().iter().find(|a| a.is_ipv4()).unwrap().port();
+        let ask_once = async || {
+            let mut ticket = saved_ticket(server.id().as_bytes());
+            ticket[48] = LOCAL_ONLY;
+            ticket.extend_from_slice(&places::pack(([127, 0, 0, 1], port).into()));
+            let viewer = Pairing { identity: friend.clone(), allowed: Allowed::default(), port: 0 };
+            let client = endpoint(false, &local, false, Some(&viewer), &Gauge::new()).await.unwrap();
+            tokio::select! {
+                _ = accept_once(&server, &[0; 16], Some(&keys)) => panic!("a check became a session"),
+                answer = ask(&client, &local, &ticket) => answer,
+            }
+        };
+        timeout(Duration::from_secs(10), async {
+            assert_eq!(ask_once().await, REVOKED);
+            *keys.allowed.lock().unwrap() = guest_list(friend.public().as_bytes());
+            assert_eq!(ask_once().await, READY);
+            keys.allowed.lock().unwrap().clear();
+            assert_eq!(ask_once().await, REVOKED);
+        })
+        .await
+        .unwrap();
+    }
+
     // Approved, removed and closed. The host keeps listening after each check,
     // so a real connection still gets through afterwards.
     #[tokio::test(flavor = "current_thread")]
@@ -1915,12 +1975,12 @@ mod tests {
         let local = Directory::disabled();
         let viewer = || Pairing {
             identity: SecretKey::from_bytes(&[3; 32]),
-            allowed: vec![],
+            allowed: Allowed::default(),
             port: 0,
         };
         let host = |friend: SecretKey| Pairing {
             identity: SecretKey::from_bytes(&[4; 32]),
-            allowed: vec![friend.public()],
+            allowed: Arc::new(Mutex::new(vec![friend.public()])),
             port: 0,
         };
         for (grant, expected) in [
@@ -1935,17 +1995,8 @@ mod tests {
                 .unwrap();
             let mut ticket = saved_ticket(server.id().as_bytes());
             ticket[48] = LOCAL_ONLY;
-            for socket in server.addr().ip_addrs() {
-                if let std::net::SocketAddr::V4(v4) = socket {
-                    if v4.ip().is_private() && ticket.len() < MAX_TICKET {
-                        ticket.extend_from_slice(&v4.ip().octets());
-                        ticket.extend_from_slice(&v4.port().to_be_bytes());
-                    }
-                }
-            }
-            if ticket.len() == TICKET {
-                return; // Needs a private network adapter, as real LAN routes do.
-            }
+            let port = server.bound_sockets().iter().find(|a| a.is_ipv4()).unwrap().port();
+            ticket.extend_from_slice(&places::pack(([127, 0, 0, 1], port).into()));
             timeout(Duration::from_secs(10), async {
                 tokio::select! {
                     _ = accept_once(&server, &[0; 16], Some(&grant)) => panic!("a check became a session"),
@@ -2065,7 +2116,10 @@ mod tests {
         assert_eq!(lane(32, 0), Some(0));
         assert_eq!(lane(32, 3), Some(0));
         assert_eq!(lane(32, DISPLAYS as u8), None);
-        assert_eq!(lane(33, 0), None);
+        assert_eq!(lane(33, 0), Some(CAMERA));
+        assert_eq!(lane(33, 1), None);
+        assert_eq!(lane(34, 0), Some(0));
+        assert_eq!(lane(35, 0), None);
         assert_eq!(lane(18, 1), None);
         assert_eq!(lane(15, 1), None);
         assert_eq!(lane(3, DISPLAYS as u8), None);

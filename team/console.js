@@ -434,9 +434,9 @@ async function refresh(section = active, filter, view) {
         const result=await api("logins");
         next=[["Account","Signed in","Expires","Session","Action"],
             (result.logins||[]).filter(s=>!portal || s.member===d.me).map(s=>[
-                name(s.member),when(s.started),when(s.expires),s.current?"This browser":s.id.slice(-6),
+                name(s.member),when(s.started),when(s.expires),s.current?"This browser":(s.computer?"Computer for unattended support · ":"")+s.id.slice(-6),
                 s.current?"—":[action("Sign out","terminate",s.id)]]),
-            "Signing out a session withdraws its screen shares and invitations. Shows up to 1,000 recent sign-ins."];
+            "Signing out a session withdraws its screen shares and invitations. A computer that is signed out no longer answers for unattended support until its person signs in there again. Shows up to 1,000 recent sign-ins."];
     }
     if (section === "Sessions") next = [
         ["Host","Recipient","State","Expires","Action"],

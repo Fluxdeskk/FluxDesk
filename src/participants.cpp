@@ -212,7 +212,7 @@ Participants::Participants(Team *workspace,Config base,QHostAddress ip,int prima
     // Viewers who come with the first viewer's link may use the displays as
     // that viewer may. Each of them takes over a display by using it.
     linkControl=config.control && !config.screens.value(0).portal;
-    config.control=config.audio=config.hostMic=config.viewerMic=config.gamepads=config.privacy=false;
+    config.control=config.audio=config.hostMic=config.viewerMic=config.viewerCam=config.gamepads=config.privacy=false;
     // Invitations from this panel are for one viewer each.
     config.guests=0;
     config.viewerMicOutput.clear();

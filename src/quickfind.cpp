@@ -122,7 +122,7 @@ void Home::quickFind() {
     search->guide=[this](QString text){showHelp(text);};
     search->filter=[this](Library::Section section,QString text){openLibrary(section,text);};
     const bool personal=!team->signedIn() && !team->managed();
-    if (personal) for (const auto &device:Saved::devices(false)) if (!device.key.isEmpty())
+    if (personal) for (const auto &device:Saved::devices(false)+onTailscale) if (!device.key.isEmpty() || !device.place.isEmpty())
         search->add(Icon::Monitor,tr("Connect to %1").arg(Saved::nameOf(device)),tr("saved recent computer reconnect %1").arg(device.name),
                     [this,device]{if (!busy()) {showPage(0);openComputer(device);}});
     search->add(Icon::Connect,tr("Connect with a code"),tr("invitation join link remote paste access device type digits"),[this]{showPage(0);});
@@ -157,6 +157,8 @@ void Home::quickFind() {
         page(Icon::Inbox,tr("Sessions"),tr("inbox invitation guest browser personal sign out"));
         page(Icon::Users,tr("Members"),tr("recipient message contact"));
         page(Icon::MonitorPair,tr("Devices"),tr("enroll wake"));
+        if (!team->directory()["features"].toObject()["unattended"].toObject().isEmpty())
+            page(Icon::Monitor,tr("Unattended"),tr("my own computers connect support without asking sign-in screen restart"));
         page(Icon::Help,tr("Support"),tr("ticket request"));
         page(Icon::Shield,tr("Policy"),tr("permissions rules"));
         if (team->role()=="admin" || team->role()=="owner") page(Icon::History,tr("Audit"),tr("usage report log"));
@@ -184,9 +186,11 @@ void Home::quickFind() {
     topic(Icon::Globe,tr("Connect over the internet"),tr("settings public relays private n0 network remote allow"),internetAccess);
     search->add(Icon::Wifi,tr("Check my connection"),tr("test network internet problem firewall slow offline cannot connect"),[this]{checkConnection();});
     if (shareStatistics) topic(Icon::Stats,tr("Anonymous usage statistics"),tr("telemetry analytics privacy tracking settings share aptabase"),shareStatistics);
+    topic(Icon::Camera,tr("Camera and microphone"),tr("webcam camera microphone video call virtual zoom teams meet settings"),mediaSettings);
     topic(Icon::Settings,tr("Startup and sign-in"),tr("start login boot remote desktop windows password pin"),startup);
     if (personal) topic(Icon::Shield,tr("Allowed computers"),tr("allowed devices trusted always allow remove access approval anytime"),
                         accessList->findChild<QPushButton *>("changeAccess")?static_cast<QWidget *>(accessList->findChild<QPushButton *>("changeAccess")):startup);
+    if (personal && entrance->isEnabled()) topic(Icon::Shield,tr("Connect by address"),tr("permanent password tailscale vpn ip address computer name unattended without code"),entrance);
     topic(Icon::Accessibility,tr("Text size and contrast"),tr("accessibility large bigger font zoom vision readable high contrast"),textSizes->group->checkedButton());
     search->add(ui::darkMode()?Icon::Sun:Icon::Moon,ui::darkMode()?tr("Use light theme"):tr("Use dark theme"),
                 tr("appearance mode colors"),[this]{setTheme(!ui::darkMode());});

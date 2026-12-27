@@ -30,7 +30,7 @@
   <key>NSScreenCaptureUsageDescription</key><string>Stream the displays you select after you approve a viewer.</string>
   <key>NSAudioCaptureUsageDescription</key><string>Include system audio when you enable audio sharing.</string>
   <key>NSMicrophoneUsageDescription</key><string>Send your microphone to a connected device when you enable microphone sharing.</string>
-  <key>NSCameraUsageDescription</key><string>Send camera video when you start camera assistance during an approved session.</string>
+  <key>NSCameraUsageDescription</key><string>See your hand when you turn on hand control, send video when you start camera assistance, or let programs on a computer you control use your camera. Pictures for hand control stay on this Mac.</string>
   <key>NSLocalNetworkUsageDescription</key><string>Connect directly to a computer using your one-time invitation.</string>
   <key>NSAppleEventsUsageDescription</key><string>Restart or shut down this Mac when you allow a viewer to.</string>
 </dict>

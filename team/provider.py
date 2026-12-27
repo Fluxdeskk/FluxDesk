@@ -278,17 +278,25 @@ class Provider:
         self.log(uid, "tenant viewed", f"{slug} · {view}")
         return {"slug": slug, "until": grant[1], "items": items}
 
-    def suspend(self, slug, suspended):
+    def suspend(self, slug, suspended, row):
         ws = self.loaded.get(slug)
         if suspended:
             self.suspended.add(slug)
             self.stop(slug)
+            if not ws:
+                try:
+                    ws = self.open(slug, row)  # Its sign-ins are in its file.
+                except Error:
+                    ws = None
             if ws:
                 with ws.lock, ws.db:
                     for sid, share in list(ws.active.items()):
                         ws.remove(sid, share["host"], "suspended")
-                    ws.sessions.clear()
-                    ws.login_certs.clear()
+                    # People sign in again after that. The keys of enrolled computers are worth nothing
+                    # meanwhile either, but nobody may be there to enroll those once more.
+                    for key in list(ws.sessions):
+                        if key not in ws.computers:
+                            ws.drop_login(key, 0)
                     ws.identity.tickets.clear()
                     ws.identity.pending.clear()
         else:
@@ -378,7 +386,7 @@ class Provider:
                 suspended = body.get("suspended")
                 require(type(suspended) is bool, "Invalid suspension flag.", 400)
                 self.db.execute("UPDATE tenants SET suspended=? WHERE slug=?", (int(suspended), slug))
-                self.suspend(slug, suspended)
+                self.suspend(slug, suspended, row)
                 self.log(uid, "tenant suspended" if suspended else "tenant resumed", slug)
                 return {}
             if action == "tenant-export":

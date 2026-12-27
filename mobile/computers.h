@@ -27,6 +27,7 @@ class ComputerCard final : public QPushButton {
 public:
     ComputerCard(const Saved::Device &device,bool large,QWidget *parent=nullptr);
     void setState(Presence::State state);
+    const Saved::Device device;
     const QByteArray key;
     QSize sizeHint() const override {return {300,high(width())};}
     QSize minimumSizeHint() const override {return {200,high(width())};}

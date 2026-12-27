@@ -323,7 +323,13 @@ void savedAccess() {
     const auto allowed=Saved::devices(true).first();
     Config restored;
     check(allowed.local && allowed.key==key && allowed.restore(restored,offered.screens),"identity or display mismatch");
-    check(restored.control && !restored.audio && !restored.hostMic && !restored.viewerMic &&
+    // Its own microphone and camera for programs here come with control, but only for those.
+    check(restored.viewerMic && restored.viewerMicOutput==VirtualMicrophone::id && restored.viewerCam,"a saved computer cannot lend its camera");
+    lending::setWanted(false);
+    Config plain;
+    check(allowed.restore(plain,offered.screens) && !plain.viewerMic && !plain.viewerCam,"lending cannot be turned off");
+    lending::setWanted(true);
+    check(restored.control && !restored.audio && !restored.hostMic &&
           restored.options.tools==(Files|Clipboard) && restored.options.durationSeconds==120 &&
           restored.options.idleSeconds==60 && restored.options.watermark=="Private","saved permissions expanded");
     check(Saved::revokeFiles(allowed) && Saved::devices(true).first().restore(restored,offered.screens) &&
@@ -718,7 +724,7 @@ void savedPath() {
     QObject::connect(&client,&Link::toolsChanged,&loop,[&](int flags){
         if (!flags) {revoked=true;if (sharp) loop.quit();return;}
         elapsed.start();
-        permitted=flags==Files && upload->offerBytes("test.bin",sample);
+        permitted=(flags&~int(Clipboard))==Files && upload->offerBytes("test.bin",sample);
     });
     QObject::connect(download,&FileTransfer::offered,&loop,[&]{download->acceptBytes(int(sample.size()));});
     QObject::connect(download,&FileTransfer::receivedBytes,&loop,[&](QByteArray data){

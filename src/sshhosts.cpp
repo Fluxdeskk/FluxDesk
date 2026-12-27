@@ -265,7 +265,7 @@ static QJsonObject doorTo(const QByteArray &key,QString *why) {
         if (d.shell.size()!=32) return no(tr("Connect to the desktop of %1 once, with keyboard and mouse. After that SSH works on its own.").arg(d.name));
         const auto secret=Saved::viewerSecret(Saved::seed(Saved::Identity::Viewer),d.key);
         if (secret.size()!=32) return no(tr("Ask for a new invitation to pair these computers again."));
-        const auto way=Link::doorRoute(d.shell,d.routes,d.local?RelayAccess::Disabled:relays());
+        const auto way=Link::doorRoute(d.shell,d.routes,d.local?RelayAccess::Disabled:relays(),d.place);
         if (way.peer.isEmpty()) return no(tr("%1 can only be reached on its own network. Join that network.").arg(d.name));
         return {{"seed",QString::fromLatin1(secret.toHex())},{"peer",QString::fromLatin1(way.peer.toHex())},{"options",way.options},{"name",d.name}};
     }

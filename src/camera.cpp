@@ -8,12 +8,8 @@
 #include <QButtonGroup>
 #include <QImageReader>
 #include <QLabel>
-#include <QMediaDevices>
 #include <QMouseEvent>
 #include <QPainter>
-#ifdef Q_OS_MACOS
-#include <QPermissions>
-#endif
 #include <QPushButton>
 #include <QVBoxLayout>
 #include <QtEndian>
@@ -279,35 +275,21 @@ CameraPane::CameraPane(QWidget *parent):QWidget(parent),tracker(std::make_unique
 }
 CameraPane::~CameraPane()=default;
 void CameraPane::start() {
-    if (sharing() || asking || !isVisible()) return;
-#ifdef Q_OS_MACOS
-    QCameraPermission permission;
-    if (qApp->checkPermission(permission)==Qt::PermissionStatus::Undetermined) {
-        asking=true;
-        qApp->requestPermission(permission,this,[this]{asking=false;start();});
-        return;
-    }
-    if (qApp->checkPermission(permission)!=Qt::PermissionStatus::Granted) {
-        qCWarning(lcVideo)<<"Could not start the camera: macOS denies this app camera access.";
-        return status->setText(tr("Allow camera access in System Settings to send video."));
-    }
-#endif
-    camera=std::make_unique<QCamera>();
-    const auto device=camera->cameraDevice().description();
-    if (!camera->isAvailable()) {
-        if (camera->cameraDevice().isNull()) qCWarning(lcVideo)<<"Could not start the camera: no camera was found.";
-        else qCWarning(lcVideo).noquote()<<QString("Could not start the camera \"%1\": it is not available (%2 cameras found).")
-            .arg(device).arg(QMediaDevices::videoInputs().size());
-        camera.reset();return status->setText(tr("No available camera. Check the device and permissions."));
-    }
-    connect(camera.get(),&QCamera::errorOccurred,this,[this,device](QCamera::Error error,QString reason){
-        qCWarning(lcVideo).noquote()<<QString("The camera \"%1\" stopped: %2 (error %3).").arg(device,reason).arg(int(error));
-        stop();status->setText(tr("Camera stopped. %1").arg(reason));
-    },Qt::QueuedConnection);
-    qCInfo(lcVideo).noquote()<<QString("Starting the camera \"%1\".").arg(device);
-    sink.setVideoFrame({});
-    session.setVideoSink(&sink);session.setCamera(camera.get());
-    camera->start();started();
+    if (sharing() || !isVisible()) return;
+    qCInfo(lcVideo)<<"Starting the camera for camera assistance.";
+    using State=CameraFeed::State;
+    watch=CameraFeed::shared().watch({{},{640,480},15,false},this,[this](const QVideoFrame &frame){
+        std::lock_guard guard(newest);latest=frame;
+    },[this](State state,const QString &){
+        switch (state) {
+        case State::Denied: stop();return status->setText(tr("Allow camera access in System Settings to send video."));
+        case State::Missing: stop();return status->setText(tr("No available camera. Check the device and permissions."));
+        case State::Busy: return status->setText(tr("The camera gives no picture. Another app may be using it."));
+        case State::Running: return sharingNow();
+        default: return;
+        }
+    });
+    started();
 }
 void CameraPane::startWith(std::function<QImage()> source) {
     if (sharing() || !isVisible() || !source) return;
@@ -316,12 +298,15 @@ void CameraPane::startWith(std::function<QImage()> source) {
 void CameraPane::started() {
     tick.start(125);
     button->setText(tr("Stop my camera"));
+    sharingNow();
+}
+void CameraPane::sharingNow() {
     status->setText(tr("Sharing your camera. Click the peer video to point. Leaving this tab stops sharing."));
 }
 void CameraPane::stop() {
     if (!sharing()) return;
     tick.stop();
-    if (camera) {camera->stop();session.setCamera(nullptr);session.setVideoSink(nullptr);camera.reset();}
+    watch.reset();latest={};
     frames={};
     // Marks belong to this video and end with it.
     tracker->clear();placed.clear();followed={};
@@ -331,7 +316,11 @@ void CameraPane::stop() {
 void CameraPane::shareFrame() {
     QImage image;
     if (frames) image=frames();
-    else if (auto frame=sink.videoFrame();camera && frame.isValid()) image=frame.toImage();
+    else {
+        QVideoFrame frame;
+        {std::lock_guard guard(newest);frame=std::exchange(latest,{});}
+        if (frame.isValid()) image=frame.toImage();
+    }
     if (image.isNull()) return;
     image=image.scaled(480,270,Qt::KeepAspectRatio,Qt::SmoothTransformation);
     QByteArray head;

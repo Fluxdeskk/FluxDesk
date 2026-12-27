@@ -29,20 +29,20 @@ sed -e 's/@flux_branded@/false/;s/@flux_brand_lock@/false/;s/@flux_brand_icon@//
 ssl=${OPENSSL_INCLUDE:-$(include openssl@3)}
 ff=${FFMPEG_INCLUDE:-$(include ffmpeg)}
 usb=$(include libusb)/libusb-1.0
-skip="portal.cpp loginwindow.cpp" # The second one is for the login window of a Mac.
+skip="portal.cpp loginmac.cpp"
 [ -f "$usb/libusb.h" ] || skip="$skip usblibusb.cpp"
 if [ "$os" = windows ]; then
   qt="$tools/qt-win/6.8.3/msvc2022_64/include"
   target="-target x86_64-windows-gnu -DUNICODE -D_UNICODE -DWIN32 -D_WIN64 -DNOMINMAX -DWIN32_LEAN_AND_MEAN -D_WIN32_WINNT=0x0A00"
   target="$target -idirafter$root/packaging/crosscheck"
-  default="src/*.cpp packaging/screen.cpp packaging/screeninput.cpp packaging/service.cpp packaging/icons.cpp"
+  default="src/*.cpp packaging/camera/windows.cpp packaging/camera/directshow.cpp packaging/screencamera.cpp packaging/screen.cpp packaging/screeninput.cpp packaging/service.cpp packaging/icons.cpp"
   # printing.cpp needs C++/WinRT, which MinGW-w64 lacks.
-  skip="$skip linuxpad.cpp x11watch.cpp printing.cpp"
+  skip="$skip linuxpad.cpp linuxscreen.cpp linuxseat.cpp loginwindow.cpp loginlinux.cpp x11watch.cpp printing.cpp"
 elif [ "$os" = linux ]; then
   qt="$tools/qt-linux/6.8.3/gcc_64/include"
   # Homebrew links the headers of libx11 and xorgproto into one shared folder.
   x11=${X11_INCLUDE:-$(command -v brew >/dev/null 2>&1 && echo "$(brew --prefix)/include" || echo /usr/include)}
-  target="-target x86_64-linux-gnu -DFLUX_X11_ONLY -I$tools/crosscheck/linux-include -I$ssl -idirafter$x11"
+  target="-target x86_64-linux-gnu -DFLUX_X11_ONLY -DFLUX_LOGIN_AGENT -I$tools/crosscheck/linux-include -I$ssl -idirafter$x11"
   default="src/*.cpp"
   skip="$skip colorpass.cpp agent.cpp companion.cpp courier.cpp hdrwindow.cpp"
 else
@@ -50,7 +50,7 @@ else
 fi
 [ -d "$qt/QtCore" ] || { echo "Run packaging/crosscheck-setup.sh first." >&2; exit 2; }
 flags="-std=c++20 -O0 -ferror-limit=30 -Wno-everything -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -DQT_NETWORK_LIB
- -DQT_CONCURRENT_LIB -DQT_MULTIMEDIA_LIB -DQT_PRINTSUPPORT_LIB -DQT_NO_DEBUG -DFLUX_VERSION=\"0.0.0\" -DFLUX_STATS_URL=\"\" -DFLUX_UPDATE_REPO=\"o/r\" -DFLUX_UPDATE_HOST=\"\" -DFLUX_UPDATE_PROGRAM=\"FluxDesk\" -I$root/src -I$root/lib/weave
+ -DQT_CONCURRENT_LIB -DQT_MULTIMEDIA_LIB -DQT_PRINTSUPPORT_LIB -DQT_NO_DEBUG -DFLUX_VERSION=\"0.0.0\" -DFLUX_STATS_URL=\"\" -DFLUX_UPDATE_REPO=\"o/r\" -DFLUX_UPDATE_HOST=\"\" -DFLUX_UPDATE_PROGRAM=\"FluxDesk\" -I$root/src -I$root/lib/weave -I$root/lib/hand
  -I$root/third_party/lz4 -I$root/third_party/miniaudio -I$qt -I$gen -I$usb"
 for m in Core Gui Widgets Network Concurrent Multimedia PrintSupport OpenGL OpenGLWidgets DBus Test Pdf; do
   [ -d "$qt/Qt$m" ] && flags="$flags -I$qt/Qt$m"

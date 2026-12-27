@@ -14,8 +14,13 @@ struct UnattendedConsent {
     QList<int> members;  // Optional. When set, only these people from those groups.
     QString name;        // How the computer appears in the workspace.
     bool control=false;
+    bool own=false;      // Whoever opted in may come from their other computers.
+    bool clipboard=false,files=false; // Only together with control.
+    int owner=0;         // Their number in the workspace, for `own`.
     bool valid() const;
     bool admits(int member,const QString &group) const;
+    QByteArray pack() const;           // For the process at the sign-in screen.
+    static std::optional<UnattendedConsent> unpack(const QByteArray &data);
     // Signed with this account's saved-access key, so a list changed elsewhere counts as off.
     static std::optional<UnattendedConsent> load(const QUrl &origin);
     bool save(const QUrl &origin) const;
@@ -26,6 +31,7 @@ struct UnattendedRequest {
     QString id,name,group;
     int viewer=0;
     bool control=false;
+    int flags=-1;        // What the workspace allows, for an enrolled computer.
     static std::optional<UnattendedRequest> parse(const QJsonObject &entry);
 };
 
@@ -35,6 +41,23 @@ class TeamUnattended final : public QObject {
 public:
     using Done=std::function<void(QString error)>;
     explicit TeamUnattended(Team *team);
+    Team *client() const {return team;}
+    // An enrolled computer answers with its own key, also when nobody signed in.
+    struct Enrolled {
+        QUrl origin;QByteArray key;QString title,place;UnattendedConsent consent;
+        QByteArray pack() const; // Everything but the key.
+        // Tells whether another process answers with this very key and list, without telling the key.
+        QByteArray mark() const;
+        static std::optional<Enrolled> unpack(const QByteArray &info,const QByteArray &key);
+    };
+    static std::optional<Enrolled> enrollment(); // Of this person.
+    static QByteArray mark();                    // Of that, or empty.
+    static void forget();
+    void answerAs(const Enrolled &computer);
+    // The process at the sign-in screen answers for this computer, so this one only keeps the list up to date.
+    void leaveTo(bool other) {elsewhere=other;}
+    bool answers() const {return automatic && current && !elsewhere;}
+    int self() const {return number;} // This computer in the workspace, if it told.
     static TeamUnattended *of(Team *team);
     // Checks for requests every five seconds while this computer is opted in and signed in.
     void start();
@@ -56,19 +79,23 @@ public:
     static void visit(Team *team,int computer,bool control,const QString &code,QObject *context,
                       std::function<void(QString invitation,QString error)> done);
 signals:
+    void enrolled(bool on);
     void requested(flux::UnattendedRequest request);
     void changed();
 private:
     void sync();
-    void pause(const QString &why);
+    void pause(const QString &why,int status=0);
+    void enroll();
+    void settled(const QJsonObject &reply,bool chosen);
     QJsonObject report(const UnattendedConsent &consent) const;
     QPointer<Team> team;
     QTimer timer;
     QDeadlineTimer resume;
     QUrl loaded;
-    std::optional<UnattendedConsent> current;
+    std::optional<UnattendedConsent> current,given;
     QString status,place;
     QStringList handled;
-    bool automatic=false,busy=false,reported=false;
+    int number=0;
+    bool automatic=false,busy=false,reported=false,elsewhere=false;
 };
 }

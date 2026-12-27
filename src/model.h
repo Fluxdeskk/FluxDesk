@@ -60,6 +60,7 @@ enum Ability : quint32 {
     SecureShell=262144, // The host tells a saved device the way to its SSH server. See shelldoor.h.
     FinerWeave=1048576, // Weave 2 with film.h and letters.h, which takes far less on slow connections.
     ScreenWishes=2097152, // The viewer says which size a new virtual screen should have.
+    Webcams=4194304, // Programs on the host can use the viewer's camera. See webcam.h.
 };
 struct Display {
     QString id, name;
@@ -119,9 +120,13 @@ struct Config {
     bool hostMic = false, viewerMic = false;
     // Host permissions for current viewers. Never part of the original offer.
     bool gamepads = false, privacy = false;
+    bool viewerCam = false; // Programs here may use the viewer's camera.
     // Local to a host that serves the sign-in screen. Ctrl+Alt+Del is always
     // there, and a display that changes means a short break, not the end.
     bool unattended = false;
+    // Local to a host: this viewer can open the session again without anyone
+    // here, so a display that goes away means a short break as well.
+    bool resumable = false;
     QByteArray viewerMicOutput; // Local playback device, never sent to a peer.
     ShareOptions options;
     QSize streamSize(int id) const {
@@ -147,7 +152,7 @@ struct Config {
     // The same share for someone who may look and nothing else.
     Config watching() const {
         auto less=*this;
-        less.control=less.audio=less.gamepads=less.privacy=less.hostMic=less.viewerMic=false;
+        less.control=less.audio=less.gamepads=less.privacy=less.hostMic=less.viewerMic=less.viewerCam=false;
         less.options.tools&=~(Files|Usb|Clipboard);
         return less;
     }

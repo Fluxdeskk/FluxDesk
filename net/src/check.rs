@@ -1,5 +1,5 @@
 //! Whether other computers can reach this one, for people who wonder why not.
-use crate::{Directory, Result, TICKET, cause, directory, routes};
+use crate::{Directory, Result, TICKET, cause, directory, places::direct, routes};
 use iroh::{
     Endpoint, RelayUrl,
     endpoint::{PortmapperConfig, presets},
@@ -46,8 +46,7 @@ fn public(at: &SocketAddr) -> bool {
     match at {
         SocketAddr::V4(v4) => {
             let ip = v4.ip();
-            let shared = ip.octets()[0] == 100 && ip.octets()[1] & 0xc0 == 64;
-            !(ip.is_private() || ip.is_loopback() || ip.is_link_local() || shared)
+            !(direct((*ip).into()) || ip.is_loopback() || ip.is_link_local())
         }
         SocketAddr::V6(v6) => v6.ip().segments()[0] & 0xe000 == 0x2000,
     }

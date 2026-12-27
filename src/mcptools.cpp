@@ -142,10 +142,12 @@ QJsonArray McpTools::definitions() {
         schema({{"check_online",field("boolean","Ask each saved computer whether it is online now.")}}),hints(true,false,true,true)));
     list.append(tool("connect","Connect to a computer",
         "Open another computer's screen in FluxDesk. Give the code or invitation link (flux://…) that Show code made on that "
-        "computer, or the name or ID of a recent computer with saved access. A code or link needs approval there: "
+        "computer, its address or name on this network, Tailscale or another VPN, or the name or ID of a recent computer with "
+        "saved access. An address needs the permanent password set there. A code or link needs approval there: "
         "the result then shows a verification code for the person there to compare. Waits until connected, until approval is "
         "needed, or until it fails.",
-        schema({{"invitation",field("string","The 12 digit code, or an invitation link beginning with flux://")},
+        schema({{"invitation",field("string","The 12 digit code, an invitation link beginning with flux://, or an address such as 100.101.102.103 or office-pc")},
+                {"password",field("string","The permanent password of the computer at that address")},
                 {"computer",field("string","Name or ID of a recent computer from list_computers")},
                 {"wait_seconds",QJsonObject{{"type","integer"},{"minimum",0},{"maximum",120},{"description","How long to wait. Default 30."}}}}),
         hints(false,false,false,true)));
@@ -162,6 +164,7 @@ QJsonArray McpTools::definitions() {
                 {"gamepads",field("boolean","Let games here use the viewer's gamepads.")},
                 {"privacy_mode",field("boolean","Let the viewer darken these displays and block input here. Needs control.")},
                 {"usb_devices",field("boolean","Let the viewer lend USB devices, each approved here.")},
+                {"camera_and_microphone",field("boolean","Let the viewer use their own camera and microphone in programs here. Needs control.")},
                 {"connection",field("string","automatic (default), local for the same network only, internet, or a local IPv4 address")},
                 {"wait_seconds",QJsonObject{{"type","integer"},{"minimum",0},{"maximum",60},{"description","How long to wait for the link. Default 20."}}}}),
         hints(false,false,false,true)));
@@ -243,9 +246,10 @@ QJsonArray McpTools::definitions() {
         hints(false,false,true,false)));
     list.append(tool("allowed_devices","Devices allowed to connect",
         "Devices that may connect to this computer without asking. list, remove one, or update what it may do without asking: "
-        "file_sharing (can only be turned off), display_changes, power_controls.",
+        "file_sharing (can only be turned off), clipboard, display_changes, power_controls.",
         schema({{"action",choice({"list","remove","update"},"Default list.")},{"device",field("string","Name or ID from list.")},
                 {"file_sharing",field("boolean","false turns saved file sharing off.")},
+                {"clipboard",field("boolean","May share the clipboard.")},
                 {"display_changes",field("boolean","May change resolutions here without asking.")},
                 {"power_controls",field("boolean","May restart or shut down this computer without asking.")}}),
         hints(false,true,true,false)));
@@ -438,24 +442,24 @@ QJsonObject McpTools::computers(const QJsonObject &args,Reply reply) {
         return text("This computer uses a team workspace, which lists its computers in Teams. Use ui_snapshot and ui_act.",true);
     auto list=[this]{
         QStringList out;
-        const auto devices=Saved::devices(false);
+        const auto devices=Saved::devices(false)+home->onTailscale;
         if (devices.isEmpty()) return text("No recent computers yet. Connect once with a code or an invitation link.");
         for (const auto &device:devices) {
-            const auto state=device.key.isEmpty()?Presence::Removed:home->presenceOf(device.key);
-            const auto words=Presence::label(state).text;
+            const bool stranger=device.key.isEmpty() && device.place.isEmpty();
+            const auto words=Presence::labelOf(device,stranger?Presence::Removed:home->presenceOf(device)).text;
             out<<QString("%1 · ID %2 · %3%4").arg(device.name,device.key.isEmpty()?QString("none"):deviceId(device.key),
-                device.key.isEmpty()?QString("needs a new invitation"):QString("saved access, connect by name"),
+                stranger?QString("needs a new invitation"):device.key.isEmpty()?"asks for its password, connect with invitation "+device.place:QString("saved access, connect by name"),
                 words.isEmpty()?QString():" · "+words);
         }
         return text(out.join('\n'));
     };
     if (!args.value("check_online").toBool()) return list();
-    auto devices=Saved::devices(false);
-    devices.removeIf([this](const Saved::Device &d){return d.key.isEmpty() || home->presenceOf(d.key)==Presence::Connected;});
+    auto devices=Saved::devices(false)+h->onTailscale;
+    devices.removeIf([this](const Saved::Device &d){return (d.key.isEmpty() && d.place.isEmpty()) || home->presenceOf(d)==Presence::Connected;});
     if (devices.isEmpty() || h->busy()) return list();
     h->presence->check(devices,h->relayAccess());
     poll(8000,[this,devices]{
-        return std::none_of(devices.begin(),devices.end(),[this](const Saved::Device &d){return home->presence->state(d.key)==Presence::Checking;});
+        return std::none_of(devices.begin(),devices.end(),[this](const Saved::Device &d){return home->presence->state(d)==Presence::Checking;});
     },[list,reply](bool){reply(list());});
     return {};
 }
@@ -576,19 +580,21 @@ void McpTools::connectTo(const QJsonObject &args,Reply reply) {
     h->showPage(0);
     if (!invitation.isEmpty()) {
         h->field->setText(invitation);
+        h->givenPassword=args.value("password").toString();
         h->join();
-        if (!h->link && !h->search) return reply(text(h->error->text().isEmpty()?"The code or link was not accepted.":h->error->text(),true));
+        if (!h->link && !h->search && !h->knock) return reply(text(h->error->text().isEmpty()?"The code or link was not accepted.":h->error->text(),true));
     } else {
-        const auto devices=Saved::devices(false);
+        const auto devices=Saved::devices(false)+h->onTailscale;
         const Saved::Device *found=nullptr;
         for (const auto &device:devices) if (matches(device,name)) {found=&device;break;}
         if (!found) for (const auto &device:devices) if (device.name.contains(name,Qt::CaseInsensitive)) {found=&device;break;}
         QStringList names;
         for (const auto &device:devices) names<<device.name;
         if (!found) return reply(text("No recent computer is called "+name+(names.isEmpty()?QString(". There are none yet."):". Recent: "+names.join(", ")),true));
-        if (found->key.size()!=32) return reply(text(found->name+" needs a new code from that computer.",true));
-        h->reconnect(*found);
-        if (!h->link) return reply(text(h->notice->text().isEmpty()?"Could not start connecting to "+found->name+".":h->notice->text(),true));
+        if (found->key.size()!=32 && found->place.isEmpty()) return reply(text(found->name+" needs a new code from that computer.",true));
+        h->givenPassword=args.value("password").toString();
+        h->openComputer(*found);
+        if (!h->link && !h->knock) return reply(text(h->notice->text().isEmpty()?"Could not start connecting to "+found->name+".":h->notice->text(),true));
     }
     const int seconds=qBound(0,args.value("wait_seconds").toInt(30),120);
     const int counter=sessionsBefore;
@@ -597,11 +603,13 @@ void McpTools::connectTo(const QJsonObject &args,Reply reply) {
         return nullptr;
     };
     poll(seconds*1000,[this,fresh]{
-        return fresh() || (!home->link && !home->search) || home->hosting || (home->codeText->isVisible() && !home->codeText->text().isEmpty()) ||
+        return fresh() || (!home->link && !home->search && !home->knock) || home->passwordDialog || home->hosting || (home->codeText->isVisible() && !home->codeText->text().isEmpty()) ||
                home->moment==Home::Stage::Comparing;
     },[this,fresh,reply](bool){
         if (auto *s=fresh()) return reply(text("Connected. "+sessionLine(s)+"\nUse screenshot to see it."));
-        if (!home->link && !home->search) {
+        if (home->passwordDialog) return reply(text("That computer asks for its permanent password, and FluxDesk shows the question. Ask the "
+                                                    "person for it and call connect again with password, after disconnect.",true));
+        if (!home->link && !home->search && !home->knock) {
             const auto why=home->notice->text().isEmpty()?home->error->text():home->notice->text();
             return reply(text("Not connected. "+(why.isEmpty()?QString("The connection ended."):why),true));
         }
@@ -653,6 +661,7 @@ void McpTools::share(const QJsonObject &args,Reply reply) {
     allow(h->allowGamepads,"gamepads","Gamepads");
     allow(h->allowPrivacy,"privacy_mode","Privacy mode");
     allow(h->allowUsb,"usb_devices","USB devices");
+    allow(h->allowLend,"camera_and_microphone","The viewer's camera and microphone");
     if (const auto connection=args.value("connection").toString().trimmed().toLower();!connection.isEmpty()) {
         const auto data=connection=="automatic"?QString("auto"):connection;
         const int index=h->addresses->findData(data);
@@ -1104,6 +1113,8 @@ QJsonObject McpTools::allowedDevices(const QJsonObject &args) {
     auto describeDevice=[](const Saved::Device &d){
         QStringList can{d.control?"view and control":"view only",d.local?"same network only":"internet or local network"};
         if (d.files) can<<"file sharing";
+        can<<(d.clipboard && d.control?"clipboard":"no clipboard");
+        if (d.byItself) can<<"came in by address";
         if (d.gamepads) can<<"gamepads";
         if (d.privacy) can<<"privacy mode";
         if (d.displayChanges) can<<"display changes without asking";
@@ -1143,7 +1154,7 @@ QJsonObject McpTools::allowedDevices(const QJsonObject &args) {
         if (args.value("file_sharing").toBool()) said<<"File sharing can only be turned back on with a new invitation.";
         else if (files) {files->trigger();said<<"Saved file sharing is off.";}
     }
-    for (const auto &[option,name]:QList<std::pair<const char *,QString>>{{"display_changes","allowDisplayChanges"},{"power_controls","allowPower"}}) {
+    for (const auto &[option,name]:QList<std::pair<const char *,QString>>{{"clipboard","allowClipboard"},{"display_changes","allowDisplayChanges"},{"power_controls","allowPower"}}) {
         if (!args.contains(option)) continue;
         auto *grant=find(name,{});
         if (!grant) continue;

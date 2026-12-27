@@ -16,6 +16,8 @@ public:
         timer.setSingleShot(true);timer.setInterval(1000);
         connect(&timer,&QTimer::timeout,this,&Asking::check);
         deadline.setRemainingTime(75000);
+        // Without a sign-in, answers to what was asked no longer arrive.
+        connect(client,&Team::changed,this,[this]{if (team && !team->signedIn()) end({},tr("Sign in to the workspace again."));},Qt::QueuedConnection);
     }
     ~Asking() override {withdraw();}
     void ask(int computer,bool control) {

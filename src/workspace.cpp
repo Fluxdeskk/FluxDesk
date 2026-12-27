@@ -261,7 +261,12 @@ Workspace::Workspace(Team *client,bool available,QWidget *parent) : QDialog(pare
     auto *v=new QVBoxLayout(this);v->setContentsMargins(22,18,22,18);v->setSpacing(12);
     auto *top=bar(v);heading=caption("","heading");top->addWidget(heading,1);
     auto *reload=action(top,tr("Refresh"),[this]{if (team->signedIn()) refresh();else render();},"quiet");
-    auto *leave=action(top,team->managed()?tr("Sign out"):tr("Use Personal"),[this]{team->signOut();render();},"link");
+    // Both lead back to Personal. Only one of them ends the sign-in on this computer.
+    const auto stays=[this]{return !team->managed() && team->signedIn() && Team::remembered(team->origin());};
+    auto *out=action(top,tr("Sign out"),[this]{resumed=true;team->signOut();render();},"link");
+    out->setObjectName("teamSignOut");out->setVisible(stays());
+    connect(team,&Team::changed,out,[out,stays]{out->setVisible(stays());});
+    auto *leave=action(top,team->managed()?tr("Sign out"):tr("Use Personal"),[this,stays]{resumed=true;team->signOut(stays());render();},"link");
     leave->setEnabled(available);leave->setToolTip(tr("Disconnect all sessions before switching workspaces."));
     action(top,tr("Done"),[this]{accept();});
     tabs=new QTabWidget;v->addWidget(tabs,1);
@@ -342,6 +347,10 @@ void Workspace::login() {
     code->setAccessibleName(tr("Authenticator code"));v->addWidget(code);
     auto *device=new QCheckBox(tr("Use a device certificate (.p12 or .pfx) for this sign-in"));
     v->addWidget(device);
+    auto *stay=new QCheckBox(tr("Stay signed in on this computer"));stay->setObjectName("teamRemember");
+    stay->setChecked(QSettings().value("teamRemember",true).toBool());v->addWidget(stay);
+    connect(stay,&QCheckBox::toggled,this,[this](bool on){QSettings().setValue("teamRemember",on);team->remember(on);});
+    team->remember(stay->isChecked());
     auto *row=bar(v);
     auto joined=[this](QUrl url){
         return [w=QPointer<Workspace>(this),url](QJsonObject,QString error){
@@ -394,8 +403,14 @@ void Workspace::login() {
         password.fill(QChar(0));code->clear();
     })->setEnabled(canHost);
     connect(code,&QLineEdit::returnPressed,go,&QPushButton::click);
-    row->addWidget(caption(canHost?tr("Sign-in lasts up to 12 hours. Keys are never saved in settings."):tr("Disconnect active sessions to switch workspaces.")),1);
+    row->addWidget(caption(canHost?tr("Your key is never saved. The workspace decides how long a sign-in lasts and can end it at any time."):tr("Disconnect active sessions to switch workspaces.")),1);
     v->addStretch();v->addWidget(caption(tr("Running your own team? The included Teams guide covers server setup, roles and policy.")));
+    // Someone who stayed signed in here is asked for nothing.
+    const QUrl last(server->text().trimmed(),QUrl::StrictMode);
+    if (canHost && !resumed && Team::remembered(last)) {
+        resumed=true;tabs->setEnabled(false);status->setText(tr("Signing in…"));
+        team->resume(last,joined(last));
+    }
 }
 void Workspace::directory() {
     auto *in=page(tr("Sessions"));

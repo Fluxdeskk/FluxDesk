@@ -5,6 +5,7 @@
 // is anything cut off, or wider than its place?
 // FLUXDESK_LANGUAGE=de in the environment takes them in German.
 // It uses settings of its own, made-up computers and no network.
+#include "entrance.h"
 #include "home.h"
 #include "code.h"
 #include "guide.h"
@@ -34,6 +35,8 @@ static int found=0;
 static void findCut(QWidget *window,const QString &name) {
     for (auto *area:window->findChildren<QScrollArea *>()) if (area->isVisibleTo(window) && area->widget() && area->widget()->width()>area->viewport()->width()) {
         ++found;qWarning().noquote()<<"WIDE"<<name<<area->widget()->width()<<"in"<<area->viewport()->width();
+        for (auto *w:area->widget()->findChildren<QWidget *>()) if (w->isVisibleTo(window) && w->minimumSizeHint().width()>area->viewport()->width()-40)
+            qWarning().noquote()<<"    "<<w->metaObject()->className()<<w->objectName()<<w->minimumSizeHint()<<w->property("text").toString().left(50);
     }
     for (auto *w:window->findChildren<QWidget *>()) {
         if (!w->isVisibleTo(window) || !w->width()) continue;
@@ -61,7 +64,29 @@ static void computer(const char *name,char key) {
     Saved::save(d,false);
 }
 // Every moment on the way to a session, without another computer.
-namespace flux { struct GalleryTest {static void eachMoment(Home &w,const std::function<void(const QString &)> &then);}; }
+namespace flux { struct GalleryTest {
+    static void eachMoment(Home &w,const std::function<void(const QString &)> &then);
+    static void eachDialog(Home &w,int text);
+}; }
+// Windows of their own size, for computers that are reached by their address.
+void flux::GalleryTest::eachDialog(Home &w,int text) {
+    const auto look=[&](const QPointer<QDialog> &dialog,const QString &name) {
+        if (!dialog) {++found;qWarning().noquote()<<"No dialog for"<<name;return;}
+        settle(6);findCut(dialog,QString("%1, text %2").arg(name).arg(text));
+        dialog->close();settle(6);
+    };
+    w.openEntrance();look(w.entranceDialog,"dialog connect by address");
+    auto now=Entrance::settings();
+    now.password=Pake::record("olive-train-49 moon");now.accounts={"someone.with.a.rather.long.name@example.com","colleague@example.org"};
+    Entrance::save(now);
+    w.openEntrance();look(w.entranceDialog,"dialog connect by address, in use");
+    Entrance::save({});
+    w.knock=std::make_unique<Knock>();w.knockName="Studio Mac";
+    w.askPassword({});look(w.passwordDialog,"dialog password");
+    w.knock=std::make_unique<Knock>();
+    w.askPassword(tr("That is not the password. Capital letters count."));look(w.passwordDialog,"dialog wrong password");
+    w.knock.reset();
+}
 void flux::GalleryTest::eachMoment(Home &w,const std::function<void(const QString &)> &then) {
     w.online=true;w.desk=std::make_unique<CodeDesk>(RelayAccess::Disabled);
     auto *link=new Link;w.setup(Home::Role::Host,link);
@@ -103,6 +128,7 @@ static int checkSizes(const QString &only) {
         for (auto *b:w.findChildren<QPushButton *>("section")) {b->click();look("settings "+b->text().toLower());}
         for (auto *b:w.findChildren<QPushButton *>("library")) {b->click();look("library "+b->text().toLower());}
         w.showPage(0);GalleryTest::eachMoment(w,look);
+        if (QString("dialogs").contains(only) || only.contains("dialog")) GalleryTest::eachDialog(w,text);
     }
     ui::setTextSize(100);
     qInfo()<<found<<"places are too small";

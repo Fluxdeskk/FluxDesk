@@ -1,3 +1,34 @@
+Looking for %1
+This takes a few seconds.
+Could not connect to %1
+This computer could not be saved. Check the free space of this device.
+Connecting to %1
+Tailscale vouches for this device.
+Type the code that it shows.
+Type its password.
+Connect to %1
+Type its permanent password, or the code that it shows.
+Type its permanent password. Someone set it there under Settings, Access.
+Code
+Password or code
+Password
+Connect without the password next time
+That computer remembers this device, not the password. It can end that in its settings.
+Connect
+Checking the password…
+That is not the password. Capital letters count.
+Too many wrong passwords for %1.
+Try again in a minute.
+Try again in %1 minutes.
+No computer called %1 was found. Check the name, or type its address.
+%1 is on the internet. An address works on your own network, on Tailscale and through another VPN. For everything else, use a code.
+%1 is on Tailscale, which is not connected on this device.
+%1 does not answer. The computer has to be on, with FluxDesk open or access before sign-in turned on. There, Settings, Access, Connect by address must be on, and FluxDesk as new as here.
+Something else than FluxDesk answers at %1.
+%1 lets nobody in by its address. There, choose Show code, or set a password under Settings, Access.
+Someone is connected to %1 already.
+%1 stopped answering. Try again.
+Try again
 You: 
 The other computer: 
 Nothing said yet. Messages last as long as this connection.
@@ -42,7 +73,6 @@ What was copied there is marked as private and stays there.
 Connect to 
 Needs a new invitation
 More for %1
-Connect
 Your computers, on this device
 Connect once with an invitation from a computer. If it allows this device for good, it appears here and opens with one tap.
 Connect to a computer
@@ -51,7 +81,6 @@ Computers
 Teams
 Settings
 Connect to another computer
-Connecting to %1
 Finding the best way to connect…
 Stop trying
 Cancel
@@ -67,6 +96,7 @@ Language
 Same as this device
 Forget %1?
 You need a new invitation to connect to it again.
+To connect again, type its address.
 Forget
 Keep
 Could not forget it. Check the free space of this device.
@@ -81,7 +111,8 @@ Invitations from outside your team need Personal use. Team invitations are under
 Check the invitation
 The host's signature does not match. Ask for a new invitation.
 Type the code that the other computer shows, or paste an invitation.
-Type the 12 digits of the code, or paste the complete invitation. It begins with flux://.
+This link is not complete. Copy all of it.
+This is not a code, which has 12 digits, and not the address or name of a computer.
 Check the code
 A code has %1 digits. %2 more to go.
 This code has a typo. Compare it with the other screen.
@@ -93,7 +124,6 @@ Nobody shows that code
 This device has no internet connection, and nothing on this network shows that code.
 Nothing on this network shows that code. To look further, allow a relay in Settings.
 Check that the code is still on the screen of the other computer, or choose Show code there again.
-Try again
 Ask for another invitation
 This device cannot open invitations for one network address. On the other computer, choose Automatic or Same network only in Share and send a new invitation.
 Connecting
@@ -109,16 +139,16 @@ It is restarting, or someone is signing in or out there. The session opens again
 The connection was lost. The session opens again as soon as that computer answers.
 The connection ended
 Could not connect
-Could not connect to %1
 New invitation
 Disconnected
-The host did not answer in time. Ask for a new invitation.
 Could not reach %1 again. Connect when it is back.
+Sign in to the workspace again to connect.
+The host did not answer in time. Ask for a new invitation.
 %1 no longer allows this device. Ask for a new invitation.
 On the other computer, open %1 and choose Show code.
-Type the 12 digits here. An invitation link works too.
+Type the 12 digits here. An invitation link works too, and so does the address or name of a computer on your network or on Tailscale.
 Choose Allow on the other computer.
-Code or invitation link
+Code, invitation link or address
 Clear
 Paste
 The person there approves the connection, and can allow this device for good. This app never shares this device's own screen.
@@ -130,6 +160,11 @@ Just now
 %1 min ago
 Today %1
 Yesterday
+No camera found here
+Allow camera access for this app in the system settings
+Another program here uses the camera
+Front camera
+Back camera
 Session controls
 Open session controls or drag to either side of the display
  audio
@@ -210,10 +245,10 @@ Workspace key
 Your private key
 Username
 Your name in the directory
-Password
 Your directory password
 Authenticator code
 6 digits, if your team uses them
+Stay signed in on this device
 Sign in
 Enter your team's HTTPS server first.
 Unable to open the browser.
@@ -221,6 +256,7 @@ Unable to open the browser.
 Invitations for you
 The key from that page
 Refresh
+Use Personal
 Sign out
 Signed out
 Enter an HTTPS server origin.
@@ -349,6 +385,12 @@ The files did not arrive as they should.
 File write failed.
 Cannot save to the folder for received files.
 Could not save %1.
+This computer could not be saved. See the log for the reason.
+This is the address of this computer.
+Tailscale vouches for this computer.
+Show what I type
+That computer remembers this one, not the password. It can end that in its settings.
+%1 is on Tailscale, which is not connected on this computer.
 Lost
 Your camera is off
 Waiting for peer video
@@ -361,7 +403,7 @@ Click the other camera feed to point. Leaving this tab stops your camera.
 Start my camera
 Allow camera access in System Settings to send video.
 No available camera. Check the device and permissions.
-Camera stopped. %1
+The camera gives no picture. Another app may be using it.
 Stop my camera
 Sharing your camera. Click the peer video to point. Leaving this tab stops sharing.
 Your camera is off.
@@ -513,9 +555,12 @@ Stop sharing
 Revoke keyboard and mouse access for the rest of this session.
 This device needs a new code after this visit.
 This device needs approval next time. Stop sharing to end this visit.
+Could not turn it off. Turn off access before sign-in in FluxDesk.
 Could not remove saved access. Turn off access before sign-in in FluxDesk.
 %1 is connected - FluxDesk
 %1 is connected
+Turn off unattended support
+Ends this visit and refuses new ones until you allow them again under Teams, Unattended.
 Keyboard and mouse
 View only
 File sharing
@@ -525,13 +570,10 @@ Gamepads
 Privacy mode
 Ending the visit…
 More
-New code needed
-This computer lets you in once for each code.
 Show
 Enter new code
 Show %1
 Enter a new code for %1
-Connect to %1
 Your computers
 Alpine cable car
 Not shared
@@ -560,6 +602,48 @@ Administrator access could not start. Keep FluxScreen.exe beside FluxDesk.
 %1 ended administrator access.
 Administrator access ended because its helper stopped.
 Administrator access has ended.
+Use at least %1 characters.
+Use at most %1 characters.
+Leave out the spaces at the beginning and the end.
+This is easy to guess. Use a few words that don’t belong together.
+Connect by address
+This computer has no address on a private network right now.
+On another computer, type one of these under Connect to a computer: %1
+It works on the same network, on Tailscale and through other VPNs. The internet gets no answer.
+Permanent password
+Whoever knows it can connect when nobody is here. After five wrong tries the wait gets longer each time.
+New password
+Leave empty to keep the present one
+At least %1 characters
+Suggest one
+Tailscale accounts without a password
+FluxDesk asks Tailscale on this computer whose computer it is that connects.
+Accounts
+Before anyone signs in to Windows, Tailscale is connected only if “Run unattended” is on in its menu.
+At the login window only the password works, as the Tailscale app does not run there.
+Who comes in this way can
+Use the mouse and keyboard
+Copy files both ways
+Change the resolution
+Restart and shut down this computer
+Use gamepads
+Darken the screens here while connected
+Access before sign-in uses this too, once you set it up or update it under Startup and sign-in.
+While you are signed in to a workspace, only its people can connect. This applies again once you use Personal.
+Save
+Good. Write it down, as it is not shown again.
+A new one signs out every computer that came in with the present one.
+Only what is needed to check it stays on this computer, never the password.
+%1 is not the account of a person on Tailscale. They look like name@example.com.
+Choose at most %1 accounts.
+Type the account, or turn this off.
+Type a password, or turn it off.
+Saving…
+The password could not be saved. This needs 64 MB of free memory.
+The settings could not be saved. See the log for the reason.
+Nobody can connect by address until an administrator approves the change for access before sign-in.
+Who may connect without asking changed. For access before sign-in, an administrator has to approve it.
+Open settings
 %1 does not accept files in this session.
 %1 items
 Release to copy to the desktop of this computer
@@ -598,11 +682,9 @@ The selected folder has no visible entries.
 Allow %1 on this Mac
 One step before you share
 macOS asks you to allow this once. Turn %1 on in each window that opens. This page notices by itself.
-Open settings
 Open settings for %1
 Show this screen
 In System Settings it is called Screen Recording.
-Use the mouse and keyboard
 In System Settings it is called Accessibility.
 If macOS offers to quit and reopen %1, choose that. You can continue right after.
 Only let them watch
@@ -615,7 +697,6 @@ Checking
 Check again
 Done
 Checking your connection…
-This takes a few seconds.
 This computer is on a network
 The internet works
 Direct connections work
@@ -638,6 +719,89 @@ The nearest connection service answers in %1 ms.
 Direct connections are blocked here
 Direct connections were not checked
 This works too. A relay carries the encrypted picture instead.
+The file could not be saved on this computer.
+There is too little free space on this computer.
+The download stopped. Check your internet connection and try again.
+Your network answered with something else. If it asks you to sign in, do that in a browser first.
+The download server does not answer. Try again later.
+The file arrived damaged. Try again.
+Control the pointer with your hand
+Hold an open hand up to your camera and move it. Pictures are never shown, saved or sent.
+Download
+Gestures
+Move
+Move your open hand. Slow movements are finer.
+Click
+Touch your thumb with your index finger. Twice for a double click.
+Drag
+Keep the two fingers together and move your hand.
+Right click
+Touch your thumb with your middle finger, and keep the index finger up.
+Scroll
+Hold up only the index and middle finger, then move your hand.
+Make a fist or lower your hand. Your mouse always goes first.
+Speed
+How far the pointer goes when your hand moves.
+Slow
+Fast
+Steadiness
+Steady hides a shaking hand. Quick follows without delay.
+Quick
+Steady
+Click distance
+How close your fingers must come for a click.
+Touching
+Near
+Hand
+Either
+Left
+Right
+Which hand moves the pointer.
+Best above or below the screen, about an arm away.
+Right click with the middle finger
+Scroll with two fingers
+Reverse scrolling
+The page moves against your hand.
+Swap left and right
+For a camera that already shows you as in a mirror.
+Chosen camera (not connected)
+Off
+The first time, this downloads %1 MB from Google. After that it works without internet.
+The download is not finished
+%1 of %2 MB are here.
+Downloading what recognizes your hand
+%1 of %2 MB. It turns on by itself when this is done.
+Checking the download
+This takes a moment.
+Could not download it
+Not possible in this session
+Wayland does not let apps move the pointer. Sign in with X11 to use hand control.
+Allow this app to move the pointer
+Turn it on under Accessibility in System Settings. This continues by itself.
+Starting the camera
+No camera found
+Connect one. It starts by itself.
+The camera is not allowed
+Allow this app to use the camera in your system's privacy settings.
+The camera gives no picture
+Another app may be using it, or its cover is closed. This keeps trying.
+Also check that your system allows apps to use the camera.
+Something is wrong with the download
+Get it again to use hand control.
+Ready
+Hold up an open hand to take the pointer.
+Following your right hand
+Following your left hand
+Touch thumb and index finger to click.
+Fingers together
+Move to drag, or open them to let go.
+Scrolling
+Move your hand up or down.
+Paused by your fist
+Open your hand to go on.
+Your mouse has the pointer
+Your hand takes over again when it rests.
+Remove the download (%1 MB)
 Written by %1 from the guides. Check it against the cited sections.
 the workspace's language model
 The workspace assistant gave no answer.
@@ -717,7 +881,7 @@ Only through %1
 Personal computers, history and teams
 Team inbox
 Signed in to %1. Open the inbox for invitations.
-Type the code it shows.
+Type the code it shows, or its address or name.
 Delivered to your team inbox
 Open team inbox
 Share this computer
@@ -773,6 +937,7 @@ use the mouse and keyboard
 hear the sound
 hear the microphone
 speak here
+use their camera and microphone here
 copy files
 share copied text
 chat
@@ -791,9 +956,6 @@ The signature of this link does not match. Ask for a fresh one.
 Terminal on %1
 Files on %1
 Type the code from the other computer first.
-%1 connects with a code instead of an address. Choose Show code on the other computer.
-This link is not complete. Copy all of it.
-This is not a code. A code has 12 digits.
 Connecting to the other computer
 Looking for it on this network…
 Finding the best way there…
@@ -810,7 +972,7 @@ The internet did not answer, so this works on the same network only. You decide 
 It works on the same network only. You decide here who comes in.
 Your workspace turned this off. This computer asks every time.
 It can then connect anytime without asking, even when nobody is here. You can change this in Settings, Access.
-Windows approves access before sign-in separately.
+An administrator approves access before sign-in separately.
 Could not save this computer.
 Checking authorization
 Verifying the preapproved visit…
@@ -832,14 +994,18 @@ Add screen
 This extends your desktop and shares the new screen until the session ends. Your existing control permissions stay the same.
 Primary viewer
 Session tools revoked.
-Session tools revoked. Saved file sharing is off.
-Session tools revoked for this visit. Could not remove saved file sharing.
+Session tools revoked. Files and the clipboard are off for its next visits too.
+Session tools revoked for this visit. Could not turn them off for the next one.
 Microphone access revoked
 Sending and receiving
 Mic on
 Receiving mic
 Mic available
 %1   ·   Revoke access
+A program here uses their camera   ·   Stop
+Their camera is ready for programs here   ·   Stop
+The viewer offers a camera for programs here. Approve it once as an administrator.
+Programs here cannot use the viewer’s camera yet. See Settings, Camera.
 + %1 more displays
 Remove virtual screen
 Removing virtual screen...
@@ -874,10 +1040,10 @@ Manage permissions in Viewers. Disconnecting the lead viewer ends sharing for ev
 The connection was lost, and the screens here changed since. Show a new code to continue.
 Nobody connected in time, so the code no longer works.
 Show a new code
-Windows has to approve the new computer for access before sign-in.
 %1 - Available to allowed devices
 Open %1
 Check for updates…
+Hand control
 Quit %1
 Saved computer
 Connect to %1 with %2
@@ -895,16 +1061,18 @@ See all %1
 Manage
 See all your computers
 Manage your computers
+Your computers on Tailscale
 Code from the other computer
 Twelve digits. An invitation link works too.
 Paste a code or an invitation link
 That is a complete code. Choose Connect.
 Opens SSH to %1: a terminal, files and tunnels.
+Connects to the computer at %1.
 Signed host ID · %1
 An invitation link. Choose Connect.
 Clear the code
 Nothing is copied yet. Type the code instead.
-What you copied is not a code or an invitation link.
+What you copied is not a code, an invitation link or an address.
 The other person can
 Options
 More sharing options
@@ -917,6 +1085,9 @@ How to connect two computers
 Open %1 on both computers.
 On the computer you want to use, choose Show code.
 Type that code here, choose Connect, then Allow over there.
+Copy address
+Don’t show computers on Tailscale
+You can show them again under Settings, Connection.
 Step %1%2
 , done
 Show window
@@ -936,6 +1107,7 @@ Name on this computer
 Remove from this list…
 Remove computer
 Remove %1 from this list? To connect again, you need a new code from it.
+Remove %1 from this list? To connect again, type its address.
 Could not remove this computer.
 The other computer sent an invitation this version cannot use. Update %1 on both computers.
 This computer has no internet connection, and nothing on this network shows that code.
@@ -998,6 +1170,7 @@ Unsupported display selection. Select fewer or smaller displays.
 Could not create a TLS identity. Check OpenSSL support.
 This network is unavailable. Refresh the list or choose Automatic.
 Paste a complete FluxDesk invitation.
+This link leads to Tailscale, which is not connected on this computer.
 This local invitation requires the same network. Ask for an Automatic link to connect over the internet.
 Cannot create a secure invitation.
 Pair these computers again with a new invitation.
@@ -1088,6 +1261,28 @@ AI agents can't connect
 %1 at work
 AI agents can operate %1 through MCP. Click to change that.
 Add virtual screen
+Let them use their camera and microphone here
+For people who may use the mouse and keyboard. Their camera and microphone then work in programs on this computer, such as video calls.
+Looking…
+Microphone for programs here
+When you connect to another computer
+Turn your camera or microphone on in the menu of the session. That is remembered for each computer. Your camera is only on while a program there uses it, and a badge shows it.
+The camera was not removed: %1.
+The camera was not set up: %1.
+The microphone was not set up: %1.
+The microphone was not removed: %1.
+Ready. Programs here can choose it.
+Not possible here: %1.
+Ready for programs that find cameras through PipeWire. Set it up to have it in every program.
+Set it up once. macOS then asks you to allow it in System Settings.
+Set it up once. It asks for an administrator.
+Remove
+Ready. Choose “%1” as the microphone in a program here.
+Set it up once. It asks for an administrator, and sound stops for a moment.
+Windows needs a virtual audio cable for this. VB-CABLE is one, and its maker asks for a donation. It is found by itself once installed.
+Get VB-CABLE
+Install pactl from PulseAudio or PipeWire for this.
+Waiting for your approval…
 Share my microphone
 Receive mic on %1
 Offer my microphone to the viewer
@@ -1097,7 +1292,6 @@ Cancel echo
 Removes the other side's voice from your microphone when it plays on your speakers.
 Receive viewer microphone on
 Receive host microphone on
-Off
 Default output
 default output
 %1 for other apps
@@ -1110,7 +1304,6 @@ Preparing an invitation…
 Copy invitation
 Allow control
 Allow viewer
-Remove
 Revoke control
 Hand off
 Disconnect the first viewer and keep this viewer’s existing permissions and session limits. People who joined with the invitation link are disconnected too.
@@ -1178,6 +1371,10 @@ No access
 This computer no longer allows this device. Ask for a new code.
 Connected
 You have an open session with this computer.
+New code needed
+This computer lets you in once for each code.
+Ready to connect. It asks for its password unless it knows you.
+FluxDesk does not answer there. It is closed, or connecting by address is off.
 it is larger than %1
 it does not start like a PDF
 it has %1 pages, more than %2
@@ -1226,6 +1423,8 @@ Members
 recipient message contact
 Devices
 enroll wake
+Unattended
+my own computers connect support without asking sign-in screen restart
 Support
 ticket request
 Policy
@@ -1257,10 +1456,13 @@ settings public relays private n0 network remote allow
 test network internet problem firewall slow offline cannot connect
 Anonymous usage statistics
 telemetry analytics privacy tracking settings share aptabase
+Camera and microphone
+webcam camera microphone video call virtual zoom teams meet settings
 Startup and sign-in
 start login boot remote desktop windows password pin
 Allowed computers
 allowed devices trusted always allow remove access approval anytime
+permanent password tailscale vpn ip address computer name unattended without code
 Text size and contrast
 accessibility large bigger font zoom vision readable high contrast
 Use light theme
@@ -1326,6 +1528,7 @@ Issued to: %1\nIssued by: %2\nValid from %3 to %4%5
 \nThis certificate has expired.
 \nThis certificate is not valid yet.
 Trust and connect
+Access before sign-in still takes the old password. Turn it off under Startup and sign-in.
 Allowed devices (%1)
 Saved access is off · Set by your workspace
 Every connection needs approval
@@ -1333,14 +1536,15 @@ Internet or local network
 Turn off for future connections. A new code is needed to turn it back on.
 Could not turn off saved file sharing.
 File sharing off
+Text and pictures that are copied on one computer can be pasted on the other.
+Could not change this permission.
+Choose Update access before sign-in under Startup and sign-in to use this at the sign-in screen.
 Allow power controls
 Allow display changes
 Restart or shut down this computer without asking anyone here.
 Change the resolution of the shared displays without asking anyone here.
-Could not change this permission.
-Choose Update access before sign-in under Startup and sign-in to use this at the sign-in screen.
 Also before sign-in
-Not yet approved by Windows
+Not yet approved for access before sign-in
 Remove access
 Could not remove access. Close FluxDesk and check your settings.
 Could not remove access before sign-in. Turn it off under Startup and sign-in.
@@ -1497,13 +1701,16 @@ Within 2 minutes
 Within 5 minutes
 After a lost connection
 Someone you let in can come back without a new code. Never after you end the session.
+My computers on Tailscale
+Shows them on Home when Tailscale is installed here.
 Computers that can connect anytime
 Allowed devices
+Set up…
+With a permanent password, or from your computers on Tailscale. For when nobody is here.
 SSH for these computers
 Those that may use the mouse and keyboard can also reach the SSH server here. It still asks for an account.
 Keep this computer awake for them
 It cannot be reached while it sleeps. Only while it is plugged in. The screen may still turn off.
-Set up…
 Let them in after a restart, also before anyone signs in.
 Let assistants such as Claude Code or Codex operate %1 through MCP.
 Text size
@@ -1529,6 +1736,8 @@ Your workspace turned this off.
 None yet. Every connection asks first. To let one of your own computers in anytime, choose Always let this computer in when it connects.
 Can use this computer
 Can only watch
+no clipboard
+came in by address
 same network
 any network
 Change
@@ -1538,7 +1747,6 @@ Look for screens and networks again
 Choose what the other person gets. You still decide who comes in.
 Mouse and keyboard
 Sound from this computer
-Copy files both ways
 Microphone permissions
 More permissions
 Games here see the viewer’s gamepads. Works without keyboard and mouse permission.
@@ -1547,6 +1755,7 @@ Not available on Linux. X11 sharing would show the dark screen to the viewer too
 USB devices · not available here
 The viewer may lend security keys, smart card readers, scanners and other USB devices. You approve each one.
 Needs a Linux or Windows computer with a USB/IP client.
+The viewer’s own camera and microphone work in programs here, such as video calls. Nothing here is turned on. Needs keyboard and mouse permission.
 Chat, clipboard, files, whiteboard, recording, limits and watermark
 Chat, recording, time limits and more
 They can use every screen, even one you don't share.
@@ -1587,7 +1796,6 @@ Size
 Changed
 Permissions
 Owner
-Download
 Copy what is selected to your Downloads folder, or the one you chose last
 Upload…
 Copy files to this folder. You can also drop them here.
@@ -1846,32 +2054,30 @@ Open tunnel
 Enter a name or address, without a URL.
 Turn off
 Could not set it up. Use the complete FluxDesk folder and approve the Windows prompt as an administrator.
-Could not turn it off. Approve the Windows prompt as an administrator.
-Access before sign-in is on. %1 can reach this PC after a restart, at the sign-in screen and while it is locked. Windows still asks for a password there.
-Your allowed device
-All %1 allowed devices
-Access before sign-in uses another version of FluxDesk. Update it to match this one.
-A device you allowed is not part of access before sign-in yet. Update it to include every allowed device.
-Update access before sign-in
-Another account or edition of FluxDesk on this PC is set up for access before sign-in. Only one can be.
-Use this account instead
-Privacy mode is set up. 
-To reach this PC before anyone signs in, first allow a device. Connect from it once and check Always allow.
-Set up access before sign-in
-Allowed devices can also reach this PC after a restart, at the sign-in screen and while it is locked. They see every display. Windows asks for an administrator once.
-Working. Windows may ask for an administrator.
-Nothing changed. The Windows prompt was cancelled.
 Could not set it up. Use the app from its folder, not the disk image, and enter an administrator's password.
-Could not turn it off. Enter an administrator's password.
-Access at the login window is on. %1 can reach this Mac while the login window shows, for example after you log out. macOS still asks for a password there.
-Access at the login window uses another version of %1. Update it to match this one.
-A device you allowed is not part of access at the login window yet. Update it to include every allowed device.
-Update access at the login window
-Another account or edition of %1 on this Mac is set up for access at the login window. Only one can be.
-To reach this Mac at the login window, first allow a device. Connect from it once and check Always allow.
-Set up access at the login window
-Allowed devices can also reach this Mac while the login window shows, for example after you log out or after a restart without FileVault. They see every display. macOS asks for an administrator once.
-Working. macOS may ask for an administrator.
+Could not set it up. Use the complete FluxDesk folder and enter an administrator's password.
+Could not turn it off. An administrator has to approve it.
+your allowed device
+your %1 allowed devices
+whoever may connect by address
+the people you chose in %1
+Set up access before sign-in
+Access before sign-in is on for %1. This PC can be reached after a restart, at the sign-in screen and while it is locked. Windows still asks for a password there.
+Access before sign-in is on for %1. This Mac can be reached while the login window shows, for example after you log out. macOS still asks for a password there.
+Access before sign-in is on for %1. This computer can be reached after a restart and at the sign-in screen, which still asks for a password.
+Another account or edition of FluxDesk on this computer is set up for access before sign-in. Only one can be.
+Use this account instead
+To reach this computer before anyone signs in, first let someone connect without asking: allow a device, set a permanent password under Settings, Access, or turn on unattended support in Teams.
+Access before sign-in is set up, but its service does not run. Update it to start it again.
+Update access before sign-in
+Access before sign-in uses another version of FluxDesk. Update it to match this one.
+Who may connect without asking changed. Update access before sign-in to match.
+Whoever may connect without asking can also reach this PC after a restart, at the sign-in screen and while it is locked. They see every display. Windows asks for an administrator once.
+Whoever may connect without asking can also reach this Mac while the login window shows, for example after you log out or after a restart without FileVault. They see every display. macOS asks for an administrator once.
+Whoever may connect without asking can also reach this computer after a restart and at the sign-in screen. They see every display. This asks for an administrator once.
+On this Wayland desktop it also answers while you are signed in, where FluxDesk itself would have to ask someone to pick a screen. It has the screens, the mouse and the keyboard, but no clipboard and no files.
+Privacy mode is set up. 
+Working. The system may ask for an administrator.
 Nothing changed. The administrator prompt was cancelled.
 Open %1 when I sign in
 On unless you turn it off. %1 opens in the background in your signed-in account, so allowed devices can connect again after a restart.
@@ -1894,7 +2100,7 @@ Open Windows Remote Desktop settings
 Open Windows Settings → System → Remote Desktop.
 Only a signed-in account can be shared. 
 The FileVault unlock screen after a restart is out of reach. Screen Sharing in System Settings, with Computers → Open VNC on the other computer, is another way to the login window. Use a trusted network or VPN.
-Only a signed-in session can be shared. The sign-in screen is out of reach. To reach it, use the remote login of your desktop environment over a trusted network or VPN.
+Only a signed-in session can be shared, as this copy of FluxDesk cannot install a system service here. To reach the sign-in screen, use the remote login of your desktop environment over a trusted network or VPN.
 Use your desktop’s Startup Applications settings to start the Flatpak when you sign in.
 Sent on days you use %1 and once a month: its version and edition, your system and its version, and the processor type.
 Never names, device IDs or anything about your sessions.
@@ -1910,6 +2116,8 @@ Enter an HTTPS server origin and a valid workspace key.
 Device certificates require HTTPS.
 Unable to read the device certificate. Check the file, password and TLS backend.
 Invalid sign-in response.
+Sign in again.
+The sign-in on this device has ended. Sign in again.
 Sign-in was interrupted.
 Directory sign-in is not available on this server.
 Workspace unavailable. Check the address, certificate and connection.
@@ -1933,8 +2141,6 @@ This computer does not allow unattended support from this person.
 Unattended support
 %1 is connected through %2 and can see and control this computer.
 %1 is connected through %2 and can see this computer.
-Turn off unattended support
-Ends this visit and refuses new ones until you allow them again under Teams, Unattended.
 End
 End unattended support
 Invalid workspace response.
@@ -1944,16 +2150,18 @@ Could not save the list on this computer.
 Unattended support was turned off on this computer.
 This computer no longer allows this visit.
 Ended on this computer.
+%1 no longer knows this computer. For unattended support, sign in to it here again.
 Wayland asks someone to pick the screen.
 No display can be shared.
 The team requires a local network.
 Permission missing.
 Unattended support for %1 was refused. %2
 %1 asked to connect through %2. This computer checks who claims the visit before sharing.
-Unattended
+Reach your own computers, and those of others who agree, when nobody is there. It is off for this workspace. An administrator or the owner can turn it on here.
 Workspace policy
 Allow unattended support on computers whose people turn it on
 Require an authenticator code
+Someone types it for each visit, so a visit does not come back by itself after a restart.
 Save policy
 Save the policy and end unattended visits in progress?
 Allow unattended support from my workspace
@@ -1964,12 +2172,20 @@ Only these people
 Only these people (optional)
 Allow keyboard and mouse control
 The team policy allows viewing only.
-While FluxDesk is open and signed in here, the people you choose can connect without asking. Named people must also be in a chosen group. A notice names whoever is connected and can end the visit. Turning this off ends a visit in progress at once.
-Save
-Name this computer and choose up to 32 groups with valid names.
+The team policy does not allow this.
+Update the Teams server to use this.
+Share the clipboard with them
+Let me connect from my other computers with this account
+On this Wayland desktop access before sign-in answers, which shows the screens and takes the mouse and keyboard, but has no clipboard and no files.
+While FluxDesk is open here, the people you choose can connect without asking, also when nobody is signed in to the workspace. Named people must also be in a chosen group. A notice names whoever is connected and can end the visit. Turning this off ends a visit in progress at once.
+Name this computer, and choose groups or your own computers.
 Unattended support needs X11. The Wayland screen picker asks someone each time.
-Saving…
-On. The workspace lists this computer while FluxDesk is open and signed in.
+Saved. Access before sign-in still goes by the earlier list. Update it under Startup and sign-in.
+Saved. On this Wayland desktop, also set up access before sign-in. It answers without someone who picks a screen.
+On. The workspace lists this computer while FluxDesk is open.
+Who may connect here changed since access before sign-in was set up. Update it, or this computer can't be reached after a restart until someone signs in.
+To reach this computer after a restart, before anyone signs in to it, save this first and then set up access before sign-in.
+Startup and sign-in…
 Off. A visit in progress has ended.
 Off on this computer. %1
 Computers you can support
@@ -2082,7 +2298,6 @@ Later
  The new version goes to the Applications folder, where it can update itself.
 Updating to %1
 You can close this window and keep working. The update goes on, and the badge at the top brings this window back.
-Checking the download
 Comparing it with the checksum of the release.
 Preparing the new version
 Unpacking it and trying whether it starts on this computer.
@@ -2226,6 +2441,7 @@ Full screen
 Mute audio
 Microphone
 Mic on  ·  Stop
+Camera on  ·  Stop
 One finger moves the pointer
 A tap clicks where you touch
 Video settings
@@ -2241,6 +2457,7 @@ Disconnect all displays in this session
 FluxDesk  /  Session %1  /  %2  ·  %3 × %4  ·  %5
   ·  Input to %1 sessions
   ·  Mic on
+  ·  Camera on
 New virtual screens fit your monitor
 Otherwise they have 1920 × 1080 pixels, which is less work for a slow computer.
 Remove this virtual screen
@@ -2270,7 +2487,10 @@ Input × %1  ·  Stop
 Microphone  ·  Sending
 Microphone  ·  Receiving
 Microphone  ·  Revoked
+Camera  ·  In use
+Camera  ·  Ready
 Exit full screen
+Camera on
 %1 is using this display
 The other computer does not answer. This picture is not live.
  Press Esc to leave full screen.
@@ -2332,6 +2552,8 @@ Power
 Restart…
 Shut down…
 Restart in Safe Mode with Networking…
+%1 adds a microphone for other programs on this Mac.
+%1 removes its microphone for other programs from this Mac.
 The computer did not finish the VNC handshake within %1 seconds.
 The computer closed the VNC connection.
 The encrypted VNC connection failed: %1
@@ -2426,6 +2648,17 @@ Unencrypted VNC connection
 Connect inside my VPN
 Check the computer's identity
 Nothing on this computer vouches that you reached %1. Compare the fingerprint below with the one shown on that computer, and continue only if they match. FluxDesk then remembers it for %2 and refuses a different one.
+Approve the camera once on the other computer. It asks for an administrator there.
+The camera was not set up on the other computer. Try again in Settings, Camera, there.
+Programs on the other computer cannot use a camera from here. Its log says why.
+The other computer no longer uses your camera.
+Choose “%1” as the camera in a program there. Your camera turns on when it is used.
+A program there sees your camera now
+Ready. Your camera is off until a program there uses it
+Waiting for approval on the other computer
+Not set up on the other computer
+Not possible on the other computer
+Use my camera there
 No matches. Try another name or clear the filter.
 When
 Expires
@@ -2458,7 +2691,6 @@ Inactivity timeout
 Watermark
 Idle time counts from the last remote input or collaboration action. Viewing alone counts as idle. Team limits and required watermarks take precedence.
 FluxDesk workspaces
-Use Personal
 Disconnect all sessions before switching workspaces.
  · Department: %1
 Personal workspace
@@ -2470,6 +2702,7 @@ Enter your team server. Use your private key or open single sign-on and paste th
 Workspace key or one-time SSO key
 6-digit authenticator code, if enabled
 Use a device certificate (.p12 or .pfx) for this sign-in
+Stay signed in on this computer
 Join workspace
 Choose a device certificate
 PKCS #12 (*.p12 *.pfx)
@@ -2481,7 +2714,7 @@ Directory sign-in
 Enter your team server first.
 Directory username for %1
 Directory password for %1
-Sign-in lasts up to 12 hours. Keys are never saved in settings.
+Your key is never saved. The workspace decides how long a sign-in lasts and can end it at any time.
 Disconnect active sessions to switch workspaces.
 Running your own team? The included Teams guide covers server setup, roles and policy.
 From

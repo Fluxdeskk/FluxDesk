@@ -119,6 +119,26 @@ bool HelperRun::finished(DWORD &code) {
     code=SUCCEEDED(task->get_LastTaskResult(&result)) ? DWORD(result) : 1;
     return true;
 }
+bool runCameraHelper(const wchar_t *what,DWORD &code) {
+    HelperLease lease;
+    ComPtr<IRunningTask> running;
+    if (const auto task=screentask::administrator()?ComPtr<IRegisteredTask>{}:remembered()) {
+        const screentask::Text text(what);
+        VARIANT value{};
+        value.vt=VT_BSTR;value.bstrVal=text;
+        if (SUCCEEDED(task->Run(value,&running)) && running) {
+            TASK_STATE state=TASK_STATE_RUNNING;
+            for (int i=0;i<300 && SUCCEEDED(running->Refresh()) && SUCCEEDED(running->get_State(&state)) &&
+                         (state==TASK_STATE_RUNNING || state==TASK_STATE_QUEUED);++i) Sleep(100);
+            // Its result may be that of another helper of the same task. The caller looks at what is there now.
+            code=0;
+            return true;
+        }
+    }
+    if (!elevate(what,lease.process)) return false;
+    if (WaitForSingleObject(lease.process,120000)!=WAIT_OBJECT_0) {SetLastError(ERROR_TIMEOUT);return false;}
+    return GetExitCodeProcess(lease.process,&code);
+}
 
 ScreenApproval screenApproval() {
     if (screentask::administrator()) return ScreenApproval::NotNeeded;

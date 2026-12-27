@@ -6,6 +6,7 @@
 //   FluxScreen <pid> <token> input Inject that process's input for one session. See screeninput.cpp.
 //   FluxScreen setup <pid>         Approve this account once, for unattended use.
 //   FluxScreen remove              Withdraw that approval.
+//   FluxScreen camera | nocamera   Set up the camera for programs here, or remove it. See screencamera.cpp.
 #include <windows.h>
 #include <wincrypt.h>
 #include <taskschd.h>
@@ -17,6 +18,7 @@
 #include <string>
 #include <cwchar>
 #include "screentask.h"
+#include "screencamera.h"
 
 namespace {
 bool unpack(int number,const std::wstring &path) {
@@ -166,6 +168,7 @@ void WINAPI onCreated(HSWDEVICE,HRESULT result,void *,PCWSTR instance) {
 }
 }
 int injectInput(unsigned long pid,const std::wstring &token); // screeninput.cpp
+bool unpackResource(int number,const std::wstring &path) {return unpack(number,path);}
 
 int WINAPI wWinMain(HINSTANCE,HINSTANCE,PWSTR args,int) {
     // Before anything loads a library, in every mode, input included. It needs
@@ -179,6 +182,8 @@ int WINAPI wWinMain(HINSTANCE,HINSTANCE,PWSTR args,int) {
     const bool remembered=!_wcsicmp(path,screentask::helper().c_str());
     if (FAILED(CoInitializeEx(nullptr,COINIT_MULTITHREADED))) return 1;
     if (!wcscmp(args,L"remove")) return forget() ? 0 : 4;
+    if (!wcscmp(args,L"camera")) return installCamera() ? 0 : 5;
+    if (!wcscmp(args,L"nocamera")) return removeCamera() ? 0 : 5;
     if (!wcsncmp(args,L"setup ",6)) {
         auto parent=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION,FALSE,wcstoul(args+6,nullptr,10));
         if (!parent) return 1;

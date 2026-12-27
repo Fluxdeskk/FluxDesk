@@ -1,4 +1,5 @@
 #pragma once
+#include "saveddevices.h"
 #include "toolchannel.h"
 #include "courier.h"
 #include <QElapsedTimer>
@@ -34,6 +35,8 @@ private:
     void begin(const QByteArray &body);
     void describe();
     void forget();
+    Saved::Device visitor() const;
+    void leaveWorkspace();
     Courier *courier;
     PipeTools *channel;
     std::unique_ptr<Collaboration> tools;

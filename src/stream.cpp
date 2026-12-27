@@ -6,9 +6,14 @@
 #include "screen.h"
 #include "log.h"
 #include <future>
+#include <QFontMetrics>
+#include <QGuiApplication>
 #include <QPainter>
+#include <cmath>
 #ifdef _WIN32
 #include <windows.h>
+#elif defined(__APPLE__) && !defined(Q_OS_IOS)
+#include <ApplicationServices/ApplicationServices.h>
 #endif
 extern "C" void fx_prompt(int on);
 namespace flux {
@@ -18,12 +23,100 @@ struct Prompt {
     Prompt() {fx_prompt(1);}
     ~Prompt() {fx_prompt(0);}
 };
+// White letters on nothing. Qt draws text only in a program with windows. The
+// ones that answer before anyone signs in have none, so there the system does.
+QImage lettering(QString text,int pixels,int room) {
+    if (qobject_cast<QGuiApplication *>(QCoreApplication::instance())) {
+        QFont font;
+        font.setPixelSize(pixels);font.setBold(true);
+        const QFontMetrics metrics(font);
+        text=metrics.elidedText(text,Qt::ElideRight,room);
+        QImage image(qMax(1,metrics.horizontalAdvance(text)),metrics.height(),QImage::Format_ARGB32_Premultiplied);
+        image.fill(Qt::transparent);
+        QPainter paint(&image);
+        if (!paint.isActive()) return {};
+        paint.setFont(font);paint.setPen(Qt::white);paint.drawText(image.rect(),Qt::AlignCenter,text);
+        return image;
+    }
+#ifdef _WIN32
+    const auto words=text.toStdWString();
+    auto dc=CreateCompatibleDC(nullptr);
+    auto font=CreateFontW(-pixels,0,0,0,FW_BOLD,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,
+                          ANTIALIASED_QUALITY,DEFAULT_PITCH,L"Segoe UI");
+    QImage image;
+    if (dc && font) {
+        const auto before=SelectObject(dc,font);
+        RECT box{};
+        DrawTextW(dc,words.c_str(),-1,&box,DT_CALCRECT|DT_SINGLELINE|DT_NOPREFIX);
+        const int width=std::clamp(int(box.right),1,room),height=std::max(1,int(box.bottom));
+        BITMAPINFO about{};
+        about.bmiHeader={sizeof(BITMAPINFOHEADER),width,-height,1,32,BI_RGB,0,0,0,0,0};
+        void *bits=nullptr;
+        if (auto bitmap=CreateDIBSection(dc,&about,DIB_RGB_COLORS,&bits,nullptr,0)) {
+            const auto old=SelectObject(dc,bitmap);
+            SetBkMode(dc,TRANSPARENT);SetTextColor(dc,RGB(255,255,255));
+            box={0,0,width,height};
+            DrawTextW(dc,words.c_str(),-1,&box,DT_SINGLELINE|DT_NOPREFIX|DT_END_ELLIPSIS|DT_VCENTER);
+            GdiFlush();
+            image=QImage(width,height,QImage::Format_ARGB32_Premultiplied);
+            // GDI knows no transparency. How bright a pixel became is how much of a letter it has.
+            for (int y=0;y<height;++y) for (int x=0;x<width;++x) {
+                const auto ink=static_cast<const quint32 *>(bits)[y*width+x]&0xff;
+                reinterpret_cast<quint32 *>(image.scanLine(y))[x]=ink*0x01010101u;
+            }
+            SelectObject(dc,old);DeleteObject(bitmap);
+        }
+        SelectObject(dc,before);
+    }
+    if (font) DeleteObject(font);
+    if (dc) DeleteDC(dc);
+    return image;
+#elif defined(__APPLE__) && !defined(Q_OS_IOS)
+    const auto font=CTFontCreateUIFontForLanguage(kCTFontUIFontEmphasizedSystem,pixels,nullptr);
+    const void *keys[]{kCTFontAttributeName,kCTForegroundColorFromContextAttributeName},*values[]{font,kCFBooleanTrue};
+    const auto style=CFDictionaryCreate(nullptr,keys,values,font?2:0,&kCFTypeDictionaryKeyCallBacks,&kCFTypeDictionaryValueCallBacks);
+    const auto line=[&](const QString &words) {
+        const auto string=words.toCFString();
+        const auto rich=CFAttributedStringCreate(nullptr,string,style);
+        const auto result=CTLineCreateWithAttributedString(rich);
+        CFRelease(rich);CFRelease(string);
+        return result;
+    };
+    auto all=line(text);
+    CGFloat up=0,down=0;
+    double width=CTLineGetTypographicBounds(all,&up,&down,nullptr);
+    if (width>room) {
+        const auto dots=line(QString(QChar(0x2026)));
+        if (const auto less=CTLineCreateTruncatedLine(all,room,kCTLineTruncationEnd,dots)) {
+            CFRelease(all);all=less;
+            width=CTLineGetTypographicBounds(all,&up,&down,nullptr);
+        }
+        CFRelease(dots);
+    }
+    QImage image(std::clamp(int(std::ceil(width)),1,room),qMax(1,int(std::ceil(up+down))),QImage::Format_ARGB32_Premultiplied);
+    image.fill(Qt::transparent);
+    const auto colors=CGColorSpaceCreateDeviceRGB();
+    const auto context=CGBitmapContextCreate(image.bits(),size_t(image.width()),size_t(image.height()),8,size_t(image.bytesPerLine()),colors,
+                                             uint32_t(kCGImageAlphaPremultipliedFirst)|uint32_t(kCGBitmapByteOrder32Host));
+    if (context) {
+        CGContextSetRGBFillColor(context,1,1,1,1);
+        CGContextSetTextPosition(context,0,down);
+        CTLineDraw(all,context);
+        CGContextRelease(context);
+    } else image={};
+    CGColorSpaceRelease(colors);CFRelease(all);CFRelease(style);
+    if (font) CFRelease(font);
+    return image;
+#else
+    return {};
+#endif
+}
 // Never expose the original texture. Repaint the mark only on pixels that
 // have just been replaced, so translucent ink cannot accumulate over time.
 class MarkedCapture final : public Capture {
     std::unique_ptr<Capture> input;
     QString mark;
-    QImage image;
+    QImage image,letters;
     bool incremental=false;
 public:
     MarkedCapture(std::unique_ptr<Capture> source,QString text)
@@ -64,26 +157,30 @@ public:
 private:
     QImage replace(const QImage &frame) {
         incremental=false;
+        if (image.width()!=frame.width()) letters={};
         image=frame.copy();
         if (image.isNull()) throw std::runtime_error("Could not watermark the desktop.");
         draw(image.rect());
         return image;
     }
     void draw(const QRegion &dirty) {
+        if (letters.isNull()) {
+            letters=lettering(mark,qBound(11,image.width()/80,28),qMax(1,image.width()-16));
+            // A little transparent already here. With an opacity, a part of it would be rounded in another way than the whole.
+            if (letters.isNull()) throw std::runtime_error("Cannot draw the required watermark.");
+            QPainter fade(&letters);
+            fade.setCompositionMode(QPainter::CompositionMode_DestinationIn);
+            fade.fillRect(letters.rect(),QColor(0,0,0,205));
+        }
         QPainter paint(&image);
         if (!paint.isActive()) throw std::runtime_error("Cannot draw the required watermark.");
         paint.setClipRegion(dirty);
-        QFont font=paint.font();
-        font.setPixelSize(qBound(11,image.width()/80,28));font.setBold(true);paint.setFont(font);
-        const int height=paint.fontMetrics().height()+8;
-        const auto text=paint.fontMetrics().elidedText(mark,Qt::ElideRight,image.width()-16);
-        const int width=paint.fontMetrics().horizontalAdvance(text)+12;
-        paint.setPen(QColor(255,255,255,205));
+        const int width=letters.width()+12,height=letters.height()+8;
         for (int y=image.height()-height-4;y>=0;y-=height*10) {
             const QRect area(image.width()-width-4,y,width,height);
             if (!dirty.intersects(area)) continue;
             paint.fillRect(area,QColor(10,23,39,135));
-            paint.drawText(area,Qt::AlignCenter,text);
+            paint.drawImage(area.topLeft()+QPoint(6,4),letters);
         }
         paint.end();
     }

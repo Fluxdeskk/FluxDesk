@@ -873,6 +873,7 @@ dependencies = [
  "futures-util",
  "hmac",
  "iroh",
+ "netwatch",
  "portmapper",
  "rand",
  "russh",

@@ -12,6 +12,7 @@
   </qresource>
   <qresource prefix="/guides">
     <file alias="desktop.md">../guides/desktop.md</file>
+    <file alias="tailscale.md">../guides/tailscale.md</file>
     <file alias="teams.md">../guides/teams.md</file>
   </qresource>
 </RCC>

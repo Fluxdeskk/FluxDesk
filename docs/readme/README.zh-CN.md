@@ -163,7 +163,7 @@
 - [与 TeamViewer、AnyDesk、Parsec 和 RustDesk 对比](https://fluxdeskk.github.io/compare/)
 - [运行自己的服务器](https://fluxdeskk.github.io/docs/self-hosted-server/)
 - [解决问题](https://fluxdeskk.github.io/docs/troubleshooting/)
-- [桌面版指南](../../guides/desktop.md) · [Teams 指南](../../guides/teams.md)
+- [桌面版指南](../../guides/desktop.md) · [Teams 指南](../../guides/teams.md) · [Tailscale](../../guides/tailscale.md)
 
 ## 1.0.1 的现状
 

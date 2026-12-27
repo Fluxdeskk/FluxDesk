@@ -163,7 +163,7 @@ Claude Code, Codex, Cursor가 MCP를 통해 [FluxDesk를 조작하도록](../../
 - [TeamViewer, AnyDesk, Parsec, RustDesk와 비교](https://fluxdeskk.github.io/compare/)
 - [직접 서버 운영하기](https://fluxdeskk.github.io/docs/self-hosted-server/)
 - [문제 해결](https://fluxdeskk.github.io/docs/troubleshooting/)
-- [데스크톱 안내서](../../guides/desktop.md) · [Teams 안내서](../../guides/teams.md)
+- [데스크톱 안내서](../../guides/desktop.md) · [Teams 안내서](../../guides/teams.md) · [Tailscale](../../guides/tailscale.md)
 
 ## 1.0.1의 상태
 

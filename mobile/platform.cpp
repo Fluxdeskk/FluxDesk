@@ -63,6 +63,7 @@ std::optional<QString> VirtualMicrophone::cableInput(const QString &) {return st
 bool VirtualMicrophone::isFeed(const QByteArray &) {return false;}
 QString VirtualMicrophone::driverInput() {return {};}
 bool VirtualMicrophone::defaultInputIsDriver() {return false;}
+std::optional<Audio::Output> VirtualMicrophone::find() {return std::nullopt;}
 void VirtualMicrophone::setRunner(Runner) {}
 VirtualMicrophone::~VirtualMicrophone()=default;
 QByteArray VirtualMicrophone::device() const {return {};}

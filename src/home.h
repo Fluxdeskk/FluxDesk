@@ -2,6 +2,7 @@
 #include "link.h"
 #include "viewer.h"
 #include "design.h"
+#include "knock.h"
 #include "saveddevices.h"
 #include "presence.h"
 #include "unattended.h"
@@ -41,6 +42,8 @@ class McpServer;
 class Update;
 class UpdateWindow;
 class ShellDoor;
+class HandControl;
+class Reception;
 struct SshHost;
 class Stats;
 // What a flux:// link, "--connect <code or invitation>" or "--saved <id>" asks
@@ -74,6 +77,7 @@ public:
     void startStatistics();
     // Looks for new versions and shows what an update did. See update.h and updatewindow.cpp.
     void startUpdates();
+    void startHands();
     // Page margins adapt when the window shrinks. A hidden page's wrapped
     // labels must not lock the native window to the previous layout height.
     bool hasHeightForWidth() const override {return false;}
@@ -85,7 +89,7 @@ private:
     // A code that stands in for an invitation. See code.h.
     std::unique_ptr<CodeDesk> desk;
     std::unique_ptr<CodeSearch> search;
-    void joinCode(const QString &digits);
+    void joinCode(const QString &digits,const QList<QHostAddress> &also={});
     void codeFailed(int problem);
     void shapeCode();
     void fitPaste();
@@ -162,6 +166,31 @@ private:
     void applyProfile();
     void updateInternetAccess();
     void joinInvitation(const QString &text);
+    // By address, there and here, and the person's computers on Tailscale. See byaddress.cpp.
+    std::unique_ptr<Knock> knock;
+    QString knockName; // How the person knows that computer.
+    QString givenPassword; // For the next address, from an agent that already has it.
+    QPointer<QDialog> passwordDialog,entranceDialog;
+    void joinAddress(const Places::Typed &place,const QString &name={});
+    void addressAnswered();
+    void askToEnter();
+    void askPassword(const QString &why);
+    void addressFailed(Knock::Problem problem);
+    void leaveAddress(const QString &text);
+    Reception *reception=nullptr;
+    void receive();
+    bool admitVisitor(const Saved::Device &device);
+    void openEntrance(); // entrancedialog.cpp
+    QPushButton *entrance=nullptr;
+    static bool showsTailscale();
+    void lookOnTailscale();
+    void tailscaleFound(const QList<Saved::Device> &found);
+    ComputerGrid *tailnet=nullptr;
+    QWidget *tailnetArea=nullptr;
+    QList<Saved::Device> onTailscale;
+    QList<QHostAddress> tailscaleAddresses;
+    QElapsedTimer askedTailscale;
+    bool askingTailscale=false;
     // SSH for saved devices to this computer, and from here to others. See
     // shelldoor.h and sshwindow.h.
     ShellDoor *door=nullptr;
@@ -175,6 +204,7 @@ private:
     void openAgents();
     void showAgents();
     Update *updates;
+    HandControl *hands; // The pointer by hand movements, see handcontrol.h.
     QPushButton *updateBadge=nullptr;
     QPointer<UpdateWindow> updateWindow;
     QAction *trayUpdates=nullptr;
@@ -193,7 +223,17 @@ private:
     TeamShare *teamShare=nullptr;
     // Unattended support for this computer from the workspace. hostUnattended() is in teamunattended.cpp.
     TeamUnattended *unattended=nullptr;
-    void hostUnattended(const UnattendedRequest &request);
+    void hostUnattended(TeamUnattended *by,const UnattendedRequest &request);
+    // This computer as the workspace knows it, while nobody is signed in there.
+    Team *station=nullptr;
+    QByteArray stationMark; // Which key and list it answers with.
+    void takeStation();
+    void enrolled(bool on);
+    bool answersWorkspace() const;
+    // Whether who is here now can come in again without anyone here.
+    bool comesBack() const;
+    int outwaited=0;bool outwaiting=false; // Linux: for the service from before sign-in to leave.
+    bool hostFor(TeamUnattended *by,const UnattendedRequest &request,const QVector<Display> &present);
     QPushButton *workspace,*optionsButton,*toolsButton,*sendFileButton;
     std::unique_ptr<Collaboration> tools;
     std::unique_ptr<Participants> participants;
@@ -222,7 +262,7 @@ private:
     void refreshDevices();
     void checkPresence();
     void showPresence();
-    Presence::State presenceOf(const QByteArray &key) const;
+    Presence::State presenceOf(const Saved::Device &device) const;
     void stopListeners();
     void listenForSaved();
     void reconnect(const Saved::Device &device);
@@ -254,8 +294,15 @@ private:
         qint64 notBefore=0;
         std::shared_ptr<std::atomic<quint8>> given;
         Resume resume; // A visit by invitation, not a saved computer.
+        int team=0;    // A computer of the workspace that answers by itself.
+        bool teamControl=false;
+        QString origin;  // Of the workspace.
+        int asked=0;
     };
     std::optional<Comeback> comeback;
+    QList<Comeback> teamWaiting; // Open again once this app is signed in to the workspace.
+    void resumeTeam();
+    void nextTeamSession();
     // Sessions that open again when the app starts, see lastsessions.cpp.
     static bool reopens();
     void setReopens(bool on);
@@ -265,6 +312,7 @@ private:
     bool waitOn(const QString &reason);
     void showWaiting();
     void beforeQuit();
+    void farewell();
     QList<Comeback> waiting;
     QTimer *keeping=nullptr,*rejoining=nullptr;
     QElapsedTimer asked;
@@ -278,6 +326,11 @@ private:
     void releaseScreen();
     std::shared_ptr<void> onlyScreen;
     bool expectReturn(const ViewingSession &client);
+    int joiningTeam=0;     // The computer that the next team invitation leads to.
+    bool joiningControl=false;
+    QString joiningName;
+    void askTeamAgain();
+    void joinTeamComputer(const QString &invitation,int computer,bool control,const QString &name);
     void showReturn();
     void lookForReturn();
     void restoreWindows(ViewingSession *client);
@@ -299,11 +352,17 @@ private:
     void offerElevation(const Config &cfg);
     QString viewerName(bool start) const;
     QPointer<QWidget> elevationNotice;
-    bool busy() const {return link || sharing || comeback || search;}
+    bool busy() const {return link || sharing || comeback || search || knock;}
     // The Windows service answers saved devices in place of this window.
-    bool served=false,allSaved=true;
+    bool served=false,servedTeam=false; // Who answers before sign-in here, for devices and for a workspace.
+    // Someone else, or a sign-in screen, is at the monitor, and the process for
+    // access before sign-in answers there. Both would want the same port.
+    bool aside=false;
+    void lookAround();
+    bool savedSomeone=false; // Another device may connect here since the last look.
     QTimer *settingsTimer;
     void openStartup();
+    void remindOfAccess();
     Unattended::Settings streamSettings() const;
     void running(const Config &cfg,ViewingSession *client);
     void cleanup(ViewingSession *client,const QString &message);
@@ -346,7 +405,9 @@ private:
     QPushButton *microphoneOptions,*revokeMics,*sessionList;
     QPushButton *morePermissions;
     QAction *allowGamepads,*allowPrivacy;
-    QAction *allowUsb=nullptr;
+    QAction *allowUsb=nullptr,*allowLend=nullptr;
+    QPushButton *revokeCam;
+    QWidget *mediaSettings=nullptr;
     void updateMorePermissions();
     void resetPermissions();
     void offerGamepads();

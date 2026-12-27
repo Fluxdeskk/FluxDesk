@@ -3,6 +3,7 @@
 //   --session  joins a host in this process: touches, keys, files, messages
 //              and the clipboard
 //   --home     the saved computers, the Back key and Teams, without a network
+//   --address  a typed address leads through a password to a session
 //   --return   a visit that the host leaves comes back by itself
 //   --video    the headers and colors of H.264. With a real platform it also
 //              draws with OpenGL.
@@ -25,8 +26,10 @@
 #include "phonewidgets.h"
 #include "quickkeys.h"
 #include "presence.h"
+#include "reception.h"
 #include "sessionmenu.h"
 #include "sheet.h"
+#include "team.h"
 #include "touch.h"
 #include "viewer.h"
 #include "viewingsession.h"
@@ -473,6 +476,8 @@ void home() {
 class Office final : public QTcpServer {
 public:
     bool silent=false; // Takes requests and never answers.
+    QString visit;     // Where a computer that answers by itself leads.
+    int asked=0;       // How often someone wanted to go there.
     Office() {
         connect(this,&QTcpServer::newConnection,this,[this]{
             auto *s=nextPendingConnection();
@@ -490,7 +495,11 @@ public:
                     {"policy",QJsonObject{{"allow",0},{"duration",60},{"idle",0},{"displays",4}}},
                     {"features",QJsonObject{{"unattended",QJsonObject{{"computers",QJsonArray{computer(1,"Reception",2,true,true),computer(2,"Accounting",3,true,false),computer(3,"Warehouse",3,false,true)}}}}}},
                     {"inbox",QJsonArray{QJsonObject{{"id","a"},{"host",2},{"flags",32+Chat+Files},{"until",QDateTime::currentSecsSinceEpoch()+1500}}}}};
-                const auto body=QJsonDocument(all).toJson(QJsonDocument::Compact);
+                auto reply=all;
+                if (!visit.isEmpty() && ask.contains("/v1/unattended-connect ")) {++asked;reply=QJsonObject{{"id",QString(16,'a')}};}
+                if (!visit.isEmpty() && ask.contains("/v1/unattended-status ")) reply=QJsonObject{{"state","ready"},{"session","s"}};
+                if (!visit.isEmpty() && ask.contains("/v1/claim ")) reply=QJsonObject{{"link",visit}};
+                const auto body=QJsonDocument(reply).toJson(QJsonDocument::Compact);
                 s->write("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\nContent-Length: "+QByteArray::number(body.size())+"\r\n\r\n"+body);
                 s->disconnectFromHost();
             });
@@ -525,6 +534,52 @@ void team() {
     Sheet::shown(&phone.window)->findChild<QPushButton *>("teamLeave")->click();
     check(until(3000,[&]{return phone.window.findChild<QLineEdit *>("teamOrigin")->isVisible();}),"signing out did not work");
     check(until(3000,[&]{return phone.window.findChild<QLineEdit *>("teamOrigin")->isEnabled();}),"nobody can sign in again");
+    check(!Team::remembered(QUrl(QString("http://127.0.0.1:%1").arg(office.serverPort()))),"signing out kept the sign-in");
+    // Whoever stayed signed in is asked for nothing at the next start, and Personal keeps it.
+    office.silent=false;office.enter(phone);
+    const auto sheetOf=[](Screen &s,const char *name){
+        auto *more=s.window.findChild<QPushButton *>("teamMore");
+        check(until(5000,[&]{return more->isVisible() && !s.window.findChild<Sheet *>();}),"the team does not show");
+        more->click();
+        auto *sheet=Sheet::shown(&s.window);check(sheet && sheet->findChild<QPushButton *>(name),"the team offers too little");
+        sheet->findChild<QPushButton *>(name)->click();
+    };
+    sheetOf(phone,"teamPersonal");
+    check(until(3000,[&]{return phone.window.findChild<QLineEdit *>("teamOrigin")->isVisible();}),"going back to Personal did not work");
+    QTest::qWait(400);
+    check(phone.window.findChild<QLineEdit *>("teamOrigin")->isVisible(),"it signed in again by itself");
+    Screen next;next.window.findChild<QAbstractButton *>("openTeams")->click();
+    check(until(5000,[&]{return !next.window.findChildren<Row *>("teamComputer").isEmpty();}),"the sign-in was not kept");
+    sheetOf(next,"teamLeave");
+    check(until(3000,[&]{return next.window.findChild<QLineEdit *>("teamOrigin")->isVisible();}),"signing out did not work the second time");
+    Screen last;last.window.findChild<QAbstractButton *>("openTeams")->click();QTest::qWait(600);
+    check(last.window.findChild<QLineEdit *>("teamOrigin")->isVisible() && last.window.findChildren<Row *>("teamComputer").isEmpty(),"a sign-in came back after signing out");
+}
+
+// A computer of the team that answers by itself restarts, and the visit comes back.
+void teamReturn() {
+    Office office;Screen phone;office.enter(phone);
+    const auto host=[&]{
+        auto link=std::make_unique<Link>(pattern(),Microphones::Factory{},[](const Display &,Input){});
+        QObject::connect(link.get(),&Link::pending,link.get(),&Link::approve);
+        QObject::connect(link.get(),&Link::invitation,&phone.window,[&](const QString &text){office.visit=text;});
+        auto cfg=basics();cfg.relays=RelayAccess::Disabled;
+        link->hostInternet(cfg);
+        return link;
+    };
+    auto first=host();
+    check(until(15000,[&]{return !office.visit.isEmpty();}),"no invitation");
+    phone.window.findChildren<Row *>("teamComputer")[0]->click();
+    Sheet::shown(&phone.window)->findChild<QPushButton *>("visitControl")->click();
+    check(until(20000,[]{return shown<Viewer>()!=nullptr;}) && office.asked==1,"the visit did not start");
+    office.visit.clear();
+    first->leave();
+    check(until(10000,[&]{return !shown<Viewer>() && phone.window.isVisible();}) && phone.state->text()=="Reconnecting to Reception","the phone does not wait for the computer");
+    auto second=host();
+    check(until(40000,[]{return shown<Viewer>()!=nullptr;}) && office.asked>=2,"the visit did not come back");
+    second->stop();
+    check(until(10000,[&]{return !shown<Viewer>() && phone.window.isVisible();}),"the end");
+    QTest::qWait(1500);check(phone.state->text()!="Reconnecting to Reception","it came back although it was ended");
 }
 
 void comeBack() {
@@ -794,6 +849,49 @@ void codes() {
     check(until(8000,[&]{return phone.go->isEnabled();}),"the page stayed busy");
     host.stop();
 }
+// A computer whose address someone types lets them in with its password, and is among the saved ones afterwards.
+void address() {
+    styleApp();
+    qputenv("FLUXDESK_PUBLIC_RELAYS","0");
+    const auto seed=Saved::seed(Saved::Identity::LocalHost,true),key=Saved::publicKey(seed);
+    QTcpServer free;check(free.listen(QHostAddress::LocalHost),"no port");const auto port=free.serverPort();free.close();
+    Link host(pattern(),{},[](const Display &,Input){});
+    QByteArray came,allowed;
+    QObject::connect(&host,&Link::returning,&host,[&](QByteArray who){came=who;auto cfg=basics();cfg.relays=RelayAccess::Disabled;host.acceptSaved(cfg);});
+    host.openSaved(Saved::port(key),seed,{},RelayAccess::Disabled);
+    Reception door;door.setPlace(QHostAddress::LocalHost,port);
+    door.admit=[&](const Saved::Device &d){allowed=d.key;host.allowSaved(d.key);return true;};
+    Reception::House house;house.local=key;house.rules.password=Pake::record("olive-train-49 moon");
+    door.update(house);
+
+    Screen phone;
+    const auto place="127.0.0.1:"+QString::number(port);
+    // The sheet that asks. One that is on its way out does not count.
+    const auto sheet=[&]{auto *s=Sheet::shown(&phone.window);return s && s->findChild<QLineEdit *>("addressPassword")?s:nullptr;};
+    const auto ask=[&]{phone.join(place);check(until(8000,[&]{return sheet()!=nullptr;}),"nobody asked for the password");};
+    ask();back(&phone.window);
+    check(until(5000,[&]{return phone.go->isEnabled() && !sheet();}) && phone.pages->currentIndex()==0 && !shown<Viewer>(),"Back did not give up");
+    const auto type=[&](const QString &text){
+        auto *s=sheet();
+        s->findChild<QLineEdit *>("addressPassword")->setText(text);
+        check(s->findChild<QCheckBox *>("rememberComputer")->isChecked(),"it forgets computers from the start");
+        s->findChild<QPushButton *>("enterAddress")->click();
+    };
+    ask();type("not this one");
+    check(until(8000,[&]{return sheet() && sheet()->findChild<QLabel *>("problem");}),"a wrong password was not asked again");
+    type("olive-train-49 moon");
+    check(until(20000,[]{return shown<Viewer>()!=nullptr;}),"the password opened no session");
+    check(!came.isEmpty() && came==allowed,"someone else came");
+    const auto kept=Saved::devices(false);
+    check(kept.size()==1 && kept[0].key==key && kept[0].place==place && !kept[0].until,"the computer is not among the saved ones");
+    host.stop();
+    check(until(10000,[&]{return !shown<Viewer>() && phone.window.isVisible();}),"the session did not end");
+    // Nobody answers there now, and it says so.
+    door.close();phone.cancel->click();
+    check(until(8000,[&]{return phone.go->isEnabled();}),"the page stayed busy");
+    phone.join("127.0.0.1:"+QString::number(port));
+    check(until(12000,[&]{return phone.state->text().startsWith("Could not connect to");}),"a computer that does not answer was not explained");
+}
 // The person with the phone decides, and a report has exactly what the question says.
 void statistics() {
     styleApp();
@@ -865,9 +963,11 @@ int main(int argc,char **argv) {
         else if (app.platformName()!="offscreen") return 2;
         else if (words.contains("--home")) home();
         else if (words.contains("--return")) comeBack();
+        else if (words.contains("--team-return")) teamReturn();
         else if (words.contains("--team")) team();
         else if (words.contains("--statistics")) statistics();
         else if (words.contains("--codes")) codes();
+        else if (words.contains("--address")) address();
         else session();
     } catch (const std::exception &e) {qCritical()<<e.what();result=1;}
     // Only what this run made: its own name is in the path.

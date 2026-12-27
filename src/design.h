@@ -72,7 +72,7 @@ enum class Icon { Monitor, Connect, Share, Settings, Help, Shield, Link, Clipboa
     Refresh, Audio, Mouse, MonitorPair, Motion, Weave, Studio, Lossless, Check, Close, Fit, Full, Stats,
     Exit, Globe, Down, Copy, Minus, Plus, Clock, Keyboard, Lock, Muted, Alert, Reset, Window, Pan, Eye, Hide, Microphone,
     Sun, Moon, History, Recordings, Search, User, Users, Chevron, Inbox, Folder, Gamepad, Terminal, File, ArrowUp,
-    Home, More, Key, Wifi, Accessibility, Sliders, Trash, Pencil, Bolt, Phone };
+    Home, More, Key, Wifi, Accessibility, Sliders, Trash, Pencil, Bolt, Phone, Hand, Camera };
 QIcon glyph(Icon id,Tone normal=Tone::Muted,Tone active=Tone::OnTint);
 QIcon trailing(Icon id,Tone tone); // Behind the text, with room before it.
 QPixmap symbol(Icon id,int size,QColor color);

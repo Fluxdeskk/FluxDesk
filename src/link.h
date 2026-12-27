@@ -1,6 +1,7 @@
 #pragma once
 #include "stream.h"
 #include "microphones.h"
+#include "webcam.h"
 #include "virtualscreen.h"
 #include "colorprofile.h"
 #include "gamepad.h"
@@ -36,7 +37,7 @@ public:
     // For SSH to a saved computer, which uses the same routes and relays: the
     // peer and options for net/src/ssh/door.rs. No peer if it is out of reach.
     struct DoorRoute {QByteArray peer;int options=0;};
-    static DoorRoute doorRoute(const QByteArray &door,const QByteArray &routes,RelayAccess relays);
+    static DoorRoute doorRoute(const QByteArray &door,const QByteArray &routes,RelayAccess relays,const QString &place={});
     static int savedOptions(RelayAccess relays);
     static void hear(); // The transport's log lines reach ours.
     ~Link() override;
@@ -58,12 +59,15 @@ public:
     using ViewerProof=std::function<QByteArray(const QByteArray &hostKey,const QByteArray &invitation)>;
     void allowPairing(HostIdentity identity);
     void offerPairing(ViewerProof proof);
-    void openSaved(quint16 listenPort,QByteArray seed,QByteArray peers,RelayAccess relays);
+    // `places`: where a viewer looks first, from Places::find().
+    void openSaved(quint16 listenPort,QByteArray seed,QByteArray peers,RelayAccess relays,QList<QHostAddress> places={});
+    // Host: who may come in from now on, while it still waits for someone.
+    void allowSaved(const QByteArray &peers);
     void acceptSaved(Config config);
     // Whether a saved computer would accept a connection, without opening
     // one. Call it off the main thread. It can wait up to eight seconds.
     enum class Answer { None, Ready, Revoked };
-    static Answer askSaved(QByteArray seed,const QByteArray &peer,RelayAccess relays,const std::atomic<quint8> &cancel);
+    static Answer askSaved(QByteArray seed,const QByteArray &peer,RelayAccess relays,const std::atomic<quint8> &cancel,const QString &place={});
     void confirmPairing(QByteArray hostInfo);
     void approve();
     // Lets a viewer in who asked for more, but only to look.
@@ -84,6 +88,11 @@ public:
     void revokeControl();
     void selectMicrophones(bool send,bool listen,QByteArray output);
     void revokeMicrophones();
+    // Viewer: programs on the host may use the camera here. See webcam.h.
+    void shareWebcam(bool on);
+    void sendWebcam(QByteArray message);
+    // Host: no longer.
+    void revokeWebcam();
     void sendTool(QByteArray message);
     // Files, pictures and input each have their own way through the connection.
     bool hasLanes() const {return lanes;}
@@ -211,6 +220,11 @@ signals:
     void timing(int id,int medianUs,int p95Us,int mbps);
     void controlRevoked();
     void microphonesChanged(bool sending,bool listening,bool revoked);
+    // Both sides: a webcam::Status, as the host sees it.
+    void webcamChanged(int status);
+    // Viewer: for the WebcamSender.
+    void webcamAcknowledged(quint16 stream,quint32 number);
+    void webcamLost();
     void toolsChanged(int permissions);
     void extendedTools();
     void toolReceived(QByteArray message);
@@ -248,7 +262,7 @@ private:
     enum class Phase { Idle, Rendezvous, Listening, Handshake, Auth, Approval, Starting, Live, Ended };
     enum Kind : quint8 { Hello=1, Offer, Video, Ack, Control, Ping, Pong, Cursor, Pcm, Waiting, Ready, Timing, Preferences, Revoke,
                          MicPcm, MicState, Collaboration, Bulk, CameraFrame, ViewerInfo, HostInfo, Screen, Shape, Opus,
-                         Able, PenPoint, Hold, Pad, Privacy, Profile, Machine, Users };
+                         Able, PenPoint, Hold, Pad, Privacy, Profile, Machine, Users, WebcamFrame, WebcamState };
     quint32 allowedAbilities=~0u,peerAbilities=0,statedAbilities=0;
     // Host: when the viewer's abilities last changed, and how often since.
     qint64 abilitiesAt=0;
@@ -449,6 +463,10 @@ private:
     std::array<Picture,maxDisplays> latest;
     Microphones::Factory audioFactory;
     std::unique_ptr<Microphones> microphones;
+    std::unique_ptr<WebcamReceiver> webcams;
+    bool webcamMessage(const QByteArray &b);
+    bool webcamPicture(QByteArray b);
+    void tellWebcam(webcam::Status status);
     std::unique_ptr<Audio> audio;
     std::atomic<int> pendingAudio{0};
     // Names this session in the log, as "Host session 3f9a2c1b", from the

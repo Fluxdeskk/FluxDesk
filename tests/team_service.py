@@ -17,6 +17,7 @@ from unittest.mock import patch
 from urllib.request import Request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+from team import service
 from team.service import Workspace, DEFAULT, Error, CHAT, CONTROL, FILES, totp
 from team import operations, reports, audit
 
@@ -66,7 +67,12 @@ class Teams(unittest.TestCase):
         rule=dict(DEFAULT,lan=True)
         self.call(self.owner,"policy",**rule)
         self.assertRaises(Error,self.publish,link=url(raw),policy=rule)
-        self.assertRaises(Error,self.publish,link=local,policy=rule)
+        self.assertRaises(Error,self.publish,link="flux://internet/"+"x"*66,policy=rule)
+        # Without a relay it can only be reached on its own networks, as the policy asks.
+        sid = self.publish(link=local,policy=rule)
+        self.assertTrue(self.call(self.sue,"directory")["inbox"][0]["lan"])
+        self.call(self.bob,"end",id=sid)
+        self.assertRaises(Error,self.publish,link=url(raw[:48]+bytes([255])),policy=rule)
 
     def test_browser(self):
         self.assertRaises(Error,self.call,self.owner,"web-create")
@@ -909,6 +915,14 @@ class Teams(unittest.TestCase):
         token=post("login",self.master,first)[1]["session"]
         self.assertEqual(post("directory",token,other)[0],403)
         self.assertEqual(post("directory",token,first)[0],200)
+        # A device that is no longer in the list is out after the next start, however long it was signed in for.
+        def pinned(*fingerprints):
+            again=Workspace(self.db,lambda:self.now,{"FLUX_DEVICE_CERTS":json.dumps({"1":list(fingerprints)})})
+            self.addCleanup(again.db.close)
+            return len(again.sessions)
+        self.assertEqual(pinned(*pins),1)
+        self.assertEqual(pinned(pins[1]),0)
+        self.assertEqual(pinned(*pins),0)
         self.assertEqual(post("logout",token,first)[0],200)
         self.assertFalse(ws.login_certs)
         self.assertRaises(Error,Workspace,":memory:",config={"FLUX_DEVICE_CERTS":'{}'})
@@ -1177,6 +1191,101 @@ class Outbound(unittest.TestCase):
         self.assertGreaterEqual(ticks.count("quick"), 3)
         self.assertEqual(ticks.count("slow"), 1)
 
+
+
+class SignIns(unittest.TestCase):
+    """How long a sign-in lasts, how many there are, and what a restart does to them."""
+
+    def setUp(self):
+        self.now = 1_800_000_000
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.path = pathlib.Path(temp.name) / "signins.sqlite"
+        self.ws = None
+        self.addCleanup(lambda: self.ws.db.close())
+        self.open()
+        self.key = self.ws.initialize("Studio", "Chris")
+
+    def open(self, **config):
+        if self.ws:
+            self.ws.db.close()
+        self.ws = Workspace(self.path, lambda: self.now, config)
+
+    def login(self, **body):
+        return self.ws.call(self.key, "login", body)
+
+    def works(self, session):
+        try:
+            self.ws.call(session, "directory", {})
+            return True
+        except Error as error:
+            self.assertEqual(error.status, 401)
+            return False
+
+    def test_a_restart_keeps_sign_ins(self):
+        short, long = self.login(), self.login(remember=True)
+        self.assertEqual((short["seconds"], long["seconds"]), (43200, 30 * 86400))
+        self.open()
+        self.assertTrue(self.works(short["session"]) and self.works(long["session"]))
+        self.now += 43201
+        self.assertFalse(self.works(short["session"]))
+        self.assertTrue(self.works(long["session"]))
+        self.now += 30 * 86400
+        self.assertFalse(self.works(long["session"]))
+        # Only digests are kept, and signing out is for good.
+        again = self.login(remember=True)["session"]
+        self.assertNotIn(again.encode(), self.path.read_bytes())
+        self.ws.call(again, "logout", {})
+        self.open()
+        self.assertFalse(self.works(again))
+        self.assertEqual(self.ws.db.execute("SELECT COUNT(*) FROM sign_ins").fetchone()[0], 0)
+
+    def test_how_long_is_a_setting(self):
+        self.open(FLUX_SIGNIN_HOURS="0", FLUX_REMEMBER_DAYS="7")
+        forever = self.login()
+        self.assertEqual(forever["seconds"], 0)
+        self.assertEqual(self.ws.call(forever["session"], "logins", {})["logins"][0]["expires"], 0)
+        self.now += 5 * 365 * 86400
+        self.assertTrue(self.works(forever["session"]))
+        self.open(FLUX_SIGNIN_HOURS="1", FLUX_REMEMBER_DAYS="0")
+        self.assertEqual((self.login()["seconds"], self.login(remember=True)["seconds"]), (3600, 0))
+        # A shorter time counts for those who are signed in already.
+        self.open(FLUX_SIGNIN_HOURS="0", FLUX_REMEMBER_DAYS="7")
+        old = self.login()["session"]
+        self.now += 7200
+        self.open(FLUX_SIGNIN_HOURS="3", FLUX_REMEMBER_DAYS="off")
+        self.assertTrue(self.works(old))
+        self.assertEqual(self.login(remember=True)["seconds"], 10800)
+        self.now += 3601
+        self.assertFalse(self.works(old))
+        for wrong in (dict(FLUX_SIGNIN_HOURS="-1"), dict(FLUX_SIGNIN_HOURS="x"), dict(FLUX_REMEMBER_DAYS="99999"), dict(FLUX_SIGNIN_LIMIT="0")):
+            with self.assertRaises(Error):
+                Workspace(self.path, lambda: self.now, wrong)
+        with self.assertRaises(Error):
+            self.login(remember="yes")
+
+    def test_many_devices_of_one_person(self):
+        first = [self.login()["session"] for _ in range(32)]
+        self.assertTrue(all(map(self.works, first)))
+        self.login()
+        self.assertFalse(self.works(first[0]))
+        self.assertTrue(self.works(first[1]))
+        self.open(FLUX_SIGNIN_LIMIT="2")
+        self.login()
+        self.assertFalse(self.works(first[1]))
+
+    def test_administration_ends_them(self):
+        session = self.login(remember=True)["session"]
+        self.ws.set_factor("Chris", True)
+        self.open()
+        self.assertFalse(self.works(session))
+
+    def test_links_to_tailscale(self):
+        for good in ("100.101.102.103", "[fd7a:115c:a1e0::5]", "192.168.1.4", "10.1.1.1"):
+            self.assertTrue(service.check_invite(f"flux://{good}:43132/" + "x" * 43, True), good)
+        for bad in ("100.128.0.1", "8.8.8.8", "[2001:db8::1]", "[fe80::1]", "[::]", "169.254.1.1", "0.0.0.0"):
+            with self.assertRaises(Error, msg=bad):
+                service.check_invite(f"flux://{bad}:43132/" + "x" * 43, True)
 
 if __name__ == "__main__":
     unittest.main()

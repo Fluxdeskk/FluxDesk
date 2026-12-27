@@ -156,6 +156,14 @@ QProgressBar::chunk { background:@picked; border-bottom:3px solid @accent; }
 QProgressBar#sshBusy, QProgressBar#busy { min-height:4px; max-height:4px; border:none; background:@border; }
 QProgressBar#sshBusy::chunk, QProgressBar#busy::chunk { background:@accent; border:none; }
 
+/* A square handle on a line, filled up to it */
+QSlider { background:transparent; }
+QSlider::groove:horizontal { height:6px; background:@well; border:1px solid @outline; }
+QSlider::sub-page:horizontal { background:@accent; border:1px solid @accent; }
+QSlider::handle:horizontal { width:14px; margin:-8px 0; background:@raised; border:2px solid @accent; }
+QSlider::handle:horizontal:hover, QSlider::handle:horizontal:focus { background:@accent; }
+QSlider::handle:horizontal:disabled { border-color:@outline; }
+
 /* Scrolling */
 QScrollBar:vertical { background:@well; width:11px; margin:0; }
 QScrollBar::handle:vertical { background:@scroll; min-height:30px; margin:2px; }

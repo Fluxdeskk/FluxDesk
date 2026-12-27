@@ -1,5 +1,6 @@
 #pragma once
 #include "hostcontrol.h"
+#include "knock.h"
 #include "saveddevices.h"
 #include "stats.h"
 #include <QPointer>
@@ -55,15 +56,25 @@ private:
         Resume resume;
         qint64 until=0;
         int hasty=0;
+        int team=0;               // A computer of the team, which the workspace leads to.
+        bool control=false;
         bool announced=false,privacy=false;
         std::shared_ptr<std::atomic<quint8>> given=std::make_shared<std::atomic<quint8>>(quint8(0)); // Set once this try is over.
     };
     void setup(bool internet,const QByteArray &computer={});
     void begin(const QString &link,bool personal);
-    void joinCode(const QString &digits);
+    void joinCode(const QString &digits,const QList<QHostAddress> &also={});
+    // By the address or name of a computer, see byaddress.cpp.
+    void joinAddress(const Places::Typed &place,const QString &name={});
+    void addressAnswered();
+    void askToEnter();
+    void askPassword(const QString &why);
+    void addressFailed(Knock::Problem problem);
+    void dropKnock();
     void dropSearch();
     // A connection is on its way.
     void status(const QString &title,const QString &text,const QString &digits={});
+    static RelayAccess relays(); // As chosen in Settings.
     // It is over, and `next` is what the button for `again` does.
     void fail(const QString &title,const QString &text,const QString &again={},std::function<void()> next={});
     // Nothing started, because the invitation cannot work.
@@ -79,6 +90,7 @@ private:
     void showPresence();
     void checkPresence();
     void offer(const Saved::Device &device);
+    void reach(const Saved::Device &device);
     void forget(const Saved::Device &device);
     void askLanguage();
     void turn(Page page);
@@ -100,11 +112,15 @@ private:
     JoinPage *joining;
     ProgressPage *progress;
     std::function<void()> retry;
+    int teamComputer=0;        // The one of the team that this visit is with, if it answers by itself.
+    bool teamControl=false;
     QString visiting;          // The name of the other side, if this one knows it.
     KeyboardHost system{};
     QTimer portrait;
     Presence *presence;
     CodeSearch *search=nullptr; // For the computer that shows a code.
+    Knock *knock=nullptr;       // At the door of the computer whose address was typed.
+    QString knockName;
     QTimer presenceTimer;
     Link *link=nullptr;
     ViewingSession *session=nullptr;

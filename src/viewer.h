@@ -77,6 +77,8 @@ public:
     void setMirrored(int peers);
     void setFileAction(const QString &action);
     void setMicrophones(MicSelection state,bool revoked);
+    // Whether the host lets programs there use the camera here, and whether one does now.
+    void setWebcam(bool offered,bool on,bool live);
     int displayIndex() const {return index;}
     // A point in this window as a position on the remote display.
     bool locate(QPoint point,quint16 &x,quint16 &y) const;
@@ -150,6 +152,8 @@ signals:
     void virtualScreenRemoval(int id);
     void stopMirroring();
     void microphoneRequested(flux::MicSelection state);
+    void webcamMenu(QMenu *menu); // Fill it.
+    void webcamStopped();
     void modeRequested(flux::DisplayMode mode);
     void modeRestore();
 protected:
@@ -191,7 +195,7 @@ private:
     SessionMenu *controls=nullptr; // Comes after the canvas, which asks for it.
     QPushButton *full,*metrics,*sound=nullptr,*files=nullptr;
     QMenu *rate=nullptr;
-    QMenu *displayMenu,*monitors=nullptr,*visibility=nullptr,*micMenu=nullptr;
+    QMenu *displayMenu,*monitors=nullptr,*visibility=nullptr,*micMenu=nullptr,*camMenu=nullptr;
     QAction *virtualAction;
     QMenu *virtualTargets=nullptr; // Where a new virtual screen opens, with several monitors.
     QVector<DisplayMode> modes;
@@ -202,7 +206,7 @@ private:
     bool arrangeable=false;
     quint32 abilities=0;
     Config config;          // With the displays as last announced.
-    QPushButton *inputBadge,*micBadge,*userBadge;
+    QPushButton *inputBadge,*micBadge,*camBadge,*userBadge;
     QFrame *stallNotice=nullptr;
     QLabel *stallText=nullptr;
     QPushButton *stallAgain=nullptr;

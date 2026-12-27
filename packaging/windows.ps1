@@ -115,7 +115,7 @@ foreach ($dll in Get-ChildItem -Path "$crt\msvcp140*.dll","$crt\vcruntime140*.dl
 Copy-Item packaging\licenses\* "$out\licenses"
 Copy-Item README.md,LICENSE,NOTICE,TRADEMARKS.md $out
 New-Item -ItemType Directory -Path "$out\guides","$out\docs" -Force | Out-Null
-Copy-Item guides\desktop.md,guides\teams.md,guides\distribution.md "$out\guides"
+Copy-Item guides\desktop.md,guides\teams.md,guides\tailscale.md,guides\distribution.md "$out\guides"
 Copy-Item docs\mark.svg "$out\docs"
 New-Item -ItemType Directory -Path "$out\team" -Force | Out-Null
 Copy-Item team\*.py,team\*.html,team\*.css,team\*.js,team\*.woff2 "$out\team"

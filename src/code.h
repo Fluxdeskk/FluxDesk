@@ -1,6 +1,7 @@
 #pragma once
 #include "model.h"
 #include <QByteArray>
+#include <QHostAddress>
 #include <QList>
 #include <QObject>
 #include <atomic>
@@ -43,7 +44,7 @@ signals:
     void failed(); // Nobody can find the code.
 private:
     void open(const QByteArray &secret);
-    void answerNearby();
+    void answerNearby(QUdpSocket *from,bool six);
     const QString digits;
     const RelayAccess relays;
     void *desk=nullptr;
@@ -58,7 +59,9 @@ public:
     Q_ENUM(Problem)
     explicit CodeSearch(QObject *parent=nullptr):QObject(parent) {}
     ~CodeSearch() override {cancel();}
-    void start(const QString &digits,RelayAccess relays);
+    // `also`: computers to ask besides everyone on our networks, such as the
+    // address someone typed or those on Tailscale.
+    void start(const QString &digits,RelayAccess relays,const QList<QHostAddress> &also={});
     void cancel();
 signals:
     void found(QString invitation);

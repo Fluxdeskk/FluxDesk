@@ -636,6 +636,7 @@ QJsonObject Managed::profile() {
 bool Managed::denied(const QString &key) {
     return grants.contains(key) && lockedKeys().contains(key) && profile().value(key)==QJsonValue(false);
 }
+bool Managed::personalAccess() {return !denied("savedAccess") && !denied("personal") && !Team::policyManaged();}
 int Managed::deniedTools() {return (denied("fileSharing")?Files:0)|(denied("clipboardSync")?Clipboard:0);}
 ShareOptions Managed::shareDefaults() {
     ShareOptions options;

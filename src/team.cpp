@@ -2,6 +2,7 @@
 #include "language.h"
 #include "brandinfo.h"
 #include "log.h"
+#include "saveddevices.h"
 #include "managed.h"
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -32,6 +33,9 @@ QString workspacePolicy() {
 // The last failure logged for each kind of request. Heartbeats, leases and polls
 // repeat, so a failure is logged when it starts or changes, and once when it ends.
 QHash<QString,QString> failing;
+QString tokenName(const QUrl &origin) {
+    return "reconnect/team-"+QString::fromLatin1(QCryptographicHash::hash(origin.adjusted(QUrl::StripTrailingSlash|QUrl::RemovePath).toEncoded(),QCryptographicHash::Sha256).toHex().left(32));
+}
 QString originOf(const QUrl &url) {return url.adjusted(QUrl::RemoveUserInfo|QUrl::RemovePath|QUrl::RemoveQuery|QUrl::RemoveFragment).toString();}
 // Why a request failed: the status or network error and any certificate problems. Never the path, body or keys.
 QString failure(QNetworkReply *reply,int status) {
@@ -131,7 +135,8 @@ void Team::signIn(QUrl url,QByteArray token,Done done,QString code,QString certi
     server=url;key=token;
     network.setProxy(QNetworkProxy(url.host()=="127.0.0.1"?QNetworkProxy::NoProxy:QNetworkProxy::DefaultProxy));
     const auto how=QString(certificate.isEmpty()?"a key":"a key and a device certificate")+(code.isEmpty()?"":", with an authenticator code");
-    call("login",{{"code",code}},this,[this,done,how](QJsonObject result,QString error){
+    call("login",remembering?QJsonObject{{"code",code},{"remember",true}}:QJsonObject{{"code",code}},this,
+         [this,done,how,keep=remembering && certificate.isEmpty()](QJsonObject result,QString error){
         auto session=result["session"].toString();
         if (!error.isEmpty() || !QRegularExpression("^[A-Za-z0-9_-]{43}$").match(session).hasMatch()) {
             if (error.isEmpty()) qCWarning(lcTeam).noquote()<<"The workspace at"<<originOf(server)<<"answered the sign-in without a valid session.";
@@ -139,11 +144,31 @@ void Team::signIn(QUrl url,QByteArray token,Done done,QString code,QString certi
             return done({},error.isEmpty()?tr("Invalid sign-in response."):error);
         }
         key=session.toLatin1();
+        if (keep && !Saved::keep(tokenName(server),key)) qCWarning(lcTeam)<<"This sign-in could not be kept for the next start.";
         call("directory",{},this,[this,done,how](QJsonObject data,QString error){
             if (!error.isEmpty()) signOut();
             else qCInfo(lcTeam).noquote()<<QString("Signed in to the workspace \"%1\" at %2 as %3 with %4.").arg(title(),originOf(server),role(),how);
             done(data,error);
         });
+    });
+}
+bool Team::remembered(const QUrl &origin) {return origin.isValid() && Saved::kept(tokenName(origin)).size()==43;}
+void Team::forget(const QUrl &origin) {Saved::keep(tokenName(origin),{});}
+void Team::resume(const QUrl &origin,Done done) {
+    const auto token=Saved::kept(tokenName(origin));
+    if (signedIn() || !permitsOrigin(origin) || token.size()!=43) return done({},tr("Sign in again."));
+    failing.clear();network.clearAccessCache();clientTls.reset();
+    server=origin;key=token;
+    network.setProxy(QNetworkProxy(origin.host()=="127.0.0.1"?QNetworkProxy::NoProxy:QNetworkProxy::DefaultProxy));
+    send("directory",{},this,[this,done,origin](int status,QJsonObject data,QString error){
+        if (error.isEmpty()) {
+            qCInfo(lcTeam).noquote()<<QString("Signed in to the workspace \"%1\" at %2 again.").arg(title(),originOf(server));
+            return done(data,{});
+        }
+        // Without a connection the sign-in is still good. Only the server can end it.
+        if (status==401) forget(origin);
+        key.clear();signOut();
+        done({},status==401?tr("The sign-in on this device has ended. Sign in again."):error);
     });
 }
 void Team::directorySignIn(QUrl url,QString username,QString password,Done done,QString code) {
@@ -176,10 +201,12 @@ void Team::directorySignIn(QUrl url,QString username,QString password,Done done,
         signIn(url,key.toLatin1(),done,code);
     });
 }
-void Team::signOut() {
+void Team::signOut(bool keep) {
     if (signedIn()) qCInfo(lcTeam).noquote()<<"Signed out of the workspace at"<<originOf(server)+".";
     checkIn({},0);
-    if (signedIn()) call("logout",{},this,[](auto,auto){});
+    if (signedIn() && !ownKey && !keep) forget(server);
+    if (signedIn() && !ownKey && !keep) call("logout",{},this,[](auto,auto){});
+    ownKey=doubting=false;
     ++generation;
     key.clear();workspace={};server.clear();
     clientTls.reset();
@@ -226,7 +253,15 @@ void Team::send(QString method,QJsonObject body,QObject *context,Reply done,int 
                     .arg(method,originOf(server),Log::duration(QDateTime::currentMSecsSinceEpoch()-sent),why);
             }
             const auto error=data["error"].toString().left(160);
-            return done(status,{},error.isEmpty()?tr("Workspace unavailable. Check the address, certificate and connection."):error);
+            const QPointer<Team> here(this);
+            done(status,{},error.isEmpty()?tr("Workspace unavailable. Check the address, certificate and connection."):error);
+            // A code that is wrong is refused in the same way. The directory takes
+            // none, so it tells whether the sign-in itself has ended. Then this
+            // app is signed out as well, and does what it does without one.
+            if (!here || !expired || ownKey || epoch!=generation || !signedIn()) return;
+            if (method=="directory") signOut();
+            else if (!std::exchange(doubting,true)) send("directory",{},this,[this](int,QJsonObject,QString){doubting=false;});
+            return;
         }
         if (method=="directory") {
             auto policy=data["policy"].toObject();
@@ -259,7 +294,7 @@ int Team::permissions(int viewer) const {
            & (restricted?(Chat|Board|64):511);
 }
 int Team::permissions(const Config &cfg) {
-    return toolFlags(cfg.options.tools) | (cfg.control?32:0) | (cfg.audio?64:0) | ((cfg.hostMic||cfg.viewerMic)?128:0);
+    return toolFlags(cfg.options.tools) | (cfg.control?32:0) | (cfg.audio?64:0) | ((cfg.hostMic||cfg.viewerMic)?128:0) | (cfg.viewerCam?256:0);
 }
 QString Team::describe(int flags) {
     QStringList names{(flags&32)?tr("Control"):tr("View only")};
@@ -268,9 +303,22 @@ QString Team::describe(int flags) {
         if (flags&flag) names.append(name);
     return names.join(" · ");
 }
-QString Team::apply(Config &cfg,int viewer,bool internet) const {
+bool Team::actAs(const QUrl &origin,const QByteArray &computerKey,const QString &title) {
+    if (signedIn() || !permitsOrigin(origin) || computerKey.size()!=43) return false;
+    server=origin;key=computerKey;ownKey=true;++generation;
+    workspace={{"title",title},{"me",0},{"policy",QJsonObject()},{"members",QJsonArray{QJsonObject{{"id",0},{"role","member"},{"allow",511}}}}};
+    emit changed();
+    return true;
+}
+void Team::learn(const QJsonObject &policy,int viewer,const QString &name,const QString &group,int allowed) {
+    if (!ownKey) return;
+    workspace["policy"]=policy;
+    workspace["members"]=QJsonArray{QJsonObject{{"id",0},{"role","member"},{"allow",511}},
+                                    QJsonObject{{"id",viewer},{"name",name},{"team",group},{"role","member"},{"allow",allowed}}};
+}
+QString Team::apply(Config &cfg,int viewer,bool internet,bool own) const {
     auto policy=rules();
-    if (!signedIn() || member(viewer).isEmpty() || viewer==workspace["me"].toInt()
+    if (!signedIn() || member(viewer).isEmpty() || (viewer==workspace["me"].toInt() && !own)
         || !QStringList{"member","owner","admin"}.contains(role())) return tr("Choose a team recipient in Workspaces.");
     if (policy["lan"].toBool() && internet) return tr("Your team requires a local connection. Choose a local network in Share.");
     if (permissions(cfg)&~permissions(viewer)) return tr("Remove permissions outside this recipient’s access policy.");
@@ -291,7 +339,7 @@ TeamShare::TeamShare(Team *t,Link *l,int viewer,const Config &cfg,QObject *paren
     connect(&timer,&QTimer::timeout,this,[this]{renew(false);});
 }
 void TeamShare::publish(const QString &invite) {
-    if (ended) return;
+    if (ended || !team) return;
     auto body=offer;body["link"]=invite;
     inFlight=true;
     team->call("publish",body,this,[this](QJsonObject data,QString error){
@@ -310,7 +358,7 @@ void TeamShare::stop(QString why) {
 void TeamShare::finish() {
     ended=true;
     timer.stop();
-    if (!sid.isEmpty()) team->call("end",{{"id",std::exchange(sid,{})}},team,[](auto,auto){});
+    if (!sid.isEmpty() && team) team->call("end",{{"id",std::exchange(sid,{})}},team,[](auto,auto){});
     if (!inFlight) deleteLater();
 }
 void TeamShare::restrict(const QString &request,std::function<bool(const QJsonObject &)> check) {
@@ -319,6 +367,7 @@ void TeamShare::restrict(const QString &request,std::function<bool(const QJsonOb
 void TeamShare::approve() {renew(true);}
 void TeamShare::renew(bool initial) {
     if (ended || inFlight || sid.isEmpty() || !link) return;
+    if (!team) return stop(tr("Team authorization expired."));
     inFlight=true;
     team->call(initial?"approve":"lease",{{"id",sid}},this,[this,initial,sent=micros()](QJsonObject data,QString error){
         inFlight=false;

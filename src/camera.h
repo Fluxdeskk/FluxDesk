@@ -1,13 +1,13 @@
 #pragma once
+#include "camerafeed.h"
 #include <QWidget>
 #include <QTimer>
-#include <QCamera>
 #include <QElapsedTimer>
 #include <QHash>
-#include <QMediaCaptureSession>
-#include <QVideoSink>
+#include <QVideoFrame>
 #include <functional>
 #include <memory>
+#include <mutex>
 
 class QLabel;
 class QPushButton;
@@ -58,7 +58,8 @@ protected:
 private:
     void start();
     void started();
-    bool sharing() const {return camera || frames;}
+    bool sharing() const {return watch || frames;}
+    void sharingNow();
     void shareFrame();
     void hello(const QByteArray &b);
     void guide(const QByteArray &b);
@@ -72,12 +73,11 @@ private:
     QLabel *status;
     QPushButton *button;
     QWidget *toolbar;
-    QMediaCaptureSession session;
-    QVideoSink sink;
-    std::unique_ptr<QCamera> camera;
+    std::unique_ptr<CameraFeed::Watch> watch;
+    std::mutex newest;
+    QVideoFrame latest; // Comes on the camera's thread.
     std::function<QImage()> frames;
     QTimer tick,stale;
-    bool asking=false;
     // Marks that stay on objects: whether the other side keeps them too.
     bool peer=false;
     // This camera's side: the marks on its video, frame numbers and the size followed.

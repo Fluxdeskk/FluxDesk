@@ -24,7 +24,20 @@ public:
     void signIn(QUrl url,QByteArray token,Done done,QString code={},QString certificate={},QByteArray password={});
     // Exchanges directory credentials for a single-use key at <origin>/ldap/login, then signs in with it.
     void directorySignIn(QUrl url,QString username,QString password,Done done,QString code={});
-    void signOut();
+    // `keep`: only this window leaves, and what remember() kept still works.
+    void signOut(bool keep=false);
+    // Stay signed in on this device, also after the app or the server restarts.
+    // The token is kept as the keys of saved access are. Signing out forgets it.
+    void remember(bool on) {remembering=on;}
+    static bool remembered(const QUrl &origin);
+    static void forget(const QUrl &origin);
+    void resume(const QUrl &origin,Done done);
+    // For a computer that was enrolled for unattended support: its own key, which
+    // can answer requests and nothing else. Nobody signs in, so Personal stays on.
+    bool actAs(const QUrl &origin,const QByteArray &computerKey,const QString &title);
+    bool computer() const {return ownKey;}
+    // What a request told about the policy and the person who asks.
+    void learn(const QJsonObject &policy,int viewer,const QString &name,const QString &group,int allowed);
     void checkIn(QString installation,int deviceId,bool health=false);
     static QJsonObject deviceHealth();
     int reporting() const {return enrolled;}
@@ -46,8 +59,10 @@ public:
     QString title() const {return workspace["title"].toString();}
     QString role() const {return member(workspace["me"].toInt())["role"].toString();}
     QJsonObject rules() const {return workspace["policy"].toObject();}
+    QJsonObject features() const {return workspace["features"].toObject();}
     int permissions(int viewer) const;
-    QString apply(Config &cfg,int viewer,bool internet) const;
+    // `own`: the other computer belongs to the same person, which only unattended support allows.
+    QString apply(Config &cfg,int viewer,bool internet,bool own=false) const;
     static int permissions(const Config &cfg);
     // The original policy uses bit 5 for control. Camera is bit 5 on the
     // tool channel and bit 8 in workspace policy.
@@ -63,6 +78,7 @@ private:
     QUrl server;
     const QString requiredOrigin;
     QByteArray key;
+    bool ownKey=false,remembering=false,doubting=false;
     int generation=0;
     QTimer pulse;
     int enrolled=0;
@@ -82,6 +98,8 @@ public:
     // admits() accepts, or capture never starts and the visit ends.
     void restrict(const QString &request,std::function<bool(const QJsonObject &claimer)> admits);
     bool unattended() const {return offer.contains("unattended");}
+    int tools() const {return Team::tools(offer["flags"].toInt());}
+    Team *client() const {return team;}
     void publish(const QString &invite);
     bool ready() const { return !sid.isEmpty() && !ended; }
     void approve();
@@ -91,7 +109,7 @@ signals:
 private:
     void renew(bool initial);
     void stop(QString why);
-    Team *team;
+    QPointer<Team> team; // The one of an enrolled computer can go before this does.
     QPointer<Link> link;
     QJsonObject offer;
     std::function<bool(const QJsonObject &)> admits;

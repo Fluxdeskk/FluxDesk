@@ -35,18 +35,19 @@ public:
         go->setObjectName("soft");go->setProperty("latest",latest);
         v->addWidget(go);
         QObject::connect(go,&QPushButton::clicked,owner,[=,this]{emit owner->chosen(this->device);});
-        show(device.key.isEmpty()?Presence::Removed:Presence::Checking);
+        show(device.key.isEmpty() && device.place.isEmpty()?Presence::Removed:Presence::Checking);
     }
     void show(Presence::State state) {
-        auto words=Presence::label(state);
-        if (device.key.isEmpty()) words={tr("New code needed"),tr("This computer lets you in once for each code.")};
+        const auto words=Presence::labelOf(device,state);
+        // With an address, it asks for its password instead of a code.
+        const bool code=state==Presence::Removed && device.place.isEmpty();
         dot->show(state);
         word->setText(words.text);word->setToolTip(words.hint);
         word->setProperty("status",int(state));repolish(word);
         const auto name=Saved::nameOf(device);
-        go->setText(state==Presence::Connected?tr("Show"):state==Presence::Removed?tr("Enter new code"):tr("Connect"));
+        go->setText(state==Presence::Connected?tr("Show"):code?tr("Enter new code"):tr("Connect"));
         go->setProperty("status",int(state));go->setProperty("statusText",words.text);
-        go->setAccessibleName(state==Presence::Connected?tr("Show %1").arg(name):state==Presence::Removed?tr("Enter a new code for %1").arg(name):tr("Connect to %1").arg(name));
+        go->setAccessibleName(state==Presence::Connected?tr("Show %1").arg(name):code?tr("Enter a new code for %1").arg(name):tr("Connect to %1").arg(name));
         go->setAccessibleDescription(words.text+". "+words.hint);
         go->setToolTip(words.hint);
     }
@@ -66,7 +67,7 @@ ComputerGrid::~ComputerGrid()=default;
 void ComputerGrid::setComputers(const QList<Saved::Device> &devices) {
     // The same computers keep their cards, and whoever uses the keyboard their place.
     QStringList next;
-    for (const auto &d:devices) next.append(QString::fromLatin1(d.key.toHex())+Saved::nameOf(d)+QChar(d.shell.isEmpty()?'-':'+'));
+    for (const auto &d:devices) next.append(QString::fromLatin1(d.key.toHex())+Saved::nameOf(d)+QChar(d.shell.isEmpty()?'-':'+')+d.place);
     if (next==shown) return;
     shown=next;
     for (auto *card:std::exchange(cards,{})) {card->hide();card->deleteLater();}
@@ -78,8 +79,8 @@ void ComputerGrid::setComputers(const QList<Saved::Device> &devices) {
     columns=0;
     arrange();
 }
-void ComputerGrid::showStates(const std::function<Presence::State(const QByteArray &)> &state) {
-    for (auto *card:cards) if (!card->device.key.isEmpty()) card->show(state(card->device.key));
+void ComputerGrid::showStates(const std::function<Presence::State(const Saved::Device &)> &state) {
+    for (auto *card:cards) if (!card->device.key.isEmpty() || !card->device.place.isEmpty()) card->show(state(card->device));
 }
 bool ComputerGrid::focusOn(const QByteArray &key) {
     for (auto *card:cards) if (card->device.key==key && !card->isHidden()) {card->choose();return true;}

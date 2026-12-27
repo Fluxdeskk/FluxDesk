@@ -66,4 +66,10 @@ https://github.com/nefarius/ViGEmBus/releases/tag/v1.22.0
 The driver files come unchanged from the signed setup program. Their project
 has ended, and this is its last version. See ViGEmBus.txt for the license.
 
+Hand Landmarker (float16, version 1), Apache License 2.0
+Copyright The MediaPipe Authors
+https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
+Not part of any package. FluxDesk downloads it when someone turns on hand
+control. The license is at https://www.apache.org/licenses/LICENSE-2.0
+
 The shared Qt and FFmpeg libraries are replaceable. Debugging modifications to these libraries by reverse engineering is permitted. See the enclosed LGPL and GPL texts. The Visual C++ runtime is supplied under Microsoft's redistributable terms. The project source includes miniaudio and LZ4. See the accompanying notices for their license texts.

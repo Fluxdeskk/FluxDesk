@@ -42,6 +42,8 @@ private:
     std::unique_ptr<Audio> microphone,playback;
     // While the other side's microphone plays into it. Released after playback.
     std::shared_ptr<VirtualMicrophone> virtualMic;
+    // Programs here hear it, and no speaker plays it.
+    bool unheard=false;
     // Removes what the other side's voice adds to this microphone, while
     // both this microphone and the other side's play here.
     std::unique_ptr<EchoCanceller> echo;

@@ -9,10 +9,11 @@ class QPushButton;
 namespace flux {
 class Group;
 class Segments;
+class Toggle;
 // Teams on a phone: sign in, then connect to the computers of the team that
 // this person may support, or with an invitation from someone in it. Running
-// the team and sharing a screen stay on the desktop. The sign-in is kept in
-// memory only, so it ends with the app.
+// the team and sharing a screen stay on the desktop. The sign-in is kept on
+// this device unless the person turns that off, and this page uses it again.
 class Teams final : public QWidget {
     Q_OBJECT
 public:
@@ -22,7 +23,8 @@ public:
     void say(const QString &message);
 signals:
     // Ready to join. The team server has approved the visit.
-    void join(QString invitation,QString name);
+    // `computer`: one that answers by itself, and would again. Zero for a person's invitation.
+    void join(QString invitation,QString name,int computer,bool control);
 protected:
     void changeEvent(QEvent *event) override;
 private:
@@ -37,10 +39,12 @@ private:
     Team *client;
     QWidget *entrance,*inside,*account,*browser,*codePart;
     Segments *way;
+    Toggle *stay;
     QLineEdit *server,*key,*user,*password,*code,*fresh;
     QLabel *state,*name;
     Group *computers,*invitations;
     QPushButton *enterKey,*more;
     bool needsCode=false,stepUp=false;
+    bool resumed=false; // Once for each start, and not after someone chose Personal.
 };
 }

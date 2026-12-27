@@ -47,18 +47,18 @@ void Courier::read() {
 QByteArray VisitInfo::pack() const {
     QByteArray data;
     QDataStream out(&data,QIODevice::WriteOnly);
-    out<<key<<name<<route<<local<<cfg.control<<cfg.gamepads<<cfg.privacy<<bool(cfg.options.tools&Files)<<qint32(cfg.screens.size());
+    out<<key<<name<<route<<local<<cfg.control<<cfg.gamepads<<cfg.privacy<<quint8(cfg.options.tools&(Files|Clipboard))<<qint32(cfg.screens.size());
     for (const auto &screen:cfg.screens) out<<screen;
     return data;
 }
 VisitInfo VisitInfo::unpack(const QByteArray &data) {
     VisitInfo v;
     QDataStream in(data);
-    bool files=false;
+    quint8 tools=0;
     qint32 count=0;
-    in>>v.key>>v.name>>v.route>>v.local>>v.cfg.control>>v.cfg.gamepads>>v.cfg.privacy>>files>>count;
+    in>>v.key>>v.name>>v.route>>v.local>>v.cfg.control>>v.cfg.gamepads>>v.cfg.privacy>>tools>>count;
     for (int i=0;i<count && i<maxDisplays && in.status()==QDataStream::Ok;++i) {Display d;in>>d;v.cfg.screens.append(d);}
-    v.cfg.options.tools=files?Files:0;
+    v.cfg.options.tools=tools&(Files|Clipboard);
     return v;
 }
 QByteArray packScreen(int id,const Display &screen) {

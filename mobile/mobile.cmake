@@ -99,7 +99,9 @@ target_link_libraries(weave PUBLIC Threads::Threads)
 # The session, codecs and sound, as in `core`, with a platform layer that only views.
 add_library(mobile_core STATIC src/link.cpp src/screenlink.cpp src/profilelink.cpp src/colorprofile.cpp src/media.cpp
   src/stream.cpp src/gamepad.cpp src/audio.cpp src/soundcodec.cpp src/microphones.cpp src/scale.cpp src/echo.cpp
-  src/hostcontrol.cpp src/hostlink.cpp src/arrange.cpp src/arrangelink.cpp src/elevation.cpp src/elevationlink.cpp src/log.cpp src/revive.cpp third_party/lz4/lz4.c mobile/platform.cpp)
+  src/hostcontrol.cpp src/hostlink.cpp src/arrange.cpp src/arrangelink.cpp src/elevation.cpp src/elevationlink.cpp src/log.cpp src/revive.cpp
+  src/webcam.cpp src/virtualcam.cpp src/webcamlink.cpp
+  src/places.cpp src/pake.cpp third_party/lz4/lz4.c mobile/platform.cpp)
 target_include_directories(mobile_core PUBLIC src mobile PRIVATE third_party/lz4 third_party/miniaudio)
 target_link_libraries(mobile_core PUBLIC weave Qt6::Widgets Qt6::Network Qt6::Concurrent OpenSSL::Crypto)
 if(NOT IOS)
@@ -122,6 +124,7 @@ if(IOS)
   # session with AVFoundation, which needs Objective-C++.
   enable_language(OBJCXX)
   set_source_files_properties(src/audio.cpp PROPERTIES LANGUAGE OBJCXX)
+  set_source_files_properties(mobile/phonecamera.mm PROPERTIES COMPILE_FLAGS "-fobjc-arc")
   target_link_libraries(mobile_core PUBLIC "-framework AVFoundation" "-framework AudioToolbox" "-framework CoreAudio")
 elseif(APPLE)
   target_link_libraries(mobile_core PUBLIC "-framework CoreAudio" "-framework AudioToolbox" "-framework AudioUnit")
@@ -130,20 +133,21 @@ endif()
 # ViewingSession takes its tools from mobile/collaboration.h. A copy of the
 # source finds that header first, the original would find the desktop's.
 configure_file(src/viewingsession.cpp mobile/viewingsession.cpp COPYONLY)
-add_library(mobile_ui OBJECT mobile/connect.cpp mobile/connect.h mobile/collaboration.cpp mobile/collaboration.h mobile/teams.cpp mobile/teams.h mobile/quickkeys.cpp mobile/quickkeys.h
+add_library(mobile_ui OBJECT mobile/connect.cpp mobile/connect.h mobile/byaddress.cpp mobile/collaboration.cpp mobile/collaboration.h mobile/teams.cpp mobile/teams.h mobile/quickkeys.cpp mobile/quickkeys.h
   mobile/settings.cpp mobile/settings.h mobile/phonewidgets.cpp mobile/phonewidgets.h mobile/sheet.cpp mobile/sheet.h
   mobile/lastseen.cpp mobile/lastseen.h mobile/computers.cpp mobile/computers.h mobile/connectpages.cpp mobile/connectpages.h
   mobile/phonemenu.cpp mobile/phonemenu.h mobile/chatview.cpp mobile/chatview.h mobile/phone.qrc
-  src/saveddevices.cpp src/presence.cpp src/clipboard.cpp src/localclipboard.cpp src/toolchannel.h src/transfer.cpp src/bundle.cpp src/folder.cpp
+  src/saveddevices.cpp src/knock.cpp src/presence.cpp src/clipboard.cpp src/localclipboard.cpp src/toolchannel.h src/transfer.cpp src/bundle.cpp src/folder.cpp
   src/team.cpp src/teamvisit.cpp mobile/managed.cpp src/managed.h
   "${CMAKE_CURRENT_BINARY_DIR}/mobile/viewingsession.cpp" src/viewingsession.h src/viewer.cpp src/systemkeys.cpp src/touch.cpp
-  src/micmenu.cpp src/performance.cpp src/design.cpp src/foresight.cpp src/elevationmenu.cpp
+  src/micmenu.cpp src/webcamshare.cpp src/webcamshare.h mobile/phonecamera.cpp src/performance.cpp src/design.cpp src/foresight.cpp src/elevationmenu.cpp
   src/arrangedialog.cpp src/displaydrag.cpp src/pointerlock.cpp src/deviceid.cpp
   src/language.cpp src/languages/languages.qrc src/stats.cpp src/code.cpp src/code.h)
 set_source_files_properties(src/stats.cpp PROPERTIES COMPILE_DEFINITIONS "FLUX_STATS_URL=\"${flux_stats_url}\"")
 target_include_directories(mobile_ui PUBLIC mobile PRIVATE third_party/lz4)
 if(ANDROID)
   target_sources(mobile_ui PRIVATE mobile/androidphone.cpp)
+  target_link_libraries(mobile_ui PUBLIC camera2ndk mediandk)
 else()
   target_sources(mobile_ui PRIVATE mobile/plainphone.cpp)
 endif()
@@ -153,6 +157,10 @@ if(APPLE AND NOT IOS)
   target_sources(mobile_ui PRIVATE src/systemkeys.mm src/macclipboard.mm)
   set_source_files_properties(src/systemkeys.mm src/macclipboard.mm PROPERTIES COMPILE_FLAGS "-fobjc-arc")
   target_link_libraries(mobile_ui PUBLIC "-framework AppKit" "-framework Carbon" "-framework ApplicationServices")
+endif()
+if(IOS)
+  target_sources(mobile_ui PRIVATE mobile/phonecamera.mm)
+  target_link_libraries(mobile_ui PUBLIC "-framework AVFoundation" "-framework CoreMedia" "-framework CoreVideo" "-framework UIKit")
 endif()
 set_target_properties(mobile_ui PROPERTIES AUTORCC ON AUTORCC_OPTIONS "--format-version;1")
 target_link_libraries(mobile_ui PUBLIC mobile_core "${net_library}" ${net_system})
@@ -200,9 +208,10 @@ if(BUILD_TESTING AND NOT IOS AND NOT ANDROID)
   # The connect screen joins a host in the same process, and touches reach it.
   find_package(Qt6 6.6 QUIET COMPONENTS Test)
   if(TARGET Qt6::Test)
-    add_executable(FluxMobileCheck tests/mobile.cpp)
+    # With the side of the computer that is reached by its address.
+    add_executable(FluxMobileCheck tests/mobile.cpp src/reception.cpp src/entrance.cpp src/tailscale.cpp)
     target_link_libraries(FluxMobileCheck PRIVATE mobile_ui Qt6::Test)
-    foreach(part session home team return statistics codes video)
+    foreach(part session home team team-return return statistics codes address video)
       add_test(NAME mobile-${part} COMMAND FluxMobileCheck -platform offscreen --${part})
       set_tests_properties(mobile-${part} PROPERTIES TIMEOUT 120)
     endforeach()

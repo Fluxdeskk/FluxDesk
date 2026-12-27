@@ -25,9 +25,18 @@ void applyDefault();
 void reopen();
 // What starts this app: the program itself, or the AppImage that it is in.
 QString program();
+// Access before sign-in is set up for this person, and those who may connect
+// without asking are no longer the same or may do more now. Only an
+// administrator can add to it.
+bool accessDiffers();
 // `service` is called before access before sign-in changes, and again after.
 void settings(QWidget *parent,bool personal,const Unattended::Settings &stream={},std::function<void(bool changing)> service={});
+// Whether the person's desktop is the one at the screen. Not while someone else
+// is, or a sign-in screen, and this one waits behind it. True if nobody can say.
+bool atScreen();
 #ifdef Q_OS_MACOS
 bool openWindows(const QString &target);
+// Whether the app is told to quit because someone logs out, restarts or shuts down.
+bool systemQuits();
 #endif
 }

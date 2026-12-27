@@ -1,13 +1,17 @@
-// Access at the login window on macOS (src/loginwindow.h), without root and
-// without the login window: the request and store formats, the ownership and
+// Access before sign-in on macOS and Linux (src/loginwindow.h), without root and
+// without a sign-in screen: the request and store formats, the ownership and
 // permission checks on every file the agent reads, the rule that a device
 // needs both the administrator's store and the person's own list, and real
 // saved-access visits to the agent with generated displays. The person takes
-// a device away during a visit, gives it back, and removes access.
+// a device away during a visit, gives it back, and removes access. With a
+// Python interpreter and team/service.py as arguments, also people of a workspace.
 //
 // Needs a private IPv4 adapter, like the other saved-access tests. Exit 77 without.
+#include "knock.h"
 #include "loginwindow.h"
+#include "teamunattended.h"
 #include <QCoreApplication>
+#include <QGuiApplication>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QEventLoop>
@@ -50,7 +54,11 @@ mode_t modeOf(const QString &path) {
 }
 void writeAllowed(const QString &home,const QList<Saved::Device> &devices) {
     QJsonArray list;
-    for (const auto &d:devices) list.append(QJsonObject{{"key",QString::fromLatin1(d.key.toHex())},{"flags",int(LoginWindow::flags(d))}});
+    for (const auto &d:devices) {
+        QJsonObject one{{"key",QString::fromLatin1(d.key.toHex())},{"flags",int(LoginWindow::flags(d))}};
+        if (d.until) one.insert("until",d.until);
+        list.append(one);
+    }
     const auto path=LoginWindow::allowedPath(home);
     QDir().mkpath(QFileInfo(path).path());
     QFile f(path);
@@ -85,11 +93,112 @@ struct Visit {
     }
     ~Visit() {link.stop();}
 };
+// People of a workspace, for which this computer answers with its own key.
+void people(const QString &python,const QString &service,const QString &database,const QString &home,const LoginWindow::Places &places,
+            LoginWindow::Store store,LoginWindow::Agent &agent) {
+    QProcess server;
+    const QStringList run{"-B",service,"--db",database};
+    server.start(python,run+QStringList{"--init","Studio","--owner","Sam"});
+    if (!server.waitForFinished(8000) || server.exitCode()) return check(false,"a workspace");
+    const auto master=server.readAllStandardOutput().trimmed();
+    server.start(python,run+QStringList{"--port","0"});
+    if (!server.waitForReadyRead(8000)) return check(false,"the workspace starts");
+    const QUrl url("http://127.0.0.1:"+QString::fromUtf8(server.readLine()).trimmed().section(':',-1));
+    QObject keep;
+    const auto ask=[](Team &team,const QString &action,const QJsonObject &body={}) {
+        QJsonObject result;bool ready=false;
+        team.call(action,body,&team,[&](QJsonObject data,QString error){
+            result=data;ready=true;
+            if (!error.isEmpty()) std::fprintf(stderr,"%s: %s\n",qPrintable(action),qPrintable(error));
+        });
+        until(8000,[&]{return ready;});
+        return result;
+    };
+    const auto enter=[&](Team &team,const QByteArray &key) {
+        team.signIn(url,key,[](QJsonObject,QString){});
+        check(until(8000,[&]{return team.signedIn();}),"signed in");
+    };
+    Team owner(&keep),desk(&keep),elsewhere(&keep);
+    enter(owner,master);
+    const auto key=ask(owner,"issue",{{"name","Hana"},{"role","member"},{"team","Desk"},{"days",30}})["key"].toString().toLatin1();
+    auto rules=owner.rules();rules["allow"]=511;rules["lan"]=true;
+    ask(owner,"policy",rules);ask(owner,"unattended-policy",{{"enabled",true},{"mfa",false}});
+    enter(desk,key);
+    UnattendedConsent list;
+    list.name="Hana Mac";list.own=list.control=list.files=true;list.owner=ask(desk,"directory")["me"].toInt();
+    TeamUnattended consent(&desk);
+    bool told=false;
+    QObject::connect(&consent,&TeamUnattended::enrolled,&keep,[&](bool on){told|=on;});
+    consent.allow(list,{});
+    if (!until(8000,[&]{return told;})) return check(false,"this computer has a key of its own");
+    const auto computer=TeamUnattended::enrollment();
+    // The person signs out here. What the administrator's step gets has all that it takes.
+    desk.signOut();
+    const auto asked=LoginWindow::parse(LoginWindow::request({},{}),false);
+    check(computer && asked && asked->devices.isEmpty() && asked->teamKey==computer->key && asked->teamInfo==computer->pack(),"the request for a computer without allowed devices");
+    const auto say=[&](const QByteArray &mark) {
+        QFile file(LoginWindow::allowedPath(home));
+        check(file.open(QIODevice::WriteOnly|QIODevice::Truncate) && file.write("{\"devices\":[],\"team\":\""+mark+"\"}")>0,"the person's list");
+        file.close();file.setPermissions(QFile::ReadOwner|QFile::WriteOwner);
+    };
+    store.devices.clear();store.entrance={};store.teamKey=computer->key;store.teamInfo=computer->pack();
+    say(computer->mark());
+    check(LoginWindow::install(store,places,"/opt/FluxDesk",getuid()),"set up for a workspace");
+    const auto kept=LoginWindow::load(places,getuid());
+    check(kept && LoginWindow::teamHolds(*kept) && !LoginWindow::entranceHolds(*kept),"the workspace is there");
+    enter(elsewhere,key);
+    QJsonObject row;
+    const bool online=until(15000,[&]{
+        until(500,[]{return false;});
+        const auto found=ask(elsewhere,"directory")["features"].toObject()["unattended"].toObject()["computers"].toArray();
+        row=found.isEmpty()?QJsonObject():found[0].toObject();
+        return row["online"].toBool();
+    });
+    if (!online) return check(false,"the sign-in screen answers the workspace");
+    QString invitation,trouble;
+    TeamUnattended::visit(&elsewhere,row["id"].toInt(),true,{},&keep,[&](QString link,QString error){invitation=link;trouble=error;});
+    until(20000,[&]{return !invitation.isEmpty() || !trouble.isEmpty();});
+    if (invitation.isEmpty()) {std::fprintf(stderr,"%s\n",qPrintable(trouble));return check(false,"it lets the person in");}
+    Link link;
+    int frames=0,tools=-1;bool control=false,ended=false,marked=false;
+    const auto plain=Pattern().frame;
+    QObject::connect(&link,&Link::started,&link,[&](const Config &c,bool){control=c.control;tools=c.options.tools;});
+    QObject::connect(&link,&Link::finished,&link,[&]{ended=true;});
+    QObject::connect(&link,&Link::frame,&link,[&](int id,const Picture &p){
+        ++frames;link.presented(id,p.sequence);
+        // The policy of a new workspace asks for the person's name on the picture.
+        const auto shown=p.image();
+        if (shown.size()==plain.size()) marked=shown.copy(500,330,140,30).convertToFormat(QImage::Format_RGB32)!=plain.copy(500,330,140,30);
+    });
+    link.joinWithOptions(invitation,RelayAccess::Disabled);
+    check(until(15000,[&]{return frames>=2;}) && agent.visiting(),"the person sees the sign-in screen");
+    // Nobody is signed in who could take a file, whatever the list allows.
+    check(control && !tools,"with control and nothing that takes someone here");
+    check(marked,"the watermark of the workspace is on the picture");
+    // Another list, which no administrator approved here yet.
+    say(QByteArray(64,'0'));
+    check(until(5000,[&]{return ended;}) && until(5000,[&]{return !agent.visiting();}),"the visit ends when the person changes the list");
+    check(!LoginWindow::teamHolds(*kept),"and nobody else comes in that way");
+    TeamUnattended::forget();
+    server.kill();server.waitForFinished(5000);
+}
 }
 
 int main(int argc,char **argv) {
+    ::umask(022); // Folders that a group can change are none that root trusts.
+#ifdef Q_OS_LINUX
+    // As the service, which draws the watermark of a workspace with the fonts of Qt.
+    qputenv("QT_QPA_PLATFORM","offscreen");
+    QGuiApplication app(argc,argv);
+#else
     QCoreApplication app(argc,argv);
+#endif
+#ifdef Q_OS_LINUX
+    // Nobody else may change a folder above the files, and anyone can add to /tmp.
+    QTemporaryDir temp(QDir::homePath()+"/.fluxdesk-test-XXXXXX");
+#else
     QTemporaryDir temp;
+#endif
     if (!temp.isValid()) return 2;
     QStandardPaths::setTestModeEnabled(true);
     QSettings::setDefaultFormat(QSettings::IniFormat);
@@ -146,16 +255,23 @@ int main(int argc,char **argv) {
     const QString program="/Library/Application Support/x/LoginWindow/FluxDesk & Co.app/Contents/MacOS/FluxDesk";
     check(LoginWindow::install(store,places,program,me,&why),"install");
     check(modeOf(places.store())==0600 && modeOf(places.status())==0644,"store private, status readable");
-    const auto plist=places.agents+"/"+LoginWindow::label()+".loginwindow.plist";
+    const auto starter=LoginWindow::servicePath(places);
     {
-        QFile f(plist);
+        QFile f(starter);
         f.open(QIODevice::ReadOnly);
         const auto text=f.readAll();
-        check(modeOf(plist)==0644 && text.contains("<string>LoginWindow</string>") && text.contains("--login-window") &&
+#ifdef Q_OS_MACOS
+        check(modeOf(starter)==0644 && text.contains("<string>LoginWindow</string>") && text.contains("--login-window") &&
               text.contains("FluxDesk &amp; Co.app") && text.contains("<key>RunAtLoad</key><true/>"),"LaunchAgent for the login window");
         QProcess lint;
-        lint.start("/usr/bin/plutil",{"-lint",plist});
+        lint.start("/usr/bin/plutil",{"-lint",starter});
         check(lint.waitForFinished(10000) && lint.exitCode()==0,"LaunchAgent is a valid property list");
+#else
+        check(modeOf(starter)==0644 && starter.endsWith("-login.service") && text.contains("\nExecStart=\""+program.toUtf8()+"\" --login-window\n") &&
+              text.contains("\nRestart=always\n") && text.contains("\nConditionPathExists="+places.store().toUtf8()+"\n") &&
+              text.contains("\nWantedBy=multi-user.target\n"),"the service for the system");
+        check(LoginWindow::serviceText(places,"/opt/50% \"off\"/$x").contains("ExecStart=\"/opt/50%% \\\"off\\\"/$$x\" --login-window"),"names that systemd would read otherwise");
+#endif
     }
     auto loaded=LoginWindow::load(places,me,&why);
     check(loaded && loaded->uid==me && loaded->home==home && loaded->devices.size()==2,"store loads");
@@ -190,6 +306,12 @@ int main(int argc,char **argv) {
     auto otherListener=a;otherListener.local=false;
     writeAllowed(home,{otherListener});
     check(LoginWindow::effective(*loaded).isEmpty(),"a grant for the other listener is another grant");
+    // Access for one visit ends by itself, and no administrator is asked to make it last.
+    auto brief=a;brief.until=QDateTime::currentSecsSinceEpoch()+900;
+    const auto wanted=LoginWindow::parse(LoginWindow::request({},{brief,b}),false);
+    check(wanted && wanted->devices.size()==1 && wanted->devices[0].key==b.key,"access for one visit was asked for as if it lasts");
+    writeAllowed(home,{brief});check(LoginWindow::effective(*loaded).size()==1,"during the visit");
+    brief.until=1;writeAllowed(home,{brief});check(LoginWindow::effective(*loaded).isEmpty(),"after the visit");
     writeAllowed(home,{a,b});
     QFile::setPermissions(LoginWindow::allowedPath(home),QFile::ReadOwner|QFile::WriteOwner|QFile::WriteOther|QFile::ReadOther);
     check(LoginWindow::effective(*loaded).isEmpty(),"a list others can change counts for nothing");
@@ -197,8 +319,8 @@ int main(int argc,char **argv) {
 
     // Visits to the agent, as macOS would start it, with generated displays.
     std::atomic<int> moves{0};
-    LoginWindow::Agent agent(places,me,[](const Display &,int,Sound)->std::unique_ptr<Capture>{return std::make_unique<Pattern>();},
-                             [&moves](const Display &,Input e){if (e.action==Action::Move) ++moves;});
+    LoginWindow::Agent agent(places,me,[](const flux::Display &,int,Sound)->std::unique_ptr<Capture>{return std::make_unique<Pattern>();},
+                             [&moves](const flux::Display &,Input e){if (e.action==Action::Move) ++moves;});
     agent.setDisplays([&]{return shown.screens;});
     writeAllowed(home,{a});
     agent.listen();
@@ -229,11 +351,67 @@ int main(int argc,char **argv) {
         visit.link.stop();
         until(3000,[&]{return !agent.visiting();});
     }
+    // Someone who only knows the address and the password of this Mac.
+    {
+        auto open=*loaded;
+        open.entrance.password=Pake::record("olive-train-49 moon");open.entrance.files=false;
+        const auto say=[&](const QByteArray &mark) {
+            QFile file(LoginWindow::allowedPath(home));
+            check(file.open(QIODevice::WriteOnly|QIODevice::Truncate) && file.write("{\"devices\":[],\"entrance\":\""+mark+"\"}")>0,"the person's list");
+            file.close();file.setPermissions(QFile::ReadOwner|QFile::WriteOwner);
+        };
+        const auto mark=Unattended::mark(open.entrance);
+        say(mark);
+        check(LoginWindow::install(open,places,"/Applications/FluxDesk.app/Contents/MacOS/FluxDesk",me),"set up with a password");
+        const auto kept=LoginWindow::load(places,me);
+        check(kept && LoginWindow::entranceHolds(*kept) && LoginWindow::welcomed(*kept,places,me).isEmpty(),"the password is there, and nobody came yet");
+        until(1200,[]{return false;});
+        Knock knock;
+        bool answered=false,failed=false;
+        std::optional<Saved::Device> got;
+        QObject::connect(&knock,&Knock::answered,&knock,[&]{answered=true;});
+        QObject::connect(&knock,&Knock::failed,&knock,[&]{failed=true;});
+        QObject::connect(&knock,&Knock::admitted,&knock,[&](Saved::Device d){got=d;});
+        const auto ask=[&]{answered=failed=false;knock.start(*Places::typed("127.0.0.1"));until(8000,[&]{return answered || failed;});};
+        ask();
+        check(answered && knock.wantsPassword() && knock.is(hostId),"the login window asks for the password");
+        knock.enter("something else",true);until(8000,[&]{return failed;});
+        check(failed && !got && LoginWindow::welcomed(*kept,places,me).isEmpty(),"a wrong password opens nothing");
+        knock.enter("olive-train-49 moon",true);until(8000,[&]{return got.has_value();});
+        check(got && got->key==hostId,"the password lets someone in");
+        const auto came=LoginWindow::welcomed(*kept,places,me);
+        if (came.size()!=1) {check(false,"who came in is not there. Does something else use port 43133 here?");return 1;}
+        check(came[0].control && !came[0].files && came[0].powerControls,"with what the password allows");
+        {
+            // The person took something away from that one since.
+            auto less=came[0];less.powerControls=false;
+            QFile file(LoginWindow::allowedPath(home));
+            check(file.open(QIODevice::WriteOnly|QIODevice::Truncate) && file.write("{\"devices\":[{\"key\":\""+less.key.toHex()+"\",\"flags\":"+
+                  QByteArray::number(LoginWindow::flags(less))+"}],\"entrance\":\""+mark+"\"}")>0,"a narrower list");
+            file.close();
+            const auto now=LoginWindow::welcomed(*kept,places,me);
+            check(now.size()==1 && now[0].control && !now[0].powerControls,"what the person took away is back");
+            say(mark);LoginWindow::welcome(came[0],*kept,places,me);
+        }
+        {
+            Visit visit(Saved::viewerSecret(Saved::seed(Saved::Identity::Viewer),hostId),hostId+contact.routes);
+            check(until(15000,[&]{return visit.frames>=2;}) && visit.control,"and it sees the login window");
+            ask();check(answered && knock.busy(),"someone else hears that a visit is on");
+            visit.link.stop();
+            until(3000,[&]{return !agent.visiting();});
+        }
+        // Another password in FluxDesk, before an administrator approved it here.
+        say("0000");
+        check(!LoginWindow::entranceHolds(*kept) && LoginWindow::welcomed(*kept,places,me).isEmpty(),"the old password no longer counts");
+        until(1200,[]{return false;});
+        ask();check(!answered || !knock.wantsPassword(),"and it is not asked for");
+    }
+    if (argc>2) people(argv[1],argv[2],temp.filePath("workspace.sqlite"),home,places,*loaded,agent);
     // Removing access ends the agent.
     QEventLoop loop;
     bool exited=false;
     QTimer::singleShot(0,&loop,[&]{
-        QFile::remove(places.store());QFile::remove(places.status());QFile::remove(plist);
+        QFile::remove(places.store());QFile::remove(places.status());QFile::remove(starter);
     });
     QTimer::singleShot(8000,&loop,&QEventLoop::quit);
     QElapsedTimer clock;clock.start();

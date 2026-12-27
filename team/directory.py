@@ -503,6 +503,8 @@ def ldap_unbind(ctx):
     uid = integer(ctx.body.get("member"))
     require(ctx.db.execute("DELETE FROM identities WHERE uid=? AND issuer=? AND managed=0",
                            (uid, d.issuer)).rowcount, "No linked local account.", 404)
+    # Whoever had that account is signed in with it, perhaps for a long time and on several computers.
+    ctx.ws.invalidate(uid)
     ctx.log("LDAP removed", str(uid))
     return {}
 
@@ -575,7 +577,7 @@ def oidc_unbind(ctx):
     require(ctx.db.execute("""DELETE FROM identities WHERE uid=? AND managed=0
         AND issuer IN (SELECT value FROM json_each(?))""", (uid, json.dumps(issuers))).rowcount,
             "No linked local account.", 404)
-    ctx.ws.identity.clear(uid)
+    ctx.ws.invalidate(uid)
     ctx.log("OIDC removed", str(uid))
     return {}
 

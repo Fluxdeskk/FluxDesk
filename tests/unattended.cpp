@@ -1,5 +1,9 @@
 // Unattended support between a computer, two members and a private loopback workspace,
 // with generated frames, temporary settings and no access to the real screen or input.
+#include "home.h"
+#include "teamhost.h"
+#include "viewer.h"
+#include "secretstore.h"
 #include "teamunattended.h"
 #include "managed.h"
 #include "workspace.h"
@@ -94,7 +98,8 @@ struct Hosting {
     QString reason;
     Hosting(Team &team,TeamUnattended &computer,const UnattendedRequest &request,bool control) {
         auto cfg=settings(control);
-        check(team.apply(cfg,request.viewer,false).isEmpty(),"team policy for the visit");
+        const auto list=computer.consent();
+        check(team.apply(cfg,request.viewer,false,list && list->own && list->owner==request.viewer).isEmpty(),"team policy for the visit");
         share=new TeamShare(&team,&link,request.viewer,cfg,&team);
         computer.attach(share,&link,request);
         QObject::connect(&link,&Link::invitation,share,&TeamShare::publish);
@@ -197,9 +202,9 @@ void run(const QString &root) {
               && computers->item(0,1)->text()=="Hana" && computers->item(0,2)->text()=="Online","Unattended tab");
     }
     QString invitation,failure;bool done=false;
-    auto ask=[&](Team &who,bool control){
+    auto ask=[&](Team &who,bool control,int other=0){
         invitation.clear();failure.clear();done=false;
-        TeamUnattended::visit(&who,id,control,{},&who,[&](QString link,QString error){invitation=link;failure=error;done=true;});
+        TeamUnattended::visit(&who,other?other:id,control,{},&who,[&](QString link,QString error){invitation=link;failure=error;done=true;});
     };
     QElapsedTimer pace;
     auto drive=[&]{if (!pace.isValid() || pace.elapsed()>200) {computer->poll();pace.restart();}};
@@ -277,11 +282,180 @@ void run(const QString &root) {
     computer->poll();
     ask(technician,false);
     check(until([&]{return done;}) && failure=="Computer not found.","a computer that turned it off was reachable");
+    // 5. The computer has a key of its own. Its owner signs out here, comes from
+    // another computer with the same account, and nobody is asked anything.
+    UnattendedConsent mine;
+    mine.name="Hana PC";mine.own=true;mine.owner=request(host,"directory")["me"].toInt();mine.control=true;mine.clipboard=true;
+    bool told=false,answered=false;QString trouble;
+    const auto sees=QObject::connect(computer,&TeamUnattended::enrolled,&host,[&](bool on){told=on;});
+    computer->allow(mine,[&](QString error){answered=true;trouble=error;});
+    check(until([&]{return answered && told;}) && trouble.isEmpty(),"this computer was not enrolled");
+    QObject::disconnect(sees);
+    const auto back=UnattendedConsent::load(host.origin());
+    check(back && back->own && back->owner==mine.owner && back->clipboard && !back->files && back->admits(mine.owner,"Desk") && !back->admits(mine.owner+1,"Desk"),"own computers in the list");
+    const auto kept=TeamUnattended::enrollment();
+    check(kept && kept->key.size()==43 && kept->consent.own && !QSettings().allKeys().join(' ').contains("key") ,"what this computer keeps");
+    host.signOut();
+    check(TeamUnattended::enrollment().has_value(),"signing out took the computer away");
+    QObject home;Team elsewhere(&home);login(elsewhere,server.url,hana["key"].toString().toLatin1());
+    Team station(&home);TeamUnattended answers(&station);
+    QList<UnattendedRequest> came;
+    QObject::connect(&answers,&TeamUnattended::requested,&station,[&](const UnattendedRequest &r){came.append(r);});
+    answers.answerAs(*kept);
+    check(station.signedIn() && station.computer(),"the computer does not answer for itself");
+    QJsonObject entry;
+    check(until([&]{
+        const auto list=request(elsewhere,"directory")["features"].toObject()["unattended"].toObject()["computers"].toArray();
+        entry=list.isEmpty()?QJsonObject():list[0].toObject();
+        return entry["online"].toBool();
+    },10000) && entry["name"]=="Hana PC","the owner's own computer is not there");
+    ask(elsewhere,false,entry["id"].toInt());
+    check(until([&]{return !came.isEmpty();},10000) && came[0].viewer==mine.owner && came[0].flags>=0,"the request did not arrive");
+    check(station.rules()["duration"].toInt()>0 && !station.member(mine.owner).isEmpty(),"what the request brought");
+    {
+        Hosting visit(station,answers,came.takeFirst(),false);
+        Viewing viewer;
+        check(until([&]{return done;},10000) && !invitation.isEmpty(),"the owner could not claim the visit");
+        viewer.link.join(invitation);
+        check(until([&]{return visit.started && viewer.frames>0;},10000),"the owner sees nothing");
+    }
+    station.signOut();until([]{return false;},200);
+    Team again(&home);TeamUnattended later(&again);later.answerAs(*kept);
+    int polls=0;
+    QObject::connect(&again,&Team::changed,&again,[&]{++polls;});
+    check(until([&]{return request(elsewhere,"directory")["features"].toObject()["unattended"].toObject()["computers"].toArray()[0].toObject()["online"].toBool();},8000),
+          "its key ended with a sign-out");
     log=actions(owner);
-    check(log.contains("unattended opt-in") && log.contains("unattended opt-out"),"opt-in and opt-out audit");
+    check(log.contains("unattended opt-in") && log.contains("unattended opt-out") && log.contains("unattended enrolled"),"opt-in and opt-out audit");
     for (const auto &event:request(owner,"audit")["events"].toArray())
         check(!event.toObject()["detail"].toString().contains("flux://"),"invitation in the audit log");
 }
+}
+
+// A computer without a window answers with its own key, as at a sign-in screen.
+// The person who owns it opens it from a FluxDesk window with the same account,
+// it restarts, and the session opens again without anyone doing anything.
+void comeback(const QString &root) {
+    qputenv("FLUXDESK_VISIT_SELF","1");
+    auto environment=QProcessEnvironment::systemEnvironment();
+    Server server(root,environment);
+    QObject keep;
+    Team owner(&keep),desk(&keep);
+    login(owner,server.url,server.key);
+    const auto hana=request(owner,"issue",{{"name","Hana"},{"role","member"},{"team","Desk"},{"days",30}});
+    // A workspace that wants no relay: the invitation then names this computer's own addresses only.
+    auto rules=owner.rules();rules["allow"]=511;rules["lan"]=true;
+    request(owner,"policy",rules);
+    request(owner,"unattended-policy",{{"enabled",true},{"mfa",false}});
+    const auto key=hana["key"].toString().toLatin1();
+    login(desk,server.url,key);
+    UnattendedConsent list;
+    list.name="Hana PC";list.own=list.control=list.clipboard=list.files=true;list.owner=request(desk,"directory")["me"].toInt();
+    TeamUnattended consent(&desk);
+    bool told=false;
+    QObject::connect(&consent,&TeamUnattended::enrolled,&keep,[&](bool on){told|=on;});
+    consent.allow(list,{});
+    check(until([&]{return told;}),"not enrolled");
+    const auto computer=TeamUnattended::enrollment();
+    check(computer && TeamUnattended::mark()==computer->mark() && computer->mark().size()==64,"enrollment");
+    const auto again=TeamUnattended::Enrolled::unpack(computer->pack(),computer->key);
+    check(again && again->mark()==computer->mark() && again->consent.files && again->consent.owner==list.owner,"what the service would get");
+    auto narrower=*computer;narrower.consent.files=false;
+    check(narrower.mark()!=computer->mark() && !TeamUnattended::Enrolled::unpack(computer->pack(),"short"),"another list has another mark");
+    // The rest of this process is the person's other computer, which knows nothing of that one.
+    TeamUnattended::forget();UnattendedConsent::clear(desk.origin());desk.signOut();
+    check(!TeamUnattended::enrollment(),"forgotten");
+
+    Link *link=nullptr;int visits=0;bool live=false;Config shared;QString ended;
+    TeamHost host(*computer,{Mode::Weave,30,20,0,RelayAccess::Disabled},&keep);
+    host.take=[&](const Saved::Device &visitor)->Link * {
+        check(TeamHost::visits(visitor) && visitor.control && visitor.clipboard && visitor.files && visitor.name=="Hana","the visitor");
+        if (link) return nullptr;
+        ++visits;live=false;
+        link=new Link(source);
+        QObject::connect(link,&Link::started,&keep,[&](const Config &cfg,bool){live=true;shared=cfg;});
+        QObject::connect(link,&Link::finished,&keep,[&](const QString &why){ended=why;live=false;std::exchange(link,nullptr)->deleteLater();});
+        return link;
+    };
+    host.screens=[](Link *,std::function<void(QVector<flux::Display>)> ready){ready({{"synthetic","Display",{},{320,180}}});};
+
+    Home home;home.resize(1120,720);home.show();
+    auto *team=home.findChild<Team *>(QString(),Qt::FindDirectChildrenOnly);
+    check(team && !team->signedIn(),"the team of the window");
+    login(*team,server.url,key);
+    const auto dialog=[&]{return home.findChild<Workspace *>();};
+    // The window asks the workspace when it opens, and builds its pages again with the answer.
+    const auto table=[&]{return dialog()?dialog()->findChild<QTableWidget *>("unattendedComputers"):nullptr;};
+    const auto connects=[&]()->QPushButton * {
+        if (!table() || table()->rowCount()!=1 || table()->item(0,2)->text()!="Online") return nullptr;
+        for (auto *b:table()->parentWidget()->findChildren<QPushButton *>()) if (b->text()=="Connect" && b->isEnabled()) return b;
+        return nullptr;
+    };
+    for (int tries=0;tries<6 && !connects();++tries) {
+        if (dialog()) {dialog()->close();check(until([&]{return !dialog();}),"the Teams window stays open");}
+        home.findChild<QPushButton *>("teamSpace")->click();
+        until(connects,3000); // The computer asks for requests every five seconds, and is online from then on.
+    }
+    check(connects(),"the owner cannot connect to their own computer");
+    check(table()->item(0,0)->text()=="Hana PC" && table()->item(0,1)->text()=="Hana","its row");
+    table()->setCurrentCell(0,0);
+    dialog()->findChild<QCheckBox *>("askControl")->setChecked(true);
+    connects()->click();
+    check(until([&]{return live;},20000),"the visit did not start");
+    check(shared.control && (shared.options.tools&Clipboard) && (shared.options.tools&Files) && shared.options.managed,"what the visit may do");
+    const auto windows=[&]{
+        int n=0;
+        for (auto *w:QApplication::topLevelWidgets()) if (qobject_cast<Viewer *>(w) && w->isVisible()) ++n;
+        return n;
+    };
+    check(until([&]{return windows()==1;}),"no window for the visit");
+    check(actions(owner).contains("unattended started"),"the workspace does not know");
+
+    // It restarts. That takes a moment, in which it answers nobody.
+    link->leave();
+    check(until([&]{return !link;}) && until([&]{return windows()==0;}),"the visit goes on");
+    const auto waits=[&]{for (auto *l:home.findChildren<QLabel *>()) if (l->isVisible() && l->text().contains("Reconnecting to Hana PC")) return true;return false;};
+    check(until(waits),"it does not wait for the computer");
+    check(until([&]{return visits==2 && live;},30000),"the session did not come back");
+    check(until([&]{return windows()==1;}) && shared.control,"the window did not come back");
+
+    // Ended by a person there, it stays ended.
+    link->stop();
+    check(until([&]{return !link && windows()==0;}),"the end");
+    until([]{return false;},7000);
+    check(visits==2 && !waits(),"it came back although someone ended it");
+
+    // This app ends with a session open, and opens it again after its next start.
+    team->signOut();team->remember(true);login(*team,server.url,key);
+    QSettings().setValue("teamOrigin",server.url.toString());
+    for (int tries=0;tries<6 && !connects();++tries) {
+        if (dialog()) {dialog()->close();check(until([&]{return !dialog();}),"the Teams window stays open");}
+        home.findChild<QPushButton *>("teamSpace")->click();
+        until(connects,3000);
+    }
+    check(connects(),"the computer is no longer there");
+    table()->setCurrentCell(0,0);
+    check(dialog()->findChild<QCheckBox *>("askControl")->isChecked(),"one's own computer is not controlled by default");
+    connects()->click();
+    check(until([&]{return visits==3 && live && windows()==1;},20000),"the third visit did not start");
+    until([]{return false;},3500); // What is open is written down every three seconds.
+    link->leave();
+    check(until([&]{return !link && windows()==0;}),"the visit goes on");
+    team->signOut(true);QSettings().setValue("teamOpen",true);
+    {
+        Home next;next.resize(1120,720);next.show();next.reopenSessions();
+        auto *other=next.findChild<Team *>(QString(),Qt::FindDirectChildrenOnly);
+        check(until([&]{return other->signedIn();},15000),"the sign-in did not last over a start");
+        check(until([&]{return visits==4 && live;},30000),"the session was not opened again after a start");
+        link->stop();until([&]{return !link && windows()==0;});
+        // Someone ends that sign-in on the server. The app notices, and is in Personal again.
+        for (const auto &one:request(owner,"logins")["logins"].toArray())
+            if (one.toObject()["member"].toInt()==list.owner && !one.toObject()["computer"].toBool()) request(owner,"terminate",{{"id",one.toObject()["id"]}});
+        other->call("messages",{{"with",1}},&next,[](QJsonObject,QString){});
+        check(until([&]{return !other->signedIn();},8000) && !Team::remembered(server.url),"it still thinks that it is signed in");
+    }
+    team->signOut();
+    qInfo()<<"A team computer without a window: own account, restart and return passed";
 }
 int main(int argc,char **argv) {
     QApplication app(argc,argv);app.setQuitOnLastWindowClosed(false);
@@ -295,7 +469,10 @@ int main(int argc,char **argv) {
     app.setOrganizationName("FluxDesk");app.setApplicationName("UnattendedTests");
     QSettings::setDefaultFormat(QSettings::IniFormat);QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,temp.path());
     QSslSocket::setActiveBackend("openssl");
+    // Never the keychain of whoever runs this.
+    Secrets::setFolder(temp.path()+"/secrets");
     try {
+        if (app.arguments().contains("--return")) {comeback(temp.path());return 0;}
         parsing();run(temp.path());
         qInfo()<<"Unattended support: local list, refusals, prompt-free start, notice, End and local revocation passed";
     } catch (const std::exception &e) {qCritical()<<e.what();return 1;}

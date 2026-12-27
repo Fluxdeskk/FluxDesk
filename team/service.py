@@ -76,6 +76,17 @@ def label(obj, field):
     return value.strip()
 
 
+# A hundred years. Every comparison of times stays as it is, and lists show none.
+FOREVER = 3155760000
+
+
+def whole(config, name, default, low, high):
+    """A setting that is a whole number."""
+    text = str(config.get(name, default)).strip()
+    require(re.fullmatch(r"[0-9]{1,6}", text) and low <= int(text) <= high, f"{name} must be a number from {low} to {high}.")
+    return int(text)
+
+
 def digest(key):
     return hashlib.sha256(key.encode()).hexdigest()
 
@@ -104,7 +115,7 @@ def check_invite(link, lan):
     require(isinstance(link, str), "Invalid invitation.", 400)
     if not lan and re.fullmatch(r"flux://internet/[a-zA-Z0-9_-]{66}", link):
         return False
-    if not lan and re.fullmatch(r"flux://auto/[a-zA-Z0-9_-]{74}(?:[a-zA-Z0-9_-]{8}){0,3}", link):
+    if re.fullmatch(r"flux://auto/[a-zA-Z0-9_-]{74}(?:[a-zA-Z0-9_-]{8}){0,3}", link):
         data = base64.urlsafe_b64decode(link[12:]+"==")
         require(base64.urlsafe_b64encode(data).decode().rstrip("=") == link[12:]
                 and (data[48] in (*range(4), *range(128,136), 255)), "Invalid relay.", 400)
@@ -112,16 +123,23 @@ def check_invite(link, lan):
             ip = ipaddress.IPv4Address(data[offset:offset+4])
             require(any(ip in ipaddress.ip_network(net) for net in ("10.0.0.0/8","172.16.0.0/12","192.168.0.0/16"))
                     and int.from_bytes(data[offset+4:offset+6],"big")>=1024, "Invalid LAN route.",400)
+        # Such a link without a relay leads to the addresses in it and nowhere else.
+        require(not lan or data[48] == 255, "Use a valid LAN invitation.", 400)
         return data[48] == 255
-    local = re.fullmatch(r"flux://([0-9.]{7,15}):([0-9]{1,5})/[a-zA-Z0-9_-]{43}", link)
+    local = re.fullmatch(r"flux://([0-9.]{7,15}|\[[0-9a-f:]{3,39}\]):([0-9]{1,5})/[a-zA-Z0-9_-]{43}", link)
     require(local and 0 < int(local[2]) <= 65535, "Use a valid LAN invitation.", 400)
     try:
-        ip = ipaddress.IPv4Address(local[1])
+        ip = ipaddress.ip_address(local[1].strip("[]"))
     except ValueError as exc:
         raise Error("Invalid LAN address.") from exc
     require(not ip.is_multicast and not ip.is_unspecified and not ip.is_link_local
-            and not ip.is_reserved and (ip.is_private or ip.is_loopback), "Private LAN address required.", 400)
+            and not ip.is_reserved and (ip.is_loopback or overlay(ip) or (ip.is_private if ip.version == 4 else ip in ipaddress.ip_network("fc00::/7"))), "Private LAN address required.", 400)
     return True
+
+
+def overlay(ip):
+    """100.64.0.0/10, where Tailscale and its like are. Their IPv6 addresses are private ones."""
+    return ip.version == 4 and ip in ipaddress.ip_network("100.64.0.0/10")
 
 
 class Workspace:
@@ -162,6 +180,15 @@ class Workspace:
         self.clock = clock
         self.active = {}
         self.sessions = {}
+        self.started = {}      # When each sign-in began.
+        self.computers = {}    # Sign-ins of enrolled computers, and which installation each one is.
+        hours = lambda name, default, high: whole(config, name, default, 0, high)
+        # Zero means that a sign-in ends only when someone ends it.
+        self.signin_seconds = hours("FLUX_SIGNIN_HOURS", 12, 8784) * 3600 or FOREVER
+        # "off": staying signed in on a device is no longer than any other sign-in.
+        self.remember_seconds = (0 if str(config.get("FLUX_REMEMBER_DAYS", "")).strip().lower() == "off"
+                                 else hours("FLUX_REMEMBER_DAYS", 30, 3660) * 86400 or FOREVER)
+        self.signin_limit = whole(config, "FLUX_SIGNIN_LIMIT", 32, 1, 256)
         self.failures = {}
         self.db = sqlite3.connect(path, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
@@ -179,6 +206,8 @@ class Workspace:
         CREATE TABLE IF NOT EXISTS usage(sid TEXT PRIMARY KEY, host INTEGER, viewer INTEGER,
             approved INTEGER, last_seen INTEGER, flags INTEGER, displays INTEGER);
         CREATE INDEX IF NOT EXISTS usage_by_date ON usage(approved);
+        CREATE TABLE IF NOT EXISTS sign_ins(key TEXT PRIMARY KEY, uid INTEGER, started INTEGER, expires INTEGER,
+            certificate TEXT, computer TEXT);
         """)
         operations.setup(self.db)
         # A department administrator manages one group and the groups below it.
@@ -195,6 +224,7 @@ class Workspace:
                             "Restore missing custom role definitions before starting the workspace.")
                 self.audit_key, self.audit_days = audit.configure(self.db, config, seal_audit)
             self.extensions.configure(self, config)
+            self.recall_logins(int(self.clock()))
         except Exception:
             self.db.close()
             raise
@@ -218,9 +248,44 @@ class Workspace:
             if user == uid:
                 self.drop_login(key, uid)
 
+    def recall_logins(self, now):
+        """Sign-ins outlast a restart. Only a digest of each token is kept."""
+        with self.db:
+            self.db.execute("DELETE FROM sign_ins WHERE expires<=? OR uid NOT IN (SELECT id FROM members WHERE hash IS NOT NULL)", (now,))
+        # The rules may be stricter since the last start: shorter sign-ins, or another list of devices.
+        longest = max(self.signin_seconds, self.remember_seconds)
+        for row in self.db.execute("SELECT * FROM sign_ins ORDER BY started,rowid").fetchall():
+            expires = row["expires"] if row["computer"] else min(row["expires"], row["started"] + longest)
+            if expires <= now or (self.device_certs and row["certificate"] not in self.device_certs.get(row["uid"], ())):
+                with self.db:
+                    self.db.execute("DELETE FROM sign_ins WHERE key=?", (row["key"],))
+                continue
+            self.sessions[row["key"]] = (row["uid"], expires)
+            self.started[row["key"]] = row["started"]
+            if row["certificate"]:
+                self.login_certs[row["key"]] = row["certificate"]
+            if row["computer"]:
+                self.computers[row["key"]] = row["computer"]
+
+    def add_login(self, uid, now, expires, fingerprint=None, computer=None):
+        token = secrets.token_urlsafe(32)
+        key = digest(token)
+        self.sessions[key] = (uid, expires)
+        self.started[key] = now
+        if fingerprint and self.device_certs:
+            self.login_certs[key] = fingerprint
+        if computer:
+            self.computers[key] = computer
+        self.db.execute("INSERT INTO sign_ins VALUES (?,?,?,?,?,?)",
+                        (key, uid, now, expires, self.login_certs.get(key), computer))
+        return token
+
     def drop_login(self, key, actor):
         self.sessions.pop(key, None)
         self.login_certs.pop(key, None)
+        self.started.pop(key, None)
+        self.computers.pop(key, None)
+        self.db.execute("DELETE FROM sign_ins WHERE key=?", (key,))
         for sid, s in list(self.active.items()):
             if key in (s["publisher"],s.get("claimant")):
                 self.remove(sid, actor, "withdrawn")
@@ -287,15 +352,17 @@ class Workspace:
         for key,(user,expires) in list(self.sessions.items()):
             if expires<=now:
                 self.drop_login(key,user)
-        previous = [k for k, v in self.sessions.items() if v[0] == uid]
-        if len(previous) >= 8:
+        # An enrolled computer is no sign-in of a person, so it takes nobody's place.
+        previous = [k for k, v in self.sessions.items() if v[0] == uid and k not in self.computers]
+        if len(previous) >= self.signin_limit:
             self.drop_login(previous[0],uid)
-        session = secrets.token_urlsafe(32)
-        self.sessions[digest(session)] = (uid, now + 43200)
-        if self.device_certs:
-            self.login_certs[digest(session)] = fingerprint
-        self.log(uid, "signed in", ("SSO" if ticket else "key") + (" + authenticator" if factor else ""))
-        return {"session": session}
+        remember = body.get("remember", False)
+        require(type(remember) is bool, "Invalid sign-in.", 400)
+        seconds = max(self.remember_seconds, self.signin_seconds) if remember else self.signin_seconds
+        session = self.add_login(uid, now, now + seconds, fingerprint)
+        self.log(uid, "signed in", ("SSO" if ticket else "key") + (" + authenticator" if factor else "")
+                 + (" · remembered" if remember else ""))
+        return {"session": session, "seconds": 0 if seconds >= FOREVER else seconds}
 
     def issue(self, name, role, group, expires, scope=None):
         token = secrets.token_urlsafe(32)
@@ -441,6 +508,9 @@ class Workspace:
             session = self.sessions.get(key)
             require(session and session[1] > now, "Workspace session expired. Sign in again.", 401)
             uid = session[0]
+            if key in self.computers:
+                # It answers requests for unattended support, and can do nothing else in its owner's name.
+                require(unattended.may(action, body), "This key belongs to a computer.")
             if action == "logout":
                 self.drop_login(key,uid)
                 self.log(uid, "signed out", "desktop")
@@ -458,8 +528,8 @@ class Workspace:
                 # Browser guests get only what both the policy and the host's role allow.
                 return browser.host(self,uid,key,action,body,rules,now,rules["allow"] & me["allow"])
             if action == "logins":
-                records = [dict(id=digest(k)[:24],member=user,current=k==key,expires=expiry,
-                                started=expiry-43200) for k,(user,expiry) in reversed(self.sessions.items())
+                records = [dict(id=digest(k)[:24],member=user,current=k==key,expires=0 if expiry-now>FOREVER//2 else expiry,
+                                started=self.started.get(k,0),computer=k in self.computers) for k,(user,expiry) in reversed(self.sessions.items())
                            if expiry>now and user in members and (user==uid or (admin and self.oversees(me,members[user])))]
                 return {"logins":records[:1000]}
             if action == "terminate":
@@ -594,10 +664,15 @@ class Workspace:
             if action == "publish":
                 require(policy(body.get("policy")) == rules, "Team policy changed. Refresh and try again.", 409)
                 who = number(body, "viewer")
-                require(me["role"] in (*ADMIN, "member") and who != uid and who in members)
+                # A share with oneself makes sense only between two computers of the same person.
+                require(me["role"] in (*ADMIN, "member") and (who != uid or "unattended" in body) and who in members)
                 require(self.visible(me, members[who]), "Different access groups.")
                 require(rules["start"] <= time.gmtime(now).tm_hour < rules["end"], "Outside team access hours.")
-                peers = [s for s in self.active.values() if s["host"] == uid]
+                # Each computer of a person answers requests on its own. What people
+                # share themselves counts together, on however many computers they are.
+                own = "unattended" in body
+                peers = [s for s in self.active.values() if s["host"] == uid
+                         and (s["publisher"] == key if own else "unattended" not in s or s["publisher"] == key)]
                 require(len(self.active) < self.limit, "Workspace concurrency limit reached.", 409)
                 require(len(peers)<3 and not any(s.get("web") or s["viewer"] == who or s["state"] != "approved" for s in peers),
                         "Finish the pending invitation or choose another viewer.", 409)
@@ -871,6 +946,7 @@ def main():
                 ws.db.execute("INSERT INTO identities VALUES (?,?,?,0)",(uid,ws.identity.issuer,subject(args.bind_sso[1])))
             else:
                 ws.db.execute("DELETE FROM identities WHERE uid=?",(uid,))
+                ws.invalidate(uid)
             ws.log(uid, "SSO linked" if args.bind_sso else "SSO removed", "offline administration")
     elif args.reset_owner:
         with ws.db:
@@ -878,6 +954,7 @@ def main():
             row = ws.db.execute("SELECT id FROM members WHERE role='owner'").fetchone()
             require(row, "Initialize a workspace first.")
             ws.db.execute("UPDATE members SET hash=? WHERE id=?", (digest(token), row["id"]))
+            ws.invalidate(row["id"])
             ws.log(row["id"], "rotated owner key", "offline")
         print(token)
     else:

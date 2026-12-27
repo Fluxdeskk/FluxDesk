@@ -1,3 +1,34 @@
+Đang tìm %1
+Việc này mất vài giây.
+Không kết nối được với %1
+Không lưu được máy tính này. Hãy kiểm tra dung lượng trống của thiết bị này.
+Đang kết nối với %1
+Tailscale bảo đảm cho thiết bị này.
+Nhập mã mà máy đó đang hiện.
+Nhập mật khẩu của máy đó.
+Kết nối với %1
+Nhập mật khẩu cố định của máy đó, hoặc mã mà nó đang hiện.
+Nhập mật khẩu cố định của máy đó. Có người đã đặt nó ở bên đó trong Cài đặt, Truy cập.
+Mã
+Mật khẩu hoặc mã
+Mật khẩu
+Lần sau kết nối không cần mật khẩu
+Máy tính đó ghi nhớ thiết bị này, không phải mật khẩu. Có thể hủy điều đó trong phần cài đặt của máy đó.
+Kết nối
+Đang kiểm tra mật khẩu…
+Mật khẩu không đúng. Có phân biệt chữ hoa, chữ thường.
+Nhập sai mật khẩu của %1 quá nhiều lần.
+Hãy thử lại sau một phút.
+Hãy thử lại sau %1 phút.
+Không tìm thấy máy tính nào tên %1. Hãy kiểm tra tên, hoặc nhập địa chỉ của nó.
+%1 ở trên internet. Địa chỉ chỉ dùng được trong mạng của bạn, trên Tailscale và qua VPN khác. Với mọi trường hợp khác, hãy dùng mã.
+%1 ở trên Tailscale, nhưng thiết bị này chưa kết nối Tailscale.
+%1 không trả lời. Máy tính đó phải đang bật, có FluxDesk đang mở hoặc đã bật truy cập trước khi đăng nhập. Ở bên đó, Cài đặt, Truy cập, Kết nối bằng địa chỉ phải được bật, và FluxDesk phải mới bằng bản ở đây.
+Thứ trả lời tại %1 không phải là FluxDesk.
+%1 không cho ai vào bằng địa chỉ. Ở bên đó, hãy chọn Hiện mã, hoặc đặt mật khẩu trong Cài đặt, Truy cập.
+Đã có người đang kết nối với %1.
+%1 đã ngừng trả lời. Hãy thử lại.
+Thử lại
 Bạn: 
 Máy tính kia: 
 Chưa có tin nhắn nào. Tin nhắn chỉ được giữ trong lúc còn kết nối.
@@ -42,7 +73,6 @@ Nội dung được sao chép ở đó được đánh dấu là riêng tư nên
 Kết nối với 
 Cần lời mời mới
 Tùy chọn khác cho %1
-Kết nối
 Máy tính của bạn, trên thiết bị này
 Hãy kết nối một lần bằng lời mời từ một máy tính. Nếu máy đó cho phép thiết bị này lâu dài, nó sẽ hiện ở đây và mở chỉ bằng một lần chạm.
 Kết nối với máy tính
@@ -51,7 +81,6 @@ Máy tính
 Teams
 Cài đặt
 Kết nối với máy tính khác
-Đang kết nối với %1
 Đang tìm cách kết nối tốt nhất…
 Ngừng thử
 Hủy
@@ -67,6 +96,7 @@ Ngôn ngữ
 Theo thiết bị này
 Quên %1?
 Bạn sẽ cần lời mời mới để kết nối lại với máy này.
+Để kết nối lại, hãy nhập địa chỉ của nó.
 Quên
 Giữ lại
 Không quên được máy này. Hãy kiểm tra dung lượng trống của thiết bị này.
@@ -81,7 +111,8 @@ Lời mời từ ngoài nhóm cần chế độ Cá nhân. Lời mời của nh�
 Hãy kiểm tra lời mời
 Chữ ký của máy chia sẻ không khớp. Hãy xin lời mời mới.
 Nhập mã mà máy tính kia hiển thị, hoặc dán lời mời.
-Nhập 12 chữ số của mã, hoặc dán toàn bộ lời mời. Lời mời bắt đầu bằng flux://.
+Liên kết này chưa đầy đủ. Hãy sao chép toàn bộ.
+Đây không phải là mã gồm 12 chữ số, cũng không phải địa chỉ hay tên của máy tính.
 Kiểm tra mã
 Mã có %1 chữ số. Còn %2 chữ số nữa.
 Mã này bị gõ sai. Hãy so lại với màn hình kia.
@@ -93,7 +124,6 @@ Không máy nào hiện mã đó
 Thiết bị này không có kết nối Internet, và không máy nào trên mạng này đang hiện mã đó.
 Không máy nào trên mạng này đang hiện mã đó. Để tìm xa hơn, hãy cho phép dùng máy chuyển tiếp trong Cài đặt.
 Kiểm tra xem mã còn trên màn hình máy tính kia không, hoặc chọn lại Hiện mã ở đó.
-Thử lại
 Hãy xin lời mời khác
 Thiết bị này không mở được lời mời dành cho một địa chỉ mạng duy nhất. Trên máy tính kia, chọn Tự động hoặc Chỉ cùng mạng trong phần Chia sẻ rồi gửi lời mời mới.
 Đang kết nối
@@ -109,16 +139,16 @@ Máy đó đang khởi động lại, hoặc có người đang đăng nhập ha
 Đã mất kết nối. Phiên sẽ mở lại ngay khi máy tính đó phản hồi.
 Kết nối đã kết thúc
 Không kết nối được
-Không kết nối được với %1
 Lời mời mới
 Đã ngắt kết nối
-Máy chia sẻ không phản hồi kịp. Hãy xin lời mời mới.
 Không liên lạc lại được với %1. Hãy kết nối khi máy đó trở lại.
+Đăng nhập lại vào không gian làm việc để kết nối.
+Máy chia sẻ không phản hồi kịp. Hãy xin lời mời mới.
 %1 không còn cho phép thiết bị này. Hãy xin lời mời mới.
 Trên máy tính kia, mở %1 và chọn Hiện mã.
-Nhập 12 chữ số tại đây. Liên kết mời cũng dùng được.
+Nhập 12 chữ số vào đây. Liên kết mời cũng được, cả địa chỉ hoặc tên của máy tính trong mạng của bạn hay trên Tailscale.
 Chọn Cho phép trên máy tính kia.
-Mã hoặc liên kết mời
+Mã, liên kết mời hoặc địa chỉ
 Xóa
 Dán
 Người ở đó phê duyệt kết nối và có thể cho phép thiết bị này lâu dài. Ứng dụng này không bao giờ chia sẻ màn hình của chính thiết bị này.
@@ -130,6 +160,11 @@ Vừa xong
 %1 phút trước
 Hôm nay %1
 Hôm qua
+Không tìm thấy camera ở đây
+Cho phép ứng dụng này truy cập camera trong cài đặt hệ thống
+Chương trình khác ở đây đang dùng camera
+Camera trước
+Camera sau
 Điều khiển phiên
 Mở phần điều khiển phiên hoặc kéo về một trong hai cạnh màn hình
  (âm thanh)
@@ -210,10 +245,10 @@ Khóa không gian làm việc
 Khóa riêng của bạn
 Tên người dùng
 Tên của bạn trong thư mục người dùng
-Mật khẩu
 Mật khẩu thư mục người dùng
 Mã xác thực
 6 chữ số, nếu nhóm bạn dùng
+Duy trì đăng nhập trên thiết bị này
 Đăng nhập
 Trước hết hãy nhập máy chủ HTTPS của nhóm.
 Không mở được trình duyệt.
@@ -221,6 +256,7 @@ Không mở được trình duyệt.
 Lời mời dành cho bạn
 Khóa lấy từ trang đó
 Làm mới
+Dùng Cá nhân
 Đăng xuất
 Đã đăng xuất
 Nhập địa chỉ gốc của máy chủ HTTPS.
@@ -349,6 +385,12 @@ Các tệp đến nơi không đúng như mong đợi.
 Ghi tệp thất bại.
 Không lưu được vào thư mục cho tệp nhận được.
 Không lưu được %1.
+Không lưu được máy tính này. Xem lý do trong nhật ký.
+Đây là địa chỉ của máy tính này.
+Tailscale bảo đảm cho máy tính này.
+Hiện nội dung tôi gõ
+Máy tính đó ghi nhớ máy này, không phải mật khẩu. Có thể hủy điều đó trong phần cài đặt của máy đó.
+%1 ở trên Tailscale, nhưng máy tính này chưa kết nối Tailscale.
 Đã mất
 Camera của bạn đang tắt
 Đang chờ video từ phía bên kia
@@ -361,7 +403,7 @@ Nhấp vào hình camera bên kia để chỉ điểm. Rời khỏi thẻ này s
 Bật camera của tôi
 Hãy cho phép truy cập camera trong Cài đặt hệ thống để gửi video.
 Không có camera khả dụng. Hãy kiểm tra thiết bị và quyền truy cập.
-Camera đã dừng. %1
+Camera không cho hình. Có thể ứng dụng khác đang dùng.
 Tắt camera của tôi
 Đang chia sẻ camera của bạn. Nhấp vào video bên kia để chỉ điểm. Rời khỏi thẻ này sẽ ngừng chia sẻ.
 Camera của bạn đang tắt.
@@ -513,9 +555,12 @@ Ngừng chia sẻ
 Thu hồi quyền dùng bàn phím và chuột cho đến hết phiên này.
 Thiết bị này cần mã mới sau lượt kết nối này.
 Lần sau thiết bị này cần được phê duyệt. Ngừng chia sẻ để kết thúc lượt này.
+Không tắt được. Hãy tắt truy cập trước khi đăng nhập trong FluxDesk.
 Không xóa được quyền truy cập đã lưu. Hãy tắt truy cập trước khi đăng nhập trong FluxDesk.
 %1 đã kết nối - FluxDesk
 %1 đã kết nối
+Tắt hỗ trợ khi không có người trực
+Kết thúc lượt này và từ chối các lượt mới cho đến khi bạn cho phép lại trong Teams, Không người trực.
 Bàn phím và chuột
 Chỉ xem
 Chia sẻ tệp
@@ -525,13 +570,10 @@ Tay cầm chơi game
 Chế độ riêng tư
 Đang kết thúc lượt kết nối…
 Thêm
-Cần mã mới
-Máy tính này chỉ cho bạn vào một lần với mỗi mã.
 Hiện
 Nhập mã mới
 Hiện %1
 Nhập mã mới cho %1
-Kết nối với %1
 Máy tính của bạn
 Cáp treo núi Alps
 Không chia sẻ
@@ -560,6 +602,48 @@ Không bật được quyền quản trị viên. Hãy giữ FluxScreen.exe cạ
 %1 đã kết thúc quyền quản trị viên.
 Quyền quản trị viên đã kết thúc vì trình trợ giúp của nó đã dừng.
 Quyền quản trị viên đã kết thúc.
+Dùng ít nhất %1 ký tự.
+Dùng nhiều nhất %1 ký tự.
+Bỏ dấu cách ở đầu và cuối.
+Mật khẩu này dễ đoán. Hãy dùng vài từ không liên quan với nhau.
+Kết nối bằng địa chỉ
+Hiện máy tính này không có địa chỉ trong mạng riêng.
+Trên máy tính khác, nhập một trong các địa chỉ sau ở mục Kết nối với máy tính: %1
+Dùng được trong cùng mạng, trên Tailscale và qua các VPN khác. Yêu cầu từ internet không được trả lời.
+Mật khẩu cố định
+Ai biết mật khẩu này đều có thể kết nối khi không có ai ở đây. Sau năm lần nhập sai, thời gian chờ sẽ dài dần.
+Mật khẩu mới
+Để trống để giữ mật khẩu hiện tại
+Ít nhất %1 ký tự
+Gợi ý
+Tài khoản Tailscale không cần mật khẩu
+FluxDesk hỏi Tailscale trên máy tính này xem máy đang kết nối là của ai.
+Tài khoản
+Trước khi có người đăng nhập vào Windows, Tailscale chỉ kết nối nếu “Run unattended” được bật trong menu của nó.
+Ở cửa sổ đăng nhập chỉ dùng được mật khẩu, vì ứng dụng Tailscale không chạy ở đó.
+Người vào theo cách này có thể
+Dùng chuột và bàn phím
+Sao chép tệp theo cả hai chiều
+Đổi độ phân giải
+Khởi động lại và tắt máy tính này
+Dùng tay cầm chơi game
+Làm tối màn hình ở đây trong khi kết nối
+Truy cập trước khi đăng nhập cũng dùng thiết lập này, sau khi bạn thiết lập hoặc cập nhật nó trong Khởi động và đăng nhập.
+Khi bạn đang đăng nhập vào một không gian làm việc, chỉ người trong đó mới kết nối được. Thiết lập này áp dụng lại khi bạn dùng Cá nhân.
+Lưu
+Tốt. Hãy ghi lại, vì mật khẩu sẽ không hiện lại.
+Mật khẩu mới sẽ đăng xuất mọi máy tính đã vào bằng mật khẩu hiện tại.
+Máy tính này chỉ giữ những gì cần để kiểm tra, không bao giờ giữ mật khẩu.
+%1 không phải tài khoản của một người trên Tailscale. Tài khoản có dạng name@example.com.
+Chọn nhiều nhất %1 tài khoản.
+Nhập tài khoản, hoặc tắt mục này.
+Nhập mật khẩu, hoặc tắt mục này.
+Đang lưu…
+Không lưu được mật khẩu. Việc này cần 64 MB bộ nhớ trống.
+Không lưu được cài đặt. Xem lý do trong nhật ký.
+Chưa ai kết nối được bằng địa chỉ cho đến khi quản trị viên chấp thuận thay đổi cho truy cập trước khi đăng nhập.
+Danh sách người được kết nối mà không cần hỏi đã thay đổi. Để áp dụng cho truy cập trước khi đăng nhập, cần quản trị viên chấp thuận.
+Mở cài đặt
 %1 không nhận tệp trong phiên này.
 %1 mục
 Thả chuột để sao chép vào màn hình nền của máy tính này
@@ -598,11 +682,9 @@ Thư mục đã chọn không có mục nào hiển thị.
 Cho phép %1 trên máy Mac này
 Còn một bước trước khi chia sẻ
 macOS yêu cầu bạn cho phép việc này một lần. Bật %1 trong từng cửa sổ mở ra. Trang này sẽ tự nhận biết.
-Mở cài đặt
 Mở cài đặt cho %1
 Hiển thị màn hình này
 Trong Cài đặt hệ thống, mục này có tên là Ghi màn hình.
-Dùng chuột và bàn phím
 Trong Cài đặt hệ thống, mục này có tên là Trợ năng.
 Nếu macOS đề nghị thoát và mở lại %1, hãy chọn đề nghị đó. Bạn có thể tiếp tục ngay sau đó.
 Chỉ cho họ xem
@@ -615,7 +697,6 @@ Kiểm tra kết nối
 Kiểm tra lại
 Xong
 Đang kiểm tra kết nối của bạn…
-Việc này mất vài giây.
 Máy tính này đang ở trong một mạng
 Internet hoạt động
 Kết nối trực tiếp hoạt động
@@ -638,6 +719,89 @@ Dịch vụ kết nối gần nhất phản hồi trong %1 ms.
 Kết nối trực tiếp bị chặn ở đây
 Chưa kiểm tra kết nối trực tiếp
 Cách này cũng dùng được. Một máy chuyển tiếp sẽ truyền hình ảnh đã mã hóa.
+Không thể lưu tệp trên máy tính này.
+Máy tính này còn quá ít dung lượng trống.
+Tải xuống đã dừng. Kiểm tra kết nối internet rồi thử lại.
+Mạng của bạn trả về nội dung khác. Nếu mạng yêu cầu đăng nhập, hãy đăng nhập bằng trình duyệt trước.
+Máy chủ tải xuống không phản hồi. Hãy thử lại sau.
+Tệp nhận được bị hỏng. Hãy thử lại.
+Điều khiển con trỏ bằng tay
+Xòe bàn tay trước camera và di chuyển. Hình ảnh không bao giờ được hiển thị, lưu hay gửi đi.
+Tải xuống
+Cử chỉ
+Di chuyển
+Di chuyển bàn tay xòe. Chuyển động chậm thì mịn hơn.
+Nhấp
+Chạm ngón cái vào ngón trỏ. Hai lần để nhấp đúp.
+Kéo
+Giữ hai ngón chạm nhau và di chuyển tay.
+Nhấp phải
+Chạm ngón cái vào ngón giữa, giữ ngón trỏ giơ lên.
+Cuộn
+Chỉ giơ ngón trỏ và ngón giữa, rồi di chuyển tay.
+Nắm tay hoặc hạ tay xuống. Chuột của bạn luôn được ưu tiên.
+Tốc độ
+Con trỏ đi bao xa khi tay di chuyển.
+Chậm
+Nhanh
+Độ ổn định
+Ổn định giúp che rung tay. Nhạy bám theo không trễ.
+Nhạy
+Ổn định
+Khoảng cách nhấp
+Các ngón phải gần nhau đến mức nào để nhấp.
+Chạm
+Gần
+Bàn tay
+Tay nào cũng được
+Trái
+Phải
+Tay nào di chuyển con trỏ.
+Tốt nhất ở trên hoặc dưới màn hình, cách khoảng một cánh tay.
+Nhấp phải bằng ngón giữa
+Cuộn bằng hai ngón
+Đảo chiều cuộn
+Trang di chuyển ngược với tay.
+Đổi trái và phải
+Cho camera đã hiện hình bạn như trong gương.
+Camera đã chọn (chưa kết nối)
+Tắt
+Lần đầu sẽ tải %1 MB từ Google. Sau đó hoạt động không cần internet.
+Chưa tải xong
+Đã có %1 trên %2 MB.
+Đang tải phần nhận diện bàn tay
+%1 trên %2 MB. Sẽ tự bật khi xong.
+Đang kiểm tra bản tải về
+Việc này mất một lát.
+Không thể tải xuống
+Không thể trong phiên này
+Wayland không cho ứng dụng di chuyển con trỏ. Đăng nhập bằng X11 để dùng điều khiển bằng tay.
+Cho phép ứng dụng này di chuyển con trỏ
+Bật trong mục Trợ năng của Cài đặt hệ thống. Sau đó sẽ tự tiếp tục.
+Đang bật camera
+Không tìm thấy camera
+Hãy cắm một camera. Nó sẽ tự khởi động.
+Camera không được phép
+Cho phép ứng dụng này dùng camera trong cài đặt quyền riêng tư của hệ thống.
+Camera không cho hình
+Có thể ứng dụng khác đang dùng, hoặc nắp che đang đóng. Vẫn tiếp tục thử.
+Cũng kiểm tra xem hệ thống có cho phép ứng dụng dùng camera không.
+Bản tải xuống có vấn đề
+Tải lại để dùng điều khiển bằng tay.
+Sẵn sàng
+Giơ bàn tay xòe để giành con trỏ.
+Đang theo tay phải
+Đang theo tay trái
+Chạm ngón cái và ngón trỏ để nhấp.
+Các ngón đang chạm
+Di chuyển để kéo, hoặc mở ngón để thả.
+Đang cuộn
+Di chuyển tay lên hoặc xuống.
+Tạm dừng do nắm tay
+Xòe tay để tiếp tục.
+Chuột đang giữ con trỏ
+Tay sẽ điều khiển lại khi chuột đứng yên.
+Xóa bản tải (%1 MB)
 Do %1 viết dựa trên tài liệu hướng dẫn. Hãy đối chiếu với các mục được trích dẫn.
 mô hình ngôn ngữ của không gian làm việc
 Trợ lý của không gian làm việc không trả lời.
@@ -717,7 +881,7 @@ Chỉ qua %1
 Máy tính cá nhân, lịch sử và nhóm
 Hộp thư nhóm
 Đã đăng nhập vào %1. Mở hộp thư để xem lời mời.
-Nhập mã mà máy đó hiển thị.
+Nhập mã mà máy đó đang hiện, hoặc địa chỉ hay tên của nó.
 Đã chuyển đến hộp thư nhóm của bạn
 Mở hộp thư nhóm
 Chia sẻ máy tính này
@@ -773,6 +937,7 @@ dùng chuột và bàn phím
 nghe âm thanh
 nghe micrô
 nói tại đây
+dùng camera và micrô của họ ở đây
 sao chép tệp
 chia sẻ văn bản đã sao chép
 trò chuyện
@@ -791,9 +956,6 @@ Chữ ký của liên kết này không khớp. Hãy xin liên kết mới.
 Terminal trên %1
 Tệp trên %1
 Trước hết hãy nhập mã từ máy tính kia.
-%1 kết nối bằng mã thay vì địa chỉ. Chọn Hiện mã trên máy tính kia.
-Liên kết này chưa đầy đủ. Hãy sao chép toàn bộ.
-Đây không phải là mã. Mã có 12 chữ số.
 Đang kết nối với máy tính kia
 Đang tìm máy đó trên mạng này…
 Đang tìm đường tốt nhất đến đó…
@@ -810,7 +972,7 @@ Internet không phản hồi, nên chỉ dùng được trong cùng mạng. Bạ
 Chỉ dùng được trong cùng mạng. Bạn quyết định ai được vào ngay tại đây.
 Không gian làm việc của bạn đã tắt tính năng này. Máy tính này lần nào cũng hỏi.
 Sau đó máy đó có thể kết nối bất cứ lúc nào mà không cần hỏi, kể cả khi không có ai ở đây. Bạn có thể thay đổi trong Cài đặt, Truy cập.
-Windows phê duyệt riêng việc truy cập trước khi đăng nhập.
+Quản trị viên chấp thuận riêng cho truy cập trước khi đăng nhập.
 Không lưu được máy tính này.
 Đang kiểm tra quyền
 Đang xác minh lượt đã phê duyệt trước…
@@ -832,14 +994,18 @@ Thêm màn hình
 Thao tác này mở rộng màn hình nền của bạn và chia sẻ màn hình mới cho đến khi phiên kết thúc. Quyền điều khiển hiện có vẫn giữ nguyên.
 Người xem chính
 Đã thu hồi công cụ phiên.
-Đã thu hồi công cụ phiên. Chia sẻ tệp đã lưu đang tắt.
-Đã thu hồi công cụ phiên cho lượt này. Không xóa được thiết lập chia sẻ tệp đã lưu.
+Đã thu hồi công cụ phiên. Tệp và bảng nhớ tạm cũng tắt cho các lượt sau.
+Đã thu hồi công cụ phiên cho lượt này. Không tắt được cho lượt sau.
 Đã thu hồi quyền dùng micrô
 Đang gửi và nhận
 Mic đang bật
 Đang nhận mic
 Có thể dùng mic
 %1   ·   Thu hồi quyền truy cập
+Một chương trình ở đây đang dùng camera của họ   ·   Dừng
+Camera của họ sẵn sàng cho chương trình ở đây   ·   Dừng
+Người xem cung cấp camera cho chương trình ở đây. Phê duyệt một lần với quyền quản trị viên.
+Chương trình ở đây chưa dùng được camera của người xem. Xem Cài đặt, Camera.
 + %1 màn hình khác
 Gỡ màn hình ảo
 Đang gỡ màn hình ảo...
@@ -874,10 +1040,10 @@ Quản lý quyền trong mục Người xem. Ngắt người xem chính sẽ k�
 Đã mất kết nối, và các màn hình ở đây đã thay đổi từ đó. Hãy hiện mã mới để tiếp tục.
 Không ai kết nối kịp, nên mã không còn dùng được.
 Hiện mã mới
-Windows phải phê duyệt máy tính mới cho việc truy cập trước khi đăng nhập.
 %1 - Sẵn sàng cho các thiết bị được phép
 Mở %1
 Kiểm tra bản cập nhật…
+Điều khiển bằng tay
 Thoát %1
 Máy tính đã lưu
 Kết nối với %1 bằng %2
@@ -895,16 +1061,18 @@ Xem tất cả %1
 Quản lý
 Xem tất cả máy tính của bạn
 Quản lý máy tính của bạn
+Máy tính của bạn trên Tailscale
 Mã từ máy tính kia
 Mười hai chữ số. Liên kết mời cũng dùng được.
 Dán mã hoặc liên kết mời
 Mã đã đầy đủ. Chọn Kết nối.
 Mở SSH đến %1: terminal, tệp và đường hầm.
+Kết nối với máy tính tại %1.
 ID máy chia sẻ đã ký · %1
 Đây là liên kết mời. Chọn Kết nối.
 Xóa mã
 Chưa sao chép gì. Hãy nhập mã.
-Nội dung bạn sao chép không phải là mã hay liên kết mời.
+Nội dung bạn sao chép không phải là mã, liên kết mời hay địa chỉ.
 Người kia có thể
 Tùy chọn
 Thêm tùy chọn chia sẻ
@@ -917,6 +1085,9 @@ Cách kết nối hai máy tính
 Mở %1 trên cả hai máy tính.
 Trên máy tính bạn muốn dùng, chọn Hiện mã.
 Nhập mã đó ở đây, chọn Kết nối, rồi chọn Cho phép ở bên kia.
+Sao chép địa chỉ
+Không hiện máy tính trên Tailscale
+Bạn có thể hiện lại trong Cài đặt, Kết nối.
 Bước %1%2
 , xong
 Hiện cửa sổ
@@ -936,6 +1107,7 @@ Tên trên máy tính này
 Xóa khỏi danh sách này…
 Xóa máy tính
 Xóa %1 khỏi danh sách này? Để kết nối lại, bạn cần mã mới từ máy đó.
+Xóa %1 khỏi danh sách này? Để kết nối lại, hãy nhập địa chỉ của nó.
 Không xóa được máy tính này.
 Máy tính kia đã gửi lời mời mà phiên bản này không dùng được. Hãy cập nhật %1 trên cả hai máy tính.
 Máy tính này không có kết nối Internet, và không máy nào trên mạng này đang hiện mã đó.
@@ -998,6 +1170,7 @@ Lựa chọn màn hình không được hỗ trợ. Hãy chọn ít màn hình h
 Không tạo được danh tính TLS. Hãy kiểm tra hỗ trợ OpenSSL.
 Mạng này không dùng được. Làm mới danh sách hoặc chọn Tự động.
 Dán lời mời FluxDesk đầy đủ.
+Liên kết này dẫn tới Tailscale, nhưng máy tính này chưa kết nối Tailscale.
 Lời mời cục bộ này yêu cầu cùng mạng. Hãy xin liên kết Tự động để kết nối qua Internet.
 Không tạo được lời mời bảo mật.
 Ghép đôi lại hai máy tính này bằng lời mời mới.
@@ -1088,6 +1261,28 @@ Tác nhân AI không kết nối được
 %1 đang làm việc
 Tác nhân AI có thể vận hành %1 qua MCP. Nhấp để thay đổi.
 Thêm màn hình ảo
+Cho phép họ dùng camera và micrô của họ ở đây
+Dành cho người được dùng chuột và bàn phím. Khi đó camera và micrô của họ hoạt động trong các chương trình trên máy này, như gọi video.
+Đang tìm…
+Micrô cho chương trình ở đây
+Khi bạn kết nối đến máy tính khác
+Bật camera hoặc micrô trong menu của phiên. Lựa chọn được nhớ cho từng máy tính. Camera chỉ bật khi một chương trình ở đó dùng, và có huy hiệu báo.
+Chưa gỡ được camera: %1.
+Chưa thiết lập được camera: %1.
+Chưa thiết lập được micrô: %1.
+Chưa gỡ được micrô: %1.
+Sẵn sàng. Chương trình ở đây có thể chọn.
+Không thể ở đây: %1.
+Sẵn sàng cho chương trình tìm camera qua PipeWire. Thiết lập để có trong mọi chương trình.
+Thiết lập một lần. Sau đó macOS yêu cầu bạn cho phép trong Cài đặt hệ thống.
+Thiết lập một lần. Cần quản trị viên.
+Xóa
+Sẵn sàng. Chọn “%1” làm micrô trong chương trình ở đây.
+Thiết lập một lần. Cần quản trị viên, và âm thanh ngắt một lát.
+Windows cần cáp âm thanh ảo cho việc này. VB-CABLE là một loại, và nhà phát triển xin quyên góp. Cài xong sẽ tự được nhận.
+Tải VB-CABLE
+Hãy cài pactl của PulseAudio hoặc PipeWire cho việc này.
+Đang chờ bạn phê duyệt…
 Chia sẻ micrô của tôi
 Nhận mic trên %1
 Cho người xem dùng micrô của tôi
@@ -1097,7 +1292,6 @@ Khử tiếng vọng
 Loại giọng của phía bên kia khỏi micrô của bạn khi giọng đó phát ra loa của bạn.
 Đang nhận micrô của người xem
 Đang nhận micrô của máy chia sẻ
-Tắt
 Đầu ra mặc định
 đầu ra mặc định
 %1 cho ứng dụng khác
@@ -1110,7 +1304,6 @@ Cho ứng dụng khác, với tên “%1”
 Sao chép lời mời
 Cho phép điều khiển
 Cho phép người xem
-Xóa
 Thu hồi điều khiển
 Bàn giao
 Ngắt người xem đầu tiên và giữ nguyên quyền cùng giới hạn phiên của người xem này. Những người tham gia bằng liên kết mời cũng bị ngắt.
@@ -1178,6 +1371,10 @@ Không có quyền truy cập
 Máy tính này không còn cho phép thiết bị này. Hãy xin mã mới.
 Đã kết nối
 Bạn đang có một phiên mở với máy tính này.
+Cần mã mới
+Máy tính này chỉ cho bạn vào một lần với mỗi mã.
+Sẵn sàng kết nối. Máy đó sẽ hỏi mật khẩu, trừ khi đã biết bạn.
+FluxDesk ở đó không trả lời. Nó đã đóng, hoặc kết nối bằng địa chỉ đang tắt.
 tệp lớn hơn %1
 phần đầu của tệp không giống PDF
 tệp có %1 trang, nhiều hơn %2
@@ -1226,6 +1423,8 @@ Thành viên
 người nhận tin nhắn liên hệ
 Thiết bị
 đăng ký đánh thức
+Không người trực
+máy tính của tôi kết nối hỗ trợ không cần hỏi màn hình đăng nhập khởi động lại
 Hỗ trợ
 phiếu yêu cầu hỗ trợ
 Chính sách
@@ -1257,10 +1456,13 @@ cài đặt máy chuyển tiếp công cộng riêng n0 mạng từ xa cho phép
 kiểm tra mạng internet sự cố tường lửa chậm ngoại tuyến không kết nối được
 Số liệu sử dụng ẩn danh
 đo lường từ xa phân tích quyền riêng tư theo dõi cài đặt chia sẻ aptabase
+Camera và micrô
+webcam camera máy ảnh micrô mic cuộc gọi video ảo zoom teams meet cài đặt
 Khởi động và đăng nhập
 khởi động đăng nhập boot máy tính từ xa windows mật khẩu mã pin
 Máy tính được phép
 thiết bị được phép tin cậy luôn cho phép xóa quyền truy cập phê duyệt bất cứ lúc nào
+mật khẩu cố định tailscale vpn địa chỉ ip tên máy tính không người trực không cần mã
 Cỡ chữ và độ tương phản
 trợ năng lớn chữ to phông thu phóng thị lực dễ đọc độ tương phản cao
 Dùng giao diện sáng
@@ -1326,6 +1528,7 @@ Cấp cho: %1\nCấp bởi: %2\nHiệu lực từ %3 đến %4%5
 \nChứng chỉ này đã hết hạn.
 \nChứng chỉ này chưa có hiệu lực.
 Tin cậy và kết nối
+Truy cập trước khi đăng nhập vẫn nhận mật khẩu cũ. Hãy tắt nó trong Khởi động và đăng nhập.
 Thiết bị được phép (%1)
 Quyền truy cập đã lưu đang tắt · Do không gian làm việc của bạn thiết lập
 Mọi kết nối đều cần phê duyệt
@@ -1333,14 +1536,15 @@ Internet hoặc mạng cục bộ
 Tắt cho các kết nối sau này. Cần mã mới để bật lại.
 Không tắt được chia sẻ tệp đã lưu.
 Chia sẻ tệp đang tắt
+Văn bản và hình ảnh sao chép trên máy này có thể dán trên máy kia.
+Không thay đổi được quyền này.
+Chọn Cập nhật truy cập trước khi đăng nhập trong Khởi động và đăng nhập để dùng ở màn hình đăng nhập.
 Cho phép điều khiển nguồn
 Cho phép thay đổi màn hình
 Khởi động lại hoặc tắt máy tính này mà không hỏi ai ở đây.
 Đổi độ phân giải của màn hình được chia sẻ mà không hỏi ai ở đây.
-Không thay đổi được quyền này.
-Chọn Cập nhật truy cập trước khi đăng nhập trong Khởi động và đăng nhập để dùng ở màn hình đăng nhập.
 Cả trước khi đăng nhập
-Windows chưa phê duyệt
+Chưa được chấp thuận cho truy cập trước khi đăng nhập
 Xóa quyền truy cập
 Không xóa được quyền truy cập. Đóng FluxDesk và kiểm tra cài đặt của bạn.
 Không xóa được quyền truy cập trước khi đăng nhập. Hãy tắt trong Khởi động và đăng nhập.
@@ -1497,13 +1701,16 @@ Trong 2 phút
 Trong 5 phút
 Sau khi mất kết nối
 Người bạn đã cho vào có thể quay lại mà không cần mã mới. Không áp dụng sau khi bạn kết thúc phiên.
+Máy tính của tôi trên Tailscale
+Hiện chúng trên Trang chủ khi Tailscale được cài ở đây.
 Máy tính có thể kết nối bất cứ lúc nào
 Thiết bị được phép
+Thiết lập…
+Bằng mật khẩu cố định, hoặc từ máy tính của bạn trên Tailscale. Dành cho lúc không có ai ở đây.
 SSH cho các máy tính này
 Những máy được dùng chuột và bàn phím cũng có thể truy cập máy chủ SSH ở đây. Máy chủ vẫn yêu cầu tài khoản.
 Giữ máy tính này luôn thức cho chúng
 Máy không liên lạc được khi đang ngủ. Chỉ áp dụng khi cắm điện. Màn hình vẫn có thể tắt.
-Thiết lập…
 Cho họ vào sau khi khởi động lại, kể cả trước khi có người đăng nhập.
 Cho phép các trợ lý như Claude Code hoặc Codex vận hành %1 qua MCP.
 Cỡ chữ
@@ -1529,6 +1736,8 @@ Không gian làm việc của bạn đã tắt tính năng này.
 Chưa có. Mọi kết nối đều hỏi trước. Để cho một máy tính của bạn vào bất cứ lúc nào, hãy chọn Luôn cho máy tính này vào khi máy đó kết nối.
 Được dùng máy tính này
 Chỉ được xem
+không có bảng nhớ tạm
+vào bằng địa chỉ
 cùng mạng
 mọi mạng
 Thay đổi
@@ -1538,7 +1747,6 @@ Tìm lại màn hình và mạng
 Chọn những gì người kia nhận được. Bạn vẫn quyết định ai được vào.
 Chuột và bàn phím
 Âm thanh từ máy tính này
-Sao chép tệp theo cả hai chiều
 Quyền dùng micrô
 Thêm quyền
 Trò chơi ở đây thấy tay cầm của người xem. Hoạt động mà không cần quyền bàn phím và chuột.
@@ -1547,6 +1755,7 @@ Không có trên Linux. Chia sẻ X11 cũng sẽ cho người xem thấy màn h�
 Thiết bị USB · không có ở đây
 Người xem có thể cho mượn khóa bảo mật, đầu đọc thẻ thông minh, máy quét và các thiết bị USB khác. Bạn phê duyệt từng thiết bị.
 Cần máy Linux hoặc Windows có trình khách USB/IP.
+Camera và micrô của người xem hoạt động trong chương trình ở đây, như gọi video. Không có gì ở đây bị bật. Cần quyền bàn phím và chuột.
 Trò chuyện, bảng nhớ tạm, tệp, bảng trắng, ghi hình, giới hạn và hình mờ
 Trò chuyện, ghi hình, giới hạn thời gian và nhiều mục khác
 Họ dùng được mọi màn hình, kể cả màn hình bạn không chia sẻ.
@@ -1587,7 +1796,6 @@ Kích thước
 Ngày sửa
 Quyền
 Chủ sở hữu
-Tải xuống
 Sao chép mục đã chọn vào thư mục Tải xuống, hoặc thư mục bạn chọn lần trước
 Tải lên…
 Sao chép tệp vào thư mục này. Bạn cũng có thể thả tệp vào đây.
@@ -1846,32 +2054,30 @@ Mở đường hầm
 Nhập tên hoặc địa chỉ, không phải URL.
 Tắt
 Không thiết lập được. Hãy dùng thư mục FluxDesk đầy đủ và chấp thuận lời nhắc của Windows bằng tài khoản quản trị viên.
-Không tắt được. Hãy chấp thuận lời nhắc của Windows bằng tài khoản quản trị viên.
-Truy cập trước khi đăng nhập đang bật. %1 có thể truy cập PC này sau khi khởi động lại, ở màn hình đăng nhập và khi máy đang khóa. Windows vẫn yêu cầu mật khẩu ở đó.
-Thiết bị được phép của bạn
-Tất cả %1 thiết bị được phép
-Truy cập trước khi đăng nhập đang dùng phiên bản FluxDesk khác. Hãy cập nhật cho khớp với bản này.
-Một thiết bị bạn đã cho phép chưa có trong truy cập trước khi đăng nhập. Hãy cập nhật để gồm mọi thiết bị được phép.
-Cập nhật truy cập trước khi đăng nhập
-Một tài khoản hoặc ấn bản FluxDesk khác trên PC này đã được thiết lập cho truy cập trước khi đăng nhập. Chỉ một được phép.
-Dùng tài khoản này
-Đã thiết lập chế độ riêng tư. 
-Để truy cập PC này trước khi có người đăng nhập, trước hết hãy cho phép một thiết bị. Kết nối từ thiết bị đó một lần và đánh dấu Luôn cho phép.
-Thiết lập truy cập trước khi đăng nhập
-Thiết bị được phép cũng có thể truy cập PC này sau khi khởi động lại, ở màn hình đăng nhập và khi máy đang khóa. Chúng thấy mọi màn hình. Windows yêu cầu quản trị viên một lần.
-Đang xử lý. Windows có thể yêu cầu quản trị viên.
-Không có gì thay đổi. Lời nhắc của Windows đã bị hủy.
 Không thiết lập được. Hãy dùng ứng dụng từ thư mục của nó, không phải từ ảnh đĩa, và nhập mật khẩu quản trị viên.
-Không tắt được. Hãy nhập mật khẩu quản trị viên.
-Truy cập ở cửa sổ đăng nhập đang bật. %1 có thể truy cập máy Mac này khi cửa sổ đăng nhập đang hiện, ví dụ sau khi bạn đăng xuất. macOS vẫn yêu cầu mật khẩu ở đó.
-Truy cập ở cửa sổ đăng nhập đang dùng phiên bản khác của %1. Hãy cập nhật cho khớp với bản này.
-Một thiết bị bạn đã cho phép chưa có trong truy cập ở cửa sổ đăng nhập. Hãy cập nhật để gồm mọi thiết bị được phép.
-Cập nhật truy cập ở cửa sổ đăng nhập
-Một tài khoản hoặc ấn bản %1 khác trên máy Mac này đã được thiết lập cho truy cập ở cửa sổ đăng nhập. Chỉ một được phép.
-Để truy cập máy Mac này ở cửa sổ đăng nhập, trước hết hãy cho phép một thiết bị. Kết nối từ thiết bị đó một lần và đánh dấu Luôn cho phép.
-Thiết lập truy cập ở cửa sổ đăng nhập
-Thiết bị được phép cũng có thể truy cập máy Mac này khi cửa sổ đăng nhập đang hiện, ví dụ sau khi bạn đăng xuất hoặc sau khi khởi động lại mà không dùng FileVault. Chúng thấy mọi màn hình. macOS yêu cầu quản trị viên một lần.
-Đang xử lý. macOS có thể yêu cầu quản trị viên.
+Không thiết lập được. Hãy dùng thư mục FluxDesk đầy đủ và nhập mật khẩu quản trị viên.
+Không tắt được. Cần quản trị viên chấp thuận.
+thiết bị bạn đã cho phép
+%1 thiết bị bạn đã cho phép
+bất kỳ ai được kết nối bằng địa chỉ
+những người bạn đã chọn trong %1
+Thiết lập truy cập trước khi đăng nhập
+Truy cập trước khi đăng nhập đang bật cho %1. Có thể kết nối tới PC này sau khi khởi động lại, ở màn hình đăng nhập và khi máy đang khóa. Windows vẫn hỏi mật khẩu ở đó.
+Truy cập trước khi đăng nhập đang bật cho %1. Có thể kết nối tới Mac này khi cửa sổ đăng nhập đang hiện, ví dụ sau khi bạn đăng xuất. macOS vẫn hỏi mật khẩu ở đó.
+Truy cập trước khi đăng nhập đang bật cho %1. Có thể kết nối tới máy tính này sau khi khởi động lại và ở màn hình đăng nhập, nơi vẫn hỏi mật khẩu.
+Một tài khoản hoặc ấn bản FluxDesk khác trên máy tính này đã được thiết lập cho truy cập trước khi đăng nhập. Chỉ có thể thiết lập một.
+Dùng tài khoản này
+Để kết nối tới máy tính này trước khi có người đăng nhập, trước hết hãy cho ai đó kết nối mà không cần hỏi: cho phép một thiết bị, đặt mật khẩu cố định trong Cài đặt, Truy cập, hoặc bật hỗ trợ khi không có người trực trong Teams.
+Truy cập trước khi đăng nhập đã được thiết lập, nhưng dịch vụ của nó không chạy. Cập nhật để khởi động lại.
+Cập nhật truy cập trước khi đăng nhập
+Truy cập trước khi đăng nhập đang dùng phiên bản FluxDesk khác. Hãy cập nhật cho khớp với bản này.
+Danh sách người được kết nối mà không cần hỏi đã thay đổi. Hãy cập nhật truy cập trước khi đăng nhập cho khớp.
+Ai được kết nối mà không cần hỏi cũng có thể kết nối tới PC này sau khi khởi động lại, ở màn hình đăng nhập và khi máy đang khóa. Họ thấy mọi màn hình. Windows sẽ hỏi quản trị viên một lần.
+Ai được kết nối mà không cần hỏi cũng có thể kết nối tới Mac này khi cửa sổ đăng nhập đang hiện, ví dụ sau khi bạn đăng xuất hoặc sau khi khởi động lại mà không bật FileVault. Họ thấy mọi màn hình. macOS sẽ hỏi quản trị viên một lần.
+Ai được kết nối mà không cần hỏi cũng có thể kết nối tới máy tính này sau khi khởi động lại và ở màn hình đăng nhập. Họ thấy mọi màn hình. Việc này cần quản trị viên một lần.
+Trên màn hình nền Wayland này, nó cũng trả lời khi bạn đang đăng nhập, vì riêng FluxDesk sẽ phải nhờ ai đó chọn màn hình. Nó có màn hình, chuột và bàn phím, nhưng không có bảng nhớ tạm và tệp.
+Đã thiết lập chế độ riêng tư. 
+Đang xử lý. Hệ thống có thể hỏi quản trị viên.
 Không có gì thay đổi. Lời nhắc quản trị viên đã bị hủy.
 Mở %1 khi tôi đăng nhập
 Bật trừ khi bạn tắt. %1 mở ở chế độ nền trong tài khoản đang đăng nhập của bạn, để thiết bị được phép kết nối lại được sau khi khởi động lại.
@@ -1894,7 +2100,7 @@ Mở cài đặt Windows Remote Desktop
 Mở Cài đặt Windows → Hệ thống → Remote Desktop.
 Chỉ chia sẻ được tài khoản đang đăng nhập. 
 Không truy cập được màn hình mở khóa FileVault sau khi khởi động lại. Chia sẻ màn hình trong Cài đặt hệ thống, cùng với Máy tính → Mở VNC trên máy kia, là một cách khác để đến cửa sổ đăng nhập. Hãy dùng mạng tin cậy hoặc VPN.
-Chỉ chia sẻ được phiên đã đăng nhập. Không truy cập được màn hình đăng nhập. Để đến đó, hãy dùng tính năng đăng nhập từ xa của môi trường màn hình nền qua mạng tin cậy hoặc VPN.
+Chỉ chia sẻ được phiên đã đăng nhập, vì bản FluxDesk này không cài được dịch vụ hệ thống ở đây. Để vào màn hình đăng nhập, hãy dùng tính năng đăng nhập từ xa của môi trường máy tính để bàn qua mạng tin cậy hoặc VPN.
 Dùng cài đặt Startup Applications của môi trường màn hình nền để khởi động Flatpak khi bạn đăng nhập.
 Được gửi vào những ngày bạn dùng %1 và mỗi tháng một lần: phiên bản và ấn bản ứng dụng, hệ điều hành và phiên bản của nó, cùng loại bộ xử lý.
 Không bao giờ gồm tên, mã thiết bị hay bất cứ điều gì về các phiên của bạn.
@@ -1910,6 +2116,8 @@ Nhập địa chỉ gốc của máy chủ HTTPS và khóa không gian làm vi�
 Chứng chỉ thiết bị yêu cầu HTTPS.
 Không đọc được chứng chỉ thiết bị. Kiểm tra tệp, mật khẩu và thư viện TLS.
 Phản hồi đăng nhập không hợp lệ.
+Hãy đăng nhập lại.
+Phiên đăng nhập trên thiết bị này đã kết thúc. Hãy đăng nhập lại.
 Đăng nhập bị gián đoạn.
 Máy chủ này không có đăng nhập bằng thư mục người dùng.
 Không dùng được không gian làm việc. Kiểm tra địa chỉ, chứng chỉ và kết nối.
@@ -1933,8 +2141,6 @@ Máy tính này không cho phép người này hỗ trợ khi không có ngườ
 Hỗ trợ khi không có người trực
 %1 đang kết nối qua %2, có thể xem và điều khiển máy tính này.
 %1 đang kết nối qua %2 và có thể xem máy tính này.
-Tắt hỗ trợ khi không có người trực
-Kết thúc lượt này và từ chối các lượt mới cho đến khi bạn cho phép lại trong Teams, Không người trực.
 Kết thúc
 Kết thúc hỗ trợ khi không có người trực
 Phản hồi từ không gian làm việc không hợp lệ.
@@ -1944,16 +2150,18 @@ Không lưu được danh sách trên máy tính này.
 Hỗ trợ khi không có người trực đã bị tắt trên máy tính này.
 Máy tính này không còn cho phép lượt kết nối này.
 Đã kết thúc trên máy tính này.
+%1 không còn nhận ra máy tính này. Để dùng hỗ trợ khi không có người trực, hãy đăng nhập lại vào đó tại đây.
 Wayland yêu cầu có người chọn màn hình.
 Không chia sẻ được màn hình nào.
 Nhóm yêu cầu mạng cục bộ.
 Thiếu quyền.
 Yêu cầu hỗ trợ khi không có người trực cho %1 đã bị từ chối. %2
 %1 yêu cầu kết nối qua %2. Máy tính này kiểm tra ai đang yêu cầu lượt này trước khi chia sẻ.
-Không người trực
+Truy cập máy tính của chính bạn, và của những người khác đồng ý, khi không có ai ở đó. Tính năng này đang tắt cho không gian làm việc này. Quản trị viên hoặc chủ sở hữu có thể bật tại đây.
 Chính sách không gian làm việc
 Cho phép hỗ trợ khi không có người trực trên máy tính mà người dùng đã bật
 Yêu cầu mã xác thực
+Mỗi lượt đều phải có người nhập, nên lượt truy cập không tự trở lại sau khi khởi động lại.
 Lưu chính sách
 Lưu chính sách và kết thúc các lượt không người trực đang diễn ra?
 Cho phép không gian làm việc của tôi hỗ trợ khi không có người trực
@@ -1964,12 +2172,20 @@ Chỉ những người này
 Chỉ những người này (không bắt buộc)
 Cho phép điều khiển bàn phím và chuột
 Chính sách của nhóm chỉ cho phép xem.
-Khi FluxDesk đang mở và đã đăng nhập ở đây, những người bạn chọn có thể kết nối mà không cần hỏi. Người được nêu tên cũng phải thuộc một nhóm đã chọn. Một thông báo nêu tên người đang kết nối và cho phép kết thúc lượt đó. Tắt tính năng này sẽ kết thúc ngay lượt đang diễn ra.
-Lưu
-Đặt tên cho máy tính này và chọn tối đa 32 nhóm có tên hợp lệ.
+Chính sách của nhóm không cho phép việc này.
+Hãy cập nhật máy chủ Teams để dùng tính năng này.
+Chia sẻ bảng nhớ tạm với họ
+Cho phép tôi kết nối từ các máy tính khác của tôi bằng tài khoản này
+Trên màn hình nền Wayland này, truy cập trước khi đăng nhập là phần trả lời. Nó hiển thị màn hình và nhận chuột, bàn phím, nhưng không có bảng nhớ tạm và tệp.
+Khi FluxDesk đang mở ở đây, những người bạn chọn có thể kết nối mà không cần hỏi, kể cả khi không ai đăng nhập vào không gian làm việc. Người được nêu tên cũng phải thuộc một nhóm đã chọn. Một thông báo nêu tên người đang kết nối và có thể kết thúc lượt đó. Tắt mục này sẽ kết thúc ngay lượt đang diễn ra.
+Đặt tên cho máy tính này, rồi chọn nhóm hoặc máy tính của riêng bạn.
 Hỗ trợ khi không có người trực cần X11. Trình chọn màn hình của Wayland lần nào cũng hỏi người dùng.
-Đang lưu…
-Đang bật. Không gian làm việc liệt kê máy tính này khi FluxDesk đang mở và đã đăng nhập.
+Đã lưu. Truy cập trước khi đăng nhập vẫn theo danh sách cũ. Hãy cập nhật trong Khởi động và đăng nhập.
+Đã lưu. Trên màn hình nền Wayland này, hãy thiết lập cả truy cập trước khi đăng nhập. Nó trả lời mà không cần người chọn màn hình.
+Đã bật. Không gian làm việc liệt kê máy tính này khi FluxDesk đang mở.
+Danh sách người được kết nối tới đây đã thay đổi kể từ khi thiết lập truy cập trước khi đăng nhập. Hãy cập nhật, nếu không sẽ không kết nối được tới máy tính này sau khi khởi động lại cho đến khi có người đăng nhập.
+Để kết nối tới máy tính này sau khi khởi động lại, trước khi có người đăng nhập, hãy lưu mục này trước rồi thiết lập truy cập trước khi đăng nhập.
+Khởi động và đăng nhập…
 Đang tắt. Lượt đang diễn ra đã kết thúc.
 Đang tắt trên máy tính này. %1
 Máy tính bạn có thể hỗ trợ
@@ -2082,7 +2298,6 @@ Cập nhật ngay
  Phiên bản mới được đưa vào thư mục Ứng dụng, nơi nó có thể tự cập nhật.
 Đang cập nhật lên %1
 Bạn có thể đóng cửa sổ này và làm việc tiếp. Cập nhật vẫn chạy, và huy hiệu ở trên cùng sẽ đưa cửa sổ này trở lại.
-Đang kiểm tra bản tải về
 Đang so với mã kiểm tra của bản phát hành.
 Đang chuẩn bị phiên bản mới
 Đang giải nén và thử xem nó có khởi động được trên máy tính này không.
@@ -2226,6 +2441,7 @@ Toàn màn hình
 Tắt tiếng
 Micrô
 Mic đang bật  ·  Dừng
+Camera đang bật  ·  Dừng
 Một ngón tay di chuyển con trỏ
 Chạm là nhấp tại chỗ bạn chạm
 Cài đặt video
@@ -2241,6 +2457,7 @@ Ngắt mọi màn hình trong phiên này
 FluxDesk  /  Phiên %1  /  %2  ·  %3 × %4  ·  %5
   ·  Nhập đến %1 phiên
   ·  Mic đang bật
+  ·  Camera đang bật
 Màn hình ảo mới vừa với màn hình của bạn
 Nếu không, chúng có 1920 × 1080 điểm ảnh, nhẹ hơn cho máy tính chậm.
 Gỡ màn hình ảo này
@@ -2270,7 +2487,10 @@ Nhập × %1  ·  Dừng
 Micrô  ·  Đang gửi
 Micrô  ·  Đang nhận
 Micrô  ·  Đã thu hồi
+Camera  ·  Đang dùng
+Camera  ·  Sẵn sàng
 Thoát toàn màn hình
+Camera đang bật
 %1 đang dùng màn hình này
 Máy tính kia không phản hồi. Hình này không còn trực tiếp.
  Nhấn Esc để thoát toàn màn hình.
@@ -2332,6 +2552,8 @@ Nguồn
 Khởi động lại…
 Tắt máy…
 Khởi động lại ở Chế độ an toàn có mạng…
+%1 thêm một micrô cho chương trình khác trên máy Mac này.
+%1 gỡ micrô của nó dành cho chương trình khác khỏi máy Mac này.
 Máy tính không hoàn tất bắt tay VNC trong %1 giây.
 Máy tính đã đóng kết nối VNC.
 Kết nối VNC mã hóa thất bại: %1
@@ -2426,6 +2648,17 @@ Kết nối VNC không mã hóa
 Kết nối trong VPN của tôi
 Kiểm tra danh tính của máy tính
 Không có gì trên máy này bảo đảm rằng bạn đã đến đúng %1. Hãy so vân tay bên dưới với vân tay hiển thị trên máy đó, và chỉ tiếp tục nếu khớp. Sau đó FluxDesk ghi nhớ cho %2 và từ chối vân tay khác.
+Phê duyệt camera một lần trên máy tính kia. Ở đó sẽ cần quản trị viên.
+Camera chưa được thiết lập trên máy tính kia. Thử lại trong Cài đặt, Camera, ở đó.
+Chương trình trên máy tính kia không dùng được camera từ đây. Nhật ký của máy đó cho biết lý do.
+Máy tính kia không còn dùng camera của bạn.
+Chọn “%1” làm camera trong chương trình ở đó. Camera của bạn bật khi được dùng.
+Một chương trình ở đó đang thấy camera của bạn
+Sẵn sàng. Camera tắt cho đến khi chương trình ở đó dùng
+Đang chờ phê duyệt trên máy tính kia
+Chưa thiết lập trên máy tính kia
+Không thể trên máy tính kia
+Dùng camera của tôi ở đó
 Không có kết quả. Thử tên khác hoặc xóa bộ lọc.
 Thời điểm
 Hết hạn
@@ -2458,7 +2691,6 @@ Thời gian chờ khi không hoạt động
 Hình mờ
 Thời gian rảnh tính từ lần nhập từ xa hoặc thao tác cộng tác cuối. Chỉ xem cũng tính là rảnh. Giới hạn và hình mờ bắt buộc của nhóm được ưu tiên.
 Không gian làm việc FluxDesk
-Dùng Cá nhân
 Ngắt mọi phiên trước khi chuyển không gian làm việc.
  · Phòng ban: %1
 Không gian làm việc cá nhân
@@ -2470,6 +2702,7 @@ Nhập máy chủ của nhóm. Dùng khóa riêng của bạn, hoặc mở đăn
 Khóa không gian làm việc hoặc khóa SSO dùng một lần
 Mã xác thực 6 chữ số, nếu được bật
 Dùng chứng chỉ thiết bị (.p12 hoặc .pfx) cho lần đăng nhập này
+Duy trì đăng nhập trên máy tính này
 Tham gia không gian làm việc
 Chọn chứng chỉ thiết bị
 PKCS #12 (*.p12 *.pfx)
@@ -2481,7 +2714,7 @@ Dán khóa dùng một lần từ trình duyệt trong vòng 90 giây.
 Trước hết hãy nhập máy chủ của nhóm.
 Tên người dùng thư mục cho %1
 Mật khẩu thư mục cho %1
-Phiên đăng nhập kéo dài tối đa 12 giờ. Khóa không bao giờ được lưu trong cài đặt.
+Khóa của bạn không bao giờ được lưu. Không gian làm việc quyết định phiên đăng nhập kéo dài bao lâu và có thể kết thúc nó bất cứ lúc nào.
 Ngắt các phiên đang hoạt động để chuyển không gian làm việc.
 Tự quản lý nhóm của mình? Hướng dẫn Teams đi kèm trình bày cách cài máy chủ, vai trò và chính sách.
 Từ

@@ -12,9 +12,11 @@
     <!-- Wi-Fi stays quick during a session, and a long touch vibrates. -->
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <!-- Microphone sharing. Android asks the first time it is turned on. The
-         app has no camera tool, so it does not ask for the camera. -->
+    <!-- Microphone sharing, and the camera for programs on the computer that is
+         viewed. Android asks the first time each one is turned on. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <supports-screens

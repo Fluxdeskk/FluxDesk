@@ -207,9 +207,11 @@ class Ldap(Base):
         self.assertEqual(self.ws.call(self.owner, "ldap-bind", {"member": local, "username": "ann"}), {"mapped": True})
         self.assertRaises(Error, self.ws.call, self.owner, "ldap-bind", {"member": local, "username": "ann"})
         status, result = self.sign_in("ann", "ann-pw")
-        self.assertEqual(self.ws.call(self.ws.call(result["key"], "login", {})["session"], "directory", {})["me"], local)
+        ann = self.ws.call(result["key"], "login", {"remember": True})["session"]
+        self.assertEqual(self.ws.call(ann, "directory", {})["me"], local)
         self.assertEqual(self.member("Ann Local")["team"], "Audio")
         self.ws.call(self.owner, "ldap-unbind", {"member": local})
+        self.assertRaises(Error, self.ws.call, ann, "directory", {})
         self.assertEqual(self.sign_in("ann", "ann-pw")[0], 401)
 
     def test_admin_disable_and_sync(self):

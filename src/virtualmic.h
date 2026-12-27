@@ -1,4 +1,5 @@
 #pragma once
+#include "model.h"
 #include <QByteArray>
 #include <QString>
 #include <QStringList>
@@ -22,7 +23,8 @@ class VirtualMicrophone {
 public:
     // Runs pactl with these arguments: what it printed, or nothing on failure.
     using Runner=std::function<std::optional<QByteArray>(const QStringList &)>;
-    // The microphone output id that selects it.
+    // The microphone output id that selects it. Where this computer cannot make
+    // one, it means the best that find() knows.
     static constexpr char id[]="virtual-microphone";
     // Whether this computer can make one.
     static bool available();
@@ -42,6 +44,17 @@ public:
     // name of the input that other programs record from.
     static bool isFeed(const QByteArray &output);
     static QString driverInput();
+    // An output here that programs can record from: the driver of this app on a
+    // Mac, or an installed virtual cable. Lists the audio devices, so not on the
+    // GUI thread.
+    static std::optional<Audio::Output> find();
+    // What other programs choose to hear it, or nothing while there is none.
+    static QString input();
+    // macOS: puts the driver that the app carries where the system finds it, or
+    // removes it. Asks for an administrator and restarts the system's sound for
+    // a moment. Not on the GUI thread.
+    static bool carriesDriver();
+    static bool installDriver(bool on,QString *why);
     // macOS: whether the default input is that driver's microphone. Sending
     // it would return the other side's voice to them.
     static bool defaultInputIsDriver();

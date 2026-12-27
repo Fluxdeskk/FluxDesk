@@ -19,7 +19,7 @@ def bundle(app, arch):
     # A branded bundle (packaging/brand.py) names its own program.
     main = contents / "MacOS" / info.get("CFBundleExecutable", "FluxDesk")
     minimum = info["LSMinimumSystemVersion"]
-    pending = [main, *contents.rglob("*.dylib")]
+    pending = [main, *contents.rglob("*.dylib"), *contents.glob("Library/SystemExtensions/*/Contents/MacOS/*")]
     for framework in frameworks.glob("*.framework"):
         # macdeployqt may install only the versioned binary, without the
         # development symlink in the top-level framework directory.

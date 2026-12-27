@@ -2,10 +2,10 @@
 #include "language.h"
 #include "link.h"
 #include "log.h"
+#include "places.h"
 #include <QDateTime>
 #include <QElapsedTimer>
 #include <QFutureWatcher>
-#include <QNetworkInterface>
 #include <QThreadPool>
 #include <QUdpSocket>
 #include <QtConcurrentRun>
@@ -18,7 +18,7 @@
 extern "C" {
 void *fx_code_open(const uint8_t *secret,int options);
 void fx_code_offer(const void *,const uint8_t *text,size_t size);
-quint16 fx_code_port(const void *);
+quint16 fx_code_port(const void *,int six);
 void fx_code_close(void *);
 int fx_code_find(const uint8_t *secrets,size_t count,const uint8_t *routes,size_t size,int options,
                  const std::atomic<quint8> *cancel,uint8_t *out,size_t room);
@@ -49,49 +49,46 @@ struct Answer {
     int size=0;
     QByteArray text;
 };
-bool ours(const QHostAddress &ip) {
-    if (!ip.isPrivateUse()) return false;
-    for (const auto &net:QNetworkInterface::allInterfaces())
-        for (const auto &entry:net.addressEntries())
-            if (entry.ip().protocol()==QAbstractSocket::IPv4Protocol && ip.isInSubnet(entry.ip(),entry.prefixLength())) return true;
-    return false;
-}
 struct Nearby {
     QByteArray route;
     int which=-1; // Of the secrets, as a code has one for each day.
 };
-// Ask everyone on our networks who shows this code. The answer names a port.
-Nearby askAround(const QList<QByteArray> &tags,const std::atomic<quint8> &stop) {
-    QUdpSocket socket;
-    if (!socket.bind(QHostAddress(QHostAddress::AnyIPv4),0)) return {};
-    QList<QHostAddress> places;
-    for (const auto &net:QNetworkInterface::allInterfaces()) {
-        if (!net.flags().testFlag(QNetworkInterface::IsUp) || net.flags().testFlag(QNetworkInterface::IsLoopBack)) continue;
-        for (const auto &entry:net.addressEntries())
-            if (entry.ip().isPrivateUse() && !entry.broadcast().isNull()) places.append(entry.broadcast());
-    }
+// Ask everyone on our networks who shows this code, and the computers in
+// `also`, which a call to everyone does not reach. The answer names a port.
+Nearby askAround(const QList<QByteArray> &tags,const QList<QHostAddress> &also,const std::atomic<quint8> &stop) {
+    const auto own=Places::adapters();
+    auto places=also;
+    for (const auto &a:own) if (a.ip.isPrivateUse() && !a.broadcast.isNull()) places.append(a.broadcast);
+    QUdpSocket old,six; // One socket for both could not call everyone.
+    if (!old.bind(QHostAddress(QHostAddress::AnyIPv4),0)) return {};
+    if (std::any_of(also.begin(),also.end(),[](const QHostAddress &ip){return ip.protocol()==QAbstractSocket::IPv6Protocol;}))
+        six.bind(QHostAddress(QHostAddress::AnyIPv6),0);
     QElapsedTimer clock;clock.start();
-    for (int round=0;round<3 && !stop.load();++round) {
-        for (const auto &place:places) for (const auto &tag:tags) socket.writeDatagram(question+tag,place,Code::nearbyPort);
+    // Someone on Tailscale can be far away, where nobody else is.
+    const int rounds=also.isEmpty()?3:8;
+    for (int round=0;round<rounds && !stop.load();++round) {
+        for (const auto &place:places) for (const auto &tag:tags)
+            (place.protocol()==QAbstractSocket::IPv6Protocol?six:old).writeDatagram(question+tag,place,Code::nearbyPort);
         for (const qint64 until=(round+1)*130;clock.elapsed()<until && !stop.load();) {
-            if (!socket.waitForReadyRead(int(qMax<qint64>(1,until-clock.elapsed())))) continue;
-            while (socket.hasPendingDatagrams()) {
-                QByteArray data(qMin<qint64>(socket.pendingDatagramSize(),64),0);
+            old.waitForReadyRead(int(qMax<qint64>(1,six.isValid()?20:until-clock.elapsed())));
+            if (six.isValid()) six.waitForReadyRead(1);
+            for (auto *socket:{&old,&six}) while (socket->isValid() && socket->hasPendingDatagrams()) {
+                QByteArray data(qMin<qint64>(socket->pendingDatagramSize(),64),0);
                 QHostAddress from;
-                data.resize(qMax<qint64>(0,socket.readDatagram(data.data(),data.size(),&from)));
-                from=QHostAddress(from.toIPv4Address());
+                data.resize(qMax<qint64>(0,socket->readDatagram(data.data(),data.size(),&from)));
+                from.setScopeId({});
                 if (data.size()!=reply.size()+18 || !data.startsWith(reply)) continue;
                 const int which=int(tags.indexOf(data.mid(reply.size(),16)));
-                const auto port=data.right(2);
-                if (which<0 || qFromBigEndian<quint16>(port.constData())<1024 || !ours(from)) continue;
-                char ip[4];qToBigEndian(from.toIPv4Address(),ip);
-                return {QByteArray(ip,4)+port,which};
+                const auto port=qFromBigEndian<quint16>(data.constData()+data.size()-2);
+                // Whoever answers from elsewhere was not asked.
+                if (which<0 || port<1024 || !(also.contains(from) || (Places::direct(from) && Places::reach(from,own)==Places::Reach::Yes))) continue;
+                return {Places::route(from,port),which};
             }
         }
     }
     return {};
 }
-Answer lookUp(const QString &digits,RelayAccess relays,const std::atomic<quint8> &stop) {
+Answer lookUp(const QString &digits,RelayAccess relays,const QList<QHostAddress> &also,const std::atomic<quint8> &stop) {
     const auto days=Code::days(QDateTime::currentSecsSinceEpoch());
     auto other=QtConcurrent::run(&pool(),&Code::secret,digits,days[1]);
     QList<QByteArray> tags,secrets;
@@ -101,7 +98,7 @@ Answer lookUp(const QString &digits,RelayAccess relays,const std::atomic<quint8>
     }
     if (stop.load()) return {-1,{}};
     // The other computer may be in the same room, even without the internet.
-    const auto nearby=qgetenv("FLUXDESK_RELAY_ONLY")=="1"?Nearby():askAround(tags,stop);
+    const auto nearby=qgetenv("FLUXDESK_RELAY_ONLY")=="1"?Nearby():askAround(tags,also,stop);
     qCInfo(lcSession).noquote()<<"Looks for the computer that shows a code. It"<<(nearby.which<0?"did not answer on this network.":"answered on this network.");
     // Two identities at one address would get in each other's way.
     const auto keys=nearby.which<0?secrets.join():secrets[nearby.which];
@@ -192,26 +189,30 @@ void CodeDesk::open(const QByteArray &secret) {
         nearby->deleteLater();nearby=nullptr;
         return;
     }
-    connect(nearby,&QUdpSocket::readyRead,this,&CodeDesk::answerNearby);
+    connect(nearby,&QUdpSocket::readyRead,this,[this]{answerNearby(nearby,false);});
+    // Tailscale can be without IPv4. Nobody misses this where there is no IPv6.
+    auto *six=new QUdpSocket(nearby);
+    if (six->bind(QHostAddress(QHostAddress::AnyIPv6),Code::nearbyPort,QUdpSocket::ShareAddress|QUdpSocket::ReuseAddressHint))
+        connect(six,&QUdpSocket::readyRead,this,[this,six]{answerNearby(six,true);});
 }
-void CodeDesk::answerNearby() {
-    while (nearby->hasPendingDatagrams()) {
-        QByteArray data(qMin<qint64>(nearby->pendingDatagramSize(),64),0);
-        QHostAddress from;quint16 port=0;
-        data.resize(qMax<qint64>(0,nearby->readDatagram(data.data(),data.size(),&from,&port)));
+void CodeDesk::answerNearby(QUdpSocket *from,bool six) {
+    while (from->hasPendingDatagrams()) {
+        QByteArray data(qMin<qint64>(from->pendingDatagramSize(),64),0);
+        QHostAddress who;quint16 port=0;
+        data.resize(qMax<qint64>(0,from->readDatagram(data.data(),data.size(),&who,&port)));
         // Only to those who know the code, and no more than they sent.
-        const auto place=fx_code_port(desk);
+        const auto place=fx_code_port(desk,six);
         if (!place || data.size()!=question.size()+16 || !data.startsWith(question) ||
             CRYPTO_memcmp(data.constData()+question.size(),tag.constData(),16)) continue;
         char at[2];qToBigEndian(place,at);
-        nearby->writeDatagram(reply+tag+QByteArray(at,2),from,port);
+        from->writeDatagram(reply+tag+QByteArray(at,2),who,port);
     }
 }
 void CodeDesk::offer(const QString &invitation) {
     words=invitation.toUtf8();
     if (desk) fx_code_offer(desk,bytes(words),size_t(words.size()));
 }
-void CodeSearch::start(const QString &digits,RelayAccess relays) {
+void CodeSearch::start(const QString &digits,RelayAccess relays,const QList<QHostAddress> &also) {
     cancel();
     Link::hear();
     stop=std::make_shared<std::atomic<quint8>>(quint8(0));
@@ -223,7 +224,7 @@ void CodeSearch::start(const QString &digits,RelayAccess relays) {
         if (answer.size>0) emit found(QString::fromUtf8(answer.text));
         else emit failed(answer.size==-2?Problem::Offline:answer.size==-3?Problem::NoWay:Problem::NotFound);
     });
-    watcher->setFuture(QtConcurrent::run(&pool(),[digits,relays,mine=stop]{return lookUp(digits,relays,*mine);}));
+    watcher->setFuture(QtConcurrent::run(&pool(),[digits,relays,also,mine=stop]{return lookUp(digits,relays,also,*mine);}));
 }
 void CodeSearch::cancel() {
     if (stop) stop->store(1);

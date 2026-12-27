@@ -20,14 +20,17 @@ public:
         QString text,hint;
     };
     static Label label(State state);
+    // Of a computer that asks who comes, as nobody is remembered there.
+    static Label labelOf(const Saved::Device &device,State state);
     explicit Presence(QObject *parent=nullptr);
     ~Presence() override;
     void check(const QList<Saved::Device> &devices,RelayAccess relays);
     void cancel();
-    State state(const QByteArray &key) const;
+    State state(const Saved::Device &device) const {return entries.value(id(device)).state;}
 signals:
     void changed();
 private:
+    static QByteArray id(const Saved::Device &device) {return device.key.isEmpty()?'@'+device.place.toUtf8():device.key;}
     struct Entry {
         State state=Checking;
         QElapsedTimer age;

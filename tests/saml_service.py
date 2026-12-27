@@ -273,9 +273,11 @@ class Saml(unittest.TestCase):
         self.assertRaises(Error, self.ws.call, self.owner, "saml-bind", {"member": user["id"], "nameId": "user-123"})
         self.assertRaises(Error, self.ws.call, self.owner, "saml-bind", {"member": self.bob, "nameId": "other"})
         self.assertRaises(Error, self.ws.call, self.owner, "saml-bind", {"member": user["id"], "nameId": "has space"})
+        bob = self.ws.call(self.attempt()[1], "login", {"remember": True})["session"]
         self.ws.call(self.owner, "saml-unbind", {"member": self.bob})
+        self.assertRaises(Error, self.ws.call, bob, "directory", {})
         self.assertRaises(Error, self.ws.call, self.owner, "saml-unbind", {"member": self.bob})
-        self.assertEqual(self.attempt()[0], 403)
+        self.assertEqual(self.attempt(assertion_id="_a2")[0], 403)
 
     def test_configuration(self):
         for bad in (dict(FLUX_PUBLIC_ORIGIN="http://desk.test"), dict(FLUX_SAML_IDP_SSO_URL="http://idp.test/sso"),

@@ -16,7 +16,7 @@ public:
     void setRows(int rows);
     ~ComputerGrid() override;
     void setComputers(const QList<Saved::Device> &devices);
-    void showStates(const std::function<Presence::State(const QByteArray &)> &state);
+    void showStates(const std::function<Presence::State(const Saved::Device &)> &state);
     int count() const {return int(cards.size());}
     int hiddenCount() const {return qMax(0,count()-shownCards);}
     // Puts the keyboard on a computer, so that Enter connects. False without its card.

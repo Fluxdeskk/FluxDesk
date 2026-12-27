@@ -57,7 +57,7 @@ mkdir -p "$app/Contents/Resources" # A renamed client without an icon has none y
 cp -R packaging/licenses "$app/Contents/Resources/"
 cp README.md LICENSE NOTICE TRADEMARKS.md "$app/Contents/Resources/"
 mkdir -p "$app/Contents/Resources/guides" "$app/Contents/Resources/docs"
-cp guides/desktop.md guides/teams.md guides/distribution.md "$app/Contents/Resources/guides/"
+cp guides/desktop.md guides/teams.md guides/tailscale.md guides/distribution.md "$app/Contents/Resources/guides/"
 cp docs/mark.svg "$app/Contents/Resources/docs/"
 mkdir -p "$app/Contents/Resources/team"
 cp team/*.py team/*.{html,css,js,woff2} "$app/Contents/Resources/team/"
@@ -79,12 +79,35 @@ if [[ "$identity" == "-" ]]; then
     codesign --force --sign - --requirements "=designated => identifier \"$id\"" "$app"
     codesign --verify -R="identifier \"$id\"" "$app"
 else
+    id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist")
+    [[ "$id" =~ ^[A-Za-z0-9.-]+$ ]]
+    # The camera for other apps belongs to an app group of this team, which its
+    # service has to be named after. Certificates carry the team in parentheses.
+    team=${FLUX_MAC_TEAM:-$(sed -n 's/.*(\([A-Z0-9]\{10\}\))$/\1/p' <<< "$identity")}
+    [[ "$team" =~ ^[A-Z0-9]{10}$ ]] || { echo "Set FLUX_MAC_TEAM to the ten characters of the team" >&2; exit 1; }
+    camera="$app/Contents/Library/SystemExtensions/$id.camera.systemextension"
+    /usr/libexec/PlistBuddy -c "Set :CMIOExtension:CMIOExtensionMachServiceName $team.$id.camera" "$camera/Contents/Info.plist"
+    sed "s/TEAM\.BUNDLE/$team.$id/" packaging/camera/camera.entitlements.in > "$stage/camera.entitlements"
+    codesign --force --sign "$identity" --timestamp --options runtime --entitlements "$stage/camera.entitlements" "$camera"
+    cp packaging/FluxDesk.entitlements "$stage/app.entitlements"
+    # macOS lets only an app with such a profile start a camera extension, and
+    # refuses to start an app that claims the right without one. So without it
+    # everything but that camera works.
+    if [[ -n "${FLUX_MAC_PROFILE:-}" ]]; then
+        cp "$FLUX_MAC_PROFILE" "$app/Contents/embedded.provisionprofile"
+        for entry in "com.apple.developer.system-extension.install bool true" "com.apple.application-identifier string $team.$id" \
+                     "com.apple.developer.team-identifier string $team"; do
+            /usr/libexec/PlistBuddy -c "Add :$entry" "$stage/app.entitlements"
+        done
+    else
+        echo "Without FLUX_MAC_PROFILE this app cannot offer its camera to other programs." >&2
+    fi
     # Sign nested code inside out with the same Developer ID.
     while IFS= read -r -d '' item; do
         codesign --force --sign "$identity" --timestamp --options runtime "$item"
-    done < <(find "$app/Contents" -depth \( -name '*.framework' -o -name '*.dylib' -o -name '*.app' \) -print0)
+    done < <(find "$app/Contents" -depth \( -name '*.framework' -o -name '*.dylib' -o -name '*.app' -o -name '*.driver' \) -print0)
     codesign --force --sign "$identity" --timestamp --options runtime \
-        --entitlements packaging/FluxDesk.entitlements "$app"
+        --entitlements "$stage/app.entitlements" "$app"
 fi
 codesign --verify --deep --strict "$app"
 env -u DYLD_FALLBACK_LIBRARY_PATH -u DYLD_LIBRARY_PATH -u QT_PLUGIN_PATH -u QT_QPA_PLATFORM_PLUGIN_PATH \

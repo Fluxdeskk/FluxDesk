@@ -1,6 +1,7 @@
 // Sharing this computer: what someone may see and do, the code they type, the
 // question before they get in, and what is going on while they are here.
 #include "home.h"
+#include "webcam.h"
 #include "language.h"
 #include "brandinfo.h"
 #include "code.h"
@@ -44,6 +45,7 @@ void Home::setLevel(bool full) {
         for (auto *more:{allowGamepads,allowPrivacy,allowUsb}) more->setChecked(false);
         updateMicrophones({});
     }
+    if (allowLend) allowLend->setChecked(full && lending::wanted());
     shareLevel->setCurrent(control->isChecked()?fullControl:watchOnly);
 }
 void Home::chooseLevel(bool full) {
@@ -122,6 +124,11 @@ QWidget *Home::sharePage() {
     allowUsb->setToolTip(UsbShare::canAttach()?tr("The viewer may lend security keys, smart card readers, scanners and other USB devices. You approve each one."):
                                                tr("Needs a Linux or Windows computer with a USB/IP client."));
     connect(allowUsb,&QAction::toggled,this,&Home::updateMorePermissions);
+    allowLend=moreMenu->addAction(tr("Camera and microphone"));
+    allowLend->setObjectName("allowLend");allowLend->setCheckable(true);
+    allowLend->setToolTip(tr("The viewer’s own camera and microphone work in programs here, such as video calls. Nothing here is turned on. "
+                             "Needs keyboard and mouse permission."));
+    connect(allowLend,&QAction::toggled,this,&Home::updateMorePermissions);
     connect(moreMenu,&QMenu::aboutToShow,this,&Home::updateMorePermissions);
     auto *more=row(left,2);more->addWidget(microphoneOptions);more->addWidget(morePermissions);more->addStretch();
     left->addSpacing(4);accessHint=label("","note");left->addWidget(accessHint);
@@ -273,6 +280,10 @@ QWidget *Home::sessionPage() {
     connect(revokeMics,&QPushButton::clicked,this,[this]{
         if (link) {revokeMics->setEnabled(false);QMetaObject::invokeMethod(link,&Link::revokeMicrophones);}
     });
+    revokeCam=button({});revokeCam->setObjectName("revokeCam");revokeCam->hide();area->addWidget(revokeCam);
+    connect(revokeCam,&QPushButton::clicked,this,[this]{
+        if (link) {revokeCam->setEnabled(false);QMetaObject::invokeMethod(link,&Link::revokeWebcam);}
+    });
     v->addSpacing(18);auto *actions=row(v);
     viewersButton=button(tr("Viewers (1)"));ui::fix(viewersButton,0,46);viewersButton->hide();actions->addWidget(viewersButton);
     connect(viewersButton,&QPushButton::clicked,this,[this]{
@@ -328,6 +339,7 @@ void Home::showCode() {
 void Home::stage(Stage next) {
     const bool news=moment!=next;
     moment=next;
+    QTimer::singleShot(0,this,&Home::receive);
     const bool inviting=next==Stage::Inviting || next==Stage::Preparing,asking=next==Stage::Asking;
     const bool personal=!team->signedIn() && !team->managed();
     codePanel->setVisible(inviting && desk);
