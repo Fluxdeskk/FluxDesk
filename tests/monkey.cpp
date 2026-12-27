@@ -340,12 +340,12 @@ void ssh() {
         }
     });
     SshHost to;to.name="Server";to.host="127.0.0.1";to.user="monkey";to.port=server.serverPort();
-    SshWindow::open(to,nullptr,chance(50));
+    SshWindow::open(to,nullptr,chance(50)?SshWindow::First::Files:SshWindow::First::Terminal);
     QElapsedTimer t;t.start();
     const int length=2000+dice->bounded(8000);
     while (t.elapsed()<length) {
         act();
-        if (chance(1)) SshWindow::open(to,nullptr,chance(50));
+        if (chance(1)) SshWindow::open(to,nullptr,chance(50)?SshWindow::First::Files:SshWindow::First::Terminal);
         spin(1+dice->bounded(20),[]{return false;});
     }
     for (auto *w:SshWindow::windows()) {if (chance(50)) w->close();else delete w;}

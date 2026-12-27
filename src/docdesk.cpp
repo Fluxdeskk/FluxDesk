@@ -134,7 +134,7 @@ void DocDesk::left() {
     if (place==Place::There) way->close();
 }
 void DocDesk::ready(bool on,const QByteArray &mark) {
-    if (place==Place::There) way->send(Courier::DocumentsReady,on?'1'+mark:"0");
+    if (place==Place::There) way->send(Courier::DocumentsReady,on?'1'+mark:QByteArray("0"));
     else if (here() && channel) emit channel->documentsReady(on,mark);
 }
 void DocDesk::heard(const QByteArray &message) {

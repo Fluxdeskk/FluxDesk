@@ -575,7 +575,7 @@ void AgentVisit::begin(const Saved::Device &device) {
         if (companion) companion->send(Courier::ToolReceived,message);
         else QMetaObject::invokeMethod(link,&Link::toolConsumed); // Nobody is signed in anymore.
     });
-    connect(link,&Link::documentsReady,this,[this](bool on,const QByteArray &mark){if (companion) companion->send(Courier::DocumentsReady,on?'1'+mark:"0");});
+    connect(link,&Link::documentsReady,this,[this](bool on,const QByteArray &mark){if (companion) companion->send(Courier::DocumentsReady,on?'1'+mark:QByteArray("0"));});
     connect(link,&Link::documentReceived,this,[this](const QByteArray &message){
         if (companion) companion->send(Courier::DocumentReceived,message);
         else QMetaObject::invokeMethod(link,[l=link,n=message.size()]{l->documentConsumed(n);});
