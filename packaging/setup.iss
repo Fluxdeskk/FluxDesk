@@ -209,7 +209,7 @@ end;
 
 procedure CurUninstallStepChanged(CurStep: TUninstallStep);
 begin
-  if Step = usUninstall then begin
+  if CurStep = usUninstall then begin
     DropSystemParts;
     DropEntries;
     DropSettings := SuppressibleMsgBox(CustomMessage('Settings'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES;
