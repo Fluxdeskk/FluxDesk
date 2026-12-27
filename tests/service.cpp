@@ -610,7 +610,7 @@ void byAddress() {
     check(until(20000,[&]{return visit->frames>0;}) && visit->cfg.control && visit->cfg.securityKeys,"no picture or no control");
     check(until(15000,[&]{return (visit->flags&~int(Clipboard))==Files;}),"no companion for files");
     check(until(5000,[]{return titleOf(processes(L"FluxDesk.exe")).contains("is connected");}),"nobody here sees the visit");
-    check(ask() && knock.busy(),"someone else is not told that it is in use");
+    check(ask() && !knock.busy(),"someone else cannot come beside the first visit"); // Several people at once, since 1.0.2.
     qInfo()<<"Password visit with"<<visit->cfg.screens.size()<<"display(s)";
     // It restarts during the visit. Whoever is not remembered may come back for a while.
     service(L"stop");
@@ -896,6 +896,8 @@ void administrator(const QString &how) {
 }
 int main(int argc,char **argv) {
     if (argc==3 && !qstrcmp(argv[1],"--crowd")) return crowd(atoi(argv[2])); // Started by silence().
+    // As the installed FluxDesk, this program is also what the setup of the service tries. That one must leave the settings alone.
+    if (argc==2 && !qstrcmp(argv[1],"--check-runtime")) return 0;
     QApplication app(argc,argv);
     QCoreApplication::setOrganizationName("FluxDesk Tests");
     QCoreApplication::setApplicationName("Service");
