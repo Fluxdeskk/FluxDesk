@@ -21,3 +21,8 @@ if [[ -z "$team" ]]; then echo "MAC_CERT_P12 holds no valid Developer ID Applica
 xcrun notarytool store-credentials fluxdesk --apple-id "$APPLE_ID" --team-id "$team" --password "$APPLE_APP_PASSWORD"
 echo "FLUX_MAC_IDENTITY=$identity" >> "$GITHUB_ENV"
 echo "FLUX_NOTARY_PROFILE=fluxdesk" >> "$GITHUB_ENV"
+# With this profile the app may offer its camera to other programs.
+if [[ -n "${MAC_PROFILE:-}" ]]; then
+    printf %s "$MAC_PROFILE" | base64 --decode > "$RUNNER_TEMP/FluxDesk.provisionprofile"
+    echo "FLUX_MAC_PROFILE=$RUNNER_TEMP/FluxDesk.provisionprofile" >> "$GITHUB_ENV"
+fi

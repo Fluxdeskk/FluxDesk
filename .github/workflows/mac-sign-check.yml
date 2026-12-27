@@ -33,6 +33,7 @@ jobs:
           MAC_CERT_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+          MAC_PROFILE: ${{ secrets.MAC_PROFILE }}
         run: bash packaging/mac-ci-signing.sh
       - name: Sign, notarize and check both apps
         env:

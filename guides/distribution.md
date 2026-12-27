@@ -278,6 +278,7 @@ The workflow signs and notarizes the Mac packages when the repository has these 
 | `MAC_CERT_PASSWORD` | The password of that file |
 | `APPLE_ID` | The Apple ID of the developer account |
 | `APPLE_APP_PASSWORD` | An app-specific password of that Apple ID, from account.apple.com |
+| `MAC_PROFILE` | Optional, for the [camera extension](#macos-camera-extension): a Developer ID provisioning profile for the bundle ID with the System Extension capability, made with the same certificate and encoded with `base64` |
 
 ### Sign the Linux packages and the checksums
 

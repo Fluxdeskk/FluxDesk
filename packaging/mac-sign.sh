@@ -40,6 +40,7 @@ sign)
         # refuses to start an app that claims the right without one. So without it
         # everything but that camera works.
         if [[ -n "${FLUX_MAC_PROFILE:-}" ]]; then
+            bash packaging/mac-profile.sh "$FLUX_MAC_PROFILE" "$identity" "$team.$id"
             cp "$FLUX_MAC_PROFILE" "$app/Contents/embedded.provisionprofile"
             for entry in "com.apple.developer.system-extension.install bool true" "com.apple.application-identifier string $team.$id" \
                          "com.apple.developer.team-identifier string $team"; do
