@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: The published version whose packages it signs, such as 1.0.1.
+        description: The published version whose packages it signs, such as 1.0.2.
         required: true
-        default: '1.0.1'
+        default: '1.0.2'
 
 permissions:
   contents: read
