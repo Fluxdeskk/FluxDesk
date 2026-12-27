@@ -205,20 +205,15 @@ struct Visit {
 };
 static void meeting() {
     const auto host=Saved::publicKey(Saved::seed(Saved::Identity::LocalHost,true)),internet=Saved::publicKey(Saved::seed(Saved::Identity::InternetHost,true));
-    Visit v;
-    // Another program on this computer may take a port as soon as it is free, so not every one has to stay silent.
-    quint16 port=0;bool silent=false;
-    for (int i=0;i<5 && !silent;++i) {
-        QTcpServer free;check(free.listen(QHostAddress::LocalHost),"A port");port=free.serverPort();free.close();
-        silent=!v.start(port) && v.problem==Knock::Problem::Silent;
-    }
-    check(silent,"A computer that is closed answered");
+    QTcpServer free;check(free.listen(QHostAddress::LocalHost),"A port");const auto port=free.serverPort();free.close();
     Reception reception;
     QList<Saved::Device> let;
     qint64 later=0;
     reception.clock=[&]{return QDateTime::currentSecsSinceEpoch()+later;};
     reception.setPlace(QHostAddress::LocalHost,port);
     reception.admit=[&](const Saved::Device &d){let.append(d);return true;};
+    Visit v;
+    check(!v.start(port) && v.problem==Knock::Problem::Silent,"A computer that is closed answered");
     Reception::House house;house.local=host;house.internet=internet;
     reception.update(house);check(!reception.listening(),"It listens without a way in");
     house.known=true;reception.update(house);

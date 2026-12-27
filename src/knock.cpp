@@ -133,6 +133,8 @@ void Knock::dial() {
 }
 void Knock::connected(QTcpSocket *socket) {
     if (line) return;
+    // On a Mac Qt calls a connection that is refused at once connected first, with nobody at the other end. Its error follows.
+    if (!socket->peerPort()) return;
     calls.removeAll(socket);line=socket;
     for (auto *other:std::exchange(calls,{})) {other->disconnect(this);other->abort();other->deleteLater();}
     at=socket->peerAddress();
