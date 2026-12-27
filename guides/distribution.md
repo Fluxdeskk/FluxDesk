@@ -11,7 +11,7 @@ Choose a package for the computer that will run it. The host and viewer can use 
 | iOS and iPadOS | Devices arm64, simulator x86_64 | Unsigned viewer app | Release deferred. Device and simulator apps compile and link with Xcode 26.6. Never run on a simulator or device. |
 | Android | arm64-v8a and others, Android 9 or later | Viewer APK | The arm64 APK builds and its contents are checked. Its code passes tests on a Mac. Never run on a phone or emulator. |
 
-The Windows results come from development versions. The newest Windows code was only compiled in a cross-check, which neither links nor runs it. The project's packages are unsigned. The Windows MSIX minimum is build 19041, subject to the selected Qt kit and runtime. Target Windows 11 on ARM64. ScreenCaptureKit audio requires macOS 13 or newer. Check the packaged app's minimum OS as some dependencies require newer versions. Native Linux tarballs depend on the distribution's Qt, OpenSSL, C++ runtime, libc and, for Full, FFmpeg ABI. Use Flatpak where native library versions differ.
+The Windows results come from development versions. The newest Windows code was only compiled in a cross-check, which neither links nor runs it. The project's Windows packages are unsigned. The Windows MSIX minimum is build 19041, subject to the selected Qt kit and runtime. Target Windows 11 on ARM64. ScreenCaptureKit audio requires macOS 13 or newer. Check the packaged app's minimum OS as some dependencies require newer versions. Native Linux tarballs depend on the distribution's Qt, OpenSSL, C++ runtime, libc and, for Full, FFmpeg ABI. Use Flatpak where native library versions differ.
 
 Build separately for each CPU with matching Qt, compiler, Rust, OpenSSL and FFmpeg libraries. CMake checks CPU, OS, pointer width and byte order against the Rust target. Set `-DFLUX_RUST_TARGET=<triple>` when the compiler target differs from the Rust host. Other little-endian Linux targets require compatible dependencies and their own builds and tests. There are no qualified 32-bit, big-endian or legacy OS packages.
 
@@ -58,7 +58,7 @@ bash packaging/mac.sh
 bash packaging/mac.sh --lite
 ```
 
-The script checks Mach-O architecture and dependencies, bundles libraries, signs ad hoc and verifies the app. The project's own packages stay unsigned and are not notarized for now. A distributor with an authorized Developer ID Application identity can supply it in `FLUX_MAC_IDENTITY`. Setting `FLUX_NOTARY_PROFILE` to a configured keychain profile explicitly submits the app to Apple, staples the ticket and checks Gatekeeper. Only a successful notarization produces a `-notarized.zip`. macOS blocks an ad hoc signed app that came from a download until someone removes the quarantine attribute, for example with `xattr -dr com.apple.quarantine FluxDesk.app`.
+The script checks Mach-O architecture and dependencies, bundles libraries, signs ad hoc and verifies the app. With an authorized Developer ID Application identity in `FLUX_MAC_IDENTITY` it signs with that instead. The **Desktop packages** workflow signs and notarizes the project's Mac packages this way, see [below](#sign-the-mac-packages-on-github). Setting `FLUX_NOTARY_PROFILE` to a configured keychain profile explicitly submits the app to Apple, staples the ticket and checks Gatekeeper. Only a successful notarization produces a `-notarized.zip`. macOS blocks an ad hoc signed app that came from a download until someone removes the quarantine attribute, for example with `xattr -dr com.apple.quarantine FluxDesk.app`.
 
 #### macOS camera extension
 
@@ -262,6 +262,17 @@ The **Desktop packages** workflow runs only when started manually. Branch pushes
 - For a test build, open **Actions → Desktop packages → Run workflow** and choose a branch. Select one platform to retest it independently.
 - For a release, run **Desktop packages** once with **all** platforms on the version tag, for example `gh workflow run packages.yml --ref v1.0.1`. The tag must match the version in `CMakeLists.txt`. A successful run collects the packages and checksums into a draft release. After you publish it, run **Update from an earlier version**, which lets the packages of the version before update themselves on Windows and on a Mac.
 
+### Sign the Mac packages on GitHub
+
+The workflow signs and notarizes the Mac packages when the repository has these secrets under **Settings → Secrets and variables → Actions**. Without them, as in a fork, the apps get an ad hoc signature and their names end in `-local.zip`.
+
+| Secret | Value |
+| --- | --- |
+| `MAC_CERT_P12` | The Developer ID Application certificate with its private key, exported as a `.p12` file and encoded with `base64` |
+| `MAC_CERT_PASSWORD` | The password of that file |
+| `APPLE_ID` | The Apple ID of the developer account |
+| `APPLE_APP_PASSWORD` | An app-specific password of that Apple ID, from account.apple.com |
+
 ## Usage and download numbers
 
 **Active users.** Release builds can count users who agree. The [desktop guide](desktop.md#anonymous-usage-statistics) lists what is sent. The app reports to a relay on Cloudflare Workers, `packaging/stats-relay`, which passes the reports to [Aptabase](https://aptabase.com). Only the relay has the Aptabase key, as an encrypted secret. The key is in no app, build, log or source file, so there is nothing in the app to extract. Never commit it or give it to CMake.
@@ -314,7 +325,7 @@ The updater also needs the `SHA256SUMS.txt` that the workflow adds. It refuses a
 
 1. Include `LICENSE`, `NOTICE` and `TRADEMARKS.md` in every package, as the packaging scripts do. Confirm redistribution rights. Audit the shipped binaries and dependency notices, including Qt PDF, FFmpeg, OpenSSL, the Rust dependencies and any bundled Homebrew libraries.
 2. Run the packaging workflow on all target runners, then verify installation, launch, updates and removal on clean machines at the stated OS minimums. Check both directions between different systems with a real display. Test consent, cancellation, revocation, input, audio, clipboard, file pickers, camera, printing, GPU fallback, multi-monitor setups and the Wayland portal.
-3. The project's own packages are unsigned for now, so publish their SHA-256 hashes with them. A distributor who signs updates the metadata with the publisher's keys and verifies the signatures and notarization. Archive the exact source revision and dependency inputs. Publish only after release approval.
+3. The project's own packages for Windows and Linux are unsigned for now, so publish the SHA-256 hashes of all packages with them. A distributor who signs updates the metadata with the publisher's keys and verifies the signatures and notarization. Archive the exact source revision and dependency inputs. Publish only after release approval.
 4. For a Flathub listing, review the [Flathub requirements](https://docs.flathub.org/docs/for-app-authors/requirements#generative-ai-policy). A human maintainer must independently write the manifest without AI assistance, disclose the affected parts and extent of generated material, and handle the submission and review. This repository's direct distribution script is for local Flatpak builds.
 
 ## Try access before sign-in on a PC

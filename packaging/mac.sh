@@ -122,7 +122,12 @@ label=local
 if [[ -n "${FLUX_NOTARY_PROFILE:-}" ]]; then
     [[ "$identity" != "-" ]] || { echo "Notarization needs FLUX_MAC_IDENTITY" >&2; exit 1; }
     ditto -c -k --keepParent "$app" "$stage/notary.zip"
-    xcrun notarytool submit "$stage/notary.zip" --keychain-profile "$FLUX_NOTARY_PROFILE" --wait
+    xcrun notarytool submit "$stage/notary.zip" --keychain-profile "$FLUX_NOTARY_PROFILE" --wait | tee "$stage/notary.txt"
+    if ! grep -q 'status: Accepted' "$stage/notary.txt"; then
+        # Apple's log names each file it refused and why.
+        xcrun notarytool log "$(awk '$1=="id:" {print $2; exit}' "$stage/notary.txt")" --keychain-profile "$FLUX_NOTARY_PROFILE" >&2
+        exit 1
+    fi
     xcrun stapler staple "$app"
     xcrun stapler validate "$app"
     spctl --assess --type execute "$app"
