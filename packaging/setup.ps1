@@ -16,11 +16,13 @@ if ((Get-FileHash "$app\$($target.Program).exe").Hash -ne (Get-FileHash $program
     throw 'Regenerate the portable package before the installer.'
 }
 if (-not $Compiler) {
-    $places=@(Get-Command ISCC.exe -ErrorAction SilentlyContinue | ForEach-Object Source)
+    $places=@()
     foreach ($folder in ${env:ProgramFiles(x86)},$env:ProgramFiles,"$env:LOCALAPPDATA\Programs") {
         foreach ($major in 7,6) {$places+="$folder\Inno Setup $major\ISCC.exe"}
     }
-    $Compiler=$places | Where-Object {$_ -and (Test-Path -LiteralPath $_)} | Select-Object -First 1
+    # On the path there may be only a shortcut, without the translations beside it.
+    $places+=@(Get-Command ISCC.exe -ErrorAction SilentlyContinue | ForEach-Object Source)
+    $Compiler=$places | Where-Object {(Test-Path -LiteralPath $_) -and (Test-Path -LiteralPath (Join-Path (Split-Path $_) 'Default.isl'))} | Select-Object -First 1
     if (-not $Compiler) {throw 'Install Inno Setup, or name its ISCC.exe with -Compiler.'}
 }
 # The names that the app and the MSIX package use, also in a branded build (packaging/brand.py).
@@ -48,7 +50,7 @@ $values=[ordered]@{Source=$app;Out=$extra;File=$file;Id=$id;Name=$name;Program=$
                    Company=$company;Version=$version;Arch=$target.Architecture}
 if (Test-Path -LiteralPath $icon) {$values.Icon=$icon}
 if (-not $branded) {$values.Url='https://fluxdeskk.github.io/'}
-Write-Part 'values.iss' @($values.GetEnumerator() | ForEach-Object {'#define {0} "{1}"' -f $_.Key,$_.Value})
+Write-Part 'values.iss' @($values.GetEnumerator() | ForEach-Object {'#define My{0} "{1}"' -f $_.Key,$_.Value})
 # A language needs Inno Setup's own translation, and older versions have fewer.
 $texts=[IO.File]::ReadAllText("$PSScriptRoot\setup-texts.json",[Text.Encoding]::UTF8) | ConvertFrom-Json
 $languages=@();$messages=@()

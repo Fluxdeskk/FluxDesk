@@ -6,29 +6,29 @@
 #include Extra + "\values.iss"
 
 [Setup]
-AppId={#Id}
-AppName={#Name}
-AppVersion={#Version}
-AppVerName={#Name}
-AppPublisher={#Publisher}
-#ifdef Url
-AppPublisherURL={#Url}
-AppSupportURL={#Url}
+AppId={#MyId}
+AppName={#MyName}
+AppVersion={#MyVersion}
+AppVerName={#MyName}
+AppPublisher={#MyPublisher}
+#ifdef MyUrl
+AppPublisherURL={#MyUrl}
+AppSupportURL={#MyUrl}
 #endif
-VersionInfoVersion={#Version}
-VersionInfoProductName={#Name}
-VersionInfoDescription={#Name} Setup
-VersionInfoCompany={#Publisher}
-OutputDir={#Out}
-OutputBaseFilename={#File}
-#ifdef Icon
-SetupIconFile={#Icon}
+VersionInfoVersion={#MyVersion}
+VersionInfoProductName={#MyName}
+VersionInfoDescription={#MyName} Setup
+VersionInfoCompany={#MyPublisher}
+OutputDir={#MyOut}
+OutputBaseFilename={#MyFile}
+#ifdef MyIcon
+SetupIconFile={#MyIcon}
 #endif
-UninstallDisplayIcon={app}\{#Program}.exe
-UninstallDisplayName={#Name}
-DefaultDirName={localappdata}\Programs\{#Name}
+UninstallDisplayIcon={app}\{#MyProgram}.exe
+UninstallDisplayName={#MyName}
+DefaultDirName={localappdata}\Programs\{#MyName}
 PrivilegesRequired=lowest
-#if Arch == "arm64"
+#if MyArch == "arm64"
 ArchitecturesAllowed=arm64
 ArchitecturesInstallIn64BitMode=arm64
 #else
@@ -42,7 +42,7 @@ DisableReadyPage=yes
 ShowLanguageDialog=auto
 Compression=lzma2/max
 SolidCompression=yes
-SetupMutex={#Id}.Setup
+SetupMutex={#MyId}.Setup
 ; Ends programs that still use the files. The app itself is asked first, see PrepareToInstall.
 CloseApplications=force
 RestartApplications=no
@@ -61,16 +61,16 @@ Name: desktop; Description: "{cm:CreateDesktopIcon}"
 Type: filesandordirs; Name: "{app}\.fluxdesk-update*"
 
 [Files]
-Source: "{#Source}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
+Source: "{#MySource}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 
 [Icons]
-Name: "{userprograms}\{#Name}"; Filename: "{app}\{#Program}.exe"
-Name: "{userdesktop}\{#Name}"; Filename: "{app}\{#Program}.exe"; Tasks: desktop
+Name: "{userprograms}\{#MyName}"; Filename: "{app}\{#MyProgram}.exe"
+Name: "{userdesktop}\{#MyName}"; Filename: "{app}\{#MyProgram}.exe"; Tasks: desktop
 
 [Run]
 ; Someone may have started Setup from far away, through the app it replaces. So it comes back by itself.
-Filename: "{app}\{#Program}.exe"; Parameters: "--background"; Flags: nowait; Check: Ran
-Filename: "{app}\{#Program}.exe"; Description: "{cm:LaunchProgram,{#Name}}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyProgram}.exe"; Parameters: "--background"; Flags: nowait; Check: Ran
+Filename: "{app}\{#MyProgram}.exe"; Description: "{cm:LaunchProgram,{#MyName}}"; Flags: nowait postinstall skipifsilent
 
 [UninstallDelete]
 ; Files that later updates brought. Setup installs only into a folder of its own, see Foreign.
@@ -82,13 +82,13 @@ Type: filesandordirs; Name: "{app}\.fluxdesk-*"
 [Code]
 const
   RunKey = 'Software\Microsoft\Windows\CurrentVersion\Run';
-  SettingsKey = 'Software\{#Company}\{#Name}';
+  SettingsKey = 'Software\{#MyCompany}\{#MyName}';
 var
   WasRunning, DropSettings: Boolean;
 
 function Program(const Folder: String): String;
 begin
-  Result := AddBackslash(Folder) + '{#Program}.exe';
+  Result := AddBackslash(Folder) + '{#MyProgram}.exe';
 end;
 
 function Ran: Boolean;
@@ -131,7 +131,7 @@ var
 begin
   Result := False;
   if FileExists(Program(Folder)) then Exit;
-  if CompareText(RemoveBackslash(Folder), ExpandConstant('{localappdata}\Programs\{#Name}')) = 0 then Exit;
+  if CompareText(RemoveBackslash(Folder), ExpandConstant('{localappdata}\Programs\{#MyName}')) = 0 then Exit;
   if not FindFirst(AddBackslash(Folder) + '*', Found) then Exit;
   try
     repeat
@@ -160,7 +160,7 @@ begin
   Path := Program(WizardDirValue);
   WasRunning := Busy(Path);
   // Only a copy from Setup is sure to know the switch. Windows ends any other below.
-  if WasRunning and RegKeyExists(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{#Id}_is1') then Ended(Path);
+  if WasRunning and RegKeyExists(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{#MyId}_is1') then Ended(Path);
 end;
 
 // The parts that an administrator approved lie outside the folder and serve every copy on this PC.
@@ -193,7 +193,7 @@ end;
 // What the app wrote for itself.
 procedure DropEntries;
 begin
-  if Names(RunKey, '{#Name}') then RegDeleteValue(HKCU, RunKey, '{#Name}');
+  if Names(RunKey, '{#MyName}') then RegDeleteValue(HKCU, RunKey, '{#MyName}');
   // The app adds that entry once for each folder, so a later installation needs this one gone.
   if Names(SettingsKey, 'openAtSignInFor') then RegDeleteValue(HKCU, SettingsKey, 'openAtSignInFor');
   if Names('Software\Classes\flux\shell\open\command', '') then RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Classes\flux');
@@ -215,6 +215,6 @@ begin
     DropSettings := SuppressibleMsgBox(CustomMessage('Settings'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES;
   end else if (Step = usPostUninstall) and DropSettings then begin
     RegDeleteKeyIncludingSubkeys(HKCU, SettingsKey);
-    DelTree(ExpandConstant('{localappdata}\{#Company}\{#Name}'), True, True, True);
+    DelTree(ExpandConstant('{localappdata}\{#MyCompany}\{#MyName}'), True, True, True);
   end;
 end;
