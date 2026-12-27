@@ -7,6 +7,7 @@
 #include "endlock.h"
 #include "halls.h"
 #include "home.h"
+#include "hostcontrol.h"
 #include "loopguard.h"
 #include "participants.h"
 #include "saveddevices.h"
@@ -100,7 +101,10 @@ namespace flux { struct VisitsTest {
         check(home.visitors()==2 && home.viewersButton->text().contains('2'),"the second is not under Viewers");
         Visit c('c',host()),d('d',host());
         check(c.sees_picture() && d.sees_picture() && a.sees_picture() && b.sees_picture() && home.visitors()==4,"four devices at once");
-        check(until(3000,[&]{return a.mayAdd && c.mayAdd && d.mayAdd && c.power;}) && !b.mayAdd && !b.power && !d.power,
+        // Without systemd-logind, as in a container, nothing can restart this computer, so nobody is offered it.
+        const auto power=powerControl();
+        const bool restarts=power && power->actions();
+        check(until(3000,[&]{return a.mayAdd && c.mayAdd && d.mayAdd && bool(c.power)==restarts;}) && !b.mayAdd && !b.power && !d.power,
               "a further device does not get what it was allowed, or gets more");
         // There is an end to it, far above this, and whoever comes too late hears why.
         Participants::maxGuests=3;

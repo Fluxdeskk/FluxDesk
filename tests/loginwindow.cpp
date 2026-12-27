@@ -229,6 +229,8 @@ int main(int argc,char **argv) {
         return real(argv[1],argv[2]);
     }
 #endif
+    // Root is nobody who could allow devices, so nearly everything below would fail.
+    if (!::getuid()) {std::fprintf(stderr,"FAIL: this needs an ordinary account, not root\n");return 1;}
     Front::port=quint16(20000+QRandomGenerator::global()->bounded(20000));
     ::umask(022); // Folders that a group can change are none that root trusts.
 #ifdef Q_OS_LINUX

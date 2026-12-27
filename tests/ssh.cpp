@@ -41,6 +41,10 @@
 #include <QThreadPool>
 #include <QTimer>
 #include <cstdlib>
+#ifndef Q_OS_WIN
+#include <pwd.h>
+#include <unistd.h>
+#endif
 
 using namespace flux;
 namespace {
@@ -825,6 +829,10 @@ int main(int argc,char **argv) {
         char *rest[]{argv[0],argv[1],argv[3],nullptr};
         return SshHosts::proxy(3,rest);
     }
+#ifndef Q_OS_WIN
+    // Every session has it, a command in a container does not.
+    if (qEnvironmentVariableIsEmpty("USER")) if (const auto *person=::getpwuid(::geteuid())) qputenv("USER",person->pw_name);
+#endif
     // Everything in a folder of its own, not in this account's settings.
     QTemporaryDir home;
     qputenv("XDG_CONFIG_HOME",(home.path()+"/config").toUtf8());qputenv("XDG_DATA_HOME",(home.path()+"/data").toUtf8());

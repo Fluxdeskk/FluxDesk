@@ -170,8 +170,11 @@ void trusted() {
     // As with sudo: what belongs to that person is as good as what belongs to root.
     qunsetenv("SUDO_UID");
     top.mkpath("in/deep");write(top.filePath("in/setup.json"),"{}");write(top.filePath("in/deep/part"),"x");
+    // Where root runs this, as in a container, its files go to someone else first.
+    const uid_t person=::geteuid()?::geteuid():1;
+    if (!::geteuid()) for (const char *name:{"in","in/deep","in/deep/part","in/setup.json"}) check(!::chown(QFile::encodeName(top.filePath(name)).constData(),person,gid_t(-1)),"chown");
     check(!Trusted::changeable(top.filePath("in/setup.json")).isEmpty(),"a file of someone else decides for root");
-    qputenv("SUDO_UID",QByteArray::number(::geteuid()));
+    qputenv("SUDO_UID",QByteArray::number(person));
     const auto undo=qScopeGuard([]{qunsetenv("SUDO_UID");});
     const auto mode=[&](const char *name,int bits){check(!::chmod(QFile::encodeName(top.filePath(name)).constData(),mode_t(bits)),"chmod");};
     const auto loose=[&](const char *name){return Trusted::changeable(top.filePath(name));};

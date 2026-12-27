@@ -277,11 +277,16 @@ jobs:
       matrix:
         runner: [ubuntu-26.04, ubuntu-26.04-arm]
     runs-on: ${{ matrix.runner }}
-    container: fedora:44
+    container:
+      image: fedora:44
+      # The first process of a container on GitHub never collects those that ended, which would look alive forever.
+      options: --init
     timeout-minutes: 120
     env:
       CMAKE_GENERATOR: Ninja
       QT_QPA_PLATFORM: offscreen
+      # Fedora's Qt writes what it has to say into the journal otherwise.
+      QT_FORCE_STDERR_LOGGING: '1'
     steps:
       - name: Install native dependencies
         run: |
@@ -294,12 +299,19 @@ jobs:
       - name: Build, test and package both editions
         run: |
           set -euo pipefail
+          # The tests are for an ordinary account, as everywhere else. A container only has root.
+          useradd --uid 1001 --create-home builder
+          chown -R builder: . "$GITHUB_STEP_SUMMARY"
+          as=(runuser -u builder --)
+          failed=0
           for edition in full lite; do
             flags=()
             if [[ "$edition" == lite ]]; then flags+=(--lite); fi
-            python3 packaging/ci-run.py "fedora-$edition" bash packaging/linux.sh "${flags[@]}"
-            python3 packaging/ci-run.py "rpm-$edition" bash packaging/linux-packages.sh rpm "${flags[@]}"
+            # The other edition is tried all the same, so that one run shows everything that is wrong.
+            "${as[@]}" python3 packaging/ci-run.py "fedora-$edition" bash packaging/linux.sh "${flags[@]}" || { failed=1; continue; }
+            "${as[@]}" python3 packaging/ci-run.py "rpm-$edition" bash packaging/linux-packages.sh rpm "${flags[@]}"
           done
+          if ((failed)); then exit 1; fi
           python3 packaging/ci-run.py rpm-check bash packaging/linux-check.sh rpm dist/*/*.rpm
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

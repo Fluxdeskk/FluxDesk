@@ -545,7 +545,8 @@ void handOvers() {
     check(handOver("good",20000,true)=="1.1.0 hidden","it did not stay in the background");
     QElapsedTimer time;time.start();
     check(handOver("crash",20000)=="1.1.0\n1.0.0","no way back from a crash");
-    check(time.elapsed()<15000,"took too long to notice a crash");
+    // A container whose first process never collects others keeps the copy that ended, as if it still ran.
+    check(time.elapsed()<15000,"took too long to notice a crash (in a container, start it with --init)");
     check(handOver("crash",20000,true,false)=="1.1.0 hidden\n1.0.0 hidden","a protected folder leaves nothing running");
     check(handOver("mute",1500).endsWith("1.0.0"),"no way back from a version that never appears");
     check(handOver("late",2000)=="1.0.0","a version that came too late started anyway");
