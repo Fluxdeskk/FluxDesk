@@ -743,8 +743,14 @@ void weakEncoder(const QString &folder) {
         check(until([&]{return !one.any();}),"it does not end");
     }
     const auto all=RecordingIndex::entries();
-    check(all.size()==before+3,QString("%1 files instead of 3").arg(all.size()-before));
-    for (int i=0;i<3;++i) {
+    const auto files=all.size()-before;
+#ifdef Q_OS_WIN
+    // The encoder of Windows still holds its first picture when it fails, and a file without one is not kept.
+    check(files>=1 && files<=3,QString("%1 files instead of up to 3").arg(files));
+#else
+    check(files==3,QString("%1 files instead of 3").arg(files));
+#endif
+    for (int i=0;i<files;++i) {
         const auto path=all[i].toObject()["path"].toString(),format=all[i].toObject()["format"].toString();
         check(format.toLower()==QFileInfo(path).suffix(),QFileInfo(path).fileName()+" is listed as "+format);
     }

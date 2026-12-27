@@ -40,7 +40,7 @@ constexpr int every=(1<<phoneActs)-1;
 struct Pair {
     QList<Input> received;
     QList<PhoneAct> pressed;
-    Link host{+[](const flux::Display &d,int,Sound){return std::unique_ptr<Capture>(std::make_unique<Pattern>(d));},{},[this](const flux::Display &,Input e){received.append(e);}};
+    Link host{+[](const flux::Display &d,int,Sound){return std::unique_ptr<Capture>(std::make_unique<Pattern>(d));},{},[this](const flux::Display &,Input e){if (e.action!=Action::Locks) received.append(e);}}; // Windows also tells which lock keys are on.
     Link viewer;
     ViewingSession session{&viewer,"Local",nullptr};
     QList<PhoneState> told;

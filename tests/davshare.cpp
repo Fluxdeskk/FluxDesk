@@ -430,7 +430,8 @@ int main(int argc,char **argv) {
         check(pair.maxUnacked<=qint64(drive::wide.window)*drive::piece,"A fast upload outran its window: "+QString::number(pair.maxUnacked));
         qInfo().noquote()<<QString("24 MiB took %1 ms there and %2 ms back").arg(there).arg(back);
         check(there<2600 && back<2600,"The drive is no faster than 300 messages a second");
-        check(QFile::remove(root+"/film.bin"),"The film stays");
+        // The last piece can be here before the other side has closed the file, and Windows deletes none that is open.
+        check(until([&]{return !QFile::exists(root+"/film.bin") || QFile::remove(root+"/film.bin");},5000),"The film stays");
         pair.share->setPace({});pair.server->setPace({});
         check(http(net,"PUT",at("upload.bin"),"replaced").status==204 && load(root+"/upload.bin")=="replaced","Replace");
         check(http(net,"PUT",at("empty.txt"),"").status==201 && QFileInfo(root+"/empty.txt").size()==0,"Empty file");

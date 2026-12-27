@@ -1422,11 +1422,11 @@ void Library::personal(QVBoxLayout *v) {
     });
     needsSelection(t,wake);r->removeWidget(wake);r->insertWidget(1,wake);
 #ifdef _WIN32
-    auto *identity=bar(v);
     auto *sign=new QCheckBox(tr("Sign Personal invitations"));
     sign->setChecked(DeviceId::enabled());
     sign->setToolTip(tr("Include the same public ID with every Personal invitation from this Windows profile and edition."));
-    identity->addWidget(sign);
+    v->addWidget(sign); // Above it, as large text leaves no room beside it.
+    auto *identity=bar(v);
     auto *local=new QLineEdit(DeviceId::local());local->setReadOnly(true);
     local->setPlaceholderText(tr("Signing creates a local ID"));identity->addWidget(local,1);
     connect(sign,&QCheckBox::clicked,this,[this,sign,local](bool on){

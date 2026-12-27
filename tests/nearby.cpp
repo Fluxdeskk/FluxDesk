@@ -92,7 +92,12 @@ void found() {
     const auto hears=[&](const QByteArray &text){
         while (stranger.hasPendingDatagrams()) stranger.readDatagram(nullptr,0);
         stranger.writeDatagram(text,QHostAddress(QHostAddress::LocalHost),Nearby::port);
-        return until(700,[&]{return stranger.hasPendingDatagrams();});
+        // On Windows it also stirs when nobody listens there, so only what can be read is an answer.
+        return until(700,[&]{
+            QByteArray answer(2048,0);
+            while (stranger.hasPendingDatagrams()) if (stranger.readDatagram(answer.data(),answer.size())>0) return true;
+            return false;
+        });
     };
     check(hears(Nearby::question(random16)) && !hears("FXNEAR1?") && !hears(QByteArray(128,'x')) && !hears(QByteArray(1400,'x')),"who gets an answer");
     Guard::enforce({"not\n127.0.0.0/8\n"});

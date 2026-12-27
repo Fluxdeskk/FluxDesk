@@ -44,7 +44,7 @@ struct Session {
         window=std::make_unique<Viewer>(0,cfg);
         window->setAttribute(Qt::WA_DeleteOnClose,false);
         window->resize(640,360);window->show();window->activateWindow();
-        QObject::connect(window.get(),&Viewer::input,window.get(),[this](Input e){if (e.action!=Action::Release) sent.append(e);});
+        QObject::connect(window.get(),&Viewer::input,window.get(),[this](Input e){if (e.action!=Action::Release && e.action!=Action::Locks) sent.append(e);}); // Windows also tells which lock keys are on.
         check(QTest::qWaitForWindowExposed(window.get()),"the window did not show");
         canvas=window->findChild<QWidget *>("desktop");
         check(canvas && canvas->size()==QSize(640,360),"the picture does not fill the window");

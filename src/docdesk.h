@@ -32,6 +32,8 @@ public:
     void heard(const QByteArray &message); // and what they say.
     void open(); // The window with the documents, in whichever program.
     bool here() const {return place==Place::Here || place==Place::Alone;}
+    // For tests. Those on GitHub run with the rights of an administrator, with which FluxDesk leaves the desk to others.
+    static inline bool alsoElevated=false;
 signals:
     void arrived(const QString &title); // The visitor shares it.
 private:

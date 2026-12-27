@@ -36,7 +36,7 @@ bool elevated() {
 #endif
 }
 }
-DocDesk::DocDesk(SharedDocs *docs,bool first,QObject *parent):QObject(parent),docs(docs),first(first && !elevated()),
+DocDesk::DocDesk(SharedDocs *docs,bool first,QObject *parent):QObject(parent),docs(docs),first(first && (alsoElevated || !elevated())),
     name("FluxDocs-"+QString::fromLatin1(QCryptographicHash::hash(docs->folder().toUtf8(),QCryptographicHash::Sha256).toHex().left(32))),
     lock(QDir(docs->folder()).filePath("desk.lock")) {
     QDir().mkpath(docs->folder());

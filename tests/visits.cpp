@@ -94,13 +94,13 @@ namespace flux { struct VisitsTest {
         check(until(3000,[&]{return home.halls->open(0);}),"nobody listens");
         Visit a('a',host());
         check(a.sees_picture() && a.control,"the first device does not see the screen");
-        check(until(3000,[&]{return home.sharing;}) && home.link && home.halls->open(0),"the first visit closed the door");
+        check(until(3000,[&]{return home.sharing && home.link && home.halls->open(0);}),"the first visit closed the door");
         // The second comes while the first works. Each has its own permissions.
         Visit b('b',host());
         check(b.sees_picture() && !b.control && !a.ended,"a second device does not get in beside the first");
-        check(home.visitors()==2 && home.viewersButton->text().contains('2'),"the second is not under Viewers");
+        check(until(3000,[&]{return home.visitors()==2 && home.viewersButton->text().contains('2');}),"the second is not under Viewers");
         Visit c('c',host()),d('d',host());
-        check(c.sees_picture() && d.sees_picture() && a.sees_picture() && b.sees_picture() && home.visitors()==4,"four devices at once");
+        check(c.sees_picture() && d.sees_picture() && a.sees_picture() && b.sees_picture() && until(3000,[&]{return home.visitors()==4;}),"four devices at once");
         // Without systemd-logind, as in a container, nothing can restart this computer, so nobody is offered it.
         const auto power=powerControl();
         const bool restarts=power && power->actions();

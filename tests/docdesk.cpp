@@ -223,6 +223,7 @@ int main(int argc,char **argv) {
     if (service) qputenv("FLUX_DESK_TEST",QByteArray::number(app.applicationPid()));
     app.setOrganizationName("FluxDeskTest");app.setApplicationName("Desk-"+qEnvironmentVariable("FLUX_DESK_TEST"));
     if (!service) return visit(app,app.arguments().value(2));
+    DocDesk::alsoElevated=true;
     int result=0;
     const auto only=app.arguments().value(1);
     try {
