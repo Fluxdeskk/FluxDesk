@@ -26,7 +26,10 @@ stage=$(mktemp -d "$build/stage.XXXXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
 cmake --install "$build" --prefix "$PWD/$stage/$dir"
 ln -s "bin/$program" "$stage/$dir/$program"
-env -u LD_LIBRARY_PATH -u QT_PLUGIN_PATH -u QT_QPA_PLATFORM_PLUGIN_PATH \
+# It starts with the Qt of the system. Where only a kit is, as for the AppImage, with that one.
+kit=()
+if [[ -n "${QT_DIR:-}" ]]; then kit=(LD_LIBRARY_PATH="$QT_DIR/lib"); fi
+env -u LD_LIBRARY_PATH -u QT_PLUGIN_PATH -u QT_QPA_PLATFORM_PLUGIN_PATH ${kit[@]+"${kit[@]}"} \
     "$stage/$dir/$program" --check-runtime
 mkdir -p "dist/$version"
 tar -C "$stage" -czf "dist/$version/$dir.tar.gz" "$dir"
