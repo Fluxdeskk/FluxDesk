@@ -37,10 +37,11 @@ jobs:
           if ($LASTEXITCODE) {throw 'Rust installation failed'}
           vcpkg install openssl:x64-windows zlib:x64-windows
           if ($LASTEXITCODE) {throw 'OpenSSL or zlib failed'}
-      - name: Build and test the Lite package
+      # Its tests run where the packages are made. Here only those below count.
+      - name: Build the Lite package
         run: |
           $env:QT_DIR=$env:QT_ROOT_DIR
-          packaging/windows.ps1 -Lite -OpenSslRoot "$env:VCPKG_INSTALLATION_ROOT\installed\x64-windows"
+          packaging/windows.ps1 -Lite -NoTests -OpenSslRoot "$env:VCPKG_INSTALLATION_ROOT\installed\x64-windows"
           if ($LASTEXITCODE) {throw 'Packaging failed'}
       - name: Come in for real
         env:

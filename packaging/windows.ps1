@@ -2,6 +2,7 @@ param(
     [switch]$Lite,
     [switch]$TeamPythonAlreadyTested,
     [switch]$PackageOnly,
+    [switch]$NoTests,          # For a trial with checks of its own. Whatever goes to others is tested.
     [switch]$VersionedArchive,
     [string]$QtRoot = $env:QT_DIR,
     [string]$OpenSslRoot,
@@ -67,15 +68,18 @@ if (!$PackageOnly) {
     }
     cmake --build $build --parallel $Jobs '--' -k 0 # Report every compile error, not only the first.
     if ($LASTEXITCODE) { throw 'Compilation failed' }
-    if ($env:GITHUB_ACTIONS -eq 'true') {
+    if ($NoTests) {
+        Write-Output 'The tests run elsewhere. This is no package for others.'
+    } elseif ($env:GITHUB_ACTIONS -eq 'true') {
         # Report all failing cases together and keep one complete test report.
         $selection=@()
         if ($Lite -and $TeamPythonAlreadyTested) {
             Write-Output "Python workspace tests passed in Full on this runner. Running every Lite desktop test."
             $selection=@('-LE','^team-python$')
         }
-        # A shared runner can be slow for a moment. ci-run.py names the tests that needed their second try.
-        ctest --test-dir $build @selection --repeat until-pass:2 --output-on-failure --no-tests=error --timeout 600 --output-junit ci-tests.xml
+        # Two at once, as most of them wait for something. A shared runner can be slow for a moment, so each gets a
+        # second try. ci-run.py names the ones that needed it.
+        ctest --test-dir $build @selection --parallel 2 --repeat until-pass:2 --output-on-failure --no-tests=error --timeout 600 --output-junit ci-tests.xml
     } else {
         ctest --test-dir $build --output-on-failure --repeat until-pass:2
     }
