@@ -569,7 +569,7 @@ async function player(ws, archive) {
                 throw Error(`${error.message}. It shows ${JSON.stringify(seen)} instead of ${JSON.stringify(PICTURE(0))}, state ${JSON.stringify(state)}`);
             });
             const [width, length, source] = await video();
-            assert.deepEqual([width, Math.abs(length - 1) < 0.1, source], [320, true, "blob:"], kind);
+            assert.deepEqual([width, Math.abs(length - 1) < 0.1, source], [1280, true, "blob:"], kind);
             await page.click("#playback");
             await page.until(() => document.getElementById("playback").textContent === "Pause", "the " + kind + " to start");
             await page.until(() => document.getElementById("playback").textContent === "Play", "the end of the " + kind, 10000);
