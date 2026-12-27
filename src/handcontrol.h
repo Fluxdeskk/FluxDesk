@@ -28,7 +28,7 @@ public:
         QByteArray camera;
         hand::Tracker::Side side=hand::Tracker::Side::Either;
         int speed=50,calm=50,touch=50; // Percent.
-        bool rightClick=true,scroll=true,reversed=false,mirrored=false;
+        bool rightClick=true,doubleClick=true,scroll=true,reversed=false,mirrored=false;
         static Choices load();
         void save() const;
         hand::Habits habits() const;

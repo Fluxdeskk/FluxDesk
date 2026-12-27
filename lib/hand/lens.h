@@ -9,6 +9,8 @@
 // And what is left is blurred a little.
 #include <array>
 #include <cstdint>
+#include <optional>
+#include <span>
 #include <vector>
 
 namespace hand {
@@ -35,6 +37,12 @@ struct Box {
     Point center;
     double side=0,turn=0;
 };
+// How far something moved from the picture before, in pixels, and how sure that
+// is in each direction: the spread around it, squared.
+struct Shift {
+    Point by;
+    double xx=0,xy=0,yy=0;
+};
 class Lens {
 public:
     // Takes what is in the box from the picture, for a square of `side` pixels.
@@ -45,7 +53,11 @@ public:
     bool changed() const;
     // Fills the square in red, green and blue from 0 to 1, black beyond the picture.
     void show(float *out);
-    void forget() {part.light.clear();cells.clear();} // The next picture shows something else.
+    void forget() {part.light.clear();plain.clear();cells.clear();} // The next picture shows something else.
+    // How what lay along this line in the picture before moved, `wide` pixels
+    // to each side. To a tenth of a pixel, where the eye of a model is off by a
+    // half or more. `guess` is about where it went. Nothing if that is unclear.
+    std::optional<Shift> shift(std::span<const Point> line,double wide,Point guess) const;
     // Noise in the last part, from 0 to 1. Above about .015 it is dark.
     float noise() const {return grain;}
 private:
@@ -63,8 +75,10 @@ private:
     void soften();
     void turn(float *out) const;
     float bright(size_t i) const; // From 0 to 1.
+    float value(const Part &p,size_t i) const {return rgb?.299f*p.light[i]+.587f*p.blue[i]+.114f*p.red[i]:p.light[i];} // From 0 to 255.
     template<class F> float rough(F &&value) const;
     Part part,before;
+    std::vector<float> plain,plainBefore; // Their brightness as the camera gave it, for shift().
     Box box;
     int side=0;
     // Means of small fields, now and at the last show().

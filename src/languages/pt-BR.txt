@@ -726,22 +726,24 @@ Sua rede respondeu com outra coisa. Se ela pedir login, faça isso primeiro em u
 O servidor de download não responde. Tente mais tarde.
 O arquivo chegou danificado. Tente de novo.
 Controle o ponteiro com a mão
-Levante a mão aberta diante da câmera e mova-a. As imagens nunca são exibidas, salvas ou enviadas.
+Aponte para a tela com o indicador. As imagens nunca são mostradas, salvas ou enviadas.
 Baixar
 Gestos
 Mover
-Mova a mão aberta. Movimentos lentos são mais precisos.
+Levante o indicador e mova-o. Só esse dedo move o ponteiro. Movimentos lentos são mais precisos.
 Clicar
-Toque o indicador com o polegar. Duas vezes para clique duplo.
-Arrastar
-Mantenha os dois dedos juntos e mova a mão.
+Toque o indicador com o polegar.
+Clique duplo
+Toque o dedo anelar com o polegar, com os outros dedos erguidos. Ou clique duas vezes rapidamente.
 Clique direito
-Toque o dedo médio com o polegar e mantenha o indicador erguido.
+Toque o dedo médio com o polegar, com os outros dedos erguidos.
+Arrastar
+Mantenha o polegar e o indicador juntos e mova a mão.
 Rolar
-Levante só o indicador e o médio e mova a mão.
+Levante o indicador e o médio. Suba-os para rolar para cima e desça-os para rolar para baixo. Quanto mais longe, mais rápido.
 Feche o punho ou abaixe a mão. Seu mouse sempre tem prioridade.
 Velocidade
-Quanto o ponteiro anda quando sua mão se move.
+Quanto o ponteiro anda quando seu dedo se move.
 Lenta
 Rápida
 Estabilidade
@@ -758,10 +760,11 @@ Esquerda
 Direita
 Qual mão move o ponteiro.
 Melhor acima ou abaixo da tela, a cerca de um braço.
+Clique duplo com o dedo anelar
 Clique direito com o dedo médio
 Rolar com dois dedos
 Inverter rolagem
-A página se move no sentido oposto da mão.
+Suba os dedos para rolar para baixo.
 Trocar esquerda e direita
 Para uma câmera que já mostra você como num espelho.
 Câmera escolhida (não conectada)
@@ -789,16 +792,16 @@ Verifique também se o sistema permite que apps usem a câmera.
 Há algo errado com o download
 Baixe de novo para usar o controle com a mão.
 Pronto
-Levante a mão aberta para assumir o ponteiro.
+Levante o indicador para assumir o ponteiro.
 Seguindo sua mão direita
 Seguindo sua mão esquerda
-Junte o polegar e o indicador para clicar.
+Toque o indicador com o polegar para clicar.
 Dedos juntos
 Mova para arrastar, ou abra para soltar.
 Rolando
-Mova a mão para cima ou para baixo.
+Suba ou desça os dois dedos.
 Pausado pelo punho
-Abra a mão para continuar.
+Levante o indicador para continuar.
 O ponteiro está com o mouse
 Sua mão reassume quando o mouse parar.
 Remover o download (%1 MB)

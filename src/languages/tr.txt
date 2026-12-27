@@ -726,22 +726,24 @@ Ağınız başka bir yanıt verdi. Oturum açmanızı istiyorsa önce bunu bir t
 İndirme sunucusu yanıt vermiyor. Daha sonra yeniden deneyin.
 Dosya bozuk geldi. Yeniden deneyin.
 İşaretçiyi elinizle yönetin
-Açık elinizi kameraya doğru kaldırıp hareket ettirin. Görüntüler asla gösterilmez, kaydedilmez veya gönderilmez.
+İşaret parmağınızla ekranı gösterin. Görüntüler asla gösterilmez, kaydedilmez veya gönderilmez.
 İndir
 El hareketleri
 Taşıma
-Açık elinizi hareket ettirin. Yavaş hareketler daha hassastır.
+İşaret parmağınızı kaldırıp hareket ettirin. İmleci yalnızca bu parmak hareket ettirir. Yavaş hareketler daha hassastır.
 Tıklama
-Başparmağınızı işaret parmağınıza değdirin. Çift tıklama için iki kez.
-Sürükleme
-İki parmağı birlikte tutup elinizi hareket ettirin.
+Başparmağınızı işaret parmağınıza değdirin.
+Çift tıklama
+Diğer parmaklar kalkıkken başparmağınızı yüzük parmağınıza değdirin. Ya da hızlıca iki kez tıklayın.
 Sağ tıklama
-İşaret parmağını kaldırılmış tutup başparmağınızı orta parmağınıza değdirin.
+Diğer parmaklar kalkıkken başparmağınızı orta parmağınıza değdirin.
+Sürükleme
+Başparmak ve işaret parmağınızı bitişik tutup elinizi hareket ettirin.
 Kaydırma
-Yalnızca işaret ve orta parmağı kaldırıp elinizi hareket ettirin.
+İşaret ve orta parmağınızı kaldırın. Yukarı kaydırmak için yükseltin, aşağı kaydırmak için alçaltın. Ne kadar uzak, o kadar hızlı.
 Yumruk yapın veya elinizi indirin. Fareniz her zaman önceliklidir.
 Hız
-Eliniz hareket edince işaretçinin ne kadar gideceği.
+Parmağınız hareket ettiğinde imlecin ne kadar gittiği.
 Yavaş
 Hızlı
 Kararlılık
@@ -758,10 +760,11 @@ Sol
 Sağ
 İşaretçiyi hangi elin hareket ettireceği.
 En iyisi ekranın üstünde veya altında, yaklaşık bir kol boyu uzakta.
+Yüzük parmağıyla çift tıklama
 Orta parmakla sağ tıklama
 İki parmakla kaydırma
 Ters kaydırma
-Sayfa elinizin tersine hareket eder.
+Aşağı kaydırmak için parmaklarınızı yükseltin.
 Sol ile sağı değiştir
 Sizi zaten aynadaki gibi gösteren bir kamera için.
 Seçilen kamera (bağlı değil)
@@ -789,16 +792,16 @@ Sisteminizin uygulamaların kamerayı kullanmasına izin verdiğini de kontrol e
 İndirilenlerde bir sorun var
 El ile kontrol için yeniden indirin.
 Hazır
-İşaretçiyi almak için açık elinizi kaldırın.
+İmleci almak için işaret parmağınızı kaldırın.
 Sağ eliniz izleniyor
 Sol eliniz izleniyor
-Tıklamak için başparmak ve işaret parmağını değdirin.
+Tıklamak için başparmağınızı işaret parmağınıza değdirin.
 Parmaklar bitişik
 Sürüklemek için hareket ettirin, bırakmak için ayırın.
 Kaydırılıyor
-Elinizi yukarı veya aşağı hareket ettirin.
+İki parmağınızı yükseltin veya alçaltın.
 Yumrukla duraklatıldı
-Devam etmek için elinizi açın.
+Devam etmek için işaret parmağınızı kaldırın.
 İşaretçi farenizde
 Fareniz durunca eliniz yeniden devralır.
 İndirileni kaldır (%1 MB)

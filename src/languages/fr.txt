@@ -726,22 +726,24 @@ Votre réseau a répondu autre chose. S’il demande une connexion, faites-la d�
 Le serveur de téléchargement ne répond pas. Réessayez plus tard.
 Le fichier est arrivé endommagé. Réessayez.
 Piloter le pointeur avec la main
-Levez une main ouverte devant la caméra et bougez-la. Les images ne sont jamais affichées, enregistrées ni envoyées.
+Pointez l’écran avec l’index. Les images ne sont jamais affichées, enregistrées ni envoyées.
 Télécharger
 Gestes
 Déplacer
-Bougez la main ouverte. Les gestes lents sont plus précis.
+Levez l’index et bougez-le. Seul ce doigt déplace le pointeur. Les mouvements lents sont plus fins.
 Cliquer
-Touchez l’index avec le pouce. Deux fois pour un double-clic.
-Glisser
-Gardez les deux doigts joints et bougez la main.
+Touchez l’index avec le pouce.
+Double-clic
+Touchez l’annulaire avec le pouce, les autres doigts levés. Ou cliquez deux fois rapidement.
 Clic droit
-Touchez le majeur avec le pouce, en gardant l’index levé.
+Touchez le majeur avec le pouce, les autres doigts levés.
+Glisser
+Gardez le pouce et l’index joints et bougez la main.
 Défiler
-Levez seulement l’index et le majeur, puis bougez la main.
+Levez l’index et le majeur. Montez-les pour défiler vers le haut, baissez-les pour défiler vers le bas. Plus c’est loin, plus c’est rapide.
 Fermez le poing ou baissez la main. Votre souris reste prioritaire.
 Vitesse
-La distance parcourue par le pointeur quand la main bouge.
+La distance que parcourt le pointeur quand votre doigt bouge.
 Lent
 Rapide
 Stabilité
@@ -758,10 +760,11 @@ Gauche
 Droite
 La main qui déplace le pointeur.
 Idéalement au-dessus ou au-dessous de l’écran, à environ un bras.
+Double-clic avec l’annulaire
 Clic droit avec le majeur
 Défiler avec deux doigts
 Inverser le défilement
-La page se déplace à l’opposé de la main.
+Montez les doigts pour défiler vers le bas.
 Inverser gauche et droite
 Pour une caméra qui vous montre déjà comme dans un miroir.
 Caméra choisie (non connectée)
@@ -789,16 +792,16 @@ Vérifiez aussi que votre système autorise les apps à utiliser la caméra.
 Un problème avec le téléchargement
 Téléchargez-le à nouveau pour le contrôle par la main.
 Prêt
-Levez une main ouverte pour prendre le pointeur.
+Levez l’index pour prendre le pointeur.
 Suit votre main droite
 Suit votre main gauche
-Joignez le pouce et l’index pour cliquer.
+Touchez l’index avec le pouce pour cliquer.
 Doigts joints
 Bougez pour glisser, ou écartez-les pour lâcher.
 Défilement
-Bougez la main vers le haut ou le bas.
+Montez ou baissez les deux doigts.
 En pause (poing fermé)
-Ouvrez la main pour continuer.
+Levez l’index pour continuer.
 Votre souris a le pointeur
 Votre main reprend quand elle s’arrête.
 Supprimer le téléchargement (%1 Mo)

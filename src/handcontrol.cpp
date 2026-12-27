@@ -54,6 +54,28 @@ private:
     bool rung=false;
 #endif
 };
+// When a picture was taken, on our clock. The camera says it on a clock of its
+// own, and pictures arrive less evenly than they are taken. The quickest one
+// shows how far both clocks are apart.
+class Shutter {
+public:
+    double at(double arrived,qint64 stamp) {
+        if (stamp<=0 || stamp==last) return arrived;
+        const bool back=stamp<last;
+        last=stamp;
+        const double off=arrived-double(stamp)*1e-6;
+        // One late picture was held up. When all are, that clock was changed.
+        behind=off-apart>.25?behind+1:0;
+        if (!known || back || off<apart || behind>15) {apart=off;known=true;behind=0;}
+        else if (!behind) apart+=(off-apart)*.002; // Clocks drift.
+        return double(stamp)*1e-6+apart;
+    }
+private:
+    double apart=0;
+    qint64 last=0;
+    int behind=0;
+    bool known=false;
+};
 // Gives the camera's picture to the models as it is, where they can read it.
 class Shown {
 public:
@@ -134,7 +156,13 @@ struct HandControl::Work {
         looking.join();moving.join();
     }
     void show(const QVideoFrame &frame) {
-        {std::lock_guard guard(lock);newest=frame;newestAt=seconds();fresh=true;}
+        const double arrived=seconds();
+#ifdef Q_OS_MACOS
+        const auto stamp=frame.endTime(); // There the start is that of the picture before.
+#else
+        const auto stamp=frame.startTime();
+#endif
+        {std::lock_guard guard(lock);newest=frame;newestAt=shutter.at(arrived,stamp);fresh=true;}
         eye.ring();
     }
     void choose(const Choices &c) {
@@ -179,6 +207,7 @@ struct HandControl::Work {
             const Shown shown(frame);
             if (!shown) continue;
             // Ten times a second is soon enough for a new hand, and less when there was none for a while.
+            // One that was just here is searched in every picture.
             const bool search=begun-searched>=(begun-seen>20?.24:.09);
             const bool searching=!tracker->following() && !tracker->guessing() && search;
             const auto hand=tracker->look(shown.picture,search);
@@ -220,7 +249,7 @@ struct HandControl::Work {
             for (const auto &s:news) {
                 last=t;
                 if (s.hand) isRight=(s.hand->right>.5)!=mirrored();
-                pilot.see(t,s.hand,s.size);
+                pilot.see(t,s.at,s.hand,s.size);
             }
             // The camera went away with somebody's hand in the picture.
             if (mood!=Mood::Nobody && t-last>.5) pilot.leave();
@@ -228,7 +257,7 @@ struct HandControl::Work {
             if (turn.move) mouse->move(*turn.move);
             for (const auto &d:turn.deeds) {
                 if (d.kind==hand::Pilot::Deed::Wheel) mouse->wheel(d.x,d.y);
-                else mouse->button(d.button,d.kind==hand::Pilot::Deed::Press);
+                else mouse->button(d.button,d.kind==hand::Pilot::Deed::Press,d.again);
             }
             next=pilot.state()==Mood::Nobody && turn.deeds.empty()?t+3600:std::min(turn.next,t+.25);
             State state=State::Looking;
@@ -255,6 +284,7 @@ struct HandControl::Work {
     Choices choices;
     QVideoFrame newest;
     double newestAt=0;
+    Shutter shutter;
     bool fresh=false,chosen=false;
     std::vector<Sight> sights;
     std::atomic<bool> ending{false};
@@ -267,23 +297,26 @@ HandControl::Choices HandControl::Choices::load() {
     const auto percent=[&](const char *key){return std::clamp(s.value(key,50).toInt(),0,100);};
     c.camera=s.value("handCamera").toByteArray();
     c.side=hand::Tracker::Side(std::clamp(s.value("handSide",0).toInt(),0,2));
-    c.speed=percent("handSpeed");c.calm=percent("handCalm");c.touch=percent("handTouch");
-    c.rightClick=s.value("handRightClick",true).toBool();c.scroll=s.value("handScroll",true).toBool();
+    // Under new names since the steering changed. What fitted the old one would be far too fast now.
+    c.speed=percent("handPointerSpeed");c.calm=percent("handSteadiness");c.touch=percent("handClickDistance");
+    c.rightClick=s.value("handRightClick",true).toBool();c.doubleClick=s.value("handDoubleClick",true).toBool();
+    c.scroll=s.value("handScroll",true).toBool();
     c.reversed=s.value("handReversed",false).toBool();c.mirrored=s.value("handMirrored",false).toBool();
     return c;
 }
 void HandControl::Choices::save() const {
     QSettings s;
     s.setValue("handCamera",camera);s.setValue("handSide",int(side));
-    s.setValue("handSpeed",speed);s.setValue("handCalm",calm);s.setValue("handTouch",touch);
-    s.setValue("handRightClick",rightClick);s.setValue("handScroll",scroll);
+    s.setValue("handPointerSpeed",speed);s.setValue("handSteadiness",calm);s.setValue("handClickDistance",touch);
+    for (const char *old:{"handSpeed","handCalm","handTouch"}) s.remove(old);
+    s.setValue("handRightClick",rightClick);s.setValue("handDoubleClick",doubleClick);s.setValue("handScroll",scroll);
     s.setValue("handReversed",reversed);s.setValue("handMirrored",mirrored);
 }
 hand::Habits HandControl::Choices::habits() const {
     hand::Habits h;
-    h.reach=.5*std::pow(.25,speed/100.); // From 50 centimeters for a screen to 12.5.
+    h.reach=.24*std::pow(.25,speed/100.); // From 24 centimeters for a screen to 6.
     h.calm=calm/100.;h.touch=touch/100.;
-    h.rightClick=rightClick;h.scroll=scroll;h.reversed=reversed;h.mirrored=mirrored;
+    h.rightClick=rightClick;h.doubleClick=doubleClick;h.scroll=scroll;h.reversed=reversed;h.mirrored=mirrored;
     return h;
 }
 HandControl::HandControl(QObject *parent,HandModel::Source source) : QObject(parent),files(new HandModel(this,std::move(source))),chosen(Choices::load()) {

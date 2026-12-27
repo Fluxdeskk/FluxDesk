@@ -726,22 +726,24 @@ Jaringan Anda menjawab dengan hal lain. Jika diminta masuk, lakukan dulu di brow
 Server unduhan tidak merespons. Coba lagi nanti.
 File yang diterima rusak. Coba lagi.
 Kendalikan penunjuk dengan tangan
-Angkat tangan terbuka ke arah kamera dan gerakkan. Gambar tidak pernah ditampilkan, disimpan, atau dikirim.
+Tunjuk layar dengan telunjuk. Gambar tidak pernah ditampilkan, disimpan, atau dikirim.
 Unduh
 Gerakan tangan
 Pindahkan
-Gerakkan tangan terbuka. Gerakan pelan lebih halus.
+Angkat telunjuk dan gerakkan. Hanya jari ini yang menggerakkan penunjuk. Gerakan lambat lebih halus.
 Klik
-Sentuhkan ibu jari ke telunjuk. Dua kali untuk klik ganda.
-Seret
-Tetap rapatkan kedua jari dan gerakkan tangan.
+Sentuhkan ibu jari ke telunjuk.
+Klik ganda
+Sentuhkan ibu jari ke jari manis, dengan jari lain tegak. Atau klik dua kali dengan cepat.
 Klik kanan
-Sentuhkan ibu jari ke jari tengah, dan biarkan telunjuk tegak.
+Sentuhkan ibu jari ke jari tengah, dengan jari lain tegak.
+Seret
+Rapatkan ibu jari dan telunjuk, lalu gerakkan tangan.
 Gulir
-Angkat hanya telunjuk dan jari tengah, lalu gerakkan tangan.
+Angkat telunjuk dan jari tengah. Naikkan untuk menggulir ke atas, turunkan untuk menggulir ke bawah. Makin jauh, makin cepat.
 Kepalkan atau turunkan tangan. Mouse Anda selalu didahulukan.
 Kecepatan
-Seberapa jauh penunjuk bergerak saat tangan bergerak.
+Seberapa jauh penunjuk bergerak saat jari Anda bergerak.
 Lambat
 Cepat
 Kestabilan
@@ -758,10 +760,11 @@ Kiri
 Kanan
 Tangan yang menggerakkan penunjuk.
 Paling baik di atas atau bawah layar, sekitar sejauh lengan.
+Klik ganda dengan jari manis
 Klik kanan dengan jari tengah
 Gulir dengan dua jari
 Balik arah gulir
-Halaman bergerak berlawanan dengan tangan.
+Naikkan jari untuk menggulir ke bawah.
 Tukar kiri dan kanan
 Untuk kamera yang sudah menampilkan Anda seperti cermin.
 Kamera pilihan (tidak tersambung)
@@ -789,16 +792,16 @@ Periksa juga apakah sistem Anda mengizinkan aplikasi memakai kamera.
 Ada masalah dengan unduhan
 Unduh lagi untuk memakai kontrol tangan.
 Siap
-Angkat tangan terbuka untuk mengambil penunjuk.
+Angkat telunjuk untuk mengambil penunjuk.
 Mengikuti tangan kanan
 Mengikuti tangan kiri
-Sentuhkan ibu jari dan telunjuk untuk klik.
+Sentuhkan ibu jari ke telunjuk untuk mengeklik.
 Jari dirapatkan
 Gerakkan untuk menyeret, atau buka untuk melepas.
 Menggulir
-Gerakkan tangan ke atas atau bawah.
+Naikkan atau turunkan kedua jari.
 Dijeda oleh kepalan
-Buka tangan untuk lanjut.
+Angkat telunjuk untuk melanjutkan.
 Penunjuk dipegang mouse
 Tangan mengambil alih lagi saat mouse diam.
 Hapus unduhan (%1 MB)

@@ -726,22 +726,24 @@ Twoja sieć odpowiedziała czymś innym. Jeśli prosi o zalogowanie, zrób to na
 Serwer pobierania nie odpowiada. Spróbuj później.
 Plik dotarł uszkodzony. Spróbuj ponownie.
 Steruj wskaźnikiem dłonią
-Unieś otwartą dłoń przed kamerą i poruszaj nią. Obraz nigdy nie jest pokazywany, zapisywany ani wysyłany.
+Wskaż ekran palcem wskazującym. Obrazy nigdy nie są pokazywane, zapisywane ani wysyłane.
 Pobierz
 Gesty
 Ruch
-Poruszaj otwartą dłonią. Wolne ruchy są dokładniejsze.
+Unieś palec wskazujący i poruszaj nim. Tylko ten palec porusza wskaźnikiem. Powolne ruchy są dokładniejsze.
 Kliknięcie
-Dotknij kciukiem palca wskazującego. Dwa razy to dwuklik.
-Przeciąganie
-Trzymaj oba palce razem i poruszaj dłonią.
+Dotknij kciukiem palca wskazującego.
+Dwuklik
+Dotknij kciukiem palca serdecznego, a pozostałe trzymaj w górze. Albo szybko kliknij dwa razy.
 Prawy przycisk
-Dotknij kciukiem środkowego palca, a wskazujący trzymaj w górze.
+Dotknij kciukiem środkowego palca, a pozostałe trzymaj w górze.
+Przeciąganie
+Trzymaj kciuk i palec wskazujący razem i poruszaj dłonią.
 Przewijanie
-Unieś tylko palec wskazujący i środkowy, potem poruszaj dłonią.
+Unieś palec wskazujący i środkowy. Wyżej przewija w górę, niżej w dół. Im dalej, tym szybciej.
 Zaciśnij pięść lub opuść dłoń. Mysz ma zawsze pierwszeństwo.
 Szybkość
-Jak daleko idzie wskaźnik, gdy poruszasz dłonią.
+Jak daleko przesuwa się wskaźnik, gdy poruszasz palcem.
 Wolno
 Szybko
 Stabilność
@@ -758,10 +760,11 @@ Lewa
 Prawa
 Która dłoń porusza wskaźnik.
 Najlepiej nad lub pod ekranem, na długość ramienia.
+Dwuklik palcem serdecznym
 Prawy klik środkowym palcem
 Przewijanie dwoma palcami
 Odwróć przewijanie
-Strona przesuwa się przeciwnie do dłoni.
+Unieś palce, aby przewinąć w dół.
 Zamień lewą z prawą
 Dla kamery, która już pokazuje Cię jak w lustrze.
 Wybrana kamera (niepodłączona)
@@ -789,16 +792,16 @@ Sprawdź też, czy system pozwala aplikacjom używać kamery.
 Coś jest nie tak z pobranym plikiem
 Pobierz go ponownie, aby sterować dłonią.
 Gotowe
-Unieś otwartą dłoń, aby przejąć wskaźnik.
+Unieś palec wskazujący, aby przejąć wskaźnik.
 Śledzi prawą dłoń
 Śledzi lewą dłoń
-Złącz kciuk i wskazujący, aby kliknąć.
+Dotknij kciukiem palca wskazującego, aby kliknąć.
 Palce złączone
 Porusz, aby przeciągnąć, lub rozłącz, aby puścić.
 Przewijanie
-Poruszaj dłonią w górę lub w dół.
+Unieś lub opuść oba palce.
 Wstrzymane przez pięść
-Otwórz dłoń, aby kontynuować.
+Unieś palec wskazujący, aby kontynuować.
 Wskaźnik ma mysz
 Dłoń przejmie go znów, gdy mysz znieruchomieje.
 Usuń pobrane (%1 MB)

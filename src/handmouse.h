@@ -17,7 +17,10 @@ public:
     virtual std::vector<hand::Area> screens()=0;
     virtual hand::Point position()=0;
     virtual void move(hand::Point to)=0;
-    virtual void button(int number,bool down)=0; // Left is 1, right is 2.
+    // Left is 1, right is 2. `again` is the second press of a double click.
+    // Fingers are slower than a mouse, so it counts as one however long the
+    // first press is ago.
+    virtual void button(int number,bool down,bool again=false)=0;
     virtual void wheel(double right,double down)=0; // In notches.
 };
 }

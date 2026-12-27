@@ -18,9 +18,13 @@ struct Space {double x=0,y=0,z=0;};
 struct Hand {
     std::array<Point,Marks> at;      // Pixels of the picture.
     std::array<Space,Marks> shape;   // The same in meters around the middle of the hand, turned like the picture.
-    double sure=0;                   // That it is a hand, from 0 to 1.
+    double sure=0;                   // That it is a hand, from 0 to 1. At .6 only its place is known, not its fingers.
     double right=0;                  // That it is a right hand, in a picture that is not mirrored.
     double scale=0;                  // Pixels in a meter, as far away as the hand is.
+    // The tip of the first finger, and the middle of where the fingers begin.
+    // Like those points, but far steadier from picture to picture.
+    Point tip,root;
+    void settle();                   // Takes both from the points.
 };
 class Tracker {
 public:
@@ -33,7 +37,7 @@ public:
     std::optional<Hand> look(const Picture &picture,bool search=true);
     bool following() const {return box.has_value();}
     bool guessing() const {return !palmsLeft.empty();} // It has places that the next picture is for.
-    void forget() {box.reset();last.reset();detail.forget();palmsLeft.clear();}
+    void forget() {box.reset();last.reset();detail.forget();palmsLeft.clear();carried=0;}
     // The parts, for tests.
     struct Palm {double sure=0;Box box;};
     std::vector<Palm> palms(const Picture &picture);
@@ -50,6 +54,9 @@ private:
     struct Pace {double took=0,alone=0;int threads=1,trial=0,rest=0;};
     void run(Net &net,Pace &pace);
     void follow(const Hand &hand,Point moved);
+    void steady(Hand &hand);
+    std::optional<Hand> carry() const;
+    std::vector<Palm> everywhere(const Picture &picture,bool always);
     Helpers helpers;
     bool fixed=false;
     Pace finding,reading;
@@ -59,8 +66,10 @@ private:
     std::optional<Box> box;
     std::optional<Hand> last;
     Point drift;             // How far it moved from the picture before.
+    struct Doubt {double xx=0,xy=0,yy=0;} tipDoubt,rootDoubt; // Of Hand::tip and Hand::root, squared pixels.
     int quiet=0,eager=0;     // Searches that saw nothing new, and those that do not care.
     int same=0,missed=0;     // Pictures in a row that showed nothing new, or no hand where it was.
+    int carried=0;           // Those in which only the picture itself told where it went.
     std::vector<Palm> palmsLeft; // Places to look at, the most likely one last.
 };
 }

@@ -726,22 +726,24 @@ Your network answered with something else. If it asks you to sign in, do that in
 The download server does not answer. Try again later.
 The file arrived damaged. Try again.
 Control the pointer with your hand
-Hold an open hand up to your camera and move it. Pictures are never shown, saved or sent.
+Point at the screen with your index finger. Pictures are never shown, saved or sent.
 Download
 Gestures
 Move
-Move your open hand. Slow movements are finer.
+Hold up your index finger and move it. Only this finger moves the pointer. Slow movements are finer.
 Click
-Touch your thumb with your index finger. Twice for a double click.
-Drag
-Keep the two fingers together and move your hand.
+Touch your thumb with your index finger.
+Double click
+Touch your thumb with your ring finger, with the other fingers up. Or click twice quickly.
 Right click
-Touch your thumb with your middle finger, and keep the index finger up.
+Touch your thumb with your middle finger, with the other fingers up.
+Drag
+Keep your thumb and index finger together and move your hand.
 Scroll
-Hold up only the index and middle finger, then move your hand.
+Hold up your index and middle fingers. Raise them to scroll up and lower them to scroll down. The further, the faster.
 Make a fist or lower your hand. Your mouse always goes first.
 Speed
-How far the pointer goes when your hand moves.
+How far the pointer goes when your finger moves.
 Slow
 Fast
 Steadiness
@@ -758,10 +760,11 @@ Left
 Right
 Which hand moves the pointer.
 Best above or below the screen, about an arm away.
+Double click with the ring finger
 Right click with the middle finger
 Scroll with two fingers
 Reverse scrolling
-The page moves against your hand.
+Raise your fingers to scroll down.
 Swap left and right
 For a camera that already shows you as in a mirror.
 Chosen camera (not connected)
@@ -789,16 +792,16 @@ Also check that your system allows apps to use the camera.
 Something is wrong with the download
 Get it again to use hand control.
 Ready
-Hold up an open hand to take the pointer.
+Hold up your index finger to take the pointer.
 Following your right hand
 Following your left hand
-Touch thumb and index finger to click.
+Touch your thumb with your index finger to click.
 Fingers together
 Move to drag, or open them to let go.
 Scrolling
-Move your hand up or down.
+Raise or lower your two fingers.
 Paused by your fist
-Open your hand to go on.
+Hold up your index finger to go on.
 Your mouse has the pointer
 Your hand takes over again when it rests.
 Remove the download (%1 MB)

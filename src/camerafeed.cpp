@@ -8,6 +8,7 @@
 #include <QMediaDevices>
 #include <QPermissions>
 #include <QPointer>
+#include <QThread>
 #include <QTimer>
 #include <QUrl>
 #include <QVideoFrame>
@@ -54,18 +55,49 @@ QCameraFormat formatFor(const QCameraDevice &device,QSize size,double rate) {
     return best;
 }
 }
+// The device while it is open. Qt hands every picture to the thread where its
+// camera was made. That must not be the one of the windows, where a picture
+// waits whenever something is drawn, and later all of them come at once.
+struct Eye final : public QObject {
+    std::unique_ptr<QCamera> camera;
+    std::unique_ptr<QMediaCaptureSession> session;
+    std::unique_ptr<QVideoSink> sink;
+    void open(const QCameraDevice &device,const QCameraFormat &format,std::function<void(const QVideoFrame &)> frames,std::function<void(const QString &)> failed) {
+#ifdef Q_OS_WIN
+        joined=SUCCEEDED(CoInitializeEx(nullptr,COINIT_MULTITHREADED));
+#endif
+        session=std::make_unique<QMediaCaptureSession>();sink=std::make_unique<QVideoSink>();camera=std::make_unique<QCamera>(device);
+        if (!format.isNull()) camera->setCameraFormat(format);
+        connect(camera.get(),&QCamera::errorOccurred,this,[failed=std::move(failed)](QCamera::Error,const QString &reason){failed(reason);});
+        connect(sink.get(),&QVideoSink::videoFrameChanged,sink.get(),[frames=std::move(frames)](const QVideoFrame &frame){if (frame.isValid()) frames(frame);},Qt::DirectConnection);
+        session->setVideoSink(sink.get());session->setCamera(camera.get());
+        camera->start();
+    }
+    void close() {
+        if (!camera) return;
+        sink->disconnect();camera->disconnect(this);camera->stop();
+        session->setCamera(nullptr);session->setVideoSink(nullptr);
+        camera.reset();session.reset();sink.reset();
+#ifdef Q_OS_WIN
+        if (std::exchange(joined,false)) CoUninitialize();
+#endif
+    }
+    bool joined=false;
+};
 struct OpenCamera final : public QObject {
     CameraFeed *feed;
     QByteArray wanted;                       // As wished, empty for the preferred one.
     std::vector<CameraFeed::Watch *> watches; // Changes on the GUI thread, under the lock.
     std::mutex lock;
-    std::unique_ptr<QCamera> camera;
-    std::unique_ptr<QMediaCaptureSession> session;
-    std::unique_ptr<QVideoSink> sink;
+    QThread thread;
+    Eye *eye=nullptr;
+    QString name;
     QByteArray open;
     QCameraFormat format;
+    bool aside=true;                         // On the thread above. A camera that gives nothing there gets a try without.
     QTimer check;
     std::atomic<qint64> seen{0};             // When the last picture came.
+    std::atomic<bool> gave{false};           // One has come since it opened.
     qint64 begun=0,closed=-1;
     bool held=false,asking=false;
     CameraFeed::State state=CameraFeed::State::Off;
@@ -106,29 +138,30 @@ struct OpenCamera final : public QObject {
         bool light=false;
         for (const auto *w:watches) {size=size.expandedTo(w->wish.size);rate=std::max(rate,w->wish.rate);light|=w->wish.light;}
         const auto best=formatFor(device,size,rate);
-        if (camera && open==device.id() && best==format) {hold(light,rate);return;}
+        if (eye && open==device.id() && best==format) {hold(light,rate);return;}
         stop();
         if (closed>=0 && now()-closed<250) {QTimer::singleShot(300,this,&OpenCamera::fit);return;} // Drivers need a moment to let go.
-        open=device.id();format=best;
-        qCInfo(lcVideo).noquote()<<QString("Opening the camera \"%1\" with %2x%3 at %4 pictures a second.").arg(device.description())
+        open=device.id();format=best;name=device.description();
+        qCInfo(lcVideo).noquote()<<QString("Opening the camera \"%1\" with %2x%3 at %4 pictures a second.").arg(name)
             .arg(best.resolution().width()).arg(best.resolution().height()).arg(best.maxFrameRate());
-        tell(CameraFeed::State::Starting,device.description());
-        session=std::make_unique<QMediaCaptureSession>();sink=std::make_unique<QVideoSink>();camera=std::make_unique<QCamera>(device);
-        if (!best.isNull()) camera->setCameraFormat(best);
-        connect(camera.get(),&QCamera::errorOccurred,this,[this](QCamera::Error,const QString &reason){
-            qCWarning(lcVideo).noquote()<<"The camera stopped:"<<reason;
-            begun=-patience; // Closes and tries again with the next look.
-        },Qt::QueuedConnection);
-        // On the thread that has the picture, so that a busy window holds up nothing.
-        connect(sink.get(),&QVideoSink::videoFrameChanged,sink.get(),[this](const QVideoFrame &frame){
-            if (!frame.isValid()) return;
-            seen=now();
+        tell(CameraFeed::State::Starting,name);
+        begun=now();seen=-1;gave=false;
+        eye=new Eye;
+        const auto frames=[this](const QVideoFrame &frame){
+            seen=now();gave=true;
             std::lock_guard guard(lock);
             for (auto *w:watches) if (w->frames) w->frames(frame);
-        },Qt::DirectConnection);
-        begun=now();seen=-1;
-        session->setVideoSink(sink.get());session->setCamera(camera.get());
-        camera->start();
+        };
+        const auto failed=[this,which=eye](const QString &reason){
+            qCWarning(lcVideo).noquote()<<"The camera stopped:"<<reason;
+            QMetaObject::invokeMethod(this,[this,which]{if (eye==which) begun=seen=-patience;},Qt::QueuedConnection); // Closes and tries again with the next look.
+        };
+        if (aside) {
+            thread.setObjectName("camera");
+            if (!thread.isRunning()) thread.start(QThread::HighPriority);
+            eye->moveToThread(&thread);
+            QMetaObject::invokeMethod(eye,[e=eye,device,best,frames,failed]{e->open(device,best,frames,failed);},Qt::QueuedConnection);
+        } else eye->open(device,best,frames,failed);
         hold(light,rate);
     }
     void hold(bool on,double rate) {
@@ -138,18 +171,18 @@ struct OpenCamera final : public QObject {
         std::thread([id=open,rate,on]{holdCameraRate(id,rate,on);}).detach();
     }
     void stop() {
-        if (!camera) return;
+        if (!eye) return;
         hold(false,0);
-        sink->disconnect(this);
-        camera->disconnect(this);camera->stop();
-        session->setCamera(nullptr);session->setVideoSink(nullptr);
-        camera.reset();session.reset();
-        // A picture may be on its way on another thread.
-        {std::lock_guard guard(lock);}
-        sink.reset();open.clear();closed=now();
+        // No picture comes any more after this.
+        if (eye->thread()==&thread) {
+            QMetaObject::invokeMethod(eye,[e=eye]{e->close();},Qt::BlockingQueuedConnection);
+            thread.quit();thread.wait();
+        } else eye->close();
+        delete eye;eye=nullptr;
+        open.clear();closed=now();
     }
     void look() {
-        if (!camera) {
+        if (!eye) {
             // Nothing opened yet, or it was busy.
             if (state!=CameraFeed::State::Denied && !asking && now()-closed>again) fit();
 #ifdef Q_OS_MACOS
@@ -157,10 +190,10 @@ struct OpenCamera final : public QObject {
 #endif
             return;
         }
-        if (seen>=0 && now()-seen<patience) return tell(CameraFeed::State::Running,camera->cameraDevice().description());
+        if (seen>=0 && now()-seen<patience) return tell(CameraFeed::State::Running,name);
         if (now()-std::max(begun,qint64(seen))<patience) return;
-        const auto name=camera->cameraDevice().description();
         qCWarning(lcVideo).noquote()<<QString("The camera \"%1\" gives no pictures.").arg(name);
+        if (!gave) aside=!aside;
         stop();tell(CameraFeed::State::Busy,name);
     }
 };
@@ -170,6 +203,8 @@ CameraFeed::CameraFeed() {
         for (auto &d:devices) if (!d->watches.empty()) d->fit();
         emit camerasChanged();
     });
+    // Later nothing reaches the camera's thread any more.
+    connect(qApp,&QCoreApplication::aboutToQuit,this,[this]{for (auto &d:devices) d->stop();});
 }
 CameraFeed::~CameraFeed()=default;
 CameraFeed &CameraFeed::shared() {

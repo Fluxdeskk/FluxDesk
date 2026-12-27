@@ -726,22 +726,24 @@ La tua rete ha risposto con altro. Se chiede di accedere, fallo prima in un brow
 Il server di download non risponde. Riprova più tardi.
 Il file è arrivato danneggiato. Riprova.
 Controlla il puntatore con la mano
-Alza una mano aperta davanti alla fotocamera e muovila. Le immagini non vengono mai mostrate, salvate o inviate.
+Indica lo schermo con l'indice. Le immagini non vengono mai mostrate, salvate o inviate.
 Scarica
 Gesti
 Muovi
-Muovi la mano aperta. I movimenti lenti sono più precisi.
+Alza l'indice e muovilo. Solo questo dito muove il puntatore. I movimenti lenti sono più precisi.
 Clic
-Tocca l'indice con il pollice. Due volte per il doppio clic.
-Trascina
-Tieni unite le due dita e muovi la mano.
+Tocca l'indice con il pollice.
+Doppio clic
+Tocca l'anulare con il pollice, tenendo alzate le altre dita. Oppure fai clic due volte rapidamente.
 Clic destro
-Tocca il medio con il pollice e tieni alzato l'indice.
+Tocca il medio con il pollice, tenendo alzate le altre dita.
+Trascina
+Tieni uniti pollice e indice e muovi la mano.
 Scorri
-Alza solo indice e medio, poi muovi la mano.
+Alza indice e medio. Sollevali per scorrere verso l'alto, abbassali per scorrere verso il basso. Più lontano, più veloce.
 Chiudi il pugno o abbassa la mano. Il mouse ha sempre la precedenza.
 Velocità
-Quanto si sposta il puntatore quando muovi la mano.
+Quanto si sposta il puntatore quando muovi il dito.
 Lenta
 Veloce
 Stabilità
@@ -758,10 +760,11 @@ Sinistra
 Destra
 Quale mano muove il puntatore.
 Meglio sopra o sotto lo schermo, a circa un braccio di distanza.
+Doppio clic con l'anulare
 Clic destro con il medio
 Scorri con due dita
 Inverti scorrimento
-La pagina si muove al contrario della mano.
+Solleva le dita per scorrere verso il basso.
 Scambia sinistra e destra
 Per fotocamere che ti mostrano già come allo specchio.
 Fotocamera scelta (non collegata)
@@ -789,16 +792,16 @@ Controlla anche che il sistema consenta alle app di usare la fotocamera.
 Qualcosa non va nel download
 Scaricalo di nuovo per usare il controllo con la mano.
 Pronto
-Alza una mano aperta per prendere il puntatore.
+Alza l'indice per prendere il puntatore.
 Segue la mano destra
 Segue la mano sinistra
-Unisci pollice e indice per fare clic.
+Tocca l'indice con il pollice per fare clic.
 Dita unite
 Muovi per trascinare, o aprile per lasciare.
 Scorrimento
-Muovi la mano su o giù.
+Solleva o abbassa le due dita.
 In pausa per il pugno
-Apri la mano per continuare.
+Alza l'indice per continuare.
 Il puntatore è del mouse
 La mano torna a guidare quando il mouse è fermo.
 Rimuovi il download (%1 MB)

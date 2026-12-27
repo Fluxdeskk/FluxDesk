@@ -40,7 +40,7 @@ QWidget *slider(const QString &name,const char *id,const QString &low,const QStr
 HandPage::HandPage(HandControl *hands,QVBoxLayout *c) : QObject(hands),hands(hands) {
     power=toggle(tr("Control the pointer with your hand"),"handControl",HandControl::wanted());
     c->addWidget(option(tr("Control the pointer with your hand"),
-        tr("Hold an open hand up to your camera and move it. Pictures are never shown, saved or sent."),power));
+        tr("Point at the screen with your index finger. Pictures are never shown, saved or sent."),power));
     connect(power,&QCheckBox::clicked,this,[hands](bool on){hands->setWanted(on);});
     // What happens now.
     card=frame("well");auto *v=column(card,14,8);c->addWidget(card);
@@ -58,11 +58,12 @@ HandPage::HandPage(HandControl *hands,QVBoxLayout *c) : QObject(hands),hands(han
     c->addWidget(line());
     c->addWidget(label(tr("Gestures"),"heading"));
     const std::pair<QString,QString> gestures[]={
-        {tr("Move"),tr("Move your open hand. Slow movements are finer.")},
-        {tr("Click"),tr("Touch your thumb with your index finger. Twice for a double click.")},
-        {tr("Drag"),tr("Keep the two fingers together and move your hand.")},
-        {tr("Right click"),tr("Touch your thumb with your middle finger, and keep the index finger up.")},
-        {tr("Scroll"),tr("Hold up only the index and middle finger, then move your hand.")},
+        {tr("Move"),tr("Hold up your index finger and move it. Only this finger moves the pointer. Slow movements are finer.")},
+        {tr("Click"),tr("Touch your thumb with your index finger.")},
+        {tr("Double click"),tr("Touch your thumb with your ring finger, with the other fingers up. Or click twice quickly.")},
+        {tr("Right click"),tr("Touch your thumb with your middle finger, with the other fingers up.")},
+        {tr("Drag"),tr("Keep your thumb and index finger together and move your hand.")},
+        {tr("Scroll"),tr("Hold up your index and middle fingers. Raise them to scroll up and lower them to scroll down. The further, the faster.")},
         {tr("Pause"),tr("Make a fist or lower your hand. Your mouse always goes first.")}};
     for (const auto &[name,how]:gestures) {
         auto *r=horizontal(nullptr,12);
@@ -73,7 +74,7 @@ HandPage::HandPage(HandControl *hands,QVBoxLayout *c) : QObject(hands),hands(han
     c->addWidget(line());
     const auto now=hands->choices();
     const auto change=[hands](auto &&how){auto all=hands->choices();how(all);hands->choose(all);};
-    c->addWidget(option(tr("Speed"),tr("How far the pointer goes when your hand moves."),
+    c->addWidget(option(tr("Speed"),tr("How far the pointer goes when your finger moves."),
         slider(tr("Speed"),"handSpeed",tr("Slow"),tr("Fast"),now.speed,[change](int n){change([n](auto &a){a.speed=n;});})));
     c->addWidget(option(tr("Steadiness"),tr("Steady hides a shaking hand. Quick follows without delay."),
         slider(tr("Steadiness"),"handCalm",tr("Quick"),tr("Steady"),now.calm,[change](int n){change([n](auto &a){a.calm=n;});})));
@@ -95,9 +96,10 @@ HandPage::HandPage(HandControl *hands,QVBoxLayout *c) : QObject(hands),hands(han
         c->addWidget(option(name,hint,s));
         connect(s,&QCheckBox::clicked,this,[change,what](bool v){change([=](auto &a){a.*what=v;});});
     };
+    add(tr("Double click with the ring finger"),{},"handDoubleClick",now.doubleClick,&HandControl::Choices::doubleClick);
     add(tr("Right click with the middle finger"),{},"handRightClick",now.rightClick,&HandControl::Choices::rightClick);
     add(tr("Scroll with two fingers"),{},"handScroll",now.scroll,&HandControl::Choices::scroll);
-    add(tr("Reverse scrolling"),tr("The page moves against your hand."),"handReversed",now.reversed,&HandControl::Choices::reversed);
+    add(tr("Reverse scrolling"),tr("Raise your fingers to scroll down."),"handReversed",now.reversed,&HandControl::Choices::reversed);
     add(tr("Swap left and right"),tr("For a camera that already shows you as in a mirror."),"handMirrored",now.mirrored,&HandControl::Choices::mirrored);
     remove=button({},"link");remove->setObjectName("handRemove");c->addWidget(remove,0,Qt::AlignLeft);
     connect(remove,&QPushButton::clicked,this,[hands]{hands->model()->remove();});
@@ -141,11 +143,11 @@ void HandPage::tell() {
         if (CameraFeed::canOpenSettings()) text+=" "+tr("Also check that your system allows apps to use the camera.");
         break;
     case S::Broken: head=tr("Something is wrong with the download");text=tr("Get it again to use hand control.");doing=tr("Download");break;
-    case S::Looking: head=tr("Ready");text=tr("Hold up an open hand to take the pointer.");break;
-    case S::Following: head=hands->rightHand()?tr("Following your right hand"):tr("Following your left hand");text=tr("Touch thumb and index finger to click.");break;
+    case S::Looking: head=tr("Ready");text=tr("Hold up your index finger to take the pointer.");break;
+    case S::Following: head=hands->rightHand()?tr("Following your right hand"):tr("Following your left hand");text=tr("Touch your thumb with your index finger to click.");break;
     case S::Holding: head=tr("Fingers together");text=tr("Move to drag, or open them to let go.");break;
-    case S::Scrolling: head=tr("Scrolling");text=tr("Move your hand up or down.");break;
-    case S::Resting: head=tr("Paused by your fist");text=tr("Open your hand to go on.");break;
+    case S::Scrolling: head=tr("Scrolling");text=tr("Raise or lower your two fingers.");break;
+    case S::Resting: head=tr("Paused by your fist");text=tr("Hold up your index finger to go on.");break;
     case S::MouseInUse: head=tr("Your mouse has the pointer");text=tr("Your hand takes over again when it rests.");break;
     }
     const bool loading=state==S::Downloading || state==S::Checking || (state==S::DownloadFailed && model->received()>0);

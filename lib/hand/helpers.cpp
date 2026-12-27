@@ -9,6 +9,7 @@
 #ifdef _WIN32
 extern "C" __declspec(dllimport) void *__stdcall GetCurrentThread();
 extern "C" __declspec(dllimport) int __stdcall SetThreadPriority(void *thread,int priority);
+extern "C" __declspec(dllimport) int __stdcall SetThreadInformation(void *thread,int kind,void *what,unsigned long size);
 #endif
 #if defined(_M_X64) || defined(__x86_64__)
 #include <emmintrin.h>
@@ -32,6 +33,10 @@ void Helpers::prompt() {
 #ifdef _WIN32
     // The pointer waits for this. Don't queue behind ordinary work.
     SetThreadPriority(GetCurrentThread(),2);
+    // Full speed, also while the windows of the app are hidden. Otherwise
+    // Windows saves power with the slow cores.
+    unsigned long quick[]{1,1,0}; // Version, what to decide, and off.
+    SetThreadInformation(GetCurrentThread(),3,quick,sizeof quick);
 #elif defined(__APPLE__)
     // A few milliseconds of work for each picture. Without this a Mac lets its
     // processor rest in between and then takes three times as long.

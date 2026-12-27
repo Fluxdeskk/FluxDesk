@@ -25,6 +25,21 @@ int steps(double &left,double more,double each) {
     left-=whole;
     return whole;
 }
+#ifndef Q_OS_MACOS
+// Windows and X11 count clicks by the time between them. When the first one is
+// too long ago, another one comes right before the second.
+class Pair {
+public:
+    bool late(bool again,int within) {
+        const auto now=std::chrono::steady_clock::now();
+        const bool is=again && now-last>std::chrono::milliseconds(within);
+        last=now;
+        return is;
+    }
+private:
+    std::chrono::steady_clock::time_point last{};
+};
+#endif
 #ifdef Q_OS_WIN
 class WinMouse final : public HandMouse {
 public:
@@ -47,10 +62,12 @@ public:
         send(MOUSEEVENTF_MOVE|MOUSEEVENTF_ABSOLUTE|MOUSEEVENTF_VIRTUALDESK,part(last.x,GetSystemMetrics(SM_XVIRTUALSCREEN),GetSystemMetrics(SM_CXVIRTUALSCREEN)),
              part(last.y,GetSystemMetrics(SM_YVIRTUALSCREEN),GetSystemMetrics(SM_CYVIRTUALSCREEN)));
     }
-    void button(int number,bool down) override {
+    void button(int number,bool down,bool again) override {
         // Windows takes a right button for a left one where the person swapped them.
         if (GetSystemMetrics(SM_SWAPBUTTON)) number=3-number;
-        send(number==2?(down?MOUSEEVENTF_RIGHTDOWN:MOUSEEVENTF_RIGHTUP):(down?MOUSEEVENTF_LEFTDOWN:MOUSEEVENTF_LEFTUP));
+        const DWORD press=number==2?MOUSEEVENTF_RIGHTDOWN:MOUSEEVENTF_LEFTDOWN,release=number==2?MOUSEEVENTF_RIGHTUP:MOUSEEVENTF_LEFTUP;
+        if (down && pair.late(again,int(GetDoubleClickTime()))) {send(press);send(release);}
+        send(down?press:release);
     }
     void wheel(double right,double down) override {
         if (const int n=steps(restY,-down,30)) send(MOUSEEVENTF_WHEEL,0,0,DWORD(n*4));
@@ -64,6 +81,7 @@ private:
     }
     hand::Point last;
     double restX=0,restY=0;
+    Pair pair;
 };
 #elif defined(Q_OS_MACOS)
 class MacMouse final : public HandMouse {
@@ -97,10 +115,9 @@ public:
         if (held) CGEventSetIntegerValueField(e,kCGMouseEventClickState,clicks.count());
         CGEventPost(kCGHIDEventTap,e);CFRelease(e);
     }
-    void button(int number,bool down) override {
+    void button(int number,bool down,bool again) override {
         const auto p=position();at=CGPointMake(p.x,p.y);
-        // A pinch takes longer than the button of a mouse, so two of them may too.
-        if (down) clicks.press(number,at,std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count(),700,5);
+        if (down) clicks.press(number,at,std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count(),again?5000:-1,50);
         if (number==1) held=down;
         if (const auto e=clickEvent(number,down,at,clicks.count())) {CGEventPost(kCGHIDEventTap,e);CFRelease(e);}
     }
@@ -138,7 +155,12 @@ public:
         return {double(a),double(b)};
     }
     void move(hand::Point to) override {XTestFakeMotionEvent(x,DefaultScreen(x),int(std::lround(to.x)),int(std::lround(to.y)),0);XFlush(x);}
-    void button(int number,bool down) override {XTestFakeButtonEvent(x,number==2?3:1,down,0);XFlush(x);}
+    void button(int number,bool down,bool again) override {
+        const unsigned which=number==2?3:1;
+        // Most programs allow 400 milliseconds.
+        if (down && pair.late(again,400)) {XTestFakeButtonEvent(x,which,True,0);XTestFakeButtonEvent(x,which,False,0);}
+        XTestFakeButtonEvent(x,which,down,0);XFlush(x);
+    }
     void wheel(double right,double down) override {turn(steps(restY,down,1),5,4);turn(steps(restX,right,1),7,6);XFlush(x);}
 private:
     void turn(int count,unsigned on,unsigned back) {
@@ -146,6 +168,7 @@ private:
     }
     ::Display *x;
     double restX=0,restY=0;
+    Pair pair;
 };
 #endif
 }

@@ -39,6 +39,8 @@ void Lens::aim(const Picture &picture,const Box &where,int size,Point aim,double
     box=where;side=size;
     take(picture,std::max(1,int(box.side/side+.4)));
     if (part.width<2 || part.height<2) return forget();
+    plain.resize(part.light.size());
+    for (size_t i=0;i<plain.size();++i) plain[i]=value(part,i);
     look(aim,around);
     if (grain>someNoise*.7f) remember();
     survey();
@@ -73,7 +75,7 @@ bool Lens::changed() const {
     return false;
 }
 void Lens::take(const Picture &p,int n) {
-    std::swap(part,before);
+    std::swap(part,before);std::swap(plain,plainBefore);
     // What the turned square covers. From an even pixel, where colors start.
     const double reach=box.side/2*(std::abs(std::cos(box.turn))+std::abs(std::sin(box.turn)))+2*n;
     const auto from=[&](double at,int size){return std::clamp(int(std::floor((at-reach)/(2*n)))*2,0,size/n);};
@@ -153,7 +155,6 @@ void Lens::remember() {
     const int y0=std::max(part.top,before.top),y1=std::min(part.top+part.height,before.top+before.height);
     const int across=x1-x0;
     if (across<5 || y1-y0<5) return;
-    const auto value=[&](const Part &p,size_t i){return rgb?.299f*p.light[i]+.587f*p.blue[i]+.114f*p.red[i]:p.light[i];};
     const auto place=[&](const Part &p,int y){return size_t(y-p.top)*p.width+(x0-p.left);};
     // As noisy as one pixel is, a mean of nine is a third of that.
     const float noise=rough([&](size_t i){return value(part,i)/256;})*256;
@@ -180,6 +181,81 @@ void Lens::remember() {
         }
         std::swap(rows[0],rows[1]);std::swap(rows[1],rows[2]);
     }
+}
+// Looks for the way that makes both pictures agree best, step by step from the
+// guess on (Lucas and Kanade). What is beside the finger moves otherwise and
+// counts less the less it agrees.
+std::optional<Shift> Lens::shift(std::span<const Point> line,double wide,Point guess) const {
+    if (plainBefore.empty() || plain.empty() || before.shrink!=part.shrink || line.size()<2) return std::nullopt;
+    const double n=part.shrink,reach=wide/n;
+    Point low{1e9,1e9},high{-1e9,-1e9};
+    std::array<Point,8> way;
+    const size_t bends=std::min(line.size(),way.size());
+    for (size_t i=0;i<bends;++i) {
+        way[i]={line[i].x/n-before.left-.5,line[i].y/n-before.top-.5};
+        low={std::min(low.x,way[i].x),std::min(low.y,way[i].y)};high={std::max(high.x,way[i].x),std::max(high.y,way[i].y)};
+    }
+    const int x0=std::max(2,int(low.x-reach)),x1=std::min(before.width-2,int(high.x+reach)+2),y0=std::max(2,int(low.y-reach)),y1=std::min(before.height-2,int(high.y+reach)+2);
+    if (x1-x0<4 || y1-y0<4) return std::nullopt;
+    // A mean of nine pixels is calmer than one, and its slope reaches further.
+    const auto calm=[&](int x,int y) {
+        float sum=0;
+        for (int j=-1;j<2;++j) for (int i=-1;i<2;++i) sum+=plainBefore[size_t(y+j)*before.width+x+i];
+        return sum/9;
+    };
+    struct Spot {float x,y,light,across,down;};
+    std::vector<Spot> spots;
+    const int step=std::max(1,int(std::sqrt((x1-x0)*double(y1-y0)/700)));
+    for (int y=y0;y<y1;y+=step) for (int x=x0;x<x1;x+=step) {
+        double least=1e9;
+        for (size_t i=0;i+1<bends;++i) {
+            const auto a=way[i],b=way[i+1]-a,p=Point{double(x),double(y)}-a;
+            const double t=std::clamp((p.x*b.x+p.y*b.y)/std::max(b.x*b.x+b.y*b.y,1e-9),0.,1.);
+            least=std::min(least,(p-b*t).length());
+        }
+        if (least>reach) continue;
+        spots.push_back({float(x),float(y),calm(x,y),(calm(x+1,y)-calm(x-1,y))/2,(calm(x,y+1)-calm(x,y-1))/2});
+    }
+    if (spots.size()<24) return std::nullopt;
+    const double offX=before.left-part.left,offY=before.top-part.top;
+    Point by=guess*(1/n);
+    double rough=8,xx=0,xy=0,yy=0,mean=0,varied=0;
+    {double a=0,b=0;for (const auto &s:spots) {a+=s.light;b+=double(s.light)*s.light;}varied=b/spots.size()-a/spots.size()*a/spots.size();}
+    for (int round=0;round<12;++round) {
+        double w=0,gx=0,gy=0,r=0,gxx=0,gxy=0,gyy=0,gxr=0,gyr=0,rr=0;
+        for (const auto &s:spots) {
+            const double x=s.x+by.x+offX,y=s.y+by.y+offY;
+            const int ix=int(x),iy=int(y);
+            if (x<1 || y<1 || ix+2>=part.width || iy+2>=part.height) continue;
+            // Four times the same nine pixels are sixteen with other weights.
+            const float tx=float(x-ix),ty=float(y-iy);
+            const float kx[]{1-tx,1,1,tx},ky[]{1-ty,1,1,ty};
+            float sum=0;
+            for (int j=0;j<4;++j) {
+                const size_t row=size_t(iy-1+j)*part.width+ix-1;
+                float all=0;
+                for (int i=0;i<4;++i) all+=kx[i]*plain[row+i];
+                sum+=ky[j]*all;
+            }
+            const double off=sum/9-s.light,k=1/(1+(off-mean)*(off-mean)/(rough*rough));
+            w+=k;gx+=k*s.across;gy+=k*s.down;r+=k*off;gxx+=k*s.across*s.across;gxy+=k*s.across*s.down;gyy+=k*s.down*s.down;gxr+=k*s.across*off;gyr+=k*s.down*off;rr+=k*off*off;
+        }
+        if (w<spots.size()*.4) return std::nullopt;
+        // The light may have changed a little everywhere.
+        xx=gxx-gx*gx/w;xy=gxy-gx*gy/w;yy=gyy-gy*gy/w;mean=r/w;
+        const double x=gxr-gx*r/w,y=gyr-gy*r/w,all=xx*yy-xy*xy+1e-6*(xx+yy)*(xx+yy)+1e-9;
+        const Point more{(yy*x-xy*y)/all,(xx*y-xy*x)/all};
+        by=by-more*std::min(1.,1.5/std::max(more.length(),1e-9));
+        rough=std::clamp(1.5*std::sqrt(std::max(rr/w-mean*mean,0.)),1.5,12.);
+        if (more.length()>.01) continue;
+        // What is left between them, against how much there is to see.
+        const double left=std::max(rr/w-mean*mean,.05);
+        if (left>.3*std::max(varied,1.)) return std::nullopt;
+        // Neighbors know the same, so they count for less than they are.
+        const double k=left*4*n*n/all;
+        return Shift{by*n,yy*k,-xy*k,xx*k};
+    }
+    return std::nullopt;
 }
 void Lens::color() {
     const size_t count=size_t(part.width)*part.height;

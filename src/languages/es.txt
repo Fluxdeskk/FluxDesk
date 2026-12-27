@@ -726,22 +726,24 @@ Tu red respondió con otra cosa. Si pide iniciar sesión, hazlo primero en un na
 El servidor de descargas no responde. Inténtalo más tarde.
 El archivo llegó dañado. Vuelve a intentarlo.
 Controla el puntero con la mano
-Levanta una mano abierta ante la cámara y muévela. Las imágenes nunca se muestran, guardan ni envían.
+Señala la pantalla con el índice. Las imágenes nunca se muestran, guardan ni envían.
 Descargar
 Gestos
 Mover
-Mueve la mano abierta. Los movimientos lentos son más precisos.
+Levanta el índice y muévelo. Solo este dedo mueve el puntero. Los movimientos lentos son más finos.
 Clic
-Toca el índice con el pulgar. Dos veces para doble clic.
-Arrastrar
-Mantén juntos los dos dedos y mueve la mano.
+Toca el índice con el pulgar.
+Doble clic
+Toca el anular con el pulgar, con los demás dedos levantados. O haz clic dos veces rápido.
 Clic derecho
-Toca el dedo corazón con el pulgar y mantén el índice levantado.
+Toca el dedo corazón con el pulgar, con los demás dedos levantados.
+Arrastrar
+Mantén juntos el pulgar y el índice y mueve la mano.
 Desplazar
-Levanta solo el índice y el corazón, y mueve la mano.
+Levanta el índice y el corazón. Súbelos para desplazarte hacia arriba y bájalos para ir hacia abajo. Cuanto más lejos, más rápido.
 Cierra el puño o baja la mano. Tu ratón siempre tiene prioridad.
 Velocidad
-Cuánto avanza el puntero al mover la mano.
+Cuánto avanza el puntero cuando se mueve tu dedo.
 Lenta
 Rápida
 Estabilidad
@@ -758,10 +760,11 @@ Izquierda
 Derecha
 Qué mano mueve el puntero.
 Mejor encima o debajo de la pantalla, a un brazo de distancia.
+Doble clic con el anular
 Clic derecho con el dedo corazón
 Desplazar con dos dedos
 Invertir desplazamiento
-La página se mueve en contra de tu mano.
+Sube los dedos para desplazarte hacia abajo.
 Intercambiar izquierda y derecha
 Para cámaras que ya te muestran como en un espejo.
 Cámara elegida (no conectada)
@@ -789,16 +792,16 @@ Comprueba también que tu sistema permita a las apps usar la cámara.
 Algo falla en la descarga
 Vuelve a obtenerla para usar el control con la mano.
 Listo
-Levanta una mano abierta para tomar el puntero.
+Levanta el índice para tomar el puntero.
 Siguiendo tu mano derecha
 Siguiendo tu mano izquierda
-Junta pulgar e índice para hacer clic.
+Toca el índice con el pulgar para hacer clic.
 Dedos juntos
 Muévelos para arrastrar o ábrelos para soltar.
 Desplazando
-Mueve la mano arriba o abajo.
+Sube o baja los dos dedos.
 En pausa por el puño
-Abre la mano para seguir.
+Levanta el índice para continuar.
 Tu ratón tiene el puntero
 Tu mano vuelve a mandar cuando él se detenga.
 Quitar la descarga (%1 MB)

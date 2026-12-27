@@ -726,22 +726,24 @@ Je netwerk antwoordde met iets anders. Vraagt het om aanmelden, doe dat dan eers
 De downloadserver reageert niet. Probeer het later opnieuw.
 Het bestand is beschadigd aangekomen. Probeer het opnieuw.
 Bedien de aanwijzer met je hand
-Houd een open hand voor je camera en beweeg die. Beelden worden nooit getoond, bewaard of verstuurd.
+Wijs met je wijsvinger naar het scherm. Beelden worden nooit getoond, bewaard of verstuurd.
 Downloaden
 Gebaren
 Bewegen
-Beweeg je open hand. Langzame bewegingen zijn fijner.
+Steek je wijsvinger op en beweeg hem. Alleen deze vinger beweegt de aanwijzer. Langzame bewegingen zijn fijner.
 Klikken
-Raak met je duim je wijsvinger aan. Tweemaal voor dubbelklikken.
-Slepen
-Houd de twee vingers bij elkaar en beweeg je hand.
+Raak met je duim je wijsvinger aan.
+Dubbelklikken
+Raak met je duim je ringvinger aan en houd de andere vingers omhoog. Of klik snel tweemaal.
 Rechtsklikken
-Raak met je duim je middelvinger aan en houd je wijsvinger omhoog.
+Raak met je duim je middelvinger aan en houd de andere vingers omhoog.
+Slepen
+Houd duim en wijsvinger tegen elkaar en beweeg je hand.
 Scrollen
-Steek alleen wijs- en middelvinger op en beweeg je hand.
+Steek je wijs- en middelvinger op. Hoger scrolt omhoog, lager scrolt omlaag. Hoe verder, hoe sneller.
 Maak een vuist of laat je hand zakken. Je muis gaat altijd voor.
 Snelheid
-Hoe ver de aanwijzer gaat als je hand beweegt.
+Hoe ver de aanwijzer gaat als je vinger beweegt.
 Langzaam
 Snel
 Rust
@@ -758,10 +760,11 @@ Links
 Rechts
 Welke hand de aanwijzer beweegt.
 Het best boven of onder het scherm, op ongeveer een armlengte.
+Dubbelklikken met de ringvinger
 Rechtsklikken met middelvinger
 Scrollen met twee vingers
 Omgekeerd scrollen
-De pagina beweegt tegen je hand in.
+Breng je vingers omhoog om omlaag te scrollen.
 Links en rechts wisselen
 Voor een camera die je al in spiegelbeeld toont.
 Gekozen camera (niet verbonden)
@@ -789,16 +792,16 @@ Controleer ook of je systeem apps de camera laat gebruiken.
 Er is iets mis met de download
 Haal hem opnieuw op om handbediening te gebruiken.
 Gereed
-Houd een open hand op om de aanwijzer te nemen.
+Steek je wijsvinger op om de aanwijzer over te nemen.
 Volgt je rechterhand
 Volgt je linkerhand
-Tik duim en wijsvinger samen om te klikken.
+Raak met je duim je wijsvinger aan om te klikken.
 Vingers samen
 Beweeg om te slepen, of open ze om los te laten.
 Scrollen
-Beweeg je hand omhoog of omlaag.
+Breng je twee vingers omhoog of omlaag.
 Gepauzeerd door je vuist
-Open je hand om verder te gaan.
+Steek je wijsvinger op om verder te gaan.
 Je muis heeft de aanwijzer
 Je hand neemt weer over als de muis rust.
 Download verwijderen (%1 MB)

@@ -726,22 +726,24 @@ Ihr Netzwerk hat mit etwas anderem geantwortet. Falls es eine Anmeldung verlangt
 Der Download-Server antwortet nicht. Versuchen Sie es später erneut.
 Die Datei kam beschädigt an. Versuchen Sie es erneut.
 Zeiger mit der Hand steuern
-Halten Sie eine offene Hand vor die Kamera und bewegen Sie sie. Bilder werden nie gezeigt, gespeichert oder gesendet.
+Zeigen Sie mit dem Zeigefinger auf den Bildschirm. Bilder werden nie angezeigt, gespeichert oder gesendet.
 Herunterladen
 Gesten
 Bewegen
-Bewegen Sie die offene Hand. Langsame Bewegungen sind feiner.
+Heben Sie den Zeigefinger und bewegen Sie ihn. Nur dieser Finger bewegt den Zeiger. Langsame Bewegungen sind feiner.
 Klicken
-Berühren Sie mit dem Daumen den Zeigefinger. Zweimal für einen Doppelklick.
-Ziehen
-Halten Sie die beiden Finger zusammen und bewegen Sie die Hand.
+Berühren Sie mit dem Daumen den Zeigefinger.
+Doppelklick
+Berühren Sie mit dem Daumen den Ringfinger und lassen Sie die anderen Finger oben. Oder klicken Sie zweimal schnell.
 Rechtsklick
-Berühren Sie mit dem Daumen den Mittelfinger und lassen Sie den Zeigefinger oben.
+Berühren Sie mit dem Daumen den Mittelfinger und lassen Sie die anderen Finger oben.
+Ziehen
+Halten Sie Daumen und Zeigefinger zusammen und bewegen Sie die Hand.
 Scrollen
-Heben Sie nur Zeige- und Mittelfinger und bewegen Sie die Hand.
+Heben Sie Zeige- und Mittelfinger. Höher blättert nach oben, tiefer nach unten. Je weiter, desto schneller.
 Machen Sie eine Faust oder senken Sie die Hand. Ihre Maus hat immer Vorrang.
 Tempo
-Wie weit der Zeiger läuft, wenn sich Ihre Hand bewegt.
+Wie weit der Zeiger geht, wenn sich Ihr Finger bewegt.
 Langsam
 Schnell
 Ruhe
@@ -758,10 +760,11 @@ Links
 Rechts
 Welche Hand den Zeiger bewegt.
 Am besten über oder unter dem Bildschirm, etwa eine Armlänge entfernt.
+Doppelklick mit dem Ringfinger
 Rechtsklick mit dem Mittelfinger
 Mit zwei Fingern scrollen
 Scrollrichtung umkehren
-Die Seite bewegt sich gegen Ihre Hand.
+Heben Sie die Finger, um nach unten zu blättern.
 Links und rechts tauschen
 Für Kameras, die Sie schon spiegelverkehrt zeigen.
 Gewählte Kamera (nicht verbunden)
@@ -789,16 +792,16 @@ Prüfen Sie auch, ob Ihr System Apps die Kamera erlaubt.
 Mit dem Download stimmt etwas nicht
 Laden Sie ihn neu, um die Handsteuerung zu nutzen.
 Bereit
-Heben Sie eine offene Hand, um den Zeiger zu übernehmen.
+Heben Sie den Zeigefinger, um den Zeiger zu übernehmen.
 Folgt Ihrer rechten Hand
 Folgt Ihrer linken Hand
-Zum Klicken Daumen und Zeigefinger zusammenführen.
+Berühren Sie zum Klicken mit dem Daumen den Zeigefinger.
 Finger zusammen
 Zum Ziehen bewegen, zum Loslassen öffnen.
 Scrollt
-Bewegen Sie die Hand auf oder ab.
+Heben oder senken Sie die beiden Finger.
 Durch die Faust pausiert
-Öffnen Sie die Hand zum Fortfahren.
+Heben Sie den Zeigefinger, um fortzufahren.
 Ihre Maus hat den Zeiger
 Ihre Hand übernimmt wieder, wenn die Maus ruht.
 Download entfernen (%1 MB)

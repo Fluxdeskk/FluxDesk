@@ -726,22 +726,24 @@ Mạng của bạn trả về nội dung khác. Nếu mạng yêu cầu đăng n
 Máy chủ tải xuống không phản hồi. Hãy thử lại sau.
 Tệp nhận được bị hỏng. Hãy thử lại.
 Điều khiển con trỏ bằng tay
-Xòe bàn tay trước camera và di chuyển. Hình ảnh không bao giờ được hiển thị, lưu hay gửi đi.
+Chỉ vào màn hình bằng ngón trỏ. Hình ảnh không bao giờ được hiển thị, lưu hay gửi đi.
 Tải xuống
 Cử chỉ
 Di chuyển
-Di chuyển bàn tay xòe. Chuyển động chậm thì mịn hơn.
+Giơ ngón trỏ lên và di chuyển. Chỉ ngón này di chuyển con trỏ. Cử động chậm thì chính xác hơn.
 Nhấp
-Chạm ngón cái vào ngón trỏ. Hai lần để nhấp đúp.
-Kéo
-Giữ hai ngón chạm nhau và di chuyển tay.
+Chạm ngón cái vào ngón trỏ.
+Nhấp đúp
+Chạm ngón cái vào ngón áp út, giữ các ngón khác giơ lên. Hoặc nhấp nhanh hai lần.
 Nhấp phải
-Chạm ngón cái vào ngón giữa, giữ ngón trỏ giơ lên.
+Chạm ngón cái vào ngón giữa, giữ các ngón khác giơ lên.
+Kéo
+Giữ ngón cái và ngón trỏ chạm nhau rồi di chuyển tay.
 Cuộn
-Chỉ giơ ngón trỏ và ngón giữa, rồi di chuyển tay.
+Giơ ngón trỏ và ngón giữa. Nâng lên để cuộn lên, hạ xuống để cuộn xuống. Càng xa càng nhanh.
 Nắm tay hoặc hạ tay xuống. Chuột của bạn luôn được ưu tiên.
 Tốc độ
-Con trỏ đi bao xa khi tay di chuyển.
+Con trỏ đi bao xa khi ngón tay di chuyển.
 Chậm
 Nhanh
 Độ ổn định
@@ -758,10 +760,11 @@ Trái
 Phải
 Tay nào di chuyển con trỏ.
 Tốt nhất ở trên hoặc dưới màn hình, cách khoảng một cánh tay.
+Nhấp đúp bằng ngón áp út
 Nhấp phải bằng ngón giữa
 Cuộn bằng hai ngón
 Đảo chiều cuộn
-Trang di chuyển ngược với tay.
+Nâng ngón tay lên để cuộn xuống.
 Đổi trái và phải
 Cho camera đã hiện hình bạn như trong gương.
 Camera đã chọn (chưa kết nối)
@@ -789,16 +792,16 @@ Cũng kiểm tra xem hệ thống có cho phép ứng dụng dùng camera không
 Bản tải xuống có vấn đề
 Tải lại để dùng điều khiển bằng tay.
 Sẵn sàng
-Giơ bàn tay xòe để giành con trỏ.
+Giơ ngón trỏ lên để điều khiển con trỏ.
 Đang theo tay phải
 Đang theo tay trái
-Chạm ngón cái và ngón trỏ để nhấp.
+Chạm ngón cái vào ngón trỏ để nhấp.
 Các ngón đang chạm
 Di chuyển để kéo, hoặc mở ngón để thả.
 Đang cuộn
-Di chuyển tay lên hoặc xuống.
+Nâng hoặc hạ hai ngón tay.
 Tạm dừng do nắm tay
-Xòe tay để tiếp tục.
+Giơ ngón trỏ lên để tiếp tục.
 Chuột đang giữ con trỏ
 Tay sẽ điều khiển lại khi chuột đứng yên.
 Xóa bản tải (%1 MB)
