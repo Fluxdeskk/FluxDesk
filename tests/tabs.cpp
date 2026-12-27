@@ -652,10 +652,11 @@ void extras() {
     wait([&]{return w->views().size()==3;},"the virtual screen did not come back into its tab",60000);
     check(w->count()==3 && computers()==QStringList({"OFFICE","OFFICE","STUDIO"}) && w->front()==w->views()[1] && w->front()->inFront(),"it came back into another tab");
     // The host takes it away and wants it again, while someone works in the other computer.
+    // Its tab can be here a moment before the host shares it. Until then there is nothing to take away, so ask again.
+    const auto taken=[&]{QMetaObject::invokeMethod(office.get(),[l=office.get()]{l->removeVirtualScreen();});return w->count()==2;};
     auto *busy=w->views()[2];
     TabWindow::showTab(busy);
-    QMetaObject::invokeMethod(office.get(),[l=office.get()]{l->removeVirtualScreen();});
-    wait([&]{return w->count()==2;},"the virtual screen stays",20000);
+    wait(taken,"the virtual screen stays",20000);
     check(w->front()==busy && busy->inFront(),"a screen that went away there brought its computer to the front");
     pause(400);
     QMetaObject::invokeMethod(office.get(),[l=office.get()]{l->requestVirtualScreen();});
@@ -663,8 +664,7 @@ void extras() {
     check(w->front()==busy && busy->inFront() && names()[1].contains("Something happened"),"a screen that the host wanted took the front");
     // Of the computer in front, the other display comes next, and not the next computer.
     TabWindow::showTab(w->views()[1]);
-    QMetaObject::invokeMethod(office.get(),[l=office.get()]{l->removeVirtualScreen();});
-    wait([&]{return w->count()==2;},"the virtual screen stays the second time",20000);
+    wait(taken,"the virtual screen stays the second time",20000);
     check(w->front() && w->front()->computerName()=="OFFICE" && w->front()->inFront(),"the next computer came to the front");
     office->stop();studio->stop();
     wait([&]{return !TabWindow::here() || TabWindow::here()->views().isEmpty();},"the sessions did not end",15000);

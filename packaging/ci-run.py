@@ -50,8 +50,9 @@ def main(phase, *command):
     start = time.monotonic()
     before = test_reports()
     # Only copy CTest identifiers into Markdown, never arbitrary test output.
-    failed = set()
+    failed, again = set(), set()  # The latter passed once they ran a second time.
     failure = re.compile(rb"Test\s+#\d+: ([A-Za-z0-9_.-]+)\s+\.*\*\*\*(Failed|Timeout|Exception|Not Run)")
+    success = re.compile(rb"Test\s+#\d+: ([A-Za-z0-9_.-]+)\s+\.*\s+Passed")
     with (logs / f"{phase}.log").open("wb") as log:
         try:
             with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT) as child:
@@ -59,6 +60,9 @@ def main(phase, *command):
                     match = failure.search(line)
                     if match:
                         failed.add(match[1].decode())
+                    elif (match := success.search(line)) and match[1].decode() in failed:
+                        failed.discard(match[1].decode())
+                        again.add(match[1].decode())
                     log.write(line)
                     sys.stdout.buffer.write(line)
                     sys.stdout.buffer.flush()
@@ -73,8 +77,13 @@ def main(phase, *command):
     if failed:
         result += ". CTest reported failures in " + ", ".join(sorted(failed))
     print(("::error::" if code else "") + result)
+    twice = f"{label}: passed only when repeated: " + ", ".join(sorted(again))
+    if again:
+        print(f"::warning::{twice}")
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
         print(f"- {result}", file=summary)
+        if again:
+            print(f"- {twice}", file=summary)
         report_tests(before, label, summary)
     return code
 

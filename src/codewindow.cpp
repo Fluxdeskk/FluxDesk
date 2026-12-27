@@ -295,28 +295,27 @@ void CodeWindow::open(DocLine *with) {
     w.refresh();w.present();
 }
 SharedDoc *CodeWindow::waitingFor(const DocLine *with) const {
-    for (auto it=waits.crbegin();it!=waits.crend();++it) if (it->doc && (with?!it->viewers && it->whom.value(0)==with:it->viewers)) return it->doc;
+    for (auto it=waits.crbegin();it!=waits.crend();++it) if (with?!it->viewers && it->whom.value(0)==with:it->viewers) if (auto *doc=docs->open(it->doc)) return doc;
     return nullptr;
 }
-bool CodeWindow::isWaiting(const SharedDoc *doc) const {return std::any_of(waits.begin(),waits.end(),[doc](const Waiting &w){return w.doc==doc;});}
+bool CodeWindow::isWaiting(const SharedDoc *doc) const {return std::any_of(waits.begin(),waits.end(),[doc](const Waiting &w){return w.doc==doc->id;});}
 void CodeWindow::give(SharedDoc *doc) {
     // After a new connection another line leads to the same computer.
     if (!forViewers && !circle && !computer.isEmpty()) circle=docs->lineTo(computer);
-    if (!isWaiting(doc)) waits.append({doc,forViewers?docs->viewersHere():QList<QPointer<DocLine>>{circle},forViewers});
+    if (!isWaiting(doc)) waits.append({doc->id,forViewers?docs->viewersHere():QList<QPointer<DocLine>>{circle},forViewers});
     hand();
 }
 void CodeWindow::hand() {
     if (!forViewers && !circle && !computer.isEmpty()) circle=docs->lineTo(computer);
     const auto all=std::exchange(waits,{});
     for (const auto &w:all) {
-        if (!w.doc) continue;
         DocLine *ready=nullptr;
         bool open=false;
         for (const auto &line:w.whom) if (line) {
             if (line->ready()) ready=line;
             open|=line->pending();
         }
-        if (ready) docs->share(w.doc,w.viewers?nullptr:ready,true);
+        if (ready) {if (auto *doc=docs->open(w.doc)) docs->share(doc,w.viewers?nullptr:ready,true);}
         else if (open) waits.append(w);
         // Otherwise they left, or cannot take part, and the window says so. What is written stays here, whoever comes next.
     }

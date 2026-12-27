@@ -489,7 +489,10 @@ int tool(const QStringList &args) {
         auto kind=MovieFile::Kind::AVI;
         for (const auto k:MovieFile::kinds()) if (args.value(2).endsWith("."+MovieFile::suffix(k))) kind=k;
         if (!args.value(2).endsWith("."+MovieFile::suffix(kind))) return 77;
-        return movie(args.value(2),kind)?0:1;
+        if (movie(args.value(2),kind)) return 0;
+        // A computer without a graphics card and without OpenH264 has no encoder for MP4. The other kinds always work.
+        QFile::remove(args.value(2));
+        return kind==MovieFile::Kind::MP4?77:1;
     }
     if (!QRegularExpression("^[a-f0-9]{24}$").match(session).hasMatch()) return 2;
     if (mode=="--screen") {

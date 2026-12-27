@@ -125,6 +125,8 @@ class Browser {
             await exited;
             clearTimeout(timer);
         }
+        // Its crash reporter can stay for minutes and hold the other end, for which this program would wait.
+        this.child.stderr.destroy();
         // Chrome may still finish writing its profile for a moment.
         rmSync(this.profile, {recursive: true, force: true, maxRetries: 10, retryDelay: 200});
     }

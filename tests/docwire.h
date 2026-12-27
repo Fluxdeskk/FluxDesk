@@ -33,6 +33,15 @@ struct Someone {
     }
     SharedDoc *doc(const QByteArray &id) {return docs->open(id);}
 };
+// A document of theirs by its number, as the program itself goes about it. One that nobody looks at or shares is put away
+// after two seconds. On a slow machine those are over in the middle of a test, and a pointer to it leads nowhere.
+struct Page {
+    Page(Someone &of,const QByteArray &id):of(&of),id(id) {}
+    operator SharedDoc *() const {return of->doc(id);}
+    SharedDoc *operator->() const {auto *doc=of->doc(id);check(doc,"A document is gone");return doc;}
+    Someone *of;
+    QByteArray id;
+};
 // What a window would show: only what it was told.
 struct Mirror {
     explicit Mirror(SharedDoc *doc):doc(doc),shown(doc->text()) {

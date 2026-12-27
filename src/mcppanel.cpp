@@ -180,7 +180,7 @@ public:
         auto *rule2=new QFrame;rule2->setObjectName("rule");rule2->setFixedHeight(1);s->addWidget(rule2);
         auto *advanced=new QHBoxLayout;s->addLayout(advanced);
         auto *portLabel=text(tr("Port"),"field");portLabel->setWordWrap(false);advanced->addWidget(portLabel);
-        port=new QSpinBox;port->setRange(1024,65535);port->setAccessibleName(tr("Port"));port->setValue(McpServer::port());
+        port=new QSpinBox;port->setRange(1024,65535);port->setAccessibleName(tr("Port"));port->setValue(McpServer::port());port->setButtonSymbols(QAbstractSpinBox::NoButtons);
         advanced->addWidget(port);
         usePort=new QPushButton(tr("Use this port"));usePort->setAutoDefault(false);advanced->addWidget(usePort);
         advanced->addStretch();
@@ -240,6 +240,7 @@ private:
         install->setVisible(bool(agent.link));
         install->setText(agent.linkLabel);
         showActivity();
+        ui::fitHeight(this,height()); // The words of another agent or a problem can need more lines.
     }
     McpServer *server;
     QList<Agent> agents;

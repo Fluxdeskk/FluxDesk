@@ -157,7 +157,9 @@ FilePane::FilePane(bool there,const QString &title,QWidget *parent):QWidget(pare
     table->verticalHeader()->hide();table->verticalHeader()->setDefaultSectionSize(ui::dp(26));
     table->horizontalHeader()->setSectionResizeMode(0,QHeaderView::Stretch);
     table->horizontalHeader()->setDefaultAlignment(Qt::AlignLeft|Qt::AlignVCenter);
-    table->setColumnWidth(1,ui::dp(92));table->setColumnWidth(2,ui::dp(140));table->setColumnWidth(3,ui::dp(88));table->setColumnWidth(4,ui::dp(70));
+    // Room for the longest date of this language.
+    const int date=table->fontMetrics().horizontalAdvance(QLocale().toString(QDateTime(QDate(2028,12,28),QTime(22,58)),QLocale::ShortFormat))+ui::dp(24);
+    table->setColumnWidth(1,ui::dp(92));table->setColumnWidth(2,qMax(date,ui::dp(140)));table->setColumnWidth(3,ui::dp(88));table->setColumnWidth(4,ui::dp(70));
     table->setEditTriggers(QAbstractItemView::NoEditTriggers);table->setShowGrid(false);
     table->setSelectionBehavior(QAbstractItemView::SelectRows);table->setSelectionMode(QAbstractItemView::ExtendedSelection);
     table->setDragEnabled(true);table->setDragDropMode(QAbstractItemView::DragOnly);

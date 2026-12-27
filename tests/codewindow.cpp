@@ -305,15 +305,17 @@ void whose() {
     {
         // Someone else has it already: whoever is here decides.
         auto a=connect(one,false,"One");a->ready();
-        auto *plan=mine.create("Plan.txt","both\n");
-        mine.share(plan,&a->near,true);a->carry();
-        mine.share(plan,&a->near,false);a->carry();
-        plan->edit(0,0,"mine ");
-        one.docs->share(one.doc(plan->id),&a->far,true);a->carry();
+        // By its number, as nobody looks at it until the window does. See Page.
+        const auto id=mine.create("Plan.txt","both\n")->id;
+        mine.share(mine.open(id),&a->near,true);a->carry();
+        mine.share(mine.open(id),&a->near,false);a->carry();
+        mine.open(id)->edit(0,0,"mine ");
+        one.docs->share(one.doc(id),&a->far,true);a->carry();
         CodeWindow::open(&a->near);
-        check(window().doc()==plan && !plan->live() && says("wants to go on with this document"),"Nobody asks");
+        const auto *plan=window().doc();
+        check(plan && plan->id==id && !plan->live() && says("wants to go on with this document"),"Nobody asks");
         window().findChild<QFrame *>("sshNotice")->findChild<QPushButton *>()->click();a->carry();
-        check(plan->live() && one.doc(plan->id)->text()=="mine both\n","They do not go on together");
+        check(window().doc()==plan && plan->live() && one.doc(id)->text()=="mine both\n","They do not go on together");
         window().close();QCoreApplication::sendPostedEvents(nullptr,QEvent::DeferredDelete);
     }
 }
@@ -438,21 +440,25 @@ void second() {
         auto a=std::make_unique<Way>(mine,anna),b=std::make_unique<Way>(mine,bob);b->ready();
         CodeWindow::open(&a->near);
         auto &w=*CodeWindow::now();
-        auto *page=w.doc();write(*w.editor(),"for Anna only");
+        QPointer<SharedDoc> page=w.doc();write(*w.editor(),"for Anna only");
+        const auto id=page->id;
         CodeWindow::open(&a->near);
         check(w.doc()==page,"Opening it again leaves the page that waits");
         CodeWindow::open(&b->near);b->carry();
-        check(w.doc()!=page,"A page for one computer is shown as one for the other");
+        check(w.doc()->id!=id,"A page for one computer is shown as one for the other");
+        // Nobody looks at it, so it is put away after two seconds. It goes there all the same.
+        QElapsedTimer away;away.start();while (page && away.elapsed()<20000) wait(50);
+        check(!page,"A page that nobody looks at is never put away");
         a->ready();b->carry();
-        check(anna.docs->entries().size()==1 && anna.doc(page->id)->text()=="for Anna only" && !bob.doc(page->id),"What was written for one goes to another, or to nobody");
+        check(anna.docs->entries().size()==1 && anna.doc(id)->text()=="for Anna only" && !bob.doc(id),"What was written for one goes to another, or to nobody");
         // Someone who cannot take part. Whoever comes next gets nothing of it.
         DocLine::grace=60;
         a.reset();b.reset();
         auto c=std::make_unique<Way>(mine,anna);
         CodeWindow::open(&c->near);
-        auto *left=w.doc();write(*w.editor(),"stays here");calm();wait(120);w.begin();
+        const auto left=w.doc()->id;write(*w.editor(),"stays here");calm();wait(120);w.begin();
         c->ready();
-        check(!anna.doc(left->id),"It goes to someone after the window said that it stays here");
+        check(!anna.doc(left),"It goes to someone after the window said that it stays here");
         w.close();QCoreApplication::sendPostedEvents(nullptr,QEvent::DeferredDelete);
     }
     Someone me("Me");
@@ -510,8 +516,8 @@ void second() {
         // What was written here alone while the owner turned it to view only is a document of its own, and the window leads there.
         Someone olga("Olga");
         auto with=std::make_unique<Joined>(olga,me);calm();
-        auto *hers=olga.docs->create("Rules","start\n");olga.docs->share(hers,nullptr,true);calm();
-        w.setDoc(me.doc(hers->id));
+        const Page hers(olga,olga.docs->create("Rules","start\n")->id);olga.docs->share(hers,nullptr,true);calm();
+        w.setDoc(me.doc(hers.id));
         with.reset();calm();
         put(*w.editor(),0);write(*w.editor(),"alone\n");
         hers->setEveryoneEdits(false);
@@ -545,8 +551,9 @@ int main(int argc,char **argv) {
         if (runs("second")) second();
         qInfo()<<"Code window passed";
         return 0;
-    } catch (const std::exception &e) {delete CodeWindow::now();
+    } catch (const std::exception &e) {
         qCritical().noquote()<<e.what();
+        delete CodeWindow::now();
         return 1;
     }
 }

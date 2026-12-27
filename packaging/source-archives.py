@@ -37,7 +37,7 @@ def contents():
         *selected("lib/hand", "*.cpp *.h *.inc *.md"),
         *selected("mobile", "*.cpp *.mm *.h *.cmake *.plist *.qrc *.qss android/*.xml android/res/*/*.xml android/src/io/github/fluxdeskk/FluxDesk/*.java"),
         *selected("net", "Cargo.toml Cargo.lock src/*.rs src/ssh/*.rs"),
-        *selected("packaging", "*.cmake *.cpp *.h *.icns *.ico *.rc *.rc.in *.manifest *.plist *.entitlements *.json *.py *.ps1 *.iss *.wxs *.asc *.sh android/* stats-relay/*.mjs stats-relay/*.jsonc licenses/*.txt crosscheck/*.h microphone/*.c microphone/*.plist.in camera/*.cpp camera/*.mm camera/*.h camera/*.def camera/*.in "
+        *selected("packaging", "*.cmake *.cpp *.h *.icns *.ico *.rc *.rc.in *.manifest *.plist *.entitlements *.json *.py *.ps1 *.iss *.wxs *.asc *.sh *.md android/* stats-relay/*.mjs stats-relay/*.jsonc licenses/*.txt crosscheck/*.h microphone/*.c microphone/*.plist.in camera/*.cpp camera/*.mm camera/*.h camera/*.def camera/*.in "
                   "linux/*.desktop linux/*.xml.in "
                   "PolicyDefinitions/*.admx PolicyDefinitions/*/*.adml"),
         *selected("tests", "*.cpp *.mm *.h *.py *.cjs *.mjs *.sh monitors.json interop/*.py"),

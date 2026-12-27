@@ -227,9 +227,10 @@ void look(const Facts &f,Kind kind,double seconds,QSize size,bool sound) {
     const QStringList codecs=kind==Kind::MP4?QStringList{"h264"}:kind==Kind::WebM?QStringList{"vp9","av1"}:kind==Kind::AVI?QStringList{"mjpeg"}:QStringList{"apng"};
     check(codecs.contains(f.codec),"another codec: "+f.codec);
     check(f.size==size,QString("another size: %1x%2").arg(f.size.width()).arg(f.size.height()));
-    check(std::abs(f.duration-seconds)<=0.1,QString("%1 s instead of %2").arg(f.duration).arg(seconds));
+    constexpr double late=0.25; // A busy computer ends it a moment later. synchronous() looks at the exact times inside.
+    check(std::abs(f.duration-seconds)<=late,QString("%1 s instead of %2").arg(f.duration).arg(seconds));
     check(!sound || f.sound==(kind==Kind::MP4?"aac":kind==Kind::WebM?"opus":"pcm_s16le"),"another sound: "+f.sound);
-    if (sound && f.audio>0) check(std::abs(f.audio-seconds)<=0.1,QString("the sound is %1 s long").arg(f.audio));
+    if (sound && f.audio>0) check(std::abs(f.audio-seconds)<=late,QString("the sound is %1 s long").arg(f.audio));
 }
 // Minutes of generated time as fast as this computer writes them.
 void longFile(const QString &folder,Kind kind,int minutes,QSize size) {
@@ -339,6 +340,25 @@ void live(const QString &folder,Kind kind) {
     if (f.known) check(kind==Kind::AVI || f.frames>=6*5,QString("only %1 pictures in six seconds").arg(f.frames)); // Sixty a second on a free computer.
     synchronous(result.path,6,false);
 }
+// Whether this computer can write such files itself. A rented Linux computer has neither a graphics card nor
+// OpenH264, so nothing makes an MP4 there. The recorder then takes WebM, which live() shows.
+bool possible(const QString &folder,Kind kind) {
+    const auto path=QDir(folder).filePath("possible."+MovieFile::suffix(kind));
+    auto file=MovieFile::make(kind);
+    const auto fit=MovieFile::fitting(kind,{640,360});
+    const bool yes=file && file->start({path,fit,true}) && file->picture(page(fit,0),0);
+    if (!yes) qInfo().noquote()<<QString("  no %1 on this computer: %2").arg(MovieFile::title(kind),file?file->problem:QString("not in this edition"));
+    file.reset();QFile::remove(path);
+    return yes;
+}
+// The best that this computer can write.
+Kind usual(const QString &folder) {
+    static const auto kind=[&]{
+        for (const auto k:MovieFile::kinds()) if (possible(folder,k)) return k;
+        return Kind::AVI;
+    }();
+    return kind;
+}
 // The writer is gone in the middle. What it wrote plays nearly up to there.
 void killed(const QString &folder,Kind kind) {
     const auto path=QDir(folder).filePath("killed."+MovieFile::suffix(kind));
@@ -379,7 +399,7 @@ int write(const QString &path,Kind kind) {
 void whole(const QString &folder) {
     for (const bool smaller:{false,true}) {
         Recorder::Plan plan;
-        plan.kind=smaller?Kind::APNG:MovieFile::kinds().first();plan.path=QDir(folder).filePath("whole."+MovieFile::suffix(plan.kind));
+        plan.kind=smaller?Kind::APNG:usual(folder);plan.path=QDir(folder).filePath("whole."+MovieFile::suffix(plan.kind));
         Recorder recorder(plan);
         recorder.start();
         auto surface=std::make_shared<Surface>();
@@ -425,7 +445,7 @@ void whole(const QString &folder) {
 // on after it as if there had been no time.
 void asleep(const QString &folder) {
     Recorder::Plan plan;
-    plan.kind=MovieFile::kinds().first();plan.path=QDir(folder).filePath("asleep."+MovieFile::suffix(plan.kind));
+    plan.kind=usual(folder);plan.path=QDir(folder).filePath("asleep."+MovieFile::suffix(plan.kind));
     plan.sound=true;plan.pause=2000000;
     std::atomic_bool tired{false};
     std::atomic<qint64> slept{0};
@@ -474,7 +494,7 @@ void codecs(const QString &folder) {
     film->format=AV_PIX_FMT_YUV420P;film->width=size.width();film->height=size.height();film->colorspace=AVCOL_SPC_BT709;film->color_range=AVCOL_RANGE_MPEG;
     check(av_frame_get_buffer(film.get(),32)>=0,"no memory");
     for (int p=0;p<3;++p) for (int y=0;y<(p?120:240);++y) memset(film->data[p]+y*film->linesize[p],p?128:90,p?160:320);
-    for (const auto kind:MovieFile::kinds()) {
+    for (const auto kind:MovieFile::kinds()) if (possible(folder,kind)) {
         const auto path=QDir(folder).filePath("codecs."+MovieFile::suffix(kind));
         const auto attempt=[&](QHash<QByteArray,int> *failed,const QList<QPoint> &places={{10,10}}){
             auto file=MovieFile::make(kind);
@@ -502,7 +522,7 @@ void fullDisk(const QString &folder) {
     for (const bool start:{true,false}) {
         std::atomic<qint64> room{start?3LL<<30:1LL<<30};
         Recorder::Plan plan;
-        plan.kind=MovieFile::kinds().first();plan.path=QDir(folder).filePath("full."+MovieFile::suffix(plan.kind));
+        plan.kind=usual(folder);plan.path=QDir(folder).filePath("full."+MovieFile::suffix(plan.kind));
         plan.room=[&](const QString &where){check(QFileInfo(where).isDir(),"another folder");return room.load();};
         Recorder recorder(plan);
         QStringList said;
@@ -522,7 +542,7 @@ void fullDisk(const QString &folder) {
         QFile::remove(result.path);
     }
     // A folder that cannot be is no reason to hang.
-    Recorder::Plan plan;plan.kind=MovieFile::kinds().first();plan.path=folder+"/file.txt/x."+MovieFile::suffix(plan.kind);
+    Recorder::Plan plan;plan.kind=usual(folder);plan.path=folder+"/file.txt/x."+MovieFile::suffix(plan.kind);
     QFile file(folder+"/file.txt");check(file.open(QIODevice::WriteOnly),"no file");file.close();
     Recorder recorder(plan);recorder.start();
     recorder.picture(weave(std::make_shared<Surface>(),page({640,480},0)));
@@ -712,7 +732,7 @@ void weakEncoder(const QString &folder) {
     const auto drive=QDir(folder).filePath("drive");
     check(QDir().mkpath(drive),"no folder");
     Recorder::Plan plan;
-    plan.kind=MovieFile::kinds().first();plan.path=drive+"/gone."+MovieFile::suffix(plan.kind);
+    plan.kind=usual(folder);plan.path=drive+"/gone."+MovieFile::suffix(plan.kind);
     plan.room=[drive,path=plan.path](const QString &){
         if (QFile::exists(path)) {QDir().rename(drive,drive+" away");QFile block(drive);check(block.open(QIODevice::WriteOnly),"no file");}
         return qint64(1)<<40;
@@ -849,13 +869,20 @@ int main(int argc,char **argv) {
         if (tool("ffprobe").isEmpty()) qInfo()<<"ffprobe is not installed, so the files are only written";
         auto kinds=MovieFile::kinds();
         if (!kinds.contains(Kind::AVI)) kinds<<Kind::AVI; // For the Linux edition, on every system.
+        const auto working=[&]{
+            QList<Kind> list;
+            for (const auto kind:kinds) if (possible(videos,kind)) list<<kind;
+            check(list.size()>1 || kinds.size()==1,"only AVI works here"); // The recorder needs one of the others.
+            return list;
+        };
         if (args.contains("--huge")) hugeFile(videos);
         else if (args.contains("--long")) {
-            for (const auto kind:kinds) longFile(videos,kind,12,{640,360});
+            for (const auto kind:working()) longFile(videos,kind,12,{640,360});
         } else {
             soundLine();names(videos);
             for (const auto kind:kinds) live(videos,kind);
-            for (const auto kind:kinds) killed(videos,kind);
+            for (const auto kind:working()) killed(videos,kind);
+            Recordings::setKind(usual(videos)); // What follows is not about the way from one format to another.
             whole(videos);asleep(videos);
 #ifndef FLUX_LITE
             codecs(videos);

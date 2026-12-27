@@ -118,6 +118,8 @@ QPushButton#segment:hover { color:@accent; background:@rollover; }
 QPushButton#segment:checked { background:@tint; border-color:@accent; color:@onTint; }
 QPushButton#segment:disabled { color:@disabled; background:transparent; }
 QPushButton#segment:checked:disabled { background:@rollover; border-color:@border; color:@muted; }
+/* All of one size: which of them Enter presses is only decided once their room is. */
+QDialogButtonBox QPushButton { font-size:15px; padding:9px 18px 8px; }
 QPushButton#primary, QDialogButtonBox QPushButton:default { color:@onAccent; background:@primary; border:1px solid @primaryEdge; border-bottom:3px solid @primaryEdge; font-size:15px; padding:9px 18px 7px; font-weight:600; }
 QPushButton#primary:hover, QDialogButtonBox QPushButton:default:hover { background:@hover; color:@onAccent; border-color:@primaryEdge; }
 QPushButton#primary:pressed, QDialogButtonBox QPushButton:default:pressed { background:@pressed; color:@onAccent; border:1px solid @primaryEdge; padding:11px 18px 7px; }

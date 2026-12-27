@@ -60,7 +60,7 @@ void together() {
     host.docs->share(mh.doc,nullptr,true);
     mb.doc->look(false);
     ben.docs->share(mb.doc,&b->toHost,false);calm();
-    check(ma.doc->people().size()==3 && !mb.doc->live(),"Someone who left is still in the list");
+    check(ma.doc->people().size()==3 && !ben.doc(doc->id)->live(),"Someone who left is still in the list");
     ma.type(0,0,"later ");calm();
     check(mc.shown.startsWith("later ") && !mb.shown.startsWith("later "),"The document goes on in the wrong place");
     // Anna stops it for everyone. Each keeps what there was.
@@ -406,6 +406,7 @@ void twice() {
     SharedDocs other(me.folder.path());
     auto *there=other.open(doc->id);
     check(there && there->text()=="middle","The other program does not find it");
+    doc->look(true);there->look(true); // Each in a window, so neither is put away however long this takes.
     doc->edit(0,0,"one ");there->edit(6,0," two");
     me.docs->saveAll();other.saveAll();
     check(there->text()=="one middle two","The last one to save wins");
@@ -418,7 +419,7 @@ void twice() {
     copy.start();
     Joined a(me,copy);calm();
     me.docs->share(doc,nullptr,true);calm();
-    auto *theirs=copy.doc(doc->id);
+    const Page theirs(copy,doc->id);
     check(!theirs->live() && copy.docs->asking(theirs)==&a->toHost,"Two copies come together without a question");
     copy.docs->share(theirs,&a->toHost,true);calm();
     doc->edit(0,0,"a");theirs->edit(theirs->size(),0,"z");calm();
@@ -443,24 +444,24 @@ void halfway() {
     QString much;
     for (int i=0;i<900000;++i) much.append(QChar(' '+dice.bounded(90)));
     auto a=std::make_unique<Joined>(host,anna);calm();
-    auto *doc=anna.docs->create("large",much);
+    const Page doc(anna,anna.docs->create("large",much)->id);
     anna.docs->share(doc,&(*a)->toHost,true);
     for (int i=0;i<4000 && host.docs->entries().isEmpty();++i) {(*a)->step();QCoreApplication::processEvents();}
     for (int i=0;i<6;++i) (*a)->step();
-    check(host.doc(doc->id) && host.doc(doc->id)->loading(),"It is there too early for this test, or not at all");
+    check(host.doc(doc.id) && host.doc(doc.id)->loading(),"It is there too early for this test, or not at all");
     host.docs->saveAll();
     a.reset();calm(12);
     a=std::make_unique<Joined>(host,anna);calm();
-    auto *there=host.doc(doc->id);
+    auto *there=host.doc(doc.id);
     check(there && there->live() && !there->loading() && there->text()==much,"What was on its way is lost with the connection");
 }
 void refusal() {
     // Both have the document from another time. The one who is asked says no, and the one who asked takes it back.
     Someone me("Me"),copy("Copy");
-    auto *doc=me.docs->create("both","text");me.docs->saveAll();
+    const Page doc(me,me.docs->create("both","text")->id);me.docs->saveAll();
     copy.docs.reset();QFile::copy(me.docs->path(doc->id),copy.folder.filePath(QString::fromLatin1(doc->id.toHex())+".fluxdoc"));copy.start();
     Joined a(me,copy);calm();
-    auto *theirs=copy.doc(doc->id);
+    const Page theirs(copy,doc.id);
     for (int round=0;round<2;++round) {
         me.docs->share(doc,nullptr,true);calm();
         check(copy.docs->asking(theirs)==&a->toHost && !me.docs->asked(doc).isEmpty(),"Nobody is asked");
@@ -572,7 +573,7 @@ void rogue() {
     {
         Someone max("Max");
         auto way=std::make_unique<Joined>(anna,max);calm();
-        auto *held=max.doc(doc->id);
+        const Page held(max,doc->id);
         check(held && !held->editable() && held->text()==doc->text(),"Someone new does not only look");
         way.reset();calm();
         Rogue n(max,true);Joined e(max,dora);calm();
@@ -625,7 +626,7 @@ void meanwhile() {
     check(his.shown=="one\n" && copies.size()==2 && copies[1].isEmpty(),"The last letters become a document");
     // Whoever is away for a moment keeps what they may do when someone else may no longer write. Whoever is new only looks.
     doc->setEveryoneEdits(true);calm();
-    auto *hers=cleo.doc(doc->id);
+    const Page hers(cleo,doc->id);
     c.reset();calm();
     hers->edit(0,0,"Cleo ");
     for (const auto &p:doc->people()) if (p.name=="Ben") doc->setEdits(p.id,false);
@@ -642,7 +643,7 @@ void meanwhile() {
     {
         Someone max("Max"),eva("Eva"),finn("Finn");
         auto e=std::make_unique<Joined>(max,eva),f=std::make_unique<Joined>(max,finn);calm();
-        auto *hers=eva.docs->create("News","one\n");
+        const Page hers(eva,eva.docs->create("News","one\n")->id);
         hers->setEveryoneEdits(false);eva.docs->share(hers,&(*e)->toHost,true);calm();
         const auto news=hers->id;
         check(finn.doc(news)->text()=="one\n" && !finn.doc(news)->editable(),"It does not get to someone who only looks");
@@ -678,7 +679,7 @@ void ring() {
     auto *doc=host.docs->create("Plan","start\n");
     doc->setEveryoneEdits(false);host.docs->share(doc,nullptr,true);calm();
     auto *hers=anna.doc(doc->id);anna.docs->share(hers,nullptr,true);calm();
-    auto *his=ben.doc(doc->id);
+    const Page his(ben,doc->id);
     check(his && his->live() && !his->editable() && doc->people().size()==3,"It does not go on through another computer");
     const auto number=[&](const QString &name){for (const auto &p:doc->people()) if (p.name==name) return p.id;return quint64(0);};
     const auto before=number("Ben");
@@ -720,12 +721,12 @@ void strangers() {
     // What someone writes for themselves goes to nobody who happens to come later.
     Someone host("Host"),anna("Anna"),ben("Ben");
     auto a=std::make_unique<Joined>(host,anna);calm();
-    auto *shared=host.docs->create("Plan","for Anna\n");
+    const Page shared(host,host.docs->create("Plan","for Anna\n")->id);
     host.docs->share(shared,nullptr,true);calm();
-    auto *hers=anna.doc(shared->id);
+    const Page hers(anna,shared.id);
     check(hers && hers->live() && hers->text()=="for Anna\n","It does not arrive");
     a.reset();calm();
-    auto *own=host.docs->create("Diary","mine\n");
+    const Page own(host,host.docs->create("Diary","mine\n")->id);
     host.docs->share(own,nullptr,true);
     shared->edit(0,0,"later ");
     {

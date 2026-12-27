@@ -25,7 +25,8 @@ public:
     // The most pictures a second of a display, or zero without a limit.
     static int ceiling(int level,bool used) {
         constexpr int others[]{0,30,15,8},own[]{0,0,40,30};
-        return (used?own:others)[qBound(0,level,3)];
+        const int at=qBound(0,level,3); // Not inside (used?own:others)[…]: GCC 13 loses the numbers it is made of.
+        return used?own[at]:others[at];
     }
 private:
     int now=0,busy=0,rest=0,patience=5;

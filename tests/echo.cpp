@@ -403,14 +403,12 @@ int main() {
     expect(loud-quiet<=6 && loud<=noiseIn+1,"Noise pumps or grows in silence");
     expect(erle(a,timed,18.5,22)>=20,"The filter did not keep its echo path through silence");
     const double cost=timed.seconds/a.seconds();
-#if defined(_WIN32) || (defined(__APPLE__) && defined(__x86_64__))
-    // Shared Windows and Intel Mac runners vary in throughput. Keep the
-    // desktop target visible and enforce a 10x real-time floor in CI.
+    // Shared runners vary in throughput. Keep the desktop target visible
+    // and enforce a 10x real-time floor in CI.
     if (std::getenv("GITHUB_ACTIONS")) {
         if (cost>=.02) std::printf("Runner exceeded the 2%% CPU target: %.3f%% of real time\n",100*cost);
         expect(cost>0 && cost<.10,"Invalid timing or echo cancellation below 10x real time on the runner");
     } else
-#endif
     expect(cost<.02,"Slower than 2% of real time");
 
     // The same result whatever the sizes of the pieces.

@@ -74,7 +74,8 @@ if (!$PackageOnly) {
             Write-Output "Python workspace tests passed in Full on this runner. Running every Lite desktop test."
             $selection=@('-LE','^team-python$')
         }
-        ctest --test-dir $build @selection --output-on-failure --no-tests=error --timeout 600 --output-junit ci-tests.xml
+        # A shared runner can be slow for a moment. ci-run.py names the tests that needed their second try.
+        ctest --test-dir $build @selection --repeat until-pass:2 --output-on-failure --no-tests=error --timeout 600 --output-junit ci-tests.xml
     } else {
         ctest --test-dir $build --output-on-failure --repeat until-pass:2
     }

@@ -69,7 +69,8 @@ static void typing() {
     QElapsedTimer since;since.start();
     check(Places::find("nobody-has-this-name.local",200).isEmpty() && Places::find("nobody-has-this-name.local",200).isEmpty() && since.elapsed()<2000,
           "A name that nobody has holds things up");
-    check(Places::find("127.0.0.1",0).size()==1 && Places::find("localhost",5000)==Places::found("localhost"),"A search with a limit finds less");
+    const auto here=Places::find("localhost",5000); // Before found(): in one expression, which comes first is open.
+    check(Places::find("127.0.0.1",0).size()==1 && !here.isEmpty() && here==Places::found("localhost"),"A search with a limit finds less");
 }
 static void links() {
     const QByteArray pin(16,'p'),key(16,'k');

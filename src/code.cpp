@@ -44,6 +44,9 @@ int check(const QString &digits) {
 }
 // Slow derivations and searches wait here, not in the pool everything shares.
 QThreadPool &pool() {
+    // What came first is cleaned up last when the app ends. So OpenSSL is still there while the last of these finishes.
+    // Without an option, this would do nothing.
+    [[maybe_unused]] static const int before=OPENSSL_init_crypto(OPENSSL_INIT_LOAD_CRYPTO_STRINGS,nullptr);
     static QThreadPool threads;
     static const bool ready=[]{threads.setMaxThreadCount(4);return true;}();
     Q_UNUSED(ready);

@@ -105,7 +105,7 @@ private:
     QString computer;         // by name, which stays after a new connection,
     bool forViewers=false;    // or the viewers of this computer.
     // Pages that go to someone once they are ready. For viewers: to those who were there.
-    struct Waiting {QPointer<SharedDoc> doc;QList<QPointer<DocLine>> whom;bool viewers=false;};
+    struct Waiting {QByteArray doc;QList<QPointer<DocLine>> whom;bool viewers=false;}; // By its number, as one that nobody looks at is put away.
     QList<Waiting> waits;
     SharedDoc *waitingFor(const DocLine *with) const;
     bool isWaiting(const SharedDoc *doc) const;

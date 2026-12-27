@@ -138,6 +138,7 @@ QWidget *Home::settingsPage() {
     language->addItem(tr("Same as the system"),QString());
     for (const auto &choice:Language::all()) language->addItem(choice.name,choice.code);
     language->setCurrentIndex(qMax(0,language->findData(Language::chosen())));
+    ui::fix(language,204,0); // Once it knows its words, "Same as the system" is the longest.
     general->addWidget(option(tr("Language"),tr("%1 opens again in the language you choose.").arg(product),language));
     connect(language,&QComboBox::activated,this,[this,language]{
         const auto code=language->currentData().toString();

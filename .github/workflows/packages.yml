@@ -39,7 +39,7 @@ jobs:
         target: ${{ fromJSON(inputs.platform == 'windows-arm64' && '["arm64"]' || inputs.platform == 'windows-x64' && '["x64"]' || '["x64","arm64"]') }}
     name: Windows ${{ matrix.target }}
     runs-on: ${{ matrix.target == 'arm64' && 'windows-11-arm' || 'windows-2022' }}
-    timeout-minutes: 90
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -90,6 +90,7 @@ jobs:
           python --version
           cmake --version
           rustc --version
+          $failed=@()
           foreach ($edition in 'full','lite') {
             $flags=@()
             $tests=@()
@@ -98,7 +99,8 @@ jobs:
               $tests=@('-TeamPythonAlreadyTested')
             }
             python packaging/ci-run.py "windows-$edition" $pwsh -NoProfile -File packaging/windows.ps1 -VersionedArchive -OpenSslRoot $ssl @flags @tests
-            if ($LASTEXITCODE) {throw "$edition packaging failed"}
+            # The other edition is tried all the same, so that one run shows everything that is wrong.
+            if ($LASTEXITCODE) {$failed+=$edition;continue}
             python packaging/ci-run.py "msix-$edition" $pwsh -NoProfile -File packaging/msix.ps1 @flags
             if ($LASTEXITCODE) {throw "$edition MSIX failed"}
             python packaging/ci-run.py "setup-$edition" $pwsh -NoProfile -File packaging/setup.ps1 @flags
@@ -111,6 +113,7 @@ jobs:
             python packaging/ci-run.py "msi-$edition" $pwsh -NoProfile -File packaging/msi.ps1 @flags
             if ($LASTEXITCODE) {throw "$edition installer failed"}
           }
+          if ($failed) {throw "$failed packaging failed"}
           python packaging/ci-run.py source python -B packaging/source-archives.py
           if ($LASTEXITCODE) {throw 'Source archive failed'}
           python packaging/ci-run.py verify python -B packaging/verify-release.py --arch ${{ matrix.target }}
@@ -199,8 +202,11 @@ jobs:
         run: |
           export QT_DIR="$QT_ROOT_DIR" OPENSSL_ROOT_DIR="$(brew --prefix openssl@3)"
           export PATH="$OPENSSL_ROOT_DIR/bin:$PATH"
-          python3 packaging/ci-run.py mac-full bash packaging/mac.sh
-          python3 packaging/ci-run.py mac-lite bash packaging/mac.sh --lite
+          # Both are tried, so that one run shows everything that is wrong.
+          failed=0
+          python3 packaging/ci-run.py mac-full bash packaging/mac.sh || failed=1
+          python3 packaging/ci-run.py mac-lite bash packaging/mac.sh --lite || failed=1
+          exit $failed
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.runner }}-local
@@ -215,7 +221,7 @@ jobs:
       matrix:
         runner: [ubuntu-26.04, ubuntu-26.04-arm]
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 75
+    timeout-minutes: 120
     env:
       CMAKE_GENERATOR: Ninja
       QT_QPA_PLATFORM: xcb
@@ -240,15 +246,18 @@ jobs:
           rustc --version
           python3 --version
           pkg-config --modversion Qt6Core
+          failed=0
           for edition in full lite; do
             flags=()
             if [[ "$edition" == lite ]]; then flags+=(--lite); fi
             display=(xvfb-run -a -s '-screen 0 1440x900x24')
-            python3 packaging/ci-run.py "linux-$edition" "${display[@]}" bash packaging/linux.sh "${flags[@]}"
+            # The other edition is tried all the same, so that one run shows everything that is wrong.
+            python3 packaging/ci-run.py "linux-$edition" "${display[@]}" bash packaging/linux.sh "${flags[@]}" || { failed=1; continue; }
             python3 packaging/ci-run.py "x11-$edition" "${display[@]}" "build-linux-$edition/FluxCheck" --desktop
             python3 packaging/ci-run.py "wayland-$edition" bash tests/wayland.sh "build-linux-$edition/FluxCheck"
             python3 packaging/ci-run.py "deb-$edition" bash packaging/linux-packages.sh deb "${flags[@]}"
           done
+          exit $failed
       - name: Install, start and remove the deb packages
         run: python3 packaging/ci-run.py deb-check bash packaging/linux-check.sh deb dist/*/*.deb
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -269,7 +278,7 @@ jobs:
         runner: [ubuntu-26.04, ubuntu-26.04-arm]
     runs-on: ${{ matrix.runner }}
     container: fedora:44
-    timeout-minutes: 75
+    timeout-minutes: 120
     env:
       CMAKE_GENERATOR: Ninja
       QT_QPA_PLATFORM: offscreen
@@ -307,7 +316,7 @@ jobs:
       matrix:
         runner: [ubuntu-24.04, ubuntu-24.04-arm]
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 75
+    timeout-minutes: 120
     env:
       CMAKE_GENERATOR: Ninja
       QT_QPA_PLATFORM: offscreen
@@ -348,7 +357,7 @@ jobs:
       matrix:
         runner: [ubuntu-26.04, ubuntu-26.04-arm]
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 75
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

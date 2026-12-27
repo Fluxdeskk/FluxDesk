@@ -458,7 +458,8 @@ void agents(const SshHost &own,const QString &home) {
     const auto process=pid_t(read(mark).trimmed().toInt());
     tools.halt();
     check(QTest::qWaitFor([&]{return ::kill(process,0)!=0;},9000),"turning AI agents off leaves a command running");
-    check(call("job",{}).contains("ended") && !call("job",{}).contains(" runs  "),"a job that is over still counts");
+    // The news of its end still has a way to go, and after five seconds it counts as over without them.
+    check(QTest::qWaitFor([&]{const auto list=call("job",{});return list.contains("ended") && !list.contains(" runs  ");},9000),"a job that is over still counts");
     check(call("run_command",{{"command","echo again"}},&failed).contains("again") && !failed,"nothing works after turning them on again");
 }
 #endif
