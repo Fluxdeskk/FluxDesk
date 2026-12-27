@@ -16,7 +16,7 @@ $root="$env:LOCALAPPDATA\Programs\$name";$exe="$root\FluxDesk.exe"
 $run='HKCU:\Software\Microsoft\Windows\CurrentVersion\Run';$settings="HKCU:\Software\FluxDesk\$name"
 $menu="$env:APPDATA\Microsoft\Windows\Start Menu\Programs\$name.lnk"
 $script:step=0
-function Good([string]$What,[bool]$True) {if ($True) {"ok    $What"} else {Shot "failed-$What";throw "Failed: $What"}}
+function Good([string]$What,[bool]$Holds) {if ($Holds) {"ok    $What"} else {Shot "failed-$What";throw "Failed: $What"}}
 function Shot([string]$What) {
     Add-Type -AssemblyName System.Windows.Forms,System.Drawing
     $size=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds
