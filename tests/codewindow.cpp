@@ -195,8 +195,10 @@ void windowOf() {
             // Another viewer whose FluxDesk is older gets nothing of it, and nobody is led to believe so.
             DocLine::grace=0;
             DocLine older(host.docs.get(),true,"Ben");older.setLive(true);calm();
-            const auto with=other.findChild<QLabel *>("codeAbout")->accessibleName();
-            check(with.contains("Anna") && !with.contains("Ben") && !with.contains("2"),"Someone who is left out counts as being there");
+            // Next to a name is the number of that computer, which may have any digit.
+            const auto with=other.findChild<QLabel *>("codeAbout")->accessibleName().remove(Saved::ownId());
+            check(with.contains("Anna") && !with.contains("Ben") && !with.contains("2"),
+                qPrintable("Someone who is left out counts as being there: "+with));
             child<QPushButton>(other,"codeShare")->click();
             QStringList rows;for (auto *m:other.findChildren<QMenu *>()) if (m->isVisible()) {for (auto *a:m->actions()) rows.append(QString("%1 %2 %3").arg(a->text()).arg(a->isChecked()).arg(a->isEnabled()));m->close();}
             DocLine::grace=6000;
