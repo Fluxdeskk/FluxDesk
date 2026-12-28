@@ -101,7 +101,7 @@ def mark(tree, kind):
     """Says which package manager brings the next version. src/update.cpp reads it."""
     folder = tree/"usr/share/fluxdesk"
     folder.mkdir(parents=True,exist_ok=True)
-    (folder/"package").write_text(kind+"\n")
+    (folder/"package").write_bytes(f"{kind}\n".encode())
 
 
 def deb(tree, output, version, cpu, lite, depends=None, time=0):
