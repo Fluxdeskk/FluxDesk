@@ -1,0 +1,109 @@
+name: Take over from an earlier version
+
+# Before a release: the packages of a run of "Desktop packages" are opened by hand, so to
+# speak, while a published version still runs in the background. Nothing is built.
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: The number of the run that built the new packages.
+        required: true
+      earlier:
+        description: The published versions that run in the background, with spaces between them.
+        required: true
+        default: '1.0.1'
+      platform:
+        type: choice
+        options: [all, windows, macos]
+        default: all
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  RUN: ${{ inputs.run }}
+  EARLIER: ${{ inputs.earlier }}
+
+jobs:
+  windows:
+    if: inputs.platform != 'macos'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-2022, artifact: windows-x64-unsigned, suffix: win64}
+          - {os: windows-11-arm, artifact: windows-arm64-unsigned, suffix: win-arm64}
+    name: ${{ matrix.suffix }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: packaging
+      - name: Open the new version beside an earlier one
+        shell: powershell
+        run: |
+          gh run download $env:RUN -n '${{ matrix.artifact }}' -D new
+          if ($LASTEXITCODE) {throw 'No packages'}
+          $failed=@()
+          foreach ($name in 'FluxDesk','FluxDesk-Lite') {
+            $package="$name-${{ matrix.suffix }}.zip"
+            $old=@()
+            foreach ($version in $env:EARLIER -split ' ') {
+              gh release download "v$version" -p $package -D "old\$version"
+              if ($LASTEXITCODE) {throw "No $package of $version"}
+              $old+="old\$version\$package"
+            }
+            $new=(Get-ChildItem new -Recurse -Filter $package | Select-Object -First 1).FullName
+            "== $package"
+            # Each edition in a process of its own, so that both are tried.
+            $list=($old | ForEach-Object {"'$_'"}) -join ','
+            powershell -NoProfile -Command "try {& packaging/takeover-check.ps1 -New '$new' -Old $list -Pictures 'pictures/$name'} catch {`$_;exit 1}"
+            if ($LASTEXITCODE) {$failed+=$name}
+          }
+          if ($failed) {throw "$failed failed"}
+      - &pictures
+        name: Keep the pictures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: takeover-${{ matrix.suffix }}
+          path: pictures
+          retention-days: 5
+
+  macos:
+    if: inputs.platform != 'windows'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: macos-15, suffix: arm64}
+          - {os: macos-15-intel, suffix: x86_64}
+    name: mac-${{ matrix.suffix }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: packaging
+      - name: Open the new version beside an earlier one
+        run: |
+          gh run download "$RUN" -n '${{ matrix.os }}-local' -D new
+          failed=0
+          for edition in mac lite-mac; do
+            old=()
+            for version in $EARLIER; do
+              gh release download "v$version" -p "FluxDesk-$version-$edition-${{ matrix.suffix }}-*.zip" -D "old/$version"
+              old+=("$(ls old/"$version"/FluxDesk-"$version"-"$edition"-*.zip)")
+            done
+            new=$(find new -name "FluxDesk-*-$edition-${{ matrix.suffix }}-*.zip" | grep -v -- "$([[ $edition == mac ]] && echo -lite- || echo -none-)" | head -1)
+            echo "== $new"
+            PICTURES="pictures/$edition" bash packaging/takeover-check.sh "$new" "${old[@]}" || failed=1
+          done
+          exit $failed
+      - *pictures
