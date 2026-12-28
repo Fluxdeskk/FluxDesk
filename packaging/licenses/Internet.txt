@@ -200,10 +200,10 @@ netlink-packet-core 0.9.0    MIT    https://crates.io/crates/netlink-packet-core
 netlink-packet-route 0.33.0    MIT    https://crates.io/crates/netlink-packet-route/0.33.0
 netlink-proto 0.13.0    MIT    https://crates.io/crates/netlink-proto/0.13.0
 netlink-sys 0.9.0    MIT    https://crates.io/crates/netlink-sys/0.9.0
-netwatch 0.20.3    MIT OR Apache-2.0    https://crates.io/crates/netwatch/0.20.3
+netwatch 0.20.3 (changed for FluxDesk, see third_party/netwatch/FLUXDESK.md)    MIT OR Apache-2.0    https://crates.io/crates/netwatch/0.20.3
 nix 0.31.4    MIT    https://crates.io/crates/nix/0.31.4
 noq 1.7.0    MIT OR Apache-2.0    https://crates.io/crates/noq/1.7.0
-noq-proto 1.7.0    MIT OR Apache-2.0    https://crates.io/crates/noq-proto/1.7.0
+noq-proto 1.7.0 (changed for FluxDesk, see third_party/noq-proto/FLUXDESK.md)    MIT OR Apache-2.0    https://crates.io/crates/noq-proto/1.7.0
 noq-udp 1.7.0    MIT OR Apache-2.0    https://crates.io/crates/noq-udp/1.7.0
 nu-ansi-term 0.50.3    MIT    https://crates.io/crates/nu-ansi-term/0.50.3
 num-bigint 0.5.1    MIT OR Apache-2.0    https://crates.io/crates/num-bigint/0.5.1
@@ -10235,7 +10235,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ----------------------------------------------------------------------
-n0-future 0.3.2
+n0-future 0.3.2, netwatch 0.20.3 (changed for FluxDesk, see third_party/netwatch/FLUXDESK.md)
 
 Apache License
                         Version 2.0, January 2004
@@ -10440,7 +10440,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 ----------------------------------------------------------------------
-n0-future 0.3.2
+n0-future 0.3.2, netwatch 0.20.3 (changed for FluxDesk, see third_party/netwatch/FLUXDESK.md)
 
 Copyright 2023 N0, INC.
 
@@ -10569,7 +10569,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ----------------------------------------------------------------------
-noq 1.7.0, noq-proto 1.7.0, noq-udp 1.7.0
+noq 1.7.0, noq-proto 1.7.0 (changed for FluxDesk, see third_party/noq-proto/FLUXDESK.md), noq-udp 1.7.0
 
 Apache License
                            Version 2.0, January 2004
@@ -10775,7 +10775,7 @@ Apache License
    limitations under the License.
 
 ----------------------------------------------------------------------
-noq 1.7.0, noq-proto 1.7.0, noq-udp 1.7.0
+noq 1.7.0, noq-proto 1.7.0 (changed for FluxDesk, see third_party/noq-proto/FLUXDESK.md), noq-udp 1.7.0
 
 Copyright (c) 2018-2025 The quinn Developers
 Copyright (c) 2025 N0, Inc.

@@ -5,12 +5,18 @@
 //! round trips, so a server on another continent can beat one next door. A
 //! session then starts at half a second per round trip. And when the first
 //! attempt at a direct path fails, iroh waits up to a minute for the next.
+//!
+//! It also gets a session back to one after the network has changed.
 use crate::{places, ways};
-use iroh::{Endpoint, EndpointAddr, EndpointId, RelayUrl, SecretKey, endpoint::Connection};
+use iroh::{
+    Endpoint, EndpointAddr, EndpointId, RelayUrl, SecretKey, TransportAddr,
+    endpoint::{Connection, LocalTransportAddr, Side},
+};
 use std::{
     cell::Cell,
     convert::Infallible,
-    net::{IpAddr, SocketAddr, SocketAddrV4},
+    fmt,
+    net::{IpAddr, Ipv4Addr, SocketAddr, SocketAddrV4},
     num::NonZeroU16,
     sync::OnceLock,
     time::Duration,
@@ -61,9 +67,18 @@ async fn survey(relays: &[RelayUrl]) -> Vec<(RelayUrl, Duration)> {
 async fn shortest(url: &RelayUrl) -> Option<Duration> {
     const AGAIN: Duration = Duration::from_millis(250);
     let host = url.host_str()?;
-    let host = host.trim_start_matches('[').trim_end_matches(']').trim_end_matches('.');
-    let all: Vec<_> = lookup_host((host, url.port_or_known_default()?)).await.ok()?.collect();
-    let both = [all.iter().find(|a| a.is_ipv4()), all.iter().find(|a| a.is_ipv6())];
+    let host = host
+        .trim_start_matches('[')
+        .trim_end_matches(']')
+        .trim_end_matches('.');
+    let all: Vec<_> = lookup_host((host, url.port_or_known_default()?))
+        .await
+        .ok()?
+        .collect();
+    let both = [
+        all.iter().find(|a| a.is_ipv4()),
+        all.iter().find(|a| a.is_ipv6()),
+    ];
     let mut tries = JoinSet::new();
     for at in both.into_iter().flatten().copied() {
         for later in [Duration::ZERO, AGAIN] {
@@ -141,11 +156,46 @@ async fn knock(ep: &Endpoint, url: &RelayUrl) {
     static NOBODY: OnceLock<EndpointId> = OnceLock::new();
     let nobody = *NOBODY.get_or_init(|| SecretKey::generate().public());
     let nobody = EndpointAddr::new(nobody).with_relay_url(url.clone());
-    let _ = timeout(Duration::from_secs(2), ep.connect(nobody, b"fluxdesk/nobody")).await;
+    let _ = timeout(
+        Duration::from_secs(2),
+        ep.connect(nobody, b"fluxdesk/nobody"),
+    )
+    .await;
 }
 
 pub fn direct(conn: &Connection) -> bool {
     conn.paths().iter().any(|p| p.is_selected() && p.is_ip())
+}
+/// The address of this computer that the direct path leaves from.
+fn leaves_from(conn: &Connection) -> Option<IpAddr> {
+    conn.paths()
+        .iter()
+        .filter(|p| p.is_selected())
+        .find_map(|p| match p.local_addr() {
+            LocalTransportAddr::Ip(ip) => *ip,
+            _ => None,
+        })
+}
+/// Keeps the port of a path that works, see `netwatch::reopen::uses`.
+#[derive(Default)]
+struct Used(Option<(u16, IpAddr)>);
+impl Used {
+    fn set(&mut self, now: Option<(u16, IpAddr)>) {
+        if self.0 != now {
+            if let Some((port, _)) = self.0 {
+                netwatch::reopen::uses(port, None);
+            }
+            if let Some((port, ip)) = now {
+                netwatch::reopen::uses(port, Some(ip));
+            }
+            self.0 = now;
+        }
+    }
+}
+impl Drop for Used {
+    fn drop(&mut self) {
+        self.set(None);
+    }
 }
 
 /// Addresses that may lead here although nothing confirmed them: many routers
@@ -233,22 +283,115 @@ pub fn open_router(port: u16) -> Option<Opened> {
     })
 }
 
+/// So long without a direct path, and a viewer goes on with another port, as
+/// connecting again would. After a change of the network a router can hand out
+/// one port of its own towards the relays and another one towards the host,
+/// which then never hears where to answer. Trying again with the same port
+/// keeps that alive.
+const ANEW: [Duration; 3] = [
+    Duration::from_secs(8),
+    Duration::from_secs(40),
+    Duration::from_secs(180),
+];
+/// And from then on.
+const LATER: Duration = Duration::from_secs(600);
+
+/// Where the sockets of this computer are.
+#[derive(PartialEq)]
+struct Home {
+    ports: Vec<u16>,
+    own: Vec<Ipv4Addr>,
+    v6: bool,
+}
+impl Home {
+    fn of(ep: &Endpoint) -> Self {
+        let listed = ep.addr();
+        // What others see of this computer comes and goes by itself.
+        let mut own: Vec<_> = listed
+            .ip_addrs()
+            .filter_map(|at| match at.ip() {
+                IpAddr::V4(ip) if places::direct(at.ip()) => Some(ip),
+                _ => None,
+            })
+            .collect();
+        own.sort();
+        own.dedup();
+        Self {
+            ports: ep.bound_sockets().iter().map(|at| at.port()).collect(),
+            own,
+            v6: listed
+                .ip_addrs()
+                .any(|at| at.is_ipv6() && !at.ip().is_loopback()),
+        }
+    }
+    fn same_network(&self, other: &Self) -> bool {
+        self.own == other.own && self.v6 == other.v6
+    }
+}
+impl fmt::Display for Home {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        let own = self.own.iter().map(|ip| ip.to_string());
+        let all: Vec<_> = own.chain(self.v6.then(|| "IPv6".into())).collect();
+        f.write_str(&if all.is_empty() {
+            "no address".into()
+        } else {
+            all.join(", ")
+        })
+    }
+}
+/// For the log: what became of a socket after the network changed.
+pub fn reopened(it: netwatch::reopen::Reopened) {
+    let was = it.was;
+    match (it.now, it.error) {
+        (Some(now), Some(e)) => crate::note(
+            crate::PROBLEM,
+            format_args!(
+                "Port {was} could not be opened again, so port {now} takes its place. Cause: {e}."
+            ),
+        ),
+        (Some(now), None) if now != was => crate::note(
+            crate::NOTE,
+            format_args!("Port {now} takes the place of port {was}."),
+        ),
+        (Some(_), None) => crate::note(crate::DETAIL, format_args!("Port {was} was opened again.")),
+        (None, e) => crate::note(
+            crate::PROBLEM,
+            format_args!(
+                "Port {was} could not be opened again, and no other one either. Cause: {}.",
+                e.map_or(String::new(), |e| e.to_string())
+            ),
+        ),
+    }
+}
+
 /// Until a connection has a direct path, keep looking for one. iroh tries
 /// again as soon as the addresses of either side change, so one side is
 /// enough, and the other may run an earlier version. If nothing helps, `ask`
-/// opens a way through the router for as long as the connection lasts.
+/// opens a way through the router for as long as the connection lasts, and a
+/// viewer goes on with another port.
 pub async fn seek_direct(
     ep: &Endpoint,
     conn: &Connection,
     ask: impl Fn(u16) -> Option<Opened>,
 ) -> Infallible {
+    const LOOK: Duration = Duration::from_secs(1);
     let pauses = [1000, 1500, 5500, 5500, 5500, 10_000, 10_000, 20_000];
+    let pause = |tries| Duration::from_millis(*pauses.get(tries).unwrap_or(&30_000));
     let mut extra: Vec<SocketAddr> = Vec::new();
+    let mut beyond: Vec<SocketAddr> = Vec::new();
     let (mut router, mut opened): (Option<Opened>, Option<SocketAddr>) = (None, None);
-    let mut tries = 0;
+    let (mut tries, mut anew) = (0, 0);
+    let mut next = Instant::now() + pause(0);
+    // Since when there is no direct path, or since the network changed after that.
+    let mut without: Option<Instant> = None;
+    let mut home = Home::of(ep);
+    // The ports of a host are known to others, and a viewer looks for the way.
+    let viewer = conn.side() == Side::Client;
+    let mut used = Used::default();
     if !direct(conn) {
-        for addr in places::beyond(ep).await {
-            ep.add_external_addr(addr).await;
+        beyond = places::beyond(ep).await;
+        for addr in &beyond {
+            ep.add_external_addr(*addr).await;
         }
     }
     loop {
@@ -259,7 +402,7 @@ pub async fn seek_direct(
             }
         };
         let told = tokio::select! {
-            _ = sleep(Duration::from_millis(*pauses.get(tries).unwrap_or(&30_000))) => None,
+            _ = sleep(LOOK.min(next.saturating_duration_since(Instant::now()))) => None,
             well = news => Some(well),
         };
         if let Some(well) = told {
@@ -285,15 +428,85 @@ pub async fn seek_direct(
             }
             continue;
         }
+        let now = Instant::now();
+        let at = Home::of(ep);
+        if !at.same_network(&home) {
+            crate::note(
+                crate::NOTE,
+                format_args!("The network of this computer changed from {home} to {at}."),
+            );
+            without = without.map(|_| now);
+            (tries, anew, next) = (0, 0, now + pause(0));
+        }
+        if at.ports != home.ports {
+            // All of these lead to a port that is closed now.
+            router = None;
+            for addr in extra.drain(..).chain(beyond.drain(..)).chain(opened.take()) {
+                ep.remove_external_addr(&addr).await;
+            }
+            beyond = places::beyond(ep).await;
+            for addr in &beyond {
+                ep.add_external_addr(*addr).await;
+            }
+            (tries, next) = (0, now + pause(0));
+        }
+        home = at;
         if direct(conn) {
             for addr in extra.drain(..) {
                 ep.remove_external_addr(&addr).await;
             }
+            let port = ep
+                .bound_sockets()
+                .iter()
+                .find(|at| at.is_ipv4())
+                .map(|at| at.port());
+            used.set(port.zip(leaves_from(conn).filter(|ip| viewer && ip.is_ipv4())));
+            if let Some(since) = without.take()
+                && anew > 0
+            {
+                crate::note(
+                    crate::NOTE,
+                    format_args!(
+                        "There is a direct route after {} s.",
+                        since.elapsed().as_secs()
+                    ),
+                );
+            }
             // It may be lost later, for example with a change of network.
-            tries = 0;
+            (tries, anew, next) = (0, 0, now + pause(0));
+            continue;
+        }
+        let since = *without.get_or_insert(now);
+        let patience = match ANEW.get(anew) {
+            Some(patience) => *patience,
+            None => LATER * (anew - ANEW.len() + 1) as u32,
+        };
+        if viewer && since.elapsed() >= patience {
+            anew += 1;
+            let theirs = match ep.remote_info(conn.remote_id()).await {
+                Some(info) => info
+                    .addrs()
+                    .filter(|a| matches!(a.addr(), TransportAddr::Ip(_)))
+                    .count(),
+                None => 0,
+            };
+            crate::note(
+                crate::NOTE,
+                format_args!(
+                    "No direct route for {} s, with {} address(es) of this computer and {theirs} of the other one. Trying another port.",
+                    since.elapsed().as_secs(),
+                    ep.addr().ip_addrs().count()
+                ),
+            );
+            netwatch::reopen::leave(home.ports.iter().copied());
+            ep.network_change().await;
+            continue;
+        }
+        if now < next {
             continue;
         }
         tries += 1;
+        next = now + pause(tries);
         if tries == TRIES_FIRST && router.is_none() {
             let bound = ep.bound_sockets();
             let own = bound.iter().find(|a| a.is_ipv4()).or(bound.first());
@@ -383,6 +596,48 @@ mod tests {
         assert!(top.iter().all(|a| a.port() >= 1024) && top[0] != top[1]);
     }
 
+    #[test]
+    fn a_port_stays_until_there_is_a_reason() {
+        use netwatch::{UdpSocket as Socket, reopen::leave};
+        let port = |socket: &Socket| socket.local_addr().unwrap().port();
+        runtime().block_on(async {
+            let socket = Socket::bind_full(([127, 0, 0, 1], 0)).unwrap();
+            let first = port(&socket);
+            socket.rebind().unwrap();
+            assert_eq!(port(&socket), first);
+            leave([first]);
+            socket.rebind().unwrap();
+            let second = port(&socket);
+            assert_ne!(second, first);
+            // Asking once counts once.
+            socket.rebind().unwrap();
+            assert_eq!(port(&socket), second);
+
+            // Somebody else has it by now. Another one is better than none.
+            socket.close().await;
+            let taken = UdpSocket::bind(("127.0.0.1", second)).unwrap();
+            socket.rebind().unwrap();
+            assert!(!socket.is_closed() && port(&socket) != second);
+
+            // One that was made for a certain port does not leave it, and
+            // returns to it as soon as it can.
+            drop(taken);
+            let made = Socket::bind_full(([127, 0, 0, 1], second)).unwrap();
+            leave([second]);
+            made.rebind().unwrap();
+            assert_eq!(port(&made), second);
+            made.close().await;
+            let taken = UdpSocket::bind(("127.0.0.1", second)).unwrap();
+            made.rebind().unwrap();
+            assert_ne!(port(&made), second);
+            drop(taken);
+            made.rebind().unwrap();
+            assert_eq!(port(&made), second);
+        });
+    }
+
+    /// Ports of viewers that the gates do not let through anymore.
+    static BURNT: Mutex<Vec<u16>> = Mutex::new(Vec::new());
     /// The only direct way to `target`. It drops everything until it opens.
     fn gate(target: SocketAddr, open: Arc<AtomicBool>) -> SocketAddr {
         let front = UdpSocket::bind("127.0.0.1:0").unwrap();
@@ -394,6 +649,9 @@ mod tests {
         std::thread::spawn(move || {
             let mut buffer = [0; 65536];
             while let Ok((n, from)) = front.recv_from(&mut buffer) {
+                if BURNT.lock().unwrap().contains(&from.port()) {
+                    continue;
+                }
                 *viewer.lock().unwrap() = Some(from);
                 if open.load(Relaxed) {
                     let _ = back.send_to(&buffer[..n], target);
@@ -404,6 +662,7 @@ mod tests {
             let mut buffer = [0; 65536];
             while let Ok((n, _)) = answers.recv_from(&mut buffer) {
                 let to = *to.lock().unwrap();
+                let to = to.filter(|to: &SocketAddr| !BURNT.lock().unwrap().contains(&to.port()));
                 if let (Some(to), true) = (to, opened.load(Relaxed)) {
                     let _ = out.send_to(&buffer[..n], to);
                 }
@@ -415,7 +674,10 @@ mod tests {
     /// Two endpoints as in FluxDesk that reach each other through the public
     /// relays, and directly only while the gate is open.
     /// `known` tells whether the host lists that way from the beginning.
-    async fn pair(open: Arc<AtomicBool>, known: bool) -> (Endpoint, Endpoint, EndpointAddr, SocketAddr) {
+    async fn pair(
+        open: Arc<AtomicBool>,
+        known: bool,
+    ) -> (Endpoint, Endpoint, EndpointAddr, SocketAddr) {
         let relays: Vec<RelayUrl> = [
             prod::NA_EAST_RELAY_HOSTNAME,
             prod::NA_WEST_RELAY_HOSTNAME,
@@ -553,6 +815,53 @@ mod tests {
                 never = serve(&host, router) => match never {},
             }
             assert!(port.load(Relaxed), "the router was left open");
+        });
+    }
+    /// What a router does after its computer went from Wi-Fi to a cable: with
+    /// the port of before, there is no way to the host anymore.
+    #[test]
+    #[ignore = "contacts the public relays"]
+    fn a_viewer_leaves_a_port_that_gets_no_direct_path() {
+        runtime().block_on(async {
+            let (host, viewer, addr, _) = pair(Arc::new(AtomicBool::new(true)), true).await;
+            let test = async {
+                let conn = viewer.connect(addr, b"test").await.unwrap();
+                let (mut send, mut recv) = conn.open_bi().await.unwrap();
+                until_direct(&conn).await;
+                let port = || viewer.bound_sockets()[0].port();
+                let first = port();
+                // The session goes on over the relay all the time.
+                let talk = async {
+                    loop {
+                        send.write_all(&[7]).await.unwrap();
+                        timeout(Duration::from_secs(8), recv.read_exact(&mut [0; 1]))
+                            .await
+                            .unwrap()
+                            .unwrap();
+                        sleep(Duration::from_millis(20)).await;
+                    }
+                };
+                let change = async {
+                    sleep(Duration::from_secs(2)).await;
+                    assert!(direct(&conn) && port() == first);
+                    BURNT.lock().unwrap().push(first);
+                    while direct(&conn) {
+                        sleep(Duration::from_millis(20)).await;
+                    }
+                    let took = until_direct(&conn).await;
+                    println!("direct again {took:?} after the path was lost, with another port");
+                    assert!(port() != first && took < Duration::from_secs(20));
+                };
+                tokio::select! {
+                    () = talk => {}
+                    () = change => {}
+                    never = seek_direct(&viewer, &conn, |_| None) => match never {},
+                }
+            };
+            tokio::select! {
+                _ = test => {}
+                never = serve(&host, |_| None) => match never {},
+            }
         });
     }
     #[test]

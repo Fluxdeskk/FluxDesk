@@ -43,7 +43,7 @@ def contents():
         *selected("tests", "*.cpp *.mm *.h *.py *.cjs *.mjs *.sh monitors.json interop/*.py"),
         *selected("third_party/lz4", "lz4.h lz4.c LICENSE"),
         *selected("third_party/miniaudio", "miniaudio.h LICENSE"),
-        *(p.relative_to(ROOT) for crate in ("alacritty_terminal","russh") for p in sorted((ROOT/"third_party"/crate).rglob("*"))
+        *(p.relative_to(ROOT) for crate in ("alacritty_terminal","netwatch","noq-proto","russh") for p in sorted((ROOT/"third_party"/crate).rglob("*"))
           if p.suffix in (".rs",".toml",".md") or p.name=="LICENSE"),
         *selected("third_party/virtualdisplay", "*.zip"),
         *selected("third_party/virtualgamepad", "*.zip"),

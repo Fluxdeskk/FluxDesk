@@ -53,6 +53,7 @@ def build_info():
             for p in (release/name).rglob("*") if p.suffix.lower() in (".dll",".exe")}
     files = ["net/Cargo.lock","net/Cargo.toml","CMakeLists.txt","third_party/lz4/lz4.c",
              "third_party/lz4/lz4.h","third_party/miniaudio/miniaudio.h","third_party/russh/Cargo.toml","third_party/alacritty_terminal/Cargo.toml",
+             "third_party/netwatch/Cargo.toml","third_party/noq-proto/Cargo.toml",
              *(f"third_party/{driver}/"+("ARM64" if architecture=="arm64" else "x64")+".zip"
                for driver in ("virtualdisplay","virtualgamepad"))]
     if "FluxDesk" in editions:
@@ -138,7 +139,7 @@ def verify(path):
                              "packaging/check-update.py","packaging/archive.py","packaging/rebuild-windows.py",
                              "src/folder.cpp","src/filelist.cpp","src/linux.cpp","src/movie.cpp","src/camera.cpp","src/browser.cpp",
                              "packaging/source-archives.py","tests/path.cpp","tests/watch.cjs","tests/teams.cpp","tests/identity_service.py",
-                             "src/brandinfo.h.in","src/ssh.cpp","src/sshwindow.cpp","net/src/ssh/mod.rs","third_party/russh/src/lib.rs","third_party/russh/LICENSE","third_party/alacritty_terminal/src/lib.rs","third_party/alacritty_terminal/LICENSE","src/stats.cpp","src/stats.h","packaging/stats-relay/worker.mjs","src/loginwindow.cpp","src/loginmac.cpp","src/loginlinux.cpp","src/linuxscreen.cpp","src/linuxseat.cpp","src/macstream.mm","src/places.cpp","src/pake.cpp","src/knock.cpp","src/reception.cpp","src/entrance.cpp","src/tailscale.cpp","src/teamhost.cpp","net/src/places.rs","packaging/microphone.cmake",
+                             "src/brandinfo.h.in","src/ssh.cpp","src/sshwindow.cpp","net/src/ssh/mod.rs","third_party/russh/src/lib.rs","third_party/russh/LICENSE","third_party/alacritty_terminal/src/lib.rs","third_party/alacritty_terminal/LICENSE","third_party/netwatch/src/reopen.rs","third_party/netwatch/LICENSE-MIT","third_party/noq-proto/src/lib.rs","third_party/noq-proto/LICENSE-MIT","src/stats.cpp","src/stats.h","packaging/stats-relay/worker.mjs","src/loginwindow.cpp","src/loginmac.cpp","src/loginlinux.cpp","src/linuxscreen.cpp","src/linuxseat.cpp","src/macstream.mm","src/places.cpp","src/pake.cpp","src/knock.cpp","src/reception.cpp","src/entrance.cpp","src/tailscale.cpp","src/teamhost.cpp","net/src/places.rs","packaging/microphone.cmake",
                              "packaging/microphone/driver.c","packaging/microphone/Info.plist.in","packaging/camera.cmake","packaging/camera/extension.mm","packaging/camera/Info.plist.in","packaging/camera/windows.cpp","packaging/camera/directshow.cpp","packaging/screencamera.cpp","src/webcam.cpp","src/virtualcamwin.cpp","src/virtualcamlinux.cpp","src/virtualcammac.mm","tests/loginwindow.cpp","tests/micdriver.cpp"]:
                     assert name in entries
         for name in ("LICENSE","NOTICE","TRADEMARKS.md","guides/teams.md","team/service.py","team/identity.py","team/operations.py","team/reports.py","team/access.py","team/audit.py",

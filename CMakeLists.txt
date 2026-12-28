@@ -182,14 +182,16 @@ elseif(APPLE)
 else()
   set(NET_LINK_FLAGS -- -C link-arg=-Wl,-soname,libfluxnet.so)
 endif()
-# SSH, with changed copies of russh and of the terminal. See FLUXDESK.md in their folders.
-file(GLOB_RECURSE flux_ssh_rust CONFIGURE_DEPENDS net/src/*.rs third_party/russh/src/*.rs third_party/russh/Cargo.toml
-  third_party/alacritty_terminal/src/*.rs third_party/alacritty_terminal/Cargo.toml)
+# With changed copies of some libraries. See FLUXDESK.md in their folders.
+file(GLOB_RECURSE flux_net_rust CONFIGURE_DEPENDS net/src/*.rs third_party/russh/src/*.rs third_party/russh/Cargo.toml
+  third_party/alacritty_terminal/src/*.rs third_party/alacritty_terminal/Cargo.toml
+  third_party/netwatch/src/*.rs third_party/netwatch/Cargo.toml
+  third_party/noq-proto/src/*.rs third_party/noq-proto/Cargo.toml)
 add_custom_command(OUTPUT ${NET_OUTPUTS}
   COMMAND "${CARGO_EXECUTABLE}" rustc --locked --release --target "${FLUX_RUST_TARGET}"
           --manifest-path net/Cargo.toml --target-dir "${FLUX_NET_DIR}" ${NET_LINK_FLAGS}
   WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
-  DEPENDS net/Cargo.toml net/Cargo.lock net/src/lib.rs net/src/check.rs net/src/code.rs net/src/pilot.rs net/src/places.rs net/src/repair.rs net/src/routes.rs net/src/tide.rs net/src/warm.rs net/src/ways.rs net/src/emulate.rs ${flux_ssh_rust}
+  DEPENDS net/Cargo.toml net/Cargo.lock net/src/lib.rs net/src/check.rs net/src/code.rs net/src/pilot.rs net/src/places.rs net/src/repair.rs net/src/routes.rs net/src/tide.rs net/src/warm.rs net/src/ways.rs net/src/emulate.rs ${flux_net_rust}
   VERBATIM)
 if(WIN32)
   # One writer even when Ninja links several test executables concurrently.
@@ -1296,7 +1298,7 @@ if(BUILD_TESTING)
       COMMAND "${CARGO_EXECUTABLE}" rustc --locked --release --features emulate --target "${FLUX_RUST_TARGET}"
               --manifest-path net/Cargo.toml --target-dir "${CMAKE_CURRENT_BINARY_DIR}/emulated" ${NET_LINK_FLAGS}
       WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
-      DEPENDS net/Cargo.toml net/Cargo.lock net/src/lib.rs net/src/check.rs net/src/code.rs net/src/pilot.rs net/src/places.rs net/src/repair.rs net/src/routes.rs net/src/tide.rs net/src/warm.rs net/src/ways.rs net/src/emulate.rs ${flux_ssh_rust}
+      DEPENDS net/Cargo.toml net/Cargo.lock net/src/lib.rs net/src/check.rs net/src/code.rs net/src/pilot.rs net/src/places.rs net/src/repair.rs net/src/routes.rs net/src/tide.rs net/src/warm.rs net/src/ways.rs net/src/emulate.rs ${flux_net_rust}
       VERBATIM)
     add_executable(FluxJourney tests/journey.cpp "${slow_runtime}")
     # Its own transport comes before the ordinary one, which has no such link.

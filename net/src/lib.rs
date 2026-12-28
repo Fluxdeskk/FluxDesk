@@ -157,6 +157,7 @@ const PROBLEM: i32 = 2;
 pub extern "C" fn fx_log_sink(sink: Option<LogSink>) {
     if let Some(sink) = sink {
         let _ = SINK.set(sink);
+        netwatch::reopen::tell(routes::reopened);
     }
 }
 /// Android tells the name servers of the network only through Java. Called once

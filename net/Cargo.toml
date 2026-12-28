@@ -56,6 +56,8 @@ tokio = { version = "1", features = ["rt-multi-thread"] }
 # With changes of ours. See FLUXDESK.md in each folder.
 [patch.crates-io]
 alacritty_terminal = { path = "../third_party/alacritty_terminal" }
+netwatch = { path = "../third_party/netwatch" }
+noq-proto = { path = "../third_party/noq-proto" }
 russh = { path = "../third_party/russh" }
 
 [profile.release]
