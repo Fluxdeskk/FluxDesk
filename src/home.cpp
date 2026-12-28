@@ -310,7 +310,7 @@ QFrame *Home::sidebar() {
     auto *name=column(nullptr,0,2);device->addLayout(name,1);
     local=label("","device");local->setToolTip(Saved::ownName());
     local->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
-    name->addWidget(local);name->addWidget(new Elided(tr("This computer"),"footText"));
+    name->addWidget(local);name->addWidget(new Elided(tr("This computer")+" · "+Saved::ownId(),"footText"));
     return panel;
 }
 QWidget *Home::toolbar() {

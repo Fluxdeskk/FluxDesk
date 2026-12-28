@@ -38,6 +38,10 @@ public:
     ~CodeEditor() override;
     void setDoc(SharedDoc *doc);
     SharedDoc *doc() const {return shared;}
+    // Where someone is in the text: the cursor, the other end of the selection and the first line on the screen.
+    struct Spot {int head=0,tail=0,top=0;};
+    Spot spot() const;
+    void setSpot(const Spot &spot); // As near as the text allows by now.
     const Syntax::Language &language() const {return *grammar;} // As chosen, or as it seems to be.
     void setLook(const CodeLook &look);
     const CodeLook &look() const {return style;}

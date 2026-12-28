@@ -663,11 +663,15 @@ Trong tài liệu này: %1
 %1 (bạn)
 đã tạo tài liệu này
 chỉ xem
+%1 hiện không thấy trang này.
+Cùng tiếp tục
+Chưa đặt tên
 Bạn chỉ có thể xem tài liệu này.
 %1 chia sẻ “%2” với bạn.
 Mở
 Tài liệu mới
 Mở tệp
+Máy tính này
 Tìm trong tên và nội dung
 Tìm kiếm
 Tài liệu trên máy tính này
@@ -737,7 +741,6 @@ Không tìm thấy gì
 %1 trên %2
 Tìm thấy %1
 %1 muốn tiếp tục với tài liệu này. Những gì bạn viết từ lần trước đến nay cũng sẽ được gửi sang đó.
-Cùng tiếp tục
 %1 đã có tài liệu này. Người ở đó phải đồng ý trước khi hai bên cùng tiếp tục.
 %1 đã chuyển tài liệu này sang chỉ xem. Thay đổi cuối cùng của bạn đến quá muộn.
 Chỉ xem. %1 quyết định ai được viết.
@@ -1312,7 +1315,6 @@ Viết mã và văn bản cùng mọi người trong phiên
 Chia sẻ không gian làm việc với người khác
 Trợ giúp
 Trợ giúp và phím tắt    F1
-Máy tính này
 Tìm nhanh
 Tìm máy tính, cài đặt hoặc câu trả lời    %1
 Bản cập nhật
@@ -2412,7 +2414,6 @@ vào bằng địa chỉ
 cùng mạng
 mọi mạng
 Thay đổi quyền truy cập cho %1
-Chưa đặt tên
 Chưa đặt tên %1
 Bản sao của %1
 %1 người xem máy tính này

@@ -100,6 +100,9 @@ QByteArray kept(const QString &name);
 bool keep(const QString &name,const QByteArray &data); // Empty takes it away.
 // This computer, as people know it: "Anas MacBook Air" instead of a host name.
 QString ownName();
+// A short number for this computer that stays, such as 7F3A-92C1. Two computers may have the same name.
+// It says nothing about the hardware, and lets nobody in.
+QString ownId();
 QByteArray ownLabel();                    // The same for the other side, at most 64 bytes.
 QString cleaned(const QString &name);     // A name from the other side, for one line of text.
 // The name someone gave a computer here, or else its own.

@@ -663,11 +663,15 @@ W tym dokumencie: %1
 %1 (Ty)
 autor dokumentu
 tylko ogląda
+%1 nie widzi teraz tej strony.
+Kontynuuj razem
+Bez tytułu
 Możesz tylko przeglądać ten dokument.
 %1 udostępnia Ci „%2”.
 Otwórz
 Nowy dokument
 Otwórz plik
+Ten komputer
 Szukaj w nazwach i tekście
 Szukaj
 Dokumenty na tym komputerze
@@ -737,7 +741,6 @@ Nic nie znaleziono
 %1 z %2
 Znaleziono: %1
 %1 chce kontynuować pracę nad tym dokumentem. Trafi tam też Twój tekst dopisany od ostatniego razu.
-Kontynuuj razem
 %1 ma już ten dokument. Ktoś po tamtej stronie musi się zgodzić, zanim będziecie kontynuować razem.
 %1 przełącza ten dokument na sam podgląd. Twoja ostatnia zmiana dotarła za późno.
 Tylko podgląd. %1 decyduje, kto może pisać.
@@ -1312,7 +1315,6 @@ Pisz kod i tekst razem ze wszystkimi w sesji
 Współdziel przestrzeń roboczą z innymi
 Pomoc
 Pomoc i skróty klawiaturowe    F1
-Ten komputer
 Szybkie wyszukiwanie
 Znajdź komputer, ustawienie lub odpowiedź    %1
 Aktualizacje
@@ -2412,7 +2414,6 @@ połączenie przez adres
 ta sama sieć
 dowolna sieć
 Zmień dostęp dla %1
-Bez tytułu
 Bez tytułu %1
 Kopia %1
 Oglądający ten komputer (%1)

@@ -663,11 +663,15 @@ In dit document: %1
 %1 (jij)
 heeft dit document gemaakt
 kijkt alleen mee
+%1 ziet deze pagina nu niet.
+Samen verdergaan
+Naamloos
 Je kunt dit document alleen bekijken.
 %1 deelt “%2” met je.
 Openen
 Nieuw document
 Bestand openen
+Deze computer
 Zoek op naam of tekst
 Zoeken
 Documenten op deze computer
@@ -737,7 +741,6 @@ Niets gevonden
 %1 van %2
 %1 gevonden
 %1 wil verdergaan met dit document. Wat je sinds de vorige keer hebt geschreven, wordt dan ook gedeeld.
-Samen verdergaan
 %1 heeft dit document al. Iemand daar moet akkoord gaan voordat jullie samen verdergaan.
 %1 heeft dit document op alleen bekijken gezet. Je laatste wijziging kwam te laat.
 Alleen bekijken. %1 bepaalt wie mag schrijven.
@@ -1312,7 +1315,6 @@ Samen met iedereen in een sessie code en tekst schrijven
 Een werkruimte delen met anderen
 Help
 Help en sneltoetsen    F1
-Deze computer
 Snel zoeken
 Zoek een computer, een instelling of een antwoord    %1
 Updates
@@ -2412,7 +2414,6 @@ binnengekomen via adres
 hetzelfde netwerk
 elk netwerk
 Toegang wijzigen voor %1
-Naamloos
 Naamloos %1
 Kopie van %1
 %1 kijkers van deze computer

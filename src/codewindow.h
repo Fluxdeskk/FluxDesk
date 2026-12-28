@@ -28,8 +28,8 @@ public:
     explicit CodeWindow(SharedDocs *docs,QWidget *parent=nullptr);
     ~CodeWindow() override;
     static CodeWindow *now(); // Null while it is closed.
-    // What is open with someone, or a new document that is. `with` is null for
-    // the viewers of this computer.
+    // Where the person left off with them, or a new document that they get. Something
+    // new from them comes first. `with` is null for the viewers of this computer.
     static void open(DocLine *with);
     static void openDoc(const QByteArray &id);
     static void openAll(); // As it was the last time.
@@ -108,6 +108,14 @@ private:
     struct Waiting {QByteArray doc;QList<QPointer<DocLine>> whom;bool viewers=false;}; // By its number, as one that nobody looks at is put away.
     QList<Waiting> waits;
     SharedDoc *waitingFor(const DocLine *with) const;
+    // The page that was open last with the same people, and until when they had all of it.
+    struct Before {QByteArray doc;qint64 seen=0;};
+    QString whose() const;   // The key of those the window is for. Empty when it is for nobody.
+    Before before() const;
+    void remember();         // The page that is open, and where the person is in it.
+    void resume(SharedDoc *doc,qint64 seen);
+    SharedDoc *unused() const; // An empty page that nobody ever got.
+    bool wasLive=false;
     bool isWaiting(const SharedDoc *doc) const;
     void give(SharedDoc *doc);
     void hand();

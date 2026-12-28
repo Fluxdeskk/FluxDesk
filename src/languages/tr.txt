@@ -663,11 +663,15 @@ Bu belgede: %1
 %1 (siz)
 bu belgeyi oluşturdu
 yalnızca görüntülüyor
+%1 şu anda bu sayfayı görmüyor.
+Birlikte devam et
+Adsız
 Bu belgeyi yalnızca görüntüleyebilirsiniz.
 %1 sizinle “%2” belgesini paylaşıyor.
 Aç
 Yeni belge
 Dosya aç
+Bu bilgisayar
 Adlarda ve metinde ara
 Ara
 Bu bilgisayardaki belgeler
@@ -737,7 +741,6 @@ Hiçbir şey bulunamadı
 %1 / %2
 %1 bulundu
 %1 bu belgeye devam etmek istiyor. Geçen seferden beri yazdıklarınız da ona gider.
-Birlikte devam et
 Bu belge %1 tarafında zaten var. Birlikte devam etmeden önce oradaki birinin kabul etmesi gerekir.
 %1 bunu yalnızca görüntülemeye aldı. Son değişikliğiniz çok geç ulaştı.
 Yalnızca görüntüleme. Kimin yazabileceğine %1 karar veriyor.
@@ -1312,7 +1315,6 @@ Oturumdaki herkesle birlikte kod ve metin yazın
 Bir çalışma alanını başkalarıyla paylaşın
 Yardım
 Yardım ve klavye kısayolları    F1
-Bu bilgisayar
 Hızlı bul
 Bir bilgisayar, ayar veya yanıt bulun    %1
 Güncellemeler
@@ -2412,7 +2414,6 @@ adresle girdi
 aynı ağ
 herhangi bir ağ
 %1 için erişimi değiştir
-Adsız
 Adsız %1
 %1 kopyası
 Bu bilgisayarın %1 görüntüleyeni

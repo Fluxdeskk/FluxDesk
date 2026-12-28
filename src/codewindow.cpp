@@ -6,6 +6,7 @@
 #include <QAction>
 #include <QApplication>
 #include <QCheckBox>
+#include <QCryptographicHash>
 #include <QClipboard>
 #include <QCloseEvent>
 #include <QComboBox>
@@ -276,23 +277,86 @@ void CodeWindow::present() {
 }
 void CodeWindow::open(DocLine *with) {
     auto &w=made();
+    w.remember();
+    const auto whose=w.whose();
     w.circle=with;w.forViewers=!with;w.computer=with?with->name():QString();
+    const bool same=w.doc() && !whose.isEmpty() && whose==w.whose();
     auto *now=w.doc();
     auto *latest=w.docs->latest(with);
     // What is new comes first, then what is open with them already.
-    if (latest && (latest->isNew() || !now || !now->live() || !now->sharedWith(with))) w.setDoc(latest);
-    else if (!latest) {
-        // One that already waits for them, or an empty page that nobody has yet, will do. Anything else that is open is not for them, so there is a new one.
-        // So will one that goes on with them in a moment, after a new connection.
+    if (latest && latest->isNew()) w.setDoc(latest);
+    else if (now && now->live() && now->sharedWith(with)) {}
+    else {
+        // One that goes on with them in a moment, after a new connection.
         QStringList names;
         if (with) names.append(with->name());else for (const auto &line:w.docs->viewersHere()) names.append(line->name());
         const auto later=now?now->awaited():QStringList();
         const bool soon=now && !now->live() && std::any_of(names.begin(),names.end(),[&](const QString &name){return later.contains(name);});
-        if (auto *page=w.waitingFor(with)) w.setDoc(page);
+        const auto last=w.before();
+        auto *page=last.doc.isEmpty()?nullptr:w.docs->open(last.doc);
+        // One that already waits for them, or the one that was open the last time. Anything else that is
+        // open is not for them. Only the first time there is a new one, unless an empty page is left over.
+        if (auto *waits=w.waitingFor(with)) w.setDoc(waits);
         else if (soon) {}
-        else if (now && !now->size() && now->mine() && !now->live() && !now->everShared()) w.give(now);else w.begin();
+        else if (page && (page->live()?page->sharedWith(with):same || !latest)) w.resume(page,last.seen);
+        else if (latest) w.setDoc(latest);
+        else if (auto *empty=now && !now->size() && now->mine() && !now->live() && !now->everShared()?now:w.unused()) {w.give(empty);w.setDoc(empty);}
+        else w.begin();
     }
     w.refresh();w.present();
+}
+QString CodeWindow::whose() const {
+    // The viewers of this computer see its screen, so nobody gets to see a page of somebody else.
+    QStringList names;
+    if (!forViewers) names.append(computer);
+    else for (const auto &line:docs->viewersHere()) names.append(line->name());
+    names.removeAll(QString());names.sort();
+    if (names.isEmpty()) return {};
+    return "code/with/"+QString::fromLatin1(QCryptographicHash::hash(((forViewers?"viewers\n":"computer\n")+names.join('\n')).toUtf8(),QCryptographicHash::Sha256).toHex().left(24));
+}
+CodeWindow::Before CodeWindow::before() const {
+    const auto key=whose();
+    const auto parts=key.isEmpty()?QStringList():QSettings().value(key).toString().split(' ');
+    return parts.size()==2?Before{QByteArray::fromHex(parts[0].toLatin1()),parts[1].toLongLong()}:Before{};
+}
+void CodeWindow::remember() {
+    auto *d=doc();
+    if (!d) return;
+    QSettings s;
+    // Not for ever, and not without end.
+    const auto put=[&s](const QString &group,const QString &key,const QString &value) {
+        s.beginGroup(group);
+        const auto all=s.childKeys();
+        if (all.size()>=300 && !all.contains(key)) s.remove(QString());
+        s.setValue(key,value);
+        s.endGroup();
+    };
+    const auto at=edit->spot();
+    put("code/places",QString::fromLatin1(d->id.toHex()),QString("%1 %2 %3").arg(at.head).arg(at.tail).arg(at.top));
+    if (const auto key=whose();!key.isEmpty()) {
+        const auto last=before();
+        const auto seen=d->live()?d->changedAt():last.doc==d->id?last.seen:0;
+        put("code/with",key.section('/',-1),QString("%1 %2").arg(QString::fromLatin1(d->id.toHex())).arg(seen));
+    }
+}
+void CodeWindow::resume(SharedDoc *page,qint64 seen) {
+    setDoc(page);
+    if (doc()!=page || page->live() || page->loading() || docs->asking(page)) return;
+    QStringList names;
+    if (forViewers) for (const auto &line:docs->viewersHere()) names.append(line->name());else names.append(computer);
+    const auto later=page->awaited();
+    if (std::any_of(names.begin(),names.end(),[&](const QString &name){return later.contains(name);})) return; // It goes on by itself.
+    // They had all of it, so nothing goes to them that was written for nobody.
+    if ((seen && page->changedAt()==seen) || (!page->size() && page->mine() && !page->everShared())) return give(page);
+    for (const auto &c:docs->circles()) if (forViewers?!c.line:circle && c.line==circle) {
+        if (c.able || c.pending) tell(tr("%1 does not see this page now.").arg(names.join(", ")),tr("Go on together"),[this,id=page->id]{if (doc() && doc()->id==id) {give(doc());refresh();}});
+        break;
+    }
+}
+SharedDoc *CodeWindow::unused() const {
+    for (const auto &e:docs->entries()) if (!e.size && e.from.isEmpty() && !e.live && !e.fresh)
+        if (auto *d=docs->open(e.id);d && d->mine() && !d->everShared() && !d->size() && d->file.isEmpty() && d->title().startsWith(SharedDocs::tr("Untitled"))) return d;
+    return nullptr;
 }
 SharedDoc *CodeWindow::waitingFor(const DocLine *with) const {
     for (auto it=waits.crbegin();it!=waits.crend();++it) if (with?!it->viewers && it->whom.value(0)==with:it->viewers) if (auto *doc=docs->open(it->doc)) return doc;
@@ -418,6 +482,9 @@ QWidget *CodeWindow::sidePane() {
     newButton->setAccessibleName(tr("New document"));top->addWidget(newButton);
     auto *open=button({},"codeSideButton");open->setIcon(ui::glyph(ui::Icon::Folder,ui::Tone::Side));ui::fixIcon(open,18);
     open->setAccessibleName(tr("Open a file"));open->setToolTip(tr("Open a file")+"    "+QKeySequence(QKeySequence::Open).toString(QKeySequence::NativeText));top->addWidget(open);
+    // Whose window this is.
+    auto *device=new Elided(Saved::ownName()+"  ·  "+Saved::ownId(),"footText");device->setToolTip(ui::plainTip(tr("This computer")+": "+Saved::ownName()+" ("+Saved::ownId()+")"));
+    auto *deviceRow=horizontal(nullptr,0);deviceRow->setContentsMargins(14,0,12,10);deviceRow->addWidget(device,1);v->addLayout(deviceRow);
     connect(newButton,&QPushButton::clicked,this,[this]{begin();edit->setFocus();});
     connect(open,&QPushButton::clicked,this,&CodeWindow::chooseFiles);
     filter=new QLineEdit;filter->setObjectName("codeFilter");filter->setPlaceholderText(tr("Search names and text"));filter->setAccessibleName(tr("Search"));
@@ -591,11 +658,17 @@ void CodeWindow::actions() {
 void CodeWindow::setDoc(SharedDoc *next) {
     if (doc()==next) return refresh();
     if (next && CodeEditor::tooLong(next->text())) return tell(tooLongText());
+    remember();
     named(); // It is for the one that was open.
     if (title->hasFocus()) edit->setFocus();
     if (auto *old=doc()) old->disconnect(this);
     told.clear();toldRun={};late=false;
-    edit->setDoc(next);
+    edit->setDoc(next);wasLive=next && next->live();
+    if (next) {
+        const auto at=QSettings().value("code/places/"+QString::fromLatin1(next->id.toHex())).toString().split(' ');
+        if (at.size()==3) edit->setSpot({at[0].toInt(),at[1].toInt(),at[2].toInt()});
+        remember();
+    }
     stage->setCurrentIndex(next?1:0);
     if (next) {
         QSettings().setValue("code/last",next->id.toHex());
@@ -620,18 +693,24 @@ SharedDoc *CodeWindow::begin() {
 }
 QString CodeWindow::withWhom() const {
     QStringList names;
-    for (const auto &c:docs->circles()) if (c.able && doc()->sharedWith(c.line)) names.append(c.name);
+    for (const auto &c:docs->circles()) if (c.able && doc()->sharedWith(c.line)) names.append(c.label());
     return names.join(", ");
 }
 void CodeWindow::refresh() {
     auto *d=doc();
+    if (const bool live=d && d->live();std::exchange(wasLive,live) && !live && d) {
+        // Until now they had everything.
+        if (const auto key=whose();!key.isEmpty() && before().doc==d->id) QSettings().setValue(key,QString("%1 %2").arg(QString::fromLatin1(d->id.toHex())).arg(d->changedAt()));
+    }
     for (QWidget *w:{static_cast<QWidget *>(title),static_cast<QWidget *>(about),static_cast<QWidget *>(shareButton),static_cast<QWidget *>(viewOnly),foot}) w->setVisible(d);
     people->show(d?d->people():QList<DocPerson>());
     for (auto *a:std::as_const(writing)) a->setEnabled(d && d->editable());
-    if (!d) {setWindowTitle(tr("Shared code"));showNotice();return;}
+    // The other computer has such a window, too, and shows it in the picture of a session.
+    const auto here=" · "+Saved::ownName()+" ("+Saved::ownId()+")";
+    if (!d) {setWindowTitle(tr("Shared code")+here);showNotice();return;}
     if (!title->hasFocus() || !d->editable()) {title->setText(d->title());title->setCursorPosition(0);} // Its beginning says more than its end.
     title->setReadOnly(!d->editable());
-    setWindowTitle(tr("%1 – Shared code").arg(d->title()));
+    setWindowTitle(tr("%1 – Shared code").arg(d->title())+here);
     const auto whoViews=[this]{for (const auto &c:docs->circles()) if (!c.line) return c.name;return QString();};
     const auto who=d->live()?withWhom():QString(),later=d->awaited().join(", ");
     about->say(d->loading()?tr("On its way here…"):!who.isEmpty()?tr("Live with %1").arg(who):isWaiting(d)?tr("Waiting for %1 to answer…").arg(forViewers?whoViews():computer):
@@ -779,7 +858,7 @@ void CodeWindow::shareMenu() {
     const auto all=docs->circles();
     for (const auto &c:all) if (c.pending) shares->addAction(tr("Waiting for %1 to answer…").arg(c.name).replace('&',"&&"))->setEnabled(false);
     else {
-        auto *a=shares->addAction(QString(c.able?c.name:tr("%1 (cannot take part)").arg(c.name)).replace('&',"&&"));
+        auto *a=shares->addAction(QString(c.able?c.label():tr("%1 (cannot take part)").arg(c.name)).replace('&',"&&"));
         a->setCheckable(true);a->setChecked(c.able && d->sharedWith(c.line));a->setEnabled(c.able);
         connect(a,&QAction::triggered,this,[this,line=QPointer<DocLine>(c.line),viewers=!c.line](bool on){
             if (doc() && (viewers || line)) docs->share(doc(),line,on);

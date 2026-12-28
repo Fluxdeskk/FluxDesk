@@ -110,6 +110,20 @@ $kept=Get-ItemProperty $settings
 Good 'the settings stay' ($kept.somethingOfMine -eq 'still here' -and -not $kept.PSObject.Properties['openAtSignInFor'])
 
 Good 'it installs again afterwards' ((Install) -eq 0 -and (Test-Path $exe))
+# Somebody had the ZIP of an earlier version, and it still runs in the background from Downloads.
+if ([version]$version -gt [version]'1.0.2') {
+    $zip=($tag -replace '-Setup','')+'.zip';$old="$env:USERPROFILE\Downloads\old $tag"
+    Invoke-WebRequest -UseBasicParsing "https://github.com/Fluxdeskk/FluxDesk/releases/download/v1.0.2/$zip" -OutFile "$env:RUNNER_TEMP\$zip"
+    Expand-Archive "$env:RUNNER_TEMP\$zip" $old -Force
+    $before=Start-Process (Get-ChildItem $old -Recurse -Filter FluxDesk.exe | Select-Object -First 1).FullName -ArgumentList '--background' -PassThru
+    Start-Sleep 12
+    Good 'the earlier version runs in the background' (-not $before.HasExited)
+    Start-Process $exe
+    Good 'the installed version takes its place' (Until {$before.HasExited} 40)
+    Start-Sleep 6;Shot 'takeover'
+    Good 'only the installed version runs' (@(Get-Process FluxDesk).Count -eq 1 -and (Ours).Count -eq 1)
+    Good 'the earlier copy left Downloads' (Until {-not (Get-ChildItem $old)} 60)
+}
 Uninstall
 Good 'and goes again' (Until {-not (Test-Path $root)} 30)
 Remove-ItemProperty $run 'Somebody else'

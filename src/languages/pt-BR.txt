@@ -663,11 +663,15 @@ Neste documento: %1
 %1 (você)
 criou este documento
 só olha
+%1 não vê esta página agora.
+Continuar juntos
+Sem título
 Você só pode visualizar este documento.
 %1 está compartilhando “%2” com você.
 Abrir
 Novo documento
 Abrir um arquivo
+Este computador
 Buscar por nome ou texto
 Buscar
 Documentos neste computador
@@ -737,7 +741,6 @@ Nada encontrado
 %1 de %2
 Resultados: %1
 %1 quer continuar com este documento. O que você escreveu desde a última vez também será enviado para lá.
-Continuar juntos
 %1 já tem este documento. Alguém lá precisa concordar antes de vocês continuarem juntos.
 %1 mudou este documento para somente visualização. Sua última alteração chegou tarde demais.
 Somente visualização. %1 decide quem pode escrever.
@@ -1312,7 +1315,6 @@ Escreva código e texto junto com todos em uma sessão
 Compartilhe um espaço de trabalho com outras pessoas
 Ajuda
 Ajuda e atalhos de teclado    F1
-Este computador
 Busca rápida
 Encontre um computador, um ajuste ou uma resposta    %1
 Atualizações
@@ -2412,7 +2414,6 @@ entrou pelo endereço
 mesma rede
 qualquer rede
 Alterar o acesso de %1
-Sem título
 Sem título %1
 Cópia de %1
 %1 visualizadores deste computador

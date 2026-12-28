@@ -663,11 +663,15 @@ In this document: %1
 %1 (you)
 made this document
 only looks
+%1 does not see this page now.
+Go on together
+Untitled
 You can only look at this document.
 %1 shares “%2” with you.
 Open
 New document
 Open a file
+This computer
 Search names and text
 Search
 Documents on this computer
@@ -737,7 +741,6 @@ Nothing found
 %1 of %2
 %1 found
 %1 wants to go on with this document. What you wrote since then goes to them as well.
-Go on together
 %1 has this document already. Someone there has to agree before you go on together.
 %1 turned this to view only. Your last change came too late.
 View only. %1 decides who can write.
@@ -1312,7 +1315,6 @@ Write code and text together with everyone in a session
 Share a workspace with other people
 Help
 Help and keyboard shortcuts    F1
-This computer
 Quick find
 Find a computer, a setting or an answer    %1
 Updates
@@ -2412,7 +2414,6 @@ came in by address
 same network
 any network
 Change access for %1
-Untitled
 Untitled %1
 Copy of %1
 %1 viewers of this computer

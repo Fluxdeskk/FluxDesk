@@ -169,6 +169,14 @@ void CodeEditor::setDoc(SharedDoc *doc) {
     applyLook();findLanguage();setRights();tellPlace();
     if (!wanted.text.isEmpty()) findMatches();
 }
+CodeEditor::Spot CodeEditor::spot() const {return {textCursor().position(),textCursor().anchor(),verticalScrollBar()->value()};}
+void CodeEditor::setSpot(const Spot &spot) {
+    const int most=document()->characterCount()-1;
+    auto c=textCursor();
+    c.setPosition(qBound(0,spot.tail,most));c.setPosition(qBound(0,spot.head,most),QTextCursor::KeepAnchor);
+    setTextCursor(c);
+    verticalScrollBar()->setValue(spot.top);
+}
 // What is on the screen is not what the document says, so it begins afresh.
 void CodeEditor::reload() {
     reloading=false;

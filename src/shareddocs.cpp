@@ -5,6 +5,7 @@
 #include <lz4.h>
 #include <openssl/evp.h>
 #include <QCborArray>
+#include <QRegularExpression>
 #include <QCborMap>
 #include <QCoreApplication>
 #include <QCryptographicHash>
@@ -829,10 +830,10 @@ QList<DocCircle> SharedDocs::circles() const {
     viewers.count=0;viewers.able=false;
     for (auto *line:lines) {
         if (!line->reached()) continue;
-        if (!line->hosting || !line->ready()) {all.append({line->hosting?nullptr:line,line->title,line->ready(),1,line->pending()});continue;}
-        ++viewers.count;viewers.able=true;viewers.name=line->title;
+        if (!line->hosting || !line->ready()) {all.append({line->hosting?nullptr:line,line->title,line->ready(),1,line->pending(),line->device});continue;}
+        ++viewers.count;viewers.able=true;viewers.name=line->title;viewers.device=line->device;
     }
-    if (viewers.count>1) viewers.name=tr("%1 viewers of this computer").arg(viewers.count);
+    if (viewers.count>1) {viewers.name=tr("%1 viewers of this computer").arg(viewers.count);viewers.device.clear();}
     if (viewers.count) all.prepend(viewers);
     return all;
 }
@@ -936,7 +937,7 @@ void DocLine::setLive(bool on) {
     emit docs->circlesChanged();
 }
 bool DocLine::pending() const {return !ready() && (able || (live && now()-since<grace));}
-void DocLine::hello() {emit send("H\1"+nonce+(theirNonce.isEmpty()?QByteArray(16,'\0'):theirNonce),false);
+void DocLine::hello() {emit send("H\1"+nonce+(theirNonce.isEmpty()?QByteArray(16,'\0'):theirNonce)+Saved::ownId().toLatin1(),false);
 }
 void DocLine::end() {
     const bool was=ready();
@@ -1133,6 +1134,9 @@ QByteArray DocLine::proof(const QByteArray &secret,const QByteArray &doc,bool mi
 void DocLine::greeted(const QByteArray &body) {
     const auto theirs=body.mid(1,16),answers=body.mid(17,16);
     if (answers.size()<16 || theirs==nonce) return;
+    // Only to tell two computers apart. It proves nothing.
+    static const QRegularExpression number("^[0-9A-F]{4}-[0-9A-F]{4}$");
+    if (const auto told=QString::fromLatin1(body.mid(33,9));number.match(told).hasMatch()) device=told;
     if (theirs!=theirNonce) {
         // The other side began anew, so this one does as well.
         if (ready()) {end();able=true;nonce=token(16);}

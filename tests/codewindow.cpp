@@ -3,6 +3,7 @@
 // With --pictures FOLDER it only draws staged windows to look at.
 #include "docwire.h"
 #include "codewindow.h"
+#include "saveddevices.h"
 #include "design.h"
 #include "language.h"
 #include <QAbstractListModel>
@@ -198,7 +199,7 @@ void windowOf() {
             child<QPushButton>(other,"codeShare")->click();
             QStringList rows;for (auto *m:other.findChildren<QMenu *>()) if (m->isVisible()) {for (auto *a:m->actions()) rows.append(QString("%1 %2 %3").arg(a->text()).arg(a->isChecked()).arg(a->isEnabled()));m->close();}
             DocLine::grace=6000;
-            check(rows.size()==2 && rows[0]=="Anna 1 1" && rows[1].startsWith("Ben (") && rows[1].endsWith(" 0 0"),qPrintable("The Share menu is wrong: "+rows.join(" | ")));
+            check(rows.size()==2 && rows[0]=="Anna ("+Saved::ownId()+") 1 1" && rows[1].startsWith("Ben (") && rows[1].endsWith(" 0 0"),qPrintable("The Share menu is wrong: "+rows.join(" | ")));
         }
         auto *notice=other.findChild<QFrame *>("sshNotice");
         check(notice->isVisible() && notice->findChild<QLabel *>("text")->text().contains("Anna") && !child<QCheckBox>(other,"codeViewOnly")->isEnabled(),"Someone who only looks is not told why");
@@ -275,7 +276,7 @@ void whose() {
     }
     {
         // Opened before the other side has said what it can.
-        auto a=connect(one,false,"One");a->near.setLive(true);a->far.setLive(true);
+        auto a=connect(one,false,"One, seen first");a->near.setLive(true);a->far.setLive(true);
         CodeWindow::open(&a->near);
         auto *page=window().doc();
         write(*window().editor(),"early");
@@ -284,7 +285,7 @@ void whose() {
         check(page->live() && one.doc(page->id) && one.doc(page->id)->text()=="early","It does not go to them once they are ready");
         // The connection breaks and comes back. New pages are for the same computer again.
         a.reset();QCoreApplication::processEvents();
-        a=connect(one,false,"One");a->ready();
+        a=connect(one,false,"One, seen first");a->ready();
         auto *next=window().begin();a->carry();
         check(next->live() && one.doc(next->id),"After a new connection new pages go nowhere");
         window().close();QCoreApplication::sendPostedEvents(nullptr,QEvent::DeferredDelete);
@@ -317,6 +318,77 @@ void whose() {
         window().findChild<QFrame *>("sshNotice")->findChild<QPushButton *>()->click();a->carry();
         check(window().doc()==plan && plan->live() && one.doc(id)->text()=="mine both\n","They do not go on together");
         window().close();QCoreApplication::sendPostedEvents(nullptr,QEvent::DeferredDelete);
+    }
+    const auto shut=[&]{window().close();QCoreApplication::sendPostedEvents(nullptr,QEvent::DeferredDelete);};
+    {
+        // It goes on where someone left off: the page, the selection, and no page more every time.
+        Someone uno("Uno"),due("Due");
+        auto a=connect(uno,false,"Uno");a->ready();
+        CodeWindow::open(&a->near);a->carry();
+        const auto page=window().doc()->id;
+        QByteArray text;for (int i=0;i<400;++i) text+="line "+QByteArray::number(i)+"\n";
+        write(*window().editor(),text);a->carry();
+        window().editor()->setSpot({3012,3020,300});
+        const auto spot=window().editor()->spot();
+        check(spot.head==3012 && spot.tail==3020 && spot.top>0,"The place cannot be set");
+        check(window().windowTitle().contains(Saved::ownId()) && says(qPrintable("Uno ("+Saved::ownId()+")")),"Nobody can tell whose window this is");
+        const auto pages=mine.entries().size();
+        for (int i=0;i<3;++i) {
+            shut();CodeWindow::open(&a->near);a->carry();
+            const auto now=window().editor()->spot();
+            check(window().doc()->id==page && mine.entries().size()==pages,"Opening it again begins another page");
+            check(now.head==spot.head && now.tail==spot.tail && now.top==spot.top,"The selection or the place is gone");
+        }
+        // Another computer has its own page, and the first one keeps its own.
+        auto b=connect(due,false,"Due");b->ready();
+        CodeWindow::open(&b->near);b->carry();
+        const auto other=window().doc()->id;
+        check(other!=page && due.doc(other) && !due.doc(page),"The other computer gets what is not for it");
+        CodeWindow::open(&a->near);a->carry();
+        check(window().doc()->id==page && window().editor()->spot().head==spot.head,"The first computer has another page now");
+        CodeWindow::open(&b->near);b->carry();
+        check(window().doc()->id==other,"The second computer has another page now");
+        // The connection ends, and another one begins.
+        shut();a.reset();QCoreApplication::processEvents();
+        a=connect(uno,false,"Uno");a->ready();
+        CodeWindow::open(&a->near);a->carry();
+        check(window().doc()->id==page && window().doc()->live() && window().editor()->spot().head==spot.head,"After a new connection it does not go on");
+        // Days later: what was written alone goes to nobody without a click.
+        shut();a.reset();QCoreApplication::processEvents();
+        mine.open(page)->stopWaiting();mine.open(page)->edit(0,0,"private ");
+        a=connect(uno,false,"Uno");a->ready();
+        CodeWindow::open(&a->near);a->carry();
+        check(window().doc()->id==page && !window().doc()->live() && says("does not see this page now") && !uno.doc(page)->text().startsWith("private"),"It went there without a word");
+        QStringList all;for (const auto &e:mine.entries()) all.append(e.title+" "+QString::number(e.size)+" "+e.from);
+        check(mine.entries().size()<=pages+1,qPrintable(QString("There should be %1 pages at most: ").arg(pages+1)+all.join(", ")));
+        shut();
+    }
+    {
+        // Someone whose FluxDesk is older: the page stays here, and it is the same one every time.
+        DocLine::grace=60;
+        Someone old("Old");
+        auto a=connect(old,false,"Old");a->near.setLive(true);
+        CodeWindow::open(&a->near);
+        const auto page=window().doc()->id;write(*window().editor(),"stays here");calm();
+        const auto pages=mine.entries().size();
+        for (int i=0;i<3;++i) {shut();CodeWindow::open(&a->near);check(window().doc()->id==page && mine.entries().size()==pages,"There is a new page every time");}
+        shut();DocLine::grace=6000;
+    }
+    {
+        // The viewers of this computer see its screen. A page for one is not shown to the next.
+        Someone eva("Eva"),max("Max");
+        auto a=connect(eva,true,"Eva");a->ready();
+        CodeWindow::open(nullptr);a->carry();
+        const auto page=window().doc()->id;write(*window().editor(),"for Eva");a->carry();
+        shut();a.reset();QCoreApplication::processEvents();
+        auto b=connect(max,true,"Max");b->ready();
+        CodeWindow::open(nullptr);b->carry();
+        check(window().doc()->id!=page && !max.doc(page),"The next viewer sees what was for another");
+        shut();b.reset();QCoreApplication::processEvents();
+        a=connect(eva,true,"Eva");a->ready();
+        CodeWindow::open(nullptr);a->carry();
+        check(window().doc()->id==page && window().doc()->live(),"The first viewer does not go on");
+        shut();
     }
 }
 // Files as other programs write them, and what one key or another may not do.
@@ -454,11 +526,12 @@ void second() {
         // Someone who cannot take part. Whoever comes next gets nothing of it.
         DocLine::grace=60;
         a.reset();b.reset();
-        auto c=std::make_unique<Way>(mine,anna);
+        Someone carl("Carl"); // Anna's page would go on with her.
+        auto c=std::make_unique<Way>(mine,carl);
         CodeWindow::open(&c->near);
         const auto left=w.doc()->id;write(*w.editor(),"stays here");calm();wait(120);w.begin();
         c->ready();
-        check(!anna.doc(left),"It goes to someone after the window said that it stays here");
+        check(!carl.doc(left),"It goes to someone after the window said that it stays here");
         w.close();QCoreApplication::sendPostedEvents(nullptr,QEvent::DeferredDelete);
     }
     Someone me("Me");

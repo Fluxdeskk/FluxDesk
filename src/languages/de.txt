@@ -663,11 +663,15 @@ In diesem Dokument: %1
 %1 (Sie)
 hat dieses Dokument erstellt
 sieht nur zu
+%1 sieht diese Seite gerade nicht.
+Gemeinsam weitermachen
+Unbenannt
 Sie können dieses Dokument nur ansehen.
 %1 hat „%2“ für Sie freigegeben.
 Öffnen
 Neues Dokument
 Datei öffnen
+Dieser Computer
 Nach Name oder Text suchen
 Suchen
 Dokumente auf diesem Computer
@@ -737,7 +741,6 @@ Nichts gefunden
 %1 von %2
 %1 gefunden
 %1 möchte mit diesem Dokument weitermachen. Was Sie seit dem letzten Mal geschrieben haben, geht dann auch dorthin.
-Gemeinsam weitermachen
 %1 hat dieses Dokument schon. Jemand dort muss zustimmen, bevor Sie gemeinsam weitermachen.
 %1 hat dieses Dokument auf „Nur ansehen“ umgestellt. Ihre letzte Änderung kam zu spät.
 Nur ansehen. %1 entscheidet, wer schreiben darf.
@@ -1312,7 +1315,6 @@ Code und Text gemeinsam mit allen in einer Sitzung schreiben
 Einen Arbeitsbereich mit anderen teilen
 Hilfe
 Hilfe und Tastenkürzel    F1
-Dieser Computer
 Schnellsuche
 Computer, Einstellung oder Antwort finden    %1
 Updates
@@ -2412,7 +2414,6 @@ keine Zwischenablage
 selbes Netzwerk
 jedes Netzwerk
 Zugriff für %1 ändern
-Unbenannt
 Unbenannt %1
 Kopie von %1
 %1 Betrachter dieses Computers

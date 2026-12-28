@@ -40,4 +40,18 @@ grep -hE "pdate|ersion|started as" "$pictures"/*.log | tail -25 | cut -c1-200
 codesign --verify --deep --strict "$app"
 codesign --verify -R="$identity" "$app" || { echo "macOS takes it for another app"; exit 1; }
 echo "$from updated itself to $to and runs."
-kill $now
+kill $now; sleep 4
+# Someone opens the new version by hand while the earlier one still runs in the background.
+if [[ "$(printf '%s\n' "$to" 1.0.3 | sort -V | head -1)" == 1.0.3 ]]; then
+    ditto -x -k "$work/old.zip" "$work/earlier"
+    earlier=$(find "$work/earlier" -maxdepth 2 -name '*.app' | head -1)
+    open -n "$earlier" --args --background; sleep 10
+    old=$(pgrep -f "$earlier/Contents/MacOS/" | head -1); echo "The earlier version runs as $old"
+    [[ -n "$old" ]]
+    open -n "$app"
+    for ((i=0;i<40;++i)); do sleep 1; kill -0 "$old" 2>/dev/null || break; done
+    sleep 5; shot takeover; now=$(pids)
+    echo "The earlier one $(kill -0 "$old" 2>/dev/null && echo 'still runs' || echo ended), the new one: $now"
+    ! kill -0 "$old" 2>/dev/null && [[ $(wc -w <<<"$now") -eq 1 ]] || { echo "The earlier version keeps the new one from starting"; exit 1; }
+    kill $now
+fi

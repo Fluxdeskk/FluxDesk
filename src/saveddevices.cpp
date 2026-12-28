@@ -6,6 +6,9 @@
 #include "marks.h"
 #include "places.h"
 #include <QDataStream>
+#include <QSysInfo>
+#include <QRandomGenerator>
+#include <QCryptographicHash>
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
@@ -41,6 +44,22 @@
 namespace flux {QString systemName();} // macui.mm
 #endif
 namespace flux::Saved {
+QString ownId() {
+    static const QString id=[]{
+        auto from=QSysInfo::machineUniqueId();
+        if (from.isEmpty()) {
+            QSettings prefs;
+            from=prefs.value("computerNumber").toByteArray();
+            if (from.isEmpty()) {
+                from=QByteArray::number(QRandomGenerator::system()->generate64(),16);
+                prefs.setValue("computerNumber",from);
+            }
+        }
+        const auto text=QString::fromLatin1(QCryptographicHash::hash("flux computer number\n"+from,QCryptographicHash::Sha256).toHex().left(8).toUpper());
+        return text.left(4)+'-'+text.right(4);
+    }();
+    return id;
+}
 QString ownName() {
 #ifdef FLUX_MOBILE
     return Phone::name(); // Android calls every phone localhost.

@@ -663,11 +663,15 @@ En este documento: %1
 %1 (tú)
 creó este documento
 solo mira
+%1 no ve esta página ahora.
+Continuar juntos
+Sin título
 Solo puedes ver este documento.
 %1 comparte “%2” contigo.
 Abrir
 Nuevo documento
 Abrir un archivo
+Este equipo
 Buscar por nombre o texto
 Buscar
 Documentos en este equipo
@@ -737,7 +741,6 @@ Sin resultados
 %1 de %2
 Resultados: %1
 %1 quiere continuar con este documento. Lo que escribiste desde la última vez también le llegará.
-Continuar juntos
 %1 ya tiene este documento. Alguien allí tiene que aceptar antes de continuar juntos.
 %1 cambió este documento a solo ver. Tu último cambio llegó demasiado tarde.
 Solo ver. %1 decide quién puede escribir.
@@ -1312,7 +1315,6 @@ Escribe código y texto junto con todos en una sesión
 Comparte un espacio de trabajo con otras personas
 Ayuda
 Ayuda y atajos de teclado    F1
-Este equipo
 Búsqueda rápida
 Busca un equipo, un ajuste o una respuesta    %1
 Actualizaciones
@@ -2412,7 +2414,6 @@ entró por dirección
 misma red
 cualquier red
 Cambiar el acceso de %1
-Sin título
 Sin título %1
 Copia de %1
 %1 participantes en este equipo

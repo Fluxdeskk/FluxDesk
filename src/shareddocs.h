@@ -217,6 +217,8 @@ struct DocCircle {
     bool able=true; // Not if their FluxDesk is older or on a phone, or a workspace keeps it off.
     int count=1;
     bool pending=false; // They came a moment ago, so whether they can is still open.
+    QString device={};  // The number of their computer, see Saved::ownId(). Empty up to 1.0.2, and for several.
+    QString label() const {return device.isEmpty()?name:name+" ("+device+")";}
 };
 class SharedDocs final : public QObject {
     Q_OBJECT
@@ -361,7 +363,7 @@ private:
     QByteArray fresh(const QByteArray &doc) const; // The secret of this connection.
     SharedDocs *docs; // None once those are gone.
     const bool hosting;
-    QString title;
+    QString title,device;
     bool named=false,able=false,live=false;
     qint64 since=0;
     QSet<QByteArray> offered,unanswered; // By someone here, and of those the ones they have to agree to.

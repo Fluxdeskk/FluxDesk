@@ -663,11 +663,15 @@ In questo documento: %1
 %1 (tu)
 ha creato questo documento
 guarda soltanto
+%1 non vede questa pagina al momento.
+Continua insieme
+Senza titolo
 Puoi solo visualizzare questo documento.
 %1 condivide “%2” con te.
 Apri
 Nuovo documento
 Apri un file
+Questo computer
 Cerca per nome o testo
 Cerca
 Documenti su questo computer
@@ -737,7 +741,6 @@ Nessun risultato
 %1 di %2
 Risultati: %1
 %1 vuole continuare con questo documento. Quello che hai scritto dall'ultima volta arriverà anche lì.
-Continua insieme
 %1 ha già questo documento. Qualcuno lì deve accettare prima che possiate continuare insieme.
 %1 ha portato questo documento in sola visualizzazione. La tua ultima modifica è arrivata troppo tardi.
 Sola visualizzazione. %1 decide chi può scrivere.
@@ -1312,7 +1315,6 @@ Scrivi codice e testo insieme a tutti in una sessione
 Condividi un'area di lavoro con altre persone
 Guida
 Guida e scorciatoie da tastiera    F1
-Questo computer
 Ricerca rapida
 Trova un computer, un'impostazione o una risposta    %1
 Aggiornamenti
@@ -2412,7 +2414,6 @@ entrato tramite indirizzo
 stessa rete
 qualsiasi rete
 Modifica accesso per %1
-Senza titolo
 Senza titolo %1
 Copia di %1
 %1 visualizzatori di questo computer

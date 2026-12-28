@@ -663,11 +663,15 @@ Dans ce document : %1
 %1 (vous)
 a créé ce document
 regarde seulement
+%1 ne voit pas cette page pour le moment.
+Continuer ensemble
+Sans titre
 Vous pouvez seulement consulter ce document.
 %1 partage « %2 » avec vous.
 Ouvrir
 Nouveau document
 Ouvrir un fichier
+Cet ordinateur
 Rechercher par nom ou texte
 Rechercher
 Documents sur cet ordinateur
@@ -737,7 +741,6 @@ Aucun résultat
 %1 sur %2
 Résultats : %1
 %1 veut continuer ce document avec vous. Ce que vous avez écrit depuis la dernière fois lui sera aussi envoyé.
-Continuer ensemble
 %1 a déjà ce document. Quelqu’un sur place doit accepter avant que vous puissiez continuer ensemble.
 %1 a passé ce document en affichage seul. Votre dernière modification est arrivée trop tard.
 Affichage seul. %1 décide qui peut écrire.
@@ -1312,7 +1315,6 @@ Terminaux, fichiers et tunnels sur d’autres ordinateurs
 Partager un espace de travail avec d’autres personnes
 Aide
 Aide et raccourcis clavier    F1
-Cet ordinateur
 Recherche rapide
 Trouver un ordinateur, un réglage ou une réponse    %1
 Mises à jour
@@ -2412,7 +2414,6 @@ entré par adresse
 même réseau
 tout réseau
 Modifier l’accès de %1
-Sans titre
 Sans titre %1
 Copie de %1
 %1 personnes connectées à cet ordinateur

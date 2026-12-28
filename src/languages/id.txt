@@ -663,11 +663,15 @@ Di dokumen ini: %1
 %1 (Anda)
 membuat dokumen ini
 hanya melihat
+%1 tidak melihat halaman ini sekarang.
+Lanjutkan bersama
+Tanpa judul
 Anda hanya dapat melihat dokumen ini.
 %1 membagikan “%2” kepada Anda.
 Buka
 Dokumen baru
 Buka file
+Komputer ini
 Cari nama dan teks
 Cari
 Dokumen di komputer ini
@@ -737,7 +741,6 @@ Tidak ditemukan
 %1 dari %2
 %1 ditemukan
 %1 ingin melanjutkan dokumen ini. Yang Anda tulis sejak terakhir kali juga akan dikirim ke sana.
-Lanjutkan bersama
 %1 sudah punya dokumen ini. Seseorang di sana harus setuju sebelum Anda dapat melanjutkan bersama.
 %1 mengalihkan dokumen ini ke hanya lihat. Perubahan terakhir Anda datang terlambat.
 Hanya lihat. %1 menentukan siapa yang dapat menulis.
@@ -1312,7 +1315,6 @@ Tulis kode dan teks bersama semua orang dalam sesi
 Bagikan ruang kerja dengan orang lain
 Bantuan
 Bantuan dan pintasan keyboard    F1
-Komputer ini
 Cari cepat
 Cari komputer, pengaturan, atau jawaban    %1
 Pembaruan
@@ -2412,7 +2414,6 @@ masuk lewat alamat
 jaringan yang sama
 jaringan apa pun
 Ubah akses untuk %1
-Tanpa judul
 Tanpa judul %1
 Salinan %1
 %1 penampil komputer ini
