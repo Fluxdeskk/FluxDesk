@@ -46,7 +46,7 @@ cp CMakeLists.txt README.md LICENSE NOTICE TRADEMARKS.md "$src/"
 cp docs/mark.svg "$src/docs/"
 cp -R src guides lib packaging tests "$src/"
 cp -R net/{Cargo.toml,Cargo.lock,src} "$src/net/"
-cp -R third_party/{alacritty_terminal,lz4,miniaudio,russh} "$src/third_party/"
+cp -R third_party/{alacritty_terminal,lz4,miniaudio,netwatch,noq-proto,russh} "$src/third_party/"
 (
     cd "$src"
     cargo vendor --locked --versioned-dirs --manifest-path net/Cargo.toml vendor > cargo-config.toml

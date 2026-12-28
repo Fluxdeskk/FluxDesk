@@ -256,6 +256,15 @@ class Release(unittest.TestCase):
             self.assertIn('return shortName()+"-login.service"',source)
             self.assertIn('"/var/lib/"+shortName()',source)
 
+    def test_changed_crates_go_along(self):
+        changed = re.findall(r'path = "\.\./third_party/([\w-]+)"',(ROOT/"net/Cargo.toml").read_text(encoding="utf-8"))
+        self.assertIn("russh",changed)
+        copied = re.search(r"cp -R third_party/\{(.*?)\}",(ROOT/"packaging/flatpak.sh").read_text(encoding="utf-8"))[1].split(",")
+        self.assertEqual(set(changed)-set(copied),set())
+        archive = (ROOT/"packaging/source-archives.py").read_text(encoding="utf-8")
+        for crate in changed:
+            self.assertIn(f'"{crate}"',archive)
+
     def test_appimage_libraries(self):
         module = tool("appimage")
         answer = ("\tlinux-vdso.so.1 (0x0000ffff)\n\tlibQt6Core.so.6 => /qt/lib/libQt6Core.so.6 (0x00001)\n\tlibc.so.6 => /lib/libc.so.6 (0x00001)\n"
