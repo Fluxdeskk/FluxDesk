@@ -112,6 +112,8 @@ pub struct Tide {
     /// Lowest round trip of the current and the previous ten seconds.
     floors: [u64; 2],
     floor_since: u64,
+    /// Until when less is sent, to find out how short a round trip can be.
+    sounding: Option<u64>,
     smooth: f64,
     /// How long packets wait beyond what all recent ones waited.
     jitter: f64,
@@ -156,6 +158,7 @@ impl Tide {
             delivered: 0,
             floors: [u64::MAX; 2],
             floor_since: now,
+            sounding: None,
             smooth: 0.0,
             jitter: 0.0,
             calm: 0.0,
@@ -224,6 +227,10 @@ impl Tide {
             Phase::Easing { .. } => 0.9 * self.rate * floor + MTU,
             Phase::Sharing { window, .. } => window,
         };
+        let bytes = match self.sounding {
+            Some(_) => bytes.min(0.75 * self.rate * floor + MTU),
+            None => bytes,
+        };
         bytes.max(3.0 * MTU) as u64
     }
     pub fn inflight(&self) -> u64 {
@@ -238,9 +245,8 @@ impl Tide {
         match self.phase {
             Phase::Steady => {
                 let floor = self.floor_or(50_000);
-                let spare = (floor / 40.0).max(1_500.0)
-                    + self.calm
-                    + 8.0 * (self.calm - 2_500.0).max(0.0);
+                let spare =
+                    (floor / 40.0).max(1_500.0) + self.calm + 8.0 * (self.calm - 2_500.0).max(0.0);
                 ((self.rate * (floor + spare) + 1.5 * MTU) as u64).min(self.window())
             }
             _ => self.window(),
@@ -420,7 +426,7 @@ impl Tide {
         if trip == 0 {
             return;
         }
-        if now.saturating_sub(self.floor_since) > 10_000_000 {
+        if now.saturating_sub(self.floor_since) > 10_000_000 && !self.sound(now) {
             self.floors = [u64::MAX, self.floors[0]];
             self.floor_since = now;
         }
@@ -468,6 +474,33 @@ impl Tide {
         };
         self.steer(now, number, goodput, full);
         self.rate = self.rate.clamp(0.004, 1_250.0);
+    }
+    /// While something is sent without a pause, our own small queue is part of
+    /// every round trip. Once the last one without it is forgotten, it would
+    /// pass for the path, and another queue would come on top of it: half a
+    /// second after some minutes. So before the floor may rise, let the queue
+    /// run empty for two round trips and look again. True while that goes on.
+    fn sound(&mut self, now: u64) -> bool {
+        match self.sounding {
+            Some(until) if now < until => true,
+            Some(_) => {
+                self.sounding = None;
+                false
+            }
+            None => {
+                let before = self.floors[1];
+                let rises = before != u64::MAX && self.floors[0] > before + (before / 64).max(300);
+                match self.phase {
+                    Phase::Steady if rises => {
+                        self.sounding = Some(now + (2.0 * self.smooth) as u64);
+                        true
+                    }
+                    // The queue is running empty already.
+                    Phase::Easing { .. } => rises,
+                    _ => false,
+                }
+            }
+        }
     }
     fn steer(&mut self, now: u64, number: u64, goodput: f64, full: bool) {
         let queue = self.queue();
@@ -908,6 +941,51 @@ mod tests {
             assert!(ours.used[0] > 0.85, "idle link");
             // Four packets, as one may still wait to be confirmed.
             assert!(ours.p95 < 45.0 + 4.0 * 9.6 / capacity(0), "standing queue");
+        }
+    }
+    /// Sending without a pause, its own queue must not pass for the path. The
+    /// delay used to double about every two minutes.
+    #[test]
+    fn a_long_transfer_keeps_its_queue_short() {
+        for (capacity, trip, most) in [
+            ((|_| 20.0) as fn(u64) -> f64, 35_000, 12.0),
+            (|_| 10.0, 150_000, 30.0),
+        ] {
+            let link = Link {
+                capacity,
+                trip,
+                buffer_ms: 800.0,
+                ..Default::default()
+            };
+            let ours = run(&link, vec![tide()], 120 * SECOND, 140 * SECOND, |_, _| true);
+            println!(
+                "after two minutes at {} Mbit/s: used {:.0}% with p95 {:.1} ms queued",
+                capacity(0),
+                ours.used[0] * 100.0,
+                ours.p95
+            );
+            assert!(ours.used[0] > 0.9 && ours.p95 < most);
+        }
+    }
+    /// A path that really got longer is taken for what it is.
+    #[test]
+    fn a_longer_path_is_noticed_while_sending() {
+        let mut t = Tide::new(0);
+        let (mut now, mut number) = (0, 0);
+        for trip in [30_000u64, 60_000] {
+            for _ in 0..(30 * SECOND / trip) {
+                let sent = now;
+                for _ in 0..8 {
+                    t.on_sent(sent, number, 1200);
+                    number += 1;
+                }
+                now += trip;
+                for n in number - 8..number {
+                    t.on_ack(now, sent, n);
+                }
+                t.on_end(now, false);
+            }
+            assert_eq!(t.floor(), trip);
         }
     }
     #[test]
