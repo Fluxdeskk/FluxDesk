@@ -21,6 +21,7 @@
 #include <QListWidget>
 #include <QMenu>
 #include <QContextMenuEvent>
+#include <QEvent>
 #include <QMessageBox>
 #include <QMimeData>
 #include <QPushButton>

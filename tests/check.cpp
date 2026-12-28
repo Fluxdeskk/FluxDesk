@@ -6,6 +6,7 @@
 #include <QApplication>
 #include <QPainter>
 #include <QDebug>
+#include <QElapsedTimer>
 #include <stdexcept>
 #include <cmath>
 #include <random>
