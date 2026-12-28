@@ -5,8 +5,8 @@ name: Take over from an earlier version
 on:
   workflow_dispatch:
     inputs:
-      run:
-        description: The number of the run that built the new packages.
+      runs:
+        description: The numbers of the runs that built the new packages, with spaces between them.
         required: true
       earlier:
         description: The published versions that run in the background, with spaces between them.
@@ -24,7 +24,7 @@ permissions:
 env:
   GH_TOKEN: ${{ github.token }}
   GH_REPO: ${{ github.repository }}
-  RUN: ${{ inputs.run }}
+  RUNS: ${{ inputs.runs }}
   EARLIER: ${{ inputs.earlier }}
 
 jobs:
@@ -47,7 +47,7 @@ jobs:
       - name: Open the new version beside an earlier one
         shell: powershell
         run: |
-          gh run download $env:RUN -n '${{ matrix.artifact }}' -D new
+          foreach ($run in $env:RUNS -split ' ') {gh run download $run -n '${{ matrix.artifact }}' -D new;if (!$LASTEXITCODE) {break}}
           if ($LASTEXITCODE) {throw 'No packages'}
           $failed=@()
           foreach ($name in 'FluxDesk','FluxDesk-Lite') {
@@ -93,7 +93,8 @@ jobs:
           sparse-checkout: packaging
       - name: Open the new version beside an earlier one
         run: |
-          gh run download "$RUN" -n '${{ matrix.os }}-local' -D new
+          for run in $RUNS; do gh run download "$run" -n '${{ matrix.os }}-local' -D new && break; done
+          [[ -d new ]]
           failed=0
           for edition in mac lite-mac; do
             old=()
