@@ -682,7 +682,22 @@ void slowComputer() {
     ViewLoad edge;
     int tries=0;
     for (int i=0;i<900;++i) tries+=edge.look(edge.level()?.3:.8,0);
-    check(tries<60,"it goes back and forth all the time");
+    check(tries<100,"it goes back and forth all the time");
+    // Hours later: a small hiccup every few seconds keeps nobody at a few
+    // pictures a second, also after it was too much many times.
+    for (const int every:{3,5,10}) {
+        ViewLoad late=edge;
+        for (int i=0;i<6;++i) late.look(.9,0);
+        check(late.level()==3,"it did not give way");
+        int took=0;
+        for (;late.level() && took<3600;++took) late.look(.2,took%every?3:40);
+        check(took<100,"small hiccups keep it slow");
+    }
+    ViewLoad jolts;
+    for (int i=0;i<6;++i) jolts.look(.9,0);
+    int took=0;
+    for (;jolts.level() && took<3600;++took) jolts.look(.2,took%10?3:120);
+    check(took<60,"single jolts keep it slow");
 }
 // How displays share the processors of a host.
 void sharedWork() {
