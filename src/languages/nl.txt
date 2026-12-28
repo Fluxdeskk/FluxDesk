@@ -3022,6 +3022,9 @@ Een eerdere update is onderbroken en de bestanden ervan konden niet worden terug
 Kan %1 niet voorbereiden.
 De download komt niet overeen met de controlesom van de release.
 Het pakket lijkt niet op een pakket van %1.
+Het installatieprogramma kon niet starten.
+ Misschien blokkeert beveiligingssoftware het. Sta %1 daar toe en probeer het opnieuw.
+Het installatieprogramma eindigde met code %1.
 Deze kopie is niet uit een releasepakket geïnstalleerd en kan zichzelf dus niet vervangen.
 Windows beheert deze kopie als app-pakket.
 Verplaats %1 eerst naar de map Apps. Een andere app heeft daar die naam.
@@ -3035,6 +3038,7 @@ De server stuurde meer dan de release aangeeft.
 De verbinding stopte te vroeg.
 GitHub gaf %1 niet af (%2).
 De download komt twee keer niet overeen met de controlesom van de release. Er is niets veranderd.
+De nieuwe versie start niet op deze computer.
 Een beheerder moet de wijziging toestaan. Er is niets veranderd.
 Een beheerder moet de wijziging toestaan.
 Versie terugzetten
@@ -3047,7 +3051,7 @@ Voortgang van de update
 Wat is er nieuw
 Automatisch controleren
 Vraagt GitHub een paar keer per dag naar de nieuwste versie. Er wordt niets geïnstalleerd voordat je Bijwerken kiest.
-Releasepagina
+Downloadpagina
 Zoeken naar updates…
 Je hebt versie %1.
 %1 is bijgewerkt
@@ -3056,13 +3060,15 @@ Je hebt versie %1, de nieuwste.
 Je had eerder versie %1. Je instellingen, opgeslagen apparaten en rechten zijn nog zoals je ze achterliet.
 %1 is beschikbaar
 De download is %1 MB.
-Releasepagina openen
+Downloadpagina openen
 Nu bijwerken
 Later
 %1 Download daar de nieuwe versie en zet die op de plek van deze. Je instellingen blijven bewaard.
 %1 blijft werken tijdens het bijwerken en start aan het eind één keer opnieuw als er niemand verbonden is. Je instellingen, opgeslagen apparaten en rechten blijven zoals ze zijn.
  Deze kopie staat in een beveiligde map, dus je systeem vraagt één keer om een beheerder.
+ Deze kopie komt niet uit een release. De officiële versie wordt ernaast geïnstalleerd en werkt zichzelf daarna bij.
  De nieuwe versie komt in de map Apps, waar die zichzelf kan bijwerken.
+ macOS vraagt daarna opnieuw om Schermopname en Toegankelijkheid. Werk bij wanneer u het scherm van deze Mac zonder %1 kunt bereiken.
 Bijwerken naar %1
 Je kunt dit venster sluiten en doorwerken. De update gaat door, en de badge bovenaan haalt dit venster terug.
 Deze vergelijken met de controlesom van de release.

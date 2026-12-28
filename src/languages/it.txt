@@ -3022,6 +3022,9 @@ Un aggiornamento precedente è stato interrotto e non è stato possibile riprist
 Impossibile preparare %1.
 Il download non corrisponde al checksum della versione.
 Il pacchetto non sembra uno di %1.
+Impossibile avviare il programma di installazione.
+ Forse un software di sicurezza lo blocca. Consenta %1 lì, poi riprovi.
+Il programma di installazione è terminato con il codice %1.
 Questa copia non è stata installata da un pacchetto di rilascio, quindi non può sostituirsi da sola.
 Windows gestisce questa copia come pacchetto dell'app.
 Prima sposta %1 nella cartella Applicazioni. Lì un'altra app ha il suo nome.
@@ -3035,6 +3038,7 @@ Il server ha inviato più di quanto indicato dalla versione.
 La connessione è terminata troppo presto.
 GitHub non ha fornito %1 (%2).
 Il download non corrisponde al checksum della versione, per due volte. Non è stato modificato nulla.
+La nuova versione non si avvia su questo computer.
 Un amministratore deve consentire la modifica. Non è stato modificato nulla.
 Un amministratore deve consentire la modifica.
 Ripristina versione
@@ -3047,7 +3051,7 @@ Avanzamento dell'aggiornamento
 Novità
 Controlla automaticamente
 Chiede a GitHub la versione più recente alcune volte al giorno. Non viene installato nulla prima che tu scelga Aggiorna.
-Pagina della versione
+Pagina di download
 Ricerca di aggiornamenti…
 Hai la versione %1.
 %1 è aggiornato
@@ -3056,13 +3060,15 @@ Hai la versione %1, la più recente.
 Prima avevi la versione %1. Impostazioni, dispositivi salvati e autorizzazioni sono come li hai lasciati.
 %1 è disponibile
 Il download è di %1 MB.
-Apri pagina della versione
+Apri la pagina di download
 Aggiorna ora
 Più tardi
 %1 Scarica lì la nuova versione e mettila al posto di questa. Le impostazioni restano.
 %1 continua a funzionare durante l'aggiornamento e si riavvia una volta alla fine, quando nessuno è connesso. Impostazioni, dispositivi salvati e autorizzazioni restano invariati.
  Questa copia è in una cartella protetta, quindi il sistema chiede un amministratore una volta.
+ Questa copia non proviene da una versione pubblicata. La versione ufficiale viene installata accanto e da allora si aggiorna da sola.
  La nuova versione va nella cartella Applicazioni, dove può aggiornarsi da sola.
+ macOS chiede poi di nuovo Registrazione schermo e Accessibilità. Aggiorni quando può vedere lo schermo di questo Mac senza %1.
 Aggiornamento alla %1
 Puoi chiudere questa finestra e continuare a lavorare. L'aggiornamento prosegue e il badge in alto riapre questa finestra.
 Confronto con il checksum della versione.

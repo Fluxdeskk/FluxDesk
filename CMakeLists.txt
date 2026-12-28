@@ -424,8 +424,8 @@ target_sources(desktop_ui PRIVATE src/sharedtext.cpp src/shareddocs.cpp src/synt
 target_sources(desktop_ui PRIVATE src/stats.cpp)
 set_source_files_properties(src/stats.cpp PROPERTIES COMPILE_DEFINITIONS "FLUX_STATS_URL=\"${flux_stats_url}\"")
 # New versions from the project's releases, and the change from one to the next.
-target_sources(desktop_ui PRIVATE src/update.cpp src/updatefiles.cpp src/updatewindow.cpp)
-set_source_files_properties(src/update.cpp PROPERTIES COMPILE_DEFINITIONS
+target_sources(desktop_ui PRIVATE src/update.cpp src/updatefiles.cpp src/updatewindow.cpp src/takeover.cpp)
+set_source_files_properties(src/update.cpp src/takeover.cpp PROPERTIES COMPILE_DEFINITIONS
   "FLUX_UPDATE_REPO=\"${FLUX_UPDATE_REPO}\";FLUX_UPDATE_HOST=\"${FLUX_UPDATE_HOST}\";FLUX_UPDATE_PROGRAM=\"${FLUX_BRAND_FILE_NAME}\"")
 if(APPLE)
   target_sources(desktop_ui PRIVATE src/updatemac.mm)
@@ -872,7 +872,7 @@ if(BUILD_TESTING)
   target_link_libraries(FluxUpdateCheck PRIVATE desktop_ui)
   target_compile_definitions(FluxUpdateCheck PRIVATE FLUX_RELEASE_PACKAGES="${CMAKE_SOURCE_DIR}/packaging/release-packages.json")
   link_flux(FluxUpdateCheck)
-  foreach(part versions files update refusals looking handover image badge)
+  foreach(part versions files update refusals looking handover image beside takeover badge)
     add_test(NAME app-update-${part} COMMAND FluxUpdateCheck -platform offscreen --only ${part})
     set_tests_properties(app-update-${part} PROPERTIES TIMEOUT 180)
   endforeach()

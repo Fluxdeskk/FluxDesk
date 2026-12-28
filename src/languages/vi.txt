@@ -3022,6 +3022,9 @@ Một lần cập nhật trước đã bị gián đoạn, và các tệp của 
 Không chuẩn bị được %1.
 Bản tải về không khớp mã kiểm tra của bản phát hành.
 Gói này có vẻ không phải là gói của %1.
+Không thể khởi động trình cài đặt.
+ Có thể phần mềm bảo mật đang chặn. Hãy cho phép %1 ở đó rồi thử lại.
+Trình cài đặt kết thúc với mã %1.
 Bản này không được cài từ gói phát hành nên không thể tự thay thế.
 Windows quản lý bản này dưới dạng gói ứng dụng.
 Trước hết hãy chuyển %1 vào thư mục Ứng dụng. Ở đó có một ứng dụng khác trùng tên.
@@ -3035,6 +3038,7 @@ Máy chủ gửi nhiều hơn mức bản phát hành ghi.
 Kết nối kết thúc sớm.
 GitHub không cung cấp %1 (%2).
 Bản tải về không khớp mã kiểm tra của bản phát hành, cả hai lần. Không có gì thay đổi.
+Phiên bản mới không khởi động được trên máy tính này.
 Quản trị viên phải cho phép thay đổi này. Không có gì thay đổi.
 Quản trị viên phải cho phép thay đổi này.
 Khôi phục phiên bản
@@ -3047,7 +3051,7 @@ Tiến trình cập nhật
 Có gì mới
 Tự động kiểm tra
 Hỏi GitHub phiên bản mới nhất vài lần mỗi ngày. Không cài gì trước khi bạn chọn Cập nhật.
-Trang phát hành
+Trang tải xuống
 Đang tìm bản cập nhật…
 Bạn đang dùng phiên bản %1.
 %1 đã là bản mới nhất
@@ -3056,13 +3060,15 @@ Bạn đang dùng phiên bản %1, bản mới nhất.
 Trước đây bạn dùng phiên bản %1. Cài đặt, thiết bị đã lưu và quyền vẫn như bạn để lại.
 Đã có %1
 Bản tải về nặng %1 MB.
-Mở trang phát hành
+Mở trang tải xuống
 Cập nhật ngay
 Để sau
 %1 Tải phiên bản mới ở đó và đặt vào chỗ bản này. Cài đặt của bạn vẫn giữ nguyên.
 %1 vẫn hoạt động trong lúc cập nhật, và khởi động lại một lần ở cuối khi không ai đang kết nối. Cài đặt, thiết bị đã lưu và quyền vẫn giữ nguyên.
  Bản này nằm trong thư mục được bảo vệ, nên hệ thống sẽ yêu cầu quản trị viên một lần.
+ Bản này không đến từ bản phát hành. Phiên bản chính thức được cài bên cạnh và từ đó tự cập nhật.
  Phiên bản mới được đưa vào thư mục Ứng dụng, nơi nó có thể tự cập nhật.
+ Sau đó macOS lại hỏi quyền Ghi màn hình và Trợ năng. Hãy cập nhật khi bạn có thể xem màn hình của máy Mac này mà không cần %1.
 Đang cập nhật lên %1
 Bạn có thể đóng cửa sổ này và làm việc tiếp. Cập nhật vẫn chạy, và huy hiệu ở trên cùng sẽ đưa cửa sổ này trở lại.
 Đang so với mã kiểm tra của bản phát hành.

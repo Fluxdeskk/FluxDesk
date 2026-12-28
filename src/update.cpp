@@ -1,4 +1,5 @@
 #include "update.h"
+#include "takeover.h"
 #include "language.h"
 #include "brandinfo.h"
 #include "log.h"
@@ -202,6 +203,56 @@ Step unpackPackage(const QString &package,const QByteArray &sum,const Update::Pl
     UpdateFiles::removeTree(unpacked);
     return step;
 }
+// Runs the Windows installer of the official version for this account, without a window. It asks nothing.
+Step runSetup(const QString &package,const QString &folder) {
+    Step step;
+    QFile::setPermissions(package,QFile::permissions(package)|QFile::ExeOwner);
+    QProcess p;
+    p.setProcessChannelMode(QProcess::MergedChannels);
+    p.start(package,{"/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/DIR="+QDir::toNativeSeparators(folder)});
+    while (!p.waitForFinished(200)) {
+        if (p.state()==QProcess::NotRunning || p.error()!=QProcess::Timedout) {
+            step.why=Update::tr("The installer could not start.")+" "+Update::tr(" Security software may be blocking it. Allow %1 there, then try again.").arg(product()).trimmed()+" "+p.errorString();
+            return step;
+        }
+        if (QCoreApplication::closingDown()) {step.why="closed before it was done";return step;}
+    }
+    step.ok=p.exitStatus()==QProcess::NormalExit && !p.exitCode();
+    if (!step.ok) step.why=Update::tr("The installer ended with code %1.").arg(p.exitCode());
+    return step;
+}
+// Gives a deb or rpm to the package manager, from a folder where only administrators can change it after it was checked.
+bool runPackages(const QString &package,const QByteArray &sum,const QString &stage,const QString &kind,QString *why) {
+#ifdef Q_OS_LINUX
+    const auto file=stage+"/update."+kind;
+    const auto tidy=qScopeGuard([&]{UpdateFiles::removeTree(stage);});
+    if (!UpdateFiles::clear(stage) || !QDir().mkpath(stage) || !QFile::copy(package,file)) {*why="Could not copy the package to "+stage+".";return false;}
+    // The package manager reads it with an account of its own.
+    QFile::setPermissions(stage,QFile::permissions(stage)|QFile::ReadGroup|QFile::ExeGroup|QFile::ReadOther|QFile::ExeOther);
+    QFile::setPermissions(file,QFile::ReadOwner|QFile::WriteOwner|QFile::ReadGroup|QFile::ReadOther);
+    if (sum.isEmpty() || hashFile(file)!=sum) {*why="The download does not match the checksum of the release.";return false;}
+    const bool deb=kind=="deb";
+    const auto tool=QStandardPaths::findExecutable(deb?"apt-get":"dnf",{"/usr/bin","/bin"});
+    if (tool.isEmpty()) {*why=QString(deb?"apt-get":"dnf")+" is not on this system. Install the new version from the download page.";return false;}
+    QProcess p;
+    auto env=QProcessEnvironment::systemEnvironment();
+    env.insert("DEBIAN_FRONTEND","noninteractive");env.insert("LC_ALL","C.UTF-8");env.insert("PATH","/usr/sbin:/usr/bin:/sbin:/bin");
+    p.setProcessEnvironment(env);
+    p.setProcessChannelMode(QProcess::MergedChannels);
+    p.setStandardInputFile(QProcess::nullDevice());
+    p.start(tool,deb?QStringList{"-y","-o","DPkg::Lock::Timeout=300","install",file}:QStringList{"-y","install",file});
+    if (!p.waitForFinished(30*60*1000)) {*why=p.errorString();p.terminate();p.waitForFinished(30000);return false;}
+    if (p.exitStatus()==QProcess::NormalExit && !p.exitCode()) return true;
+    *why="The package manager could not install it: "+QString::fromUtf8(p.readAll()).trimmed().right(500);
+#else
+    Q_UNUSED(package)
+    Q_UNUSED(sum)
+    Q_UNUSED(stage)
+    Q_UNUSED(kind)
+    *why="There are no such packages here.";
+#endif
+    return false;
+}
 // Hands a package to Windows Installer, from the program's own folder, where only administrators can
 // change it after it was checked. The installer goes on when this program and its caller are gone.
 bool runInstaller(const QString &package,const QByteArray &sum,const QString &stage,QString *why) {
@@ -262,12 +313,15 @@ Update::Source Update::Source::built() {
     return {"https://api.github.com/repos/"+repo,"https://github.com/"+repo};
 }
 QString Update::Place::stage() const {
-    if (way==Way::Flatpak || !writable) return folder()+"/stage";
+    if (way==Way::Package && writable) return "/var/cache/fluxdesk-update"; // The administrator's step, where the package manager may read.
+    if (way==Way::Flatpak || way==Way::Setup || !writable) return folder()+"/stage";
     if (whole()) return QFileInfo(root).path()+"/."+QFileInfo(root).completeBaseName()+"-update";
     return root+"/.fluxdesk-update";
 }
 QString Update::Place::kind() const {
+    if (foreign) return "other";
     switch (way) {
+    case Way::Package: return "package";
     case Way::Files: return "folder";
     case Way::App: return "app";
     case Way::Image: return "AppImage";
@@ -280,6 +334,11 @@ Update::Place Update::Place::find() {
     Place p;
     const QFileInfo exe(QCoreApplication::applicationFilePath());
     const QString built=tr("This copy was not installed from a release package, so it can't replace itself.");
+#ifdef FLUX_FREERDP
+    [[maybe_unused]] constexpr bool official=false; // No release has what this build has.
+#else
+    [[maybe_unused]] constexpr bool official=true;
+#endif
 #if defined(Q_OS_WIN)
     UINT32 name=0;
     // Written by packaging/windows.wxs. A copy of that folder somewhere else is not the installed one.
@@ -288,7 +347,16 @@ Update::Place Update::Place::find() {
     else if (!installed.isEmpty() && QFileInfo(installed+"/"+exe.fileName())==exe) {
         p.way=Way::Installer;p.root=exe.path();p.program=exe.fileName();p.writable=false;
     }
-    else if (!QFileInfo::exists(exe.path()+"/licenses") || !QFileInfo::exists(exe.path()+"/qt.conf")) p.why=built;
+    else if (!QFileInfo::exists(exe.path()+"/licenses") || !QFileInfo::exists(exe.path()+"/qt.conf")) {
+        p.why=built;
+        if (!official) return p;
+        // The names of packaging/setup.ps1. Setup goes on with the folder that it used before.
+        const auto id=QStringLiteral("FluxDesk.Desktop")+(Build::current(Way::Setup).lite?".Lite":"");
+        const auto before=QSettings("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\"+id+"_is1",QSettings::NativeFormat).value("InstallLocation").toString();
+        p.way=Way::Setup;p.foreign=true;p.origin=exe.filePath();p.program=exe.fileName();
+        p.root=before.isEmpty()?QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)+"/Programs/"+QCoreApplication::applicationName():
+                                QDir::cleanPath(QDir::fromNativeSeparators(before));
+    }
     else {
         p.way=Way::Files;p.root=exe.path();p.program=exe.fileName();
         if (p.root.endsWith(putAside)) {p.held=true;p.root.chop(qsizetype(qstrlen(putAside)));}
@@ -296,14 +364,15 @@ Update::Place Update::Place::find() {
     }
 #elif defined(Q_OS_MACOS)
     const auto bundle=QFileInfo(exe.path()+"/../..").canonicalFilePath();
-    if (!bundle.endsWith(".app") || !QFileInfo::exists(bundle+"/Contents/Resources/LICENSE")) {p.why=built;return p;}
+    p.foreign=!QFileInfo::exists(bundle+"/Contents/Resources/LICENSE");
+    if (!bundle.endsWith(".app") || (p.foreign && !official)) {p.why=built;return p;}
     p.way=Way::App;p.root=MacUpdate::original(bundle);p.program="Contents/MacOS/"+exe.fileName();
     if (const QFileInfo old(QFileInfo(bundle).path());old.fileName()=="old" && QFileInfo(old.path()).fileName()=="."+QFileInfo(bundle).completeBaseName()+"-update") {
         p.held=true;p.root=QFileInfo(QFileInfo(old.path()).path()).filePath()+"/"+QFileInfo(bundle).fileName();
     }
     // macOS asks before a program may change something in these folders. Such a copy, and one on a
     // disk image, moves to Applications with the update instead. The old copy stays where it is.
-    bool elsewhere=false;
+    bool elsewhere=p.foreign;
     for (const char *guarded:{"Downloads","Desktop","Documents"}) elsewhere|=p.root.startsWith(QDir::homePath()+"/"+guarded+"/");
     struct statvfs volume{};
     elsewhere|=!::statvfs(QFile::encodeName(p.root).constData(),&volume) && volume.f_flag&ST_RDONLY;
@@ -311,9 +380,10 @@ Update::Place Update::Place::find() {
         p.origin=p.root;
         auto folder=QStringLiteral("/Applications");
         if (!canChange(folder)) QDir().mkpath(folder=QDir::homePath()+"/Applications");
-        p.root=folder+"/"+QFileInfo(p.root).fileName();
+        p.root=folder+"/"+(p.foreign?QStringLiteral(FLUX_UPDATE_PROGRAM)+".app":QFileInfo(p.root).fileName());
+        if (p.root==p.origin) p.origin.clear();
         // Never replace another edition or another app of that name.
-        if (QFileInfo::exists(p.root) &&
+        if (!p.origin.isEmpty() && QFileInfo::exists(p.root) &&
             QSettings(p.root+"/Contents/Info.plist",QSettings::NativeFormat).value("FluxDeskEdition").toString()!=(Build::current(Way::App).lite?"lite":"full")) {
             p.way=Way::ByHand;p.why=tr("Move %1 to the Applications folder first. Another app has its name there.").arg(QCoreApplication::applicationName());
             return p;
@@ -332,8 +402,23 @@ Update::Place Update::Place::find() {
         return p;
     }
     if (QFileInfo::exists("/.flatpak-info")) p.way=Way::Flatpak;
-    else if (root=="/usr" || root=="/usr/local" || root=="/") {p.why=tr("This system's packages or an administrator manage this copy.");p.package="package";}
-    else if (QFileInfo(exe.path()).fileName()!="bin" || !QFileInfo::exists(root+"/share/licenses/"+QString::fromUtf8(brand::id))) p.why=built;
+    else if (root=="/usr" || root=="/usr/local" || root=="/") {
+        p.why=tr("This system's packages or an administrator manage this copy.");p.package="package";
+        // Written by packaging/linux-packages.py. The same package manager can bring the next version.
+        QFile from(root+"/share/fluxdesk/package");
+        const auto kind=from.open(QIODevice::ReadOnly)?from.read(16).trimmed():QByteArray();
+        if (root=="/usr" && (kind=="deb" || kind=="rpm")) {p.way=Way::Package;p.package=kind;p.root=root;p.program="bin/"+exe.fileName();p.writable=false;}
+    }
+    else if (QFileInfo(exe.path()).fileName()!="bin" || !QFileInfo::exists(root+"/share/licenses/"+QString::fromUtf8(brand::id))) {
+        p.why=built;
+#ifndef FLUX_LITE
+        // The AppImage runs on most systems. There is none of Lite.
+        if (!official) return p;
+        const auto folder=QDir::homePath()+"/Applications";
+        p.way=Way::Image;p.foreign=true;p.origin=exe.filePath();p.root=folder+"/"+QStringLiteral(FLUX_UPDATE_PROGRAM)+".AppImage";
+        p.writable=true;
+#endif
+    }
     else {
         p.way=Way::Files;p.root=root;p.program="bin/"+exe.fileName();
         if (p.root.endsWith(putAside)) {p.held=true;p.root.chop(qsizetype(qstrlen(putAside)));}
@@ -342,7 +427,7 @@ Update::Place Update::Place::find() {
 #endif
     return p;
 }
-Update::Build Update::Build::current(Way way) {
+Update::Build Update::Build::current(Way way,const QString &package) {
     Build b;
     b.program=QStringLiteral(FLUX_UPDATE_PROGRAM);
     b.arch=QSysInfo::buildCpuArchitecture();
@@ -356,6 +441,8 @@ Update::Build Update::Build::current(Way way) {
     if (way==Way::Flatpak) b.system="flatpak";
     if (way==Way::Installer) b.system="installer";
     if (way==Way::Image) b.system="appimage";
+    if (way==Way::Setup) b.system="setup";
+    if (way==Way::Package) b.system=package;
 #ifdef FLUX_LITE
     b.lite=true;
 #endif
@@ -364,7 +451,7 @@ Update::Build Update::Build::current(Way way) {
 #endif
     return b;
 }
-// As packaging/windows.ps1, msi.ps1, mac.sh, linux.sh, flatpak.sh and appimage.sh name them.
+// As packaging/windows.ps1, setup.ps1, msi.ps1, mac.sh, linux.sh, linux-packages.sh, flatpak.sh and appimage.sh name them.
 QStringList Update::Build::packages(const QString &version) const {
     const bool arm=arch=="arm64";
     if (!arm && arch!="x86_64") return {};
@@ -374,10 +461,12 @@ QStringList Update::Build::packages(const QString &version) const {
     }
     if (rdp) return {};
     if (system=="windows") return {program+(lite?"-Lite":"")+(arm?"-win-arm64.zip":"-win64.zip")};
+    if (system=="setup") return {program+(lite?"-Lite":"")+(arm?"-Setup-win-arm64.exe":"-Setup-win64.exe")};
     if (system=="installer") return {program+(lite?"-Lite":"")+(arm?"-win-arm64.msi":"-win64.msi")};
     const QString processor=arm?"aarch64":"x86_64";
     if (system=="appimage") return {program+"-"+version+(lite?"-lite":"")+"-linux-"+processor+".AppImage"};
     if (system=="flatpak") return {program+"-"+version+"-linux-"+processor+".flatpak"};
+    if (system=="deb" || system=="rpm") return {program+"-"+version+(lite?"-lite":"-full")+"-linux-"+processor+"."+system};
     return {program+"-"+version+(lite?"-lite":"-full")+"-linux-"+processor+".tar.gz"};
 }
 
@@ -473,7 +562,19 @@ QByteArray Update::listed(const QByteArray &sums,const QString &name) {
     }
     return {};
 }
-QString Update::page() const {return source.web+"/releases/"+(latest.version.isEmpty()?QString("latest"):"tag/v"+latest.version);}
+QString Update::page() const {
+    // People choose their package there, and not among all files of a release.
+    if (source.web=="https://github.com/Fluxdeskk/FluxDesk") {
+#if defined(Q_OS_WIN)
+        return "https://fluxdeskk.github.io/download/#windows";
+#elif defined(Q_OS_MACOS)
+        return "https://fluxdeskk.github.io/download/#macos";
+#else
+        return "https://fluxdeskk.github.io/download/#linux";
+#endif
+    }
+    return source.web+"/releases/"+(latest.version.isEmpty()?QString("latest"):"tag/v"+latest.version);
+}
 QString Update::packageFile() const {return folder()+"/"+latest.package;}
 QString Update::partial() const {return packageFile()+".part";}
 int Update::percent() const {return latest.size>0?int(qBound(qint64(0),got*100/latest.size,qint64(100))):-1;}
@@ -527,7 +628,7 @@ void Update::check(bool asked) {
         if (!r || r->error()!=QNetworkReply::NoError || next.version.isEmpty() || o.value("draft").toBool() || o.value("prerelease").toBool())
             return askWeb(asked);
         next.notes=o.value("body").toString().left(60000);
-        const auto wanted=Build::current(place.way).packages(next.version);
+        const auto wanted=Build::current(place.way,place.package).packages(next.version);
         int best=int(wanted.size());
         for (const auto &value:o.value("assets").toArray()) {
             const auto asset=value.toObject();
@@ -546,7 +647,7 @@ void Update::askWeb(bool asked) {
         Release next;
         next.version=plain(to.section("/releases/tag/",1));
         if (!next.version.isEmpty()) {
-            next.package=Build::current(place.way).packages(next.version).value(0);
+            next.package=Build::current(place.way,place.package).packages(next.version).value(0);
             return answer(next,asked);
         }
         if (!asked) return; // Another look follows in a few hours.
@@ -607,7 +708,7 @@ void Update::fetchSums() {
     ask(source.web+"/releases/download/v"+latest.version+"/SHA256SUMS.txt",true,[this](QNetworkReply *r,const QByteArray &body){
         if (!r || (r->error()!=QNetworkReply::NoError && r->error()!=QNetworkReply::ContentNotFoundError))
             return later(r?r->errorString():tr("No connection."));
-        const auto names=Build::current(place.way).packages(latest.version);
+        const auto names=Build::current(place.way,place.package).packages(latest.version);
         for (const auto &name:names) if (expected.isEmpty() && !(expected=listed(body,name)).isEmpty() && name!=latest.package) {
             latest.package=name;latest.size=0;latest.digest.clear();
         }
@@ -704,8 +805,8 @@ void Update::verify() {
 // ---------------------------------------------------------- the new version
 void Update::unpack() {
     set(State::Preparing);
-    // The administrator's step for an installer looks at the package itself.
-    if (place.way==Way::Flatpak || place.way==Way::Installer) return ready();
+    // The administrator's step for an installer looks at the package itself. Setup leaves this copy alone.
+    if (place.way==Way::Flatpak || place.way==Way::Installer || place.way==Way::Setup || place.way==Way::Package) return ready();
     inBackground(this,[package=packageFile(),sum=expected,p=place]{return unpackPackage(package,sum,p);},[this,id=job](const Step &step){
         if (id!=job) return;
         if (!step.ok) return fail(step.why);
@@ -713,6 +814,18 @@ void Update::unpack() {
     });
 }
 // A version that can't run on this computer must not replace one that does.
+static Step tried(const QString &program,const QString &wanted,const std::function<bool(const QString &,const QStringList &,QString *)> &trial) {
+    Step step;
+    QString output;
+    step.ok=trial(program,{"--check-runtime"},&output) && output.contains(wanted);
+    if (step.ok) return step;
+    step.why=Update::tr("The new version does not start on this computer.");
+#ifdef Q_OS_WIN
+    step.why+=Update::tr(" Security software may be blocking it. Allow %1 there, then try again.").arg(product());
+#endif
+    step.why+=" "+output.trimmed().left(300);
+    return step;
+}
 void Update::tryNew() {
     const auto fresh=place.stage()+"/new"+(place.whole()?"/"+QFileInfo(place.root).fileName():QString());
     const auto wanted=QCoreApplication::applicationName()+" "+latest.version+" ";
@@ -721,10 +834,7 @@ void Update::tryNew() {
 #ifdef Q_OS_MACOS
         if (fresh.endsWith(".app") && !MacUpdate::sameIdentity(fresh,&step.why)) return step;
 #endif
-        QString output;
-        step.ok=trial(program,{"--check-runtime"},&output) && output.contains(wanted);
-        if (!step.ok) step.why="The new version does not start on this computer, so nothing was changed. "+output.trimmed().left(300);
-        return step;
+        return tried(program,wanted,trial);
     },[this,id=job](const Step &step){
         if (id!=job) return;
         if (!step.ok) {UpdateFiles::removeTree(place.stage());return fail(step.why);}
@@ -748,10 +858,18 @@ void Update::restartNow() {
 void Update::apply() {
     settle.stop();
     set(State::Installing);
-    inBackground(this,[p=place,package=packageFile(),version=latest.version]{
+    inBackground(this,[p=place,package=packageFile(),version=latest.version,trial=tryOut]{
         Step step;
+        const auto wanted=QCoreApplication::applicationName()+" "+version+" ";
+        if (p.way==Way::Setup) {
+            step=runSetup(package,p.root);
+            return step.ok?tried(p.path(),wanted,trial):step;
+        }
         // The step checks and unpacks the package itself. What this account prepared proves nothing there.
-        if (!p.writable) return elevated(p.path(),{"--update-apply",package,version},product()+" needs an administrator to update the copy in "+p.root+".");
+        if (!p.writable) {
+            step=elevated(p.path(),{"--update-apply",package,version},product()+" needs an administrator to update the copy in "+p.root+".");
+            return step.ok && p.way==Way::Package?tried(p.path(),wanted,trial):step;
+        }
         step.ok=p.whole()?UpdateFiles::replaceWhole(p.stage(),p.root,&step.why):UpdateFiles::replace(p.stage(),p.root,p.program,&step.why);
         return step;
     },[this](const Step &step){
@@ -932,6 +1050,15 @@ Handover::~Handover() {
     Start next(p.place,p.place.root,p.arguments+QStringList{"--updated="+QString::fromLatin1(fresh)},true);
     if (settledWith(fresh,next)) {
         qCInfo(lcApp).noquote()<<"Version"<<p.version<<"runs. This one ends.";
+        // It moved from Downloads, for example, so that one is not needed twice. The system may ask
+        // whether this app may change something there, and nobody has to answer.
+        if (p.place.way==Update::Way::App && !p.place.foreign && !p.place.origin.isEmpty()) {
+            const auto program=p.place.origin+"/"+p.place.program;
+            auto *tidy=QThread::create([program]{TakeOver::tidy(program);});
+            tidy->start();
+            if (!tidy->wait(45000)) {Log::finish(0);std::_Exit(0);}
+            delete tidy;
+        }
         return;
     }
     // It started here on trial but not for real. The earlier version comes back.
@@ -941,6 +1068,10 @@ Handover::~Handover() {
     prefs.remove(fromKey);
     prefs.setValue(failedKey,p.version);
     prefs.sync();
+    if (p.place.way==Update::Way::Package) { // The package manager has replaced the earlier version.
+        Start(p.place,p.place.root,p.arguments);
+        return;
+    }
     if (!p.place.writable) {
         // Nobody may be there to allow it, so the earlier version first runs from where the
         // administrator's step put it. It asks from there. See Place::held.
@@ -958,11 +1089,18 @@ Handover::~Handover() {
             return;
         }
         const auto stage=p.place.stage();
-        if (!(p.place.whole()?UpdateFiles::restoreWhole(stage,p.place.root,&why):UpdateFiles::restore(stage,p.place.root,&why)))
+        // Setup did not touch the copy that ran until now.
+        if (p.place.way!=Update::Way::Setup && !(p.place.whole()?UpdateFiles::restoreWhole(stage,p.place.root,&why):UpdateFiles::restore(stage,p.place.root,&why)))
             qCCritical(lcApp).noquote()<<why;
     }
-    // A copy that was to move to Applications still is where it was.
-    Start(p.place,p.place.origin.isEmpty()?p.place.root:p.place.origin,p.arguments);
+    // A copy that was to move elsewhere still is where it was.
+    auto back=p.place;
+    if (!back.origin.isEmpty()) {
+        const QFileInfo from(back.origin);
+        back.root=back.whole() && back.way==Update::Way::App?back.origin:from.path();
+        if (back.way!=Update::Way::App) back.program=from.fileName();
+    }
+    Start(back,back.root,p.arguments);
 }
 bool Handover::arriving(int argc,char **argv) {
     for (int i=1;i<argc;++i) if (QByteArrayView(argv[i]).startsWith("--updated=")) token=QByteArray(argv[i]+10).left(64);
@@ -1010,8 +1148,8 @@ int Handover::run(int argc,char **argv) {
     // Only this copy itself, wherever it is. Never a folder that someone names.
     const auto place=Update::Place::find().owned();
     const auto stage=place.stage();
-    const bool whole=place.whole(),installer=place.way==Update::Way::Installer;
-    if (place.way!=Update::Way::Files && !whole && !(installer && step=="--update-apply")) why=place.why.isEmpty()?why:place.why;
+    const bool whole=place.whole(),installer=place.way==Update::Way::Installer,managed=place.way==Update::Way::Package;
+    if (place.way!=Update::Way::Files && !whole && !((installer || managed) && step=="--update-apply")) why=place.why.isEmpty()?why:place.why;
     else if (step=="--update-restore" && given.size()==2)
         ok=whole?UpdateFiles::restoreWhole(stage,place.root,&why):UpdateFiles::restore(stage,place.root,&why);
     else if (step=="--update-apply" && given.size()==4) {
@@ -1019,11 +1157,12 @@ int Handover::run(int argc,char **argv) {
         // checksum comes from the release itself, and only a newer version may take the place.
         const auto version=given[3],name=QFileInfo(given[2]).fileName();
         if (!Update::newer(version,FLUX_VERSION)) why=version+" is not newer than "+FLUX_VERSION+".";
-        else if (!Update::Build::current(place.way).packages(version).contains(name)) why=name+" is not a package for this computer.";
+        else if (!Update::Build::current(place.way,place.package).packages(version).contains(name)) why=name+" is not a package for this computer.";
         else {
             QSslSocket::setActiveBackend("openssl");
             const auto sums=fetchNow(Update::Source::built().web+"/releases/download/v"+version+"/SHA256SUMS.txt",&why);
             if (!sums.isEmpty() && installer) ok=runInstaller(given[2],Update::listed(sums,name),stage,&why);
+            else if (!sums.isEmpty() && managed) ok=runPackages(given[2],Update::listed(sums,name),stage,place.package,&why);
             else if (!sums.isEmpty()) {
                 const auto unpacked=unpackPackage(given[2],Update::listed(sums,name),place);
                 ok=unpacked.ok;

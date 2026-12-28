@@ -48,6 +48,12 @@ bool sameIdentity(const QString &bundle,QString *why) {
         return ok;
     }
 }
+bool askToQuit(qint64 process) {
+    @autoreleasepool {
+        NSRunningApplication *app=[NSRunningApplication runningApplicationWithProcessIdentifier:pid_t(process)];
+        return app && [app terminate];
+    }
+}
 void leaveDock() {
     @autoreleasepool {[NSApp setActivationPolicy:NSApplicationActivationPolicyProhibited];}
 }

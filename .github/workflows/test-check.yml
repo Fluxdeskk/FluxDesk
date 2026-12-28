@@ -35,7 +35,6 @@ env:
   TESTS: ${{ inputs.tests }}
   REPEAT: ${{ inputs.repeat }}
   EDITION: ${{ inputs.edition }}
-  PATCH: ${{ inputs.patch }}
 
 jobs:
   windows:
@@ -50,6 +49,9 @@ jobs:
           persist-credentials: false
       - name: Apply the change
         if: inputs.patch != ''
+        # Only here: with so long a variable, Visual Studio's own scripts fail.
+        env:
+          PATCH: ${{ inputs.patch }}
         shell: bash
         run: printf '%s\n' "$PATCH" | git apply --ignore-whitespace --verbose
       - uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
@@ -90,6 +92,9 @@ jobs:
           persist-credentials: false
       - name: Apply the change
         if: inputs.patch != ''
+        # Only here: with so long a variable, Visual Studio's own scripts fail.
+        env:
+          PATCH: ${{ inputs.patch }}
         run: printf '%s\n' "$PATCH" | git apply --verbose
       - uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
         with:

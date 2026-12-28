@@ -3022,6 +3022,9 @@ Wcześniejsza aktualizacja została przerwana i nie można przywrócić jej plik
 Nie można przygotować %1.
 Pobrany plik nie zgadza się z sumą kontrolną wydania.
 Pakiet nie wygląda na pakiet %1.
+Nie udało się uruchomić instalatora.
+ Być może blokuje go oprogramowanie zabezpieczające. Zezwól tam na %1, a potem spróbuj ponownie.
+Instalator zakończył się kodem %1.
 Tej kopii nie zainstalowano z pakietu wydania, więc nie może sama się zastąpić.
 Windows zarządza tą kopią jako pakietem aplikacji.
 Najpierw przenieś %1 do folderu Aplikacje. Inna aplikacja ma tam tę nazwę.
@@ -3035,6 +3038,7 @@ Serwer wysłał więcej, niż podaje wydanie.
 Połączenie zakończyło się przedwcześnie.
 GitHub nie udostępnił %1 (%2).
 Pobrany plik dwukrotnie nie zgadzał się z sumą kontrolną wydania. Nic nie zostało zmienione.
+Nowa wersja nie uruchamia się na tym komputerze.
 Administrator musi zezwolić na tę zmianę. Nic nie zostało zmienione.
 Administrator musi zezwolić na tę zmianę.
 Przywróć wersję
@@ -3047,7 +3051,7 @@ Postęp aktualizacji
 Co nowego
 Sprawdzaj automatycznie
 Pyta GitHub o najnowszą wersję kilka razy dziennie. Nic się nie instaluje, dopóki nie wybierzesz Aktualizuj.
-Strona wydania
+Strona pobierania
 Szukanie aktualizacji…
 Masz wersję %1.
 %1 jest aktualny
@@ -3056,13 +3060,15 @@ Masz wersję %1, najnowszą.
 Poprzednia wersja to %1. Twoje ustawienia, zapisane urządzenia i uprawnienia są bez zmian.
 Dostępna wersja %1
 Do pobrania: %1 MB.
-Otwórz stronę wydania
+Otwórz stronę pobierania
 Aktualizuj teraz
 Później
 %1 Pobierz tam nową wersję i umieść ją w miejsce obecnej. Twoje ustawienia zostaną.
 %1 działa w trakcie aktualizacji i na końcu uruchamia się ponownie raz, gdy nikt nie jest połączony. Twoje ustawienia, zapisane urządzenia i uprawnienia zostają bez zmian.
  Ta kopia jest w chronionym folderze, więc system raz poprosi o administratora.
+ Ta kopia nie pochodzi z wydania. Oficjalna wersja zostanie zainstalowana obok i od tej pory będzie aktualizować się sama.
  Nowa wersja trafi do folderu Aplikacje, gdzie będzie mogła sama się aktualizować.
+ Potem macOS ponownie poprosi o Nagrywanie ekranu i Dostępność. Aktualizuj, gdy możesz zobaczyć ekran tego Maca bez %1.
 Aktualizowanie do %1
 Możesz zamknąć to okno i pracować dalej. Aktualizacja trwa, a plakietka u góry przywróci to okno.
 Porównywanie z sumą kontrolną wydania.

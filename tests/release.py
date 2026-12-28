@@ -234,6 +234,7 @@ class Release(unittest.TestCase):
                 self.assertNotIn("read ",control.extractfile("./postinst").read().decode())
                 files = tarfile.open(fileobj=io.BytesIO(parts["data.tar.gz"]))
                 self.assertEqual(files.extractfile("./usr/bin/FluxDesk").read(),b"program")
+                self.assertEqual(files.extractfile("./usr/share/fluxdesk/package").read(),b"deb\n") # src/update.cpp asks for it.
                 self.assertEqual({(m.uname,m.gname,m.uid) for m in files},{("root","root",0)})
                 spec = module.spec("1.2.3",lite)
                 for line in (f"Name: {own}\n",f"Conflicts: {other}\n","Requires: libEGL.so.1()(64bit)\n","%preun\nif [ $1 -eq 0 ]"):

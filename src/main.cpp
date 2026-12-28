@@ -14,6 +14,7 @@
 #include "sshhosts.h"
 #include "revive.h"
 #include "startup.h"
+#include "takeover.h"
 #include "update.h"
 #ifdef Q_OS_WIN
 #include "agent.h"
@@ -203,9 +204,16 @@ int main(int argc,char **argv) {
     const auto profile=QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
     const auto name=flux::Commands::instance();
     QLockFile owner(QDir(profile).filePath("instance.lock"));
+    flux::TakeOver::Other earlier;
     if (!app.arguments().contains("--ui-check") && !profile.isEmpty() && QDir().mkpath(profile)) {
-        if (owner.tryLock(0)) {
+        bool mine=owner.tryLock(0);
+        // An earlier version in the background gives way to this one.
+        if (!mine && !quitting && owner.error()==QLockFile::LockFailedError)
+            if (const auto other=flux::TakeOver::running(owner,profile);flux::TakeOver::due(other,app.arguments().contains("--replace")))
+                if ((mine=flux::TakeOver::end(owner,name,other))) earlier=other;
+        if (mine) {
             if (quitting) return flux::Log::finish(0);
+            flux::TakeOver::note(profile);
             activation.setSocketOptions(QLocalServer::UserAccessOption);
             QLocalServer::removeServer(name);
             if (activation.listen(name)) {
@@ -311,6 +319,8 @@ int main(int argc,char **argv) {
     if (!app.arguments().contains("--ui-check") && !offscreen) window.startStatistics();
     if (!app.arguments().contains("--ui-check")) window.startUpdates();
     if (!app.arguments().contains("--ui-check") && !offscreen) window.startHands();
+    // Nobody needs the earlier copy in Downloads any more, once this one has stayed for a while.
+    if (!earlier.program.isEmpty()) QTimer::singleShot(20000,&app,[program=earlier.program]{QThreadPool::globalInstance()->start([program]{flux::TakeOver::tidy(program);});});
     if (!app.arguments().contains("--ui-check") && !offscreen) {
         if (flux::Log::stumbled()) qCWarning(flux::lcApp)<<"The sessions of the last run stay closed, as it ended within a minute.";
         else window.reopenSessions();

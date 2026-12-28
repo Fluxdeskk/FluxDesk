@@ -3022,6 +3022,9 @@ Une mise à jour précédente a été interrompue, et ses fichiers n’ont pas p
 Impossible de préparer %1.
 Le téléchargement ne correspond pas à la somme de contrôle de la version.
 Le paquet ne ressemble pas à un paquet de %1.
+Le programme d’installation n’a pas pu démarrer.
+ Un logiciel de sécurité le bloque peut-être. Autorisez-y %1, puis réessayez.
+Le programme d’installation s’est terminé avec le code %1.
 Cette copie n’a pas été installée à partir d’un paquet de version, elle ne peut donc pas se remplacer.
 Windows gère cette copie comme un package d’application.
 Déplacez d’abord %1 dans le dossier Applications. Une autre application y porte son nom.
@@ -3035,6 +3038,7 @@ Le serveur a envoyé plus que ce qu’indique la version.
 La connexion s’est terminée trop tôt.
 GitHub n’a pas fourni %1 (%2).
 Le téléchargement ne correspond pas à la somme de contrôle de la version, à deux reprises. Rien n’a été modifié.
+La nouvelle version ne démarre pas sur cet ordinateur.
 Un administrateur doit autoriser la modification. Rien n’a été modifié.
 Un administrateur doit autoriser la modification.
 Restaurer la version
@@ -3047,7 +3051,7 @@ Progression de la mise à jour
 Nouveautés
 Vérifier automatiquement
 Demande à GitHub la version la plus récente quelques fois par jour. Rien n’est installé avant que vous choisissiez Mettre à jour.
-Page de la version
+Page de téléchargement
 Recherche de mises à jour…
 Vous avez la version %1.
 %1 est à jour
@@ -3056,13 +3060,15 @@ Vous avez la version %1, la plus récente.
 Vous aviez la version %1 auparavant. Vos réglages, appareils enregistrés et autorisations sont tels que vous les avez laissés.
 %1 est disponible
 Le téléchargement fait %1 MB.
-Ouvrir la page de la version
+Ouvrir la page de téléchargement
 Mettre à jour
 Plus tard
 %1 Téléchargez-y la nouvelle version et mettez-la à la place de celle-ci. Vos réglages sont conservés.
 %1 continue de fonctionner pendant la mise à jour et redémarre une fois à la fin, quand personne n’est connecté. Vos réglages, appareils enregistrés et autorisations restent tels quels.
  Cette copie se trouve dans un dossier protégé, votre système demande donc un administrateur une fois.
+ Cette copie ne provient pas d’une version publiée. La version officielle est installée à côté et se met ensuite à jour elle-même.
  La nouvelle version va dans le dossier Applications, où elle peut se mettre à jour elle-même.
+ macOS redemande ensuite l’accès à l’enregistrement de l’écran et à l’accessibilité. Faites la mise à jour quand vous pouvez voir l’écran de ce Mac sans %1.
 Mise à jour vers %1
 Vous pouvez fermer cette fenêtre et continuer à travailler. La mise à jour se poursuit, et le badge en haut fait revenir cette fenêtre.
 Comparaison avec la somme de contrôle de la version.

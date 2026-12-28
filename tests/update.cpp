@@ -9,11 +9,15 @@
 #include "brandinfo.h"
 #include "log.h"
 #include "update.h"
+#include "takeover.h"
 #include "updatefiles.h"
 #include "updatewindow.h"
 #include "design.h"
 #include "home.h"
 #include "startup.h"
+#include <csignal>
+#include <QLockFile>
+#include <QLocalServer>
 #include <QApplication>
 #include <QCryptographicHash>
 #include <QDir>
@@ -202,17 +206,24 @@ void versions() {
         const Update::Build build{"FluxDesk",flatpak?"flatpak":part[0]=="macos"?"mac":part[0],part[1]=="x64"?"x86_64":part[1],part[2]=="lite",false};
         check(build.packages("1.2.3")==names,"the app looks for "+build.packages("1.2.3").join(", ")+" as "+key);
     }
-    // The installers that a copy looks for by itself. deb and rpm packages belong to the system.
+    // The installers that a copy looks for by itself.
     const auto installers=QJsonDocument::fromJson(read(QStringLiteral(FLUX_RELEASE_PACKAGES))).object().value("installers").toObject();
     int looked=0;
     for (const auto &key:installers.keys()) {
         const auto part=key.split('-');
-        if (part.value(3)!="msi" && part.value(3)!="appimage") continue;
-        const Update::Build build{"FluxDesk",part[3]=="msi"?"installer":"appimage",part[1]=="x64"?"x86_64":part[1],part[2]=="lite",false};
+        const Update::Build build{"FluxDesk",part.size()<4?"setup":part[3]=="msi"?"installer":part[3],part[1]=="x64"?"x86_64":part[1],part[2]=="lite",false};
         check(build.packages("1.2.3")==QStringList{installers.value(key).toString().replace("{version}","1.2.3")},"the app looks for "+build.packages("1.2.3").join(", ")+" as "+key);
         ++looked;
     }
-    check(looked==6,"the installers are not in the release format");
+    check(looked==18,"the installers are not in the release format");
+    // This program is no copy from a release. It must never take itself for one, and says how it goes on.
+    const auto own=Update::Place::find();
+    check((own.foreign && own.kind()=="other" && own.path()!=QCoreApplication::applicationFilePath() && own.origin==QFileInfo(QCoreApplication::applicationFilePath()).filePath()) ||
+          (own.way==Update::Way::ByHand && !own.why.isEmpty()),"it would replace itself in "+own.root);
+    Update::Place managed;
+    managed.way=Update::Way::Package;managed.root="/usr";managed.program="bin/FluxDesk";managed.package="deb";managed.writable=false;
+    check(managed.path()=="/usr/bin/FluxDesk" && managed.kind()=="package" && managed.stage().startsWith(Update::folder()) && managed.owned().stage()=="/var/cache/fluxdesk-update","a deb is not where it is");
+    check(Update::Build::current(managed.way,"rpm").packages("1.2.3").value(0).endsWith(".rpm"),"an rpm gets something else");
     const QByteArray a(64,'a'),b(64,'b');
     check(Update::listed(a+"  one.zip\n"+b+" *two.zip\n","two.zip")==QByteArray::fromHex(b),"checksum not found");
     check(Update::listed(a+"  one.zip.sha256\nshort  one.zip\n","one.zip").isEmpty(),"took a wrong checksum");
@@ -483,6 +494,53 @@ void image(const QString &) {
     check(UpdateFiles::restoreWhole(place.stage(),file,&why) && read(file)==program("1.0.0"),"no way back: "+why);
 }
 #endif
+// Someone built this copy, so it stays as it is. The installer puts the official version into its
+// own place, and that one goes on. This program plays the installer, too: see main().
+void beside(const QString &) {
+    QTemporaryDir folder;
+    const auto old=folder.path()+"/my build",fresh=folder.path()+"/Programs/FluxDesk";
+    install(old,"1.0.0","good");
+    const auto before=contents(old);
+    Update::Place place;
+    place.way=Update::Way::Setup;place.foreign=true;place.origin=old+"/"+programName;place.root=fresh;place.program=programName;
+    check(place.kind()=="other","tools take it for a copy from a release");
+    for (const QByteArray role:{"refuse","broken","good"}) {
+        qputenv("FLUX_UPDATE_ROLE",role);
+        GitHub server;server.way=Update::Way::Setup;server.serve(read(QCoreApplication::applicationFilePath()));
+        Update update(nullptr,server.source(),place);
+        UpdateWindow window(&update);window.show();
+        bool ended=false;
+        QObject::connect(&update,&Update::restarting,&update,[&]{ended=true;});
+        update.setPause(5);update.start([]{return false;},[]{return true;});update.check();
+        wait([&]{return update.state()==State::Available;},"no new version: "+update.problem());
+        check(update.release().package.contains("-Setup-win"),"it looks for another package: "+update.release().package);
+        const auto *go=window.findChild<QPushButton *>("primary");
+        check(go && go->text()=="Update now","there is no way to update: "+(go?go->text():QString()));
+        update.install();
+        wait([&]{return ended || update.state()==State::Failed;},"no end",60000);
+        check(ended==(role=="good"),role+": "+update.problem());
+        if (role=="refuse") check(update.problem().contains("code 3") && !QFileInfo::exists(fresh),update.problem());
+        if (role=="broken") check(update.problem().contains("does not start"),update.problem());
+        check(contents(old)==before,"the copy that someone built is not as it was");
+    }
+    QSettings().remove("updateFrom");
+    // The new one appears, or the old one goes on.
+    for (const QByteArray role:{"good","crash"}) {
+        install(fresh,"1.1.0",role);
+        const auto diary=folder.path()+"/diary-"+role;
+        qputenv("FLUX_UPDATE_DIARY",diary.toUtf8());
+        Handover::setPatience(20000);
+        {
+            Handover end;
+            Handover::arm(place,"1.1.0",false);
+        }
+        const QByteArray expected=role=="good"?"1.1.0":"1.1.0\n1.0.0";
+        wait([&]{return read(diary).trimmed()==expected;},role+": "+read(diary),10000);
+        check(contents(old)==before && QSettings().value("updateFailed").toString()==(role=="good"?"":"1.1.0"),"nobody hears about it");
+        QSettings().remove("updateFailed");
+        pass(600);
+    }
+}
 // Ends as main() does, and tells which versions started.
 // The badge in the smallest main window, with the longest words and beside the one for AI agents.
 void badge(const QString &pictures) {
@@ -579,8 +637,122 @@ void live() {
         update.cancel();
     }
 }
+// An earlier version still runs in the background when someone opens a new one. This program is 1.0.0.
+void takeOver(const QString &) {
+    const struct {const char *mode,*version;bool replace,due;} cases[]{
+        {"old","0.9.0",false,true},        // Up to 1.0.1: it writes nothing down and hears no request.
+        {"stubborn","0.9.0",false,true},   // It does not end when asked.
+        {"polite","0.9.0",false,true},{"polite","1.0.0",false,false},{"polite","1.0.0",true,true},
+        {"polite","1.1.0",false,false},{"polite","1.1.0",true,false}};
+    for (const auto &c:cases) {
+        const auto what=QString("%1 %2 %3").arg(c.mode,c.version).arg(c.replace);
+        QTemporaryDir folder;
+        const auto root=folder.path()+"/copy",profile=folder.path()+"/profile",name=QString("FluxTake-%1-%2").arg(QCoreApplication::applicationPid()).arg(&c-cases);
+        install(root,c.version,QByteArray("hold-")+c.mode);QDir().mkpath(profile);
+        QProcess p;
+        p.start(root+"/"+programName,{profile,name});
+        check(p.waitForStarted(20000) && p.waitForReadyRead(20000) && p.readAll().trimmed()=="held",what+": it does not run");
+        QLockFile lock(profile+"/instance.lock");
+        check(!lock.tryLock(0),what+": the profile is free");
+        const auto other=TakeOver::running(lock,profile);
+        check(other.pid==p.processId() && QFileInfo(other.program).canonicalFilePath()==QFileInfo(root+"/"+programName).canonicalFilePath(),what+": found "+other.program);
+        check(TakeOver::due(other,c.replace)==c.due,what+(c.due?": it would go on with the earlier one":": it would end the one that runs"));
+        if (c.due) {
+            QElapsedTimer time;time.start();
+            check(TakeOver::end(lock,name,other) && lock.isLocked(),what+": it did not take its place");
+            check(p.waitForFinished(5000) && time.elapsed()<20000,what+": the earlier one still runs");
+            if (!qstrcmp(c.mode,"polite")) check(p.exitStatus()==QProcess::NormalExit && !p.exitCode(),what+": it was not asked");
+            TakeOver::note(profile);
+            check(QString::fromUtf8(read(profile+"/instance.version")).contains("\n1.0.0\n"),"nobody knows what runs");
+        } else {p.kill();p.waitForFinished(5000);}
+    }
+    // Only a released copy in one of the folders where downloads lie around, and only when nothing else is in it.
+    QTemporaryDir folder;
+    const auto downloads=folder.path()+"/Downloads";
+    const auto made=[&](const QString &to,bool official=true) {
+#if defined(Q_OS_MACOS)
+        const auto root=to+".app",program=root+"/Contents/MacOS/FluxDesk";
+        if (official) write(root+"/Contents/Resources/LICENSE","AGPL");
+#elif defined(Q_OS_WIN)
+        const auto root=to,program=root+"/FluxDesk.exe";
+        if (official) {write(root+"/licenses/Qt.txt","LGPL");write(root+"/qt.conf","[Paths]");write(root+"/Old.dll","library");}
+        QDir().mkpath(QCoreApplication::applicationDirPath());
+#else
+        const auto root=to,program=root+"/bin/FluxDesk";
+        if (official) write(root+"/share/licenses/"+QString::fromUtf8(brand::id)+"/LICENSE","AGPL");
+#endif
+        write(program,"program");
+        return std::pair{root,program};
+    };
+#ifndef Q_OS_WIN // There it compares the folder with the one of this program, which is no released one.
+    const auto mine=made(downloads+"/FluxDesk 1");
+    check(TakeOver::loose(mine.second,{downloads,{}})==mine.first,"a copy in Downloads stays: "+TakeOver::loose(mine.second,{downloads}));
+#endif
+    check(TakeOver::loose(made(folder.path()+"/Programs/FluxDesk").second,{downloads}).isEmpty(),"an installed copy would go");
+    check(TakeOver::loose(made(downloads+"/build",false).second,{downloads}).isEmpty(),"a copy that someone built would go");
+    check(TakeOver::loose(made(downloads).second,{downloads}).isEmpty() || !QFileInfo(downloads).isDir(),"the whole folder would go");
+    check(TakeOver::loose({},{downloads}).isEmpty() && TakeOver::loose(downloads+"/none",{downloads}).isEmpty(),"nothing would go");
+#ifndef Q_OS_MACOS
+    const auto shared=made(downloads+"/FluxDesk 2");
+    write(shared.first+"/my notes.txt","mine");
+    check(TakeOver::loose(shared.second,{downloads}).isEmpty(),"somebody's notes would go");
+#endif
+}
+// The official version of the real release beside a copy that someone built, in a folder that goes again.
+void liveBeside() {
+    QTemporaryDir folder;
+    Update::Place place;
+    place.foreign=true;place.origin=QCoreApplication::applicationFilePath();
+#if defined(Q_OS_MACOS)
+    place.way=Update::Way::App;place.root=folder.path()+"/FluxDesk.app";place.program="Contents/MacOS/FluxDesk";
+#elif defined(Q_OS_WIN)
+    place.way=Update::Way::Setup;place.root=folder.path()+"/Programs/FluxDesk";place.program="FluxDesk.exe";
+#else
+    place.way=Update::Way::Image;place.root=folder.path()+"/Applications/FluxDesk.AppImage";
+#endif
+    Update update(nullptr,Update::Source::built(),place);
+    bool ended=false;
+    QObject::connect(&update,&Update::restarting,&update,[&]{ended=true;});
+    update.start([]{return false;},[]{return true;});
+    update.check();
+    wait([&]{return update.state()>State::Checking;},"no answer");
+    check(update.state()==State::Available,update.problem());
+    std::printf("%s, page %s\n",qPrintable(update.release().package),qPrintable(update.page()));std::fflush(stdout);
+    QElapsedTimer time;time.start();
+    update.install();
+    wait([&]{return ended || update.state()==State::Failed;},"no end",300000);
+    check(ended,update.problem());
+    QProcess p;
+    p.setProcessChannelMode(QProcess::MergedChannels);
+    p.start(place.path(),{"--check-runtime"});
+    check(p.waitForFinished(60000) && !p.exitCode(),"the installed version does not start: "+p.errorString());
+    std::printf("Installed in %lld ms: %s\n",static_cast<long long>(time.elapsed()),p.readAll().trimmed().constData());
+#ifdef Q_OS_WIN
+    // Setup wrote its entry for this account. It goes with the program.
+    p.start(place.root+"/unins000.exe",{"/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART"});
+    check(p.waitForFinished(120000) && !p.exitCode(),"it does not uninstall");
+#endif
+}
 int play(int argc,char **argv,const QString &version,const QString &role) {
     const QByteArray first=argc>1?argv[1]:"";
+    if (role.startsWith("hold-") && argc==3) { // The launch that owns the profile, as main() makes it.
+        QCoreApplication app(argc,argv);
+        QCoreApplication::setApplicationVersion(version);
+        const auto profile=app.arguments().at(1);
+        QLockFile lock(profile+"/instance.lock");
+        if (!lock.tryLock(0)) return 4;
+        QLocalServer leaving;
+        if (role=="hold-polite") {
+            TakeOver::note(profile);
+            if (!leaving.listen(app.arguments().at(2)+"-quit")) return 5;
+            QObject::connect(&leaving,&QLocalServer::newConnection,&app,[]{QCoreApplication::exit(0);});
+        }
+#ifndef Q_OS_WIN
+        if (role=="hold-stubborn") std::signal(SIGTERM,SIG_IGN);
+#endif
+        std::puts("held");std::fflush(stdout);
+        return app.exec();
+    }
     if (first=="--linger") {std::puts("here");std::fflush(stdout);QThread::sleep(60);return 0;}
     if (first=="--check-runtime") {
         if (role=="broken") {std::fputs("error while loading shared libraries: libQt7Core.so.7\n",stderr);return 127;}
@@ -611,6 +783,14 @@ int main(int argc,char **argv) {
     QCoreApplication::setApplicationVersion("1.0.0");
     QStandardPaths::setTestModeEnabled(true);
     QSettings::setDefaultFormat(QSettings::IniFormat);
+    if (argc>1 && !qstrcmp(argv[1],"/VERYSILENT")) {
+        QCoreApplication app(argc,argv);
+        const auto role=qgetenv("FLUX_UPDATE_ROLE");
+        const auto to=QDir::fromNativeSeparators(app.arguments().last().mid(5));
+        if (role=="refuse" || app.arguments().size()!=5 || !app.arguments().last().startsWith("/DIR=")) return 3;
+        install(to,"1.1.0",role);
+        return 0;
+    }
     if (const auto home=qEnvironmentVariable("FLUX_UPDATE_HOME");!home.isEmpty()) QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,home);
     {   // A copy that plays a version?
         QCoreApplication probe(argc,argv);
@@ -629,7 +809,7 @@ int main(int argc,char **argv) {
             // The release says who it is, and this has to match.
             QCoreApplication::setApplicationName(Update::Build::current(Update::Way::Files).lite?"FluxDesk Lite":"FluxDesk");
             QCoreApplication::setApplicationVersion("0.9.0");
-            live();
+            app.arguments().contains("--beside")?liveBeside():live();
             QDir(Update::folder()).removeRecursively();
             return 0;
         }
@@ -644,7 +824,7 @@ int main(int argc,char **argv) {
 #ifndef Q_OS_WIN
             {"image",[&]{image(pictures);}},
 #endif
-            {"badge",[&]{badge(pictures);}}};
+            {"beside",[&]{beside(pictures);}},{"takeover",[&]{takeOver(pictures);}},{"badge",[&]{badge(pictures);}}};
         for (const auto &[name,run]:parts) if (only.isEmpty() || only==name) {
             QElapsedTimer time;time.start();
             run();

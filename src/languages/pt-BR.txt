@@ -3022,6 +3022,9 @@ Uma atualização anterior foi interrompida, e os arquivos dela não puderam vol
 Não foi possível preparar %1.
 O download não corresponde à soma de verificação da versão.
 O pacote não parece ser um do %1.
+Não foi possível iniciar o instalador.
+ Um software de segurança pode estar bloqueando. Permita o %1 nele e tente de novo.
+O instalador terminou com o código %1.
 Esta cópia não foi instalada a partir de um pacote de lançamento, então não pode se substituir.
 O Windows gerencia esta cópia como um pacote de app.
 Primeiro mova o %1 para a pasta Aplicativos. Há outro app com o nome dele lá.
@@ -3035,6 +3038,7 @@ O servidor enviou mais do que a versão informa.
 A conexão terminou antes da hora.
 O GitHub não entregou %1 (%2).
 O download não correspondeu à soma de verificação da versão, duas vezes. Nada foi alterado.
+A nova versão não inicia neste computador.
 Um administrador precisa permitir a mudança. Nada foi alterado.
 Um administrador precisa permitir a mudança.
 Restaurar versão
@@ -3047,7 +3051,7 @@ Andamento da atualização
 Novidades
 Verificar automaticamente
 Pergunta ao GitHub pela versão mais recente algumas vezes por dia. Nada é instalado antes de você escolher Atualizar.
-Página da versão
+Página de download
 Procurando atualizações…
 Você tem a versão %1.
 O %1 está atualizado
@@ -3056,13 +3060,15 @@ Você tem a versão %1, a mais recente.
 Antes você tinha a versão %1. Seus ajustes, dispositivos salvos e permissões estão como você os deixou.
 %1 está disponível
 O download tem %1 MB.
-Abrir a página da versão
+Abrir a página de download
 Atualizar agora
 Mais tarde
 %1 Baixe a nova versão lá e coloque-a no lugar desta. Seus ajustes permanecem.
 O %1 continua funcionando enquanto se atualiza e reinicia uma vez no final, quando ninguém estiver conectado. Seus ajustes, dispositivos salvos e permissões continuam como estão.
  Esta cópia está em uma pasta protegida, então o sistema pede um administrador uma vez.
+ Esta cópia não vem de uma versão publicada. A versão oficial é instalada ao lado dela e, a partir daí, se atualiza sozinha.
  A nova versão vai para a pasta Aplicativos, onde pode se atualizar sozinha.
+ Depois o macOS pede de novo as permissões de Gravação de Tela e Acessibilidade. Atualize quando puder ver a tela deste Mac sem o %1.
 Atualizando para %1
 Você pode fechar esta janela e continuar trabalhando. A atualização segue, e o indicador no topo traz esta janela de volta.
 Comparando com a soma de verificação da versão.

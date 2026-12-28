@@ -3022,6 +3022,9 @@ Una actualización anterior se interrumpió y sus archivos no pudieron volver a 
 No se pudo preparar %1.
 La descarga no coincide con la suma de verificación de la versión.
 El paquete no parece ser de %1.
+No se pudo iniciar el instalador.
+ Puede que lo bloquee un programa de seguridad. Permita %1 allí y vuelva a intentarlo.
+El instalador terminó con el código %1.
 Esta copia no se instaló desde un paquete oficial, así que no puede reemplazarse sola.
 Windows gestiona esta copia como paquete de aplicación.
 Primero mueve %1 a la carpeta Aplicaciones. Otra app tiene allí su nombre.
@@ -3035,6 +3038,7 @@ El servidor envió más de lo que indica la versión.
 La conexión terminó antes de tiempo.
 GitHub no entregó %1 (%2).
 La descarga no coincidió dos veces con la suma de verificación de la versión. No se cambió nada.
+La versión nueva no arranca en este equipo.
 Un administrador tiene que permitir el cambio. No se cambió nada.
 Un administrador tiene que permitir el cambio.
 Restaurar versión
@@ -3047,7 +3051,7 @@ Progreso de la actualización
 Novedades
 Buscar automáticamente
 Pregunta a GitHub por la versión más reciente varias veces al día. No se instala nada antes de que elijas Actualizar.
-Página de la versión
+Página de descarga
 Buscando actualizaciones…
 Tienes la versión %1.
 %1 está al día
@@ -3056,13 +3060,15 @@ Tienes la versión %1, la más reciente.
 Antes tenías la versión %1. Tus ajustes, dispositivos guardados y permisos siguen como los dejaste.
 %1 está disponible
 La descarga ocupa %1 MB.
-Abrir página de la versión
+Abrir la página de descarga
 Actualizar ahora
 Más tarde
 %1 Descarga allí la versión nueva y ponla en lugar de esta. Tus ajustes se conservan.
 %1 sigue funcionando mientras se actualiza y se reinicia una vez al final, cuando no haya nadie conectado. Tus ajustes, dispositivos guardados y permisos se conservan.
  Esta copia está en una carpeta protegida, así que tu sistema pedirá un administrador una vez.
+ Esta copia no procede de una versión publicada. La versión oficial se instala junto a ella y desde entonces se actualiza sola.
  La versión nueva va a la carpeta Aplicaciones, donde puede actualizarse sola.
+ Después, macOS vuelve a pedir permiso para Grabación de pantalla y Accesibilidad. Actualice cuando pueda ver la pantalla de este Mac sin %1.
 Actualizando a %1
 Puedes cerrar esta ventana y seguir trabajando. La actualización continúa, y el indicador de arriba vuelve a abrir esta ventana.
 Comparándola con la suma de verificación de la versión.

@@ -69,8 +69,8 @@ Name: "{userdesktop}\{#MyName}"; Filename: "{app}\{#MyProgram}.exe"; Tasks: desk
 
 [Run]
 ; Someone may have started Setup from far away, through the app it replaces. So it comes back by itself.
-Filename: "{app}\{#MyProgram}.exe"; Parameters: "--background"; Flags: nowait; Check: Ran
-Filename: "{app}\{#MyProgram}.exe"; Description: "{cm:LaunchProgram,{#MyName}}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyProgram}.exe"; Parameters: "--background --replace"; Flags: nowait; Check: Ran
+Filename: "{app}\{#MyProgram}.exe"; Parameters: "--replace"; Description: "{cm:LaunchProgram,{#MyName}}"; Flags: nowait postinstall skipifsilent
 
 [UninstallDelete]
 ; Files that later updates brought. Setup installs only into a folder of its own, see Foreign.

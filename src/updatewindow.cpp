@@ -98,8 +98,8 @@ UpdateWindow::UpdateWindow(Update *owner,QWidget *parent):QDialog(parent),update
     automatic=new QCheckBox(tr("Check automatically"));automatic->setObjectName("automaticUpdates");
     automatic->setToolTip(tr("Asks GitHub for the newest version a few times a day. Nothing is installed before you choose Update."));
     row->addWidget(automatic);row->addStretch(1);
-    row->addWidget(web=button(tr("Release page")));row->addWidget(cancel=button(tr("Cancel")));row->addWidget(go=button(tr("Continue"),"primary"));
-    web->setText(tr("Release page"));go->setDefault(true);
+    row->addWidget(web=button(tr("Download page")));row->addWidget(cancel=button(tr("Cancel")));row->addWidget(go=button(tr("Continue"),"primary"));
+    web->setText(tr("Download page"));go->setDefault(true);
     connect(automatic,&QCheckBox::toggled,this,[](bool on){Update::setAutomatic(on);});
     connect(web,&QPushButton::clicked,this,[this]{QDesktopServices::openUrl(QUrl(update->page()));});
     connect(cancel,&QPushButton::clicked,this,[this]{if (update->working()) update->cancel();else close();});
@@ -153,11 +153,16 @@ void UpdateWindow::refresh() {
     case State::Available:
         heading=tr("%1 is available").arg(version);
         below=tr("You have version %1.").arg(here())+(next.size && !byHand?" "+tr("The download is %1 MB.").arg(megabytes(next.size)):QString());
-        label=byHand?tr("Open release page"):tr("Update now");stop=tr("Later");
+        label=byHand?tr("Open download page"):tr("Update now");stop=tr("Later");
         reassure=byHand?tr("%1 Download the new version there and put it in the place of this one. Your settings stay.").arg(u.where().why):
             tr("%1 keeps working while it updates, and restarts once at the end when nobody is connected. Your settings, saved devices and permissions stay as they are.").arg(product());
         if (!u.where().writable && !byHand) reassure+=tr(" This copy is in a protected folder, so your system asks for an administrator once.");
+        if (u.where().foreign) reassure+=tr(" This copy is not from a release. The official version is installed next to it and updates itself from then on.");
+#ifdef Q_OS_MACOS
         if (!u.where().origin.isEmpty()) reassure+=tr(" The new version goes to the Applications folder, where it can update itself.");
+        // The permissions belong to whoever signed the app.
+        if (u.where().foreign) reassure+=tr(" macOS then asks for Screen Recording and Accessibility again. Update when you can reach this Mac's screen without %1.").arg(product());
+#endif
         break;
     case State::Downloading: case State::Verifying: case State::Preparing:
         heading=tr("Updating to %1").arg(version);below=tr("You have version %1.").arg(here());

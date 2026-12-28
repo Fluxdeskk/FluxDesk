@@ -3022,6 +3022,9 @@ Ein früheres Update wurde unterbrochen, und seine Dateien konnten nicht zurück
 %1 konnte nicht vorbereitet werden.
 Der Download passt nicht zur Prüfsumme der Version.
 Das Paket sieht nicht wie eines von %1 aus.
+Das Installationsprogramm konnte nicht starten.
+ Vielleicht blockiert es eine Sicherheitssoftware. Erlauben Sie %1 dort und versuchen Sie es dann erneut.
+Das Installationsprogramm endete mit Code %1.
 Diese Kopie wurde nicht aus einem Release-Paket installiert und kann sich daher nicht selbst ersetzen.
 Windows verwaltet diese Kopie als App-Paket.
 Verschieben Sie %1 zuerst in den Ordner „Programme“. Dort trägt eine andere App diesen Namen.
@@ -3035,6 +3038,7 @@ Der Server hat mehr gesendet, als die Version angibt.
 Die Verbindung wurde vorzeitig beendet.
 GitHub hat %1 nicht herausgegeben (%2).
 Der Download passt zweimal nicht zur Prüfsumme der Version. Nichts wurde geändert.
+Die neue Version startet auf diesem Computer nicht.
 Ein Administrator muss die Änderung erlauben. Nichts wurde geändert.
 Ein Administrator muss die Änderung erlauben.
 Version wiederherstellen
@@ -3047,7 +3051,7 @@ Fortschritt des Updates
 Das ist neu
 Automatisch suchen
 Fragt GitHub einige Male am Tag nach der neuesten Version. Nichts wird installiert, bevor Sie „Jetzt aktualisieren“ wählen.
-Release-Seite
+Download-Seite
 Suche nach Updates…
 Sie haben Version %1.
 %1 ist auf dem neuesten Stand
@@ -3056,13 +3060,15 @@ Sie haben Version %1, die neueste.
 Vorher hatten Sie Version %1. Ihre Einstellungen, gespeicherten Geräte und Berechtigungen sind unverändert.
 %1 ist verfügbar
 Der Download ist %1 MB groß.
-Release-Seite öffnen
+Download-Seite öffnen
 Jetzt aktualisieren
 Später
 %1 Laden Sie dort die neue Version herunter und setzen Sie sie an die Stelle dieser. Ihre Einstellungen bleiben.
 %1 läuft während der Aktualisierung weiter und startet am Ende einmal neu, wenn niemand verbunden ist. Ihre Einstellungen, gespeicherten Geräte und Berechtigungen bleiben unverändert.
  Diese Kopie liegt in einem geschützten Ordner, daher fragt Ihr System einmal nach einem Administrator.
+ Diese Kopie stammt nicht aus einer Veröffentlichung. Die offizielle Version wird daneben installiert und aktualisiert sich ab dann selbst.
  Die neue Version kommt in den Ordner „Programme“, wo sie sich selbst aktualisieren kann.
+ macOS fragt danach erneut nach Bildschirmaufnahme und Bedienungshilfen. Aktualisieren Sie, wenn Sie den Bildschirm dieses Mac ohne %1 erreichen.
 Aktualisierung auf %1
 Sie können dieses Fenster schließen und weiterarbeiten. Das Update läuft weiter, und das Symbol oben holt das Fenster zurück.
 Er wird mit der Prüfsumme der Version verglichen.

@@ -94,9 +94,17 @@ def packed(files, time):
     return gzip.compress(raw.getvalue(),9,mtime=0)
 
 
+def mark(tree, kind):
+    """Says which package manager brings the next version. src/update.cpp reads it."""
+    folder = tree/"usr/share/fluxdesk"
+    folder.mkdir(parents=True,exist_ok=True)
+    (folder/"package").write_text(kind+"\n")
+
+
 def deb(tree, output, version, cpu, lite, depends=None, time=0):
     name, other, _ = names(lite)
     files, size, sums = [("",None,0)], 0, []
+    mark(tree,"deb")
     for path in sorted(tree.rglob("*")):
         relative = path.relative_to(tree).as_posix()
         if path.is_symlink():
@@ -137,6 +145,7 @@ def spec(version, lite):
 
 
 def rpm(tree, output, version, cpu, lite):
+    mark(tree,"rpm")
     with tempfile.TemporaryDirectory() as folder:
         file = Path(folder)/"fluxdesk.spec"
         file.write_text(spec(version,lite))

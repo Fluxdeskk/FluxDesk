@@ -1128,6 +1128,8 @@ FluxDesk looks for a new version on its GitHub releases page a few times a day. 
 
 **What stays**  Your settings, saved devices, keys, startup entry and recordings are not in the program’s folder, so an update doesn’t touch them. Other files you keep beside the program stay too.
 
+**One copy at a time**  A new version that you download and open yourself takes the place of an earlier one that still runs in the background: that one ends first, and computers with saved access connect again by themselves. FluxDesk also opens the new one when you sign in. An earlier copy in Downloads, on the desktop or in Documents then goes to the trash, unless there are other files in it.
+
 **If something goes wrong**  A download that stops continues where it was. A file that doesn’t match its checksum, or a version that can’t run on this computer, is never installed. If the new version doesn’t start after the change, the earlier one comes back by itself and tells you. In a folder that only an administrator can change, the earlier version keeps running from a folder beside it until an administrator chooses **Restore version**.
 
 | Your copy | What happens |
@@ -1137,7 +1139,9 @@ FluxDesk looks for a new version on its GitHub releases page a few times a day. 
 | Flatpak | FluxDesk downloads and checks the bundle and opens it in your software center, which installs it. |
 | Windows installer (MSI) | FluxDesk downloads the next installer and checks it. After you choose **Restart now**, Windows asks for an administrator, and FluxDesk closes and opens again by itself. |
 | AppImage | The file changes in place and keeps its name. In a folder that only an administrator can change, update it by hand. |
-| MSIX, deb and rpm packages, builds from source | FluxDesk tells you about the new version and opens its page. Update it the way you installed it. |
+| deb and rpm packages | The package manager installs the new version. Your system asks for an administrator once. |
+| Builds from source | The official version is installed next to yours: in **Applications** on a Mac, with the installer on Windows, and as an AppImage in the folder **Applications** of your account on Linux. Your build stays as it is. A Mac then asks for Screen Recording and Accessibility again. |
+| MSIX, and Lite built from source on Linux | FluxDesk tells you about the new version and opens the download page. |
 
 [Access before sign-in](#access-before-sign-in) and [at the login window](#access-at-the-login-window-on-a-mac) use a copy that only administrators can change. It keeps working with the earlier version. **Finish update** then opens **Startup and sign-in**, where an administrator updates it.
 

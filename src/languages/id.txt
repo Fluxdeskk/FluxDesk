@@ -3022,6 +3022,9 @@ Pembaruan sebelumnya terganggu, dan file-filenya tidak dapat dikembalikan: %1
 Tidak dapat menyiapkan %1.
 Unduhan tidak cocok dengan checksum rilis.
 Paket ini tidak tampak seperti paket %1.
+Penginstal tidak dapat dimulai.
+ Mungkin perangkat lunak keamanan memblokirnya. Izinkan %1 di sana, lalu coba lagi.
+Penginstal berakhir dengan kode %1.
 Salinan ini tidak diinstal dari paket rilis, jadi tidak dapat mengganti dirinya sendiri.
 Windows mengelola salinan ini sebagai paket aplikasi.
 Pindahkan dulu %1 ke folder Aplikasi. Aplikasi lain memakai namanya di sana.
@@ -3035,6 +3038,7 @@ Server mengirim lebih banyak daripada yang disebutkan rilis.
 Koneksi berakhir terlalu cepat.
 GitHub tidak menyerahkan %1 (%2).
 Unduhan dua kali tidak cocok dengan checksum rilis. Tidak ada yang diubah.
+Versi baru tidak mau berjalan di komputer ini.
 Administrator harus mengizinkan perubahan. Tidak ada yang diubah.
 Administrator harus mengizinkan perubahan.
 Pulihkan versi
@@ -3047,7 +3051,7 @@ Kemajuan pembaruan
 Yang baru
 Periksa otomatis
 Menanyakan versi terbaru ke GitHub beberapa kali sehari. Tidak ada yang diinstal sebelum Anda memilih Perbarui.
-Halaman rilis
+Halaman unduhan
 Mencari pembaruan…
 Anda memakai versi %1.
 %1 sudah yang terbaru
@@ -3056,13 +3060,15 @@ Anda memakai versi %1, yang terbaru.
 Sebelumnya Anda memakai versi %1. Pengaturan, perangkat tersimpan, dan izin Anda tetap seperti sebelumnya.
 %1 tersedia
 Ukuran unduhan %1 MB.
-Buka halaman rilis
+Buka halaman unduhan
 Perbarui sekarang
 Nanti
 %1 Unduh versi baru di sana dan letakkan sebagai pengganti yang ini. Pengaturan Anda tetap.
 %1 tetap berfungsi selama memperbarui, dan mulai ulang sekali di akhir saat tidak ada yang tersambung. Pengaturan, perangkat tersimpan, dan izin Anda tetap seperti semula.
  Salinan ini berada di folder yang dilindungi, jadi sistem Anda meminta administrator sekali.
+ Salinan ini bukan dari rilis. Versi resmi dipasang di sampingnya dan sejak itu memperbarui dirinya sendiri.
  Versi baru masuk ke folder Aplikasi, tempat ia dapat memperbarui dirinya sendiri.
+ Setelah itu macOS meminta izin Perekaman Layar dan Aksesibilitas lagi. Perbarui saat Anda dapat melihat layar Mac ini tanpa %1.
 Memperbarui ke %1
 Anda dapat menutup jendela ini dan terus bekerja. Pembaruan berlanjut, dan lencana di bagian atas memunculkan jendela ini kembali.
 Mencocokkannya dengan checksum rilis.

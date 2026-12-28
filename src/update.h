@@ -27,18 +27,21 @@ public:
     enum class State { Idle, Checking, Current, Available, Downloading, Verifying, Preparing, Ready, Installing, Restarting, Failed };
     // How this copy can be replaced: a folder of files (Windows and Linux), a
     // Mac app, an AppImage, which is one file, a Flatpak bundle that the software
-    // center installs, the next Windows installer, or only by hand. Files that
-    // belong to an installer or a package are never changed one by one.
-    enum class Way { Files, App, Image, Flatpak, Installer, ByHand };
+    // center installs, the next Windows installer, a deb or rpm for the package
+    // manager, or only by hand. Files that belong to an installer or a package are
+    // never changed one by one. Setup puts the official version beside a copy that
+    // Windows people built themselves.
+    enum class Way { Files, App, Image, Flatpak, Installer, Setup, Package, ByHand };
     struct Place {
         Way way=Way::ByHand;
         QString root;        // The folder, or the .app, where the new version goes.
         QString program;     // The executable below root.
-        QString origin;      // The .app that runs now, if the new one goes elsewhere.
+        QString origin;      // The .app or program that runs now, if the new one goes elsewhere.
         QString why;         // For ByHand, for people.
         bool writable=true;  // Without it, the system asks for an administrator.
         bool held=false;     // The new version failed, and this one runs from where it was put aside.
-        QString package;     // For ByHand: what else looks after this copy, in one word.
+        bool foreign=false;  // Not from a release, so the official version goes to its usual place.
+        QString package;     // deb or rpm. For ByHand: what else looks after this copy, in one word.
         QString path() const {return program.isEmpty()?root:root+"/"+program;}
         bool whole() const {return way==Way::App || way==Way::Image;} // One thing that changes places as it is.
         QString kind() const; // One word for tools, see commands.h.
@@ -47,9 +50,9 @@ public:
         static Place find();
     };
     struct Build {
-        QString program,system,arch; // windows, mac, linux, flatpak, installer or appimage.
+        QString program,system,arch; // windows, mac, linux, flatpak, installer, setup, appimage, deb or rpm.
         bool lite=false,rdp=false;
-        static Build current(Way way);
+        static Build current(Way way,const QString &package={});
         // Names of this build's package in a release, the best first.
         QStringList packages(const QString &version) const;
     };
@@ -182,6 +185,8 @@ QString original(const QString &bundle);
 bool sameIdentity(const QString &bundle,QString *why);
 // Takes the ending app out of the Dock.
 void leaveDock();
+// Asks another process of this person to quit, as the Dock does. False when macOS knows no such app.
+bool askToQuit(qint64 process);
 }
 #endif
 }

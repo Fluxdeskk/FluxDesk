@@ -3022,6 +3022,9 @@ Dosya kaydedilemedi.
 %1 hazırlanamadı.
 İndirilen dosya sürümün sağlama toplamıyla eşleşmiyor.
 Paket, bir %1 paketine benzemiyor.
+Yükleyici başlatılamadı.
+ Bir güvenlik yazılımı engelliyor olabilir. Orada %1 için izin verin, sonra yeniden deneyin.
+Yükleyici %1 koduyla sona erdi.
 Bu kopya bir sürüm paketinden kurulmadığı için kendini değiştiremez.
 Windows bu kopyayı bir uygulama paketi olarak yönetiyor.
 Önce %1 uygulamasını Uygulamalar klasörüne taşıyın. Orada aynı adı taşıyan başka bir uygulama var.
@@ -3035,6 +3038,7 @@ Sunucu, sürümün belirttiğinden fazlasını gönderdi.
 Bağlantı erken sona erdi.
 GitHub %1 dosyasını vermedi (%2).
 İndirilen dosya iki kez de sürümün sağlama toplamıyla eşleşmedi. Hiçbir şey değiştirilmedi.
+Yeni sürüm bu bilgisayarda başlamıyor.
 Değişikliğe bir yöneticinin izin vermesi gerekiyor. Hiçbir şey değiştirilmedi.
 Değişikliğe bir yöneticinin izin vermesi gerekiyor.
 Sürümü geri yükle
@@ -3047,7 +3051,7 @@ Güncellemenin ilerlemesi
 Yenilikler
 Otomatik denetle
 Günde birkaç kez GitHub'dan en yeni sürümü sorar. Siz Güncelle'yi seçmeden hiçbir şey kurulmaz.
-Sürüm sayfası
+İndirme sayfası
 Güncellemeler aranıyor…
 Sürümünüz: %1.
 %1 güncel
@@ -3056,13 +3060,15 @@ Sürümünüz %1, en yenisi.
 Önceki sürümünüz %1 idi. Ayarlarınız, kayıtlı aygıtlarınız ve izinleriniz bıraktığınız gibi.
 %1 kullanılabilir
 İndirme boyutu %1 MB.
-Sürüm sayfasını aç
+İndirme sayfasını aç
 Şimdi güncelle
 Sonra
 %1 Yeni sürümü oradan indirip bunun yerine koyun. Ayarlarınız kalır.
 %1 güncellenirken çalışmaya devam eder ve sonunda, kimse bağlı değilken bir kez yeniden başlar. Ayarlarınız, kayıtlı aygıtlarınız ve izinleriniz olduğu gibi kalır.
  Bu kopya korumalı bir klasörde olduğu için sisteminiz bir kez yönetici ister.
+ Bu kopya yayımlanmış bir sürümden gelmiyor. Resmi sürüm onun yanına kurulur ve bundan sonra kendini günceller.
  Yeni sürüm, kendini güncelleyebileceği Uygulamalar klasörüne konur.
+ Ardından macOS, Ekran Kaydı ve Erişilebilirlik için yeniden izin ister. Bu Mac'in ekranına %1 olmadan ulaşabildiğinizde güncelleyin.
 %1 sürümüne güncelleniyor
 Bu pencereyi kapatıp çalışmaya devam edebilirsiniz. Güncelleme sürer; üstteki rozet bu pencereyi geri getirir.
 Sürümün sağlama toplamıyla karşılaştırılıyor.

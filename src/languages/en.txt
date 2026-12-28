@@ -3022,6 +3022,9 @@ An earlier update was interrupted, and its files could not go back: %1
 Could not prepare %1.
 The download does not match the checksum of the release.
 The package does not look like one of %1.
+The installer could not start.
+ Security software may be blocking it. Allow %1 there, then try again.
+The installer ended with code %1.
 This copy was not installed from a release package, so it can't replace itself.
 Windows manages this copy as an app package.
 Move %1 to the Applications folder first. Another app has its name there.
@@ -3035,6 +3038,7 @@ The server sent more than the release says.
 The connection ended early.
 GitHub did not hand out %1 (%2).
 The download does not match the checksum of the release, twice. Nothing was changed.
+The new version does not start on this computer.
 An administrator has to allow the change. Nothing was changed.
 An administrator has to allow the change.
 Restore version
@@ -3047,7 +3051,7 @@ Progress of the update
 What is new
 Check automatically
 Asks GitHub for the newest version a few times a day. Nothing is installed before you choose Update.
-Release page
+Download page
 Looking for updates…
 You have version %1.
 %1 is up to date
@@ -3056,13 +3060,15 @@ You have version %1, the newest one.
 You had version %1 before. Your settings, saved devices and permissions are as you left them.
 %1 is available
 The download is %1 MB.
-Open release page
+Open download page
 Update now
 Later
 %1 Download the new version there and put it in the place of this one. Your settings stay.
 %1 keeps working while it updates, and restarts once at the end when nobody is connected. Your settings, saved devices and permissions stay as they are.
  This copy is in a protected folder, so your system asks for an administrator once.
+ This copy is not from a release. The official version is installed next to it and updates itself from then on.
  The new version goes to the Applications folder, where it can update itself.
+ macOS then asks for Screen Recording and Accessibility again. Update when you can reach this Mac's screen without %1.
 Updating to %1
 You can close this window and keep working. The update goes on, and the badge at the top brings this window back.
 Comparing it with the checksum of the release.
