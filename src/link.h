@@ -1,4 +1,5 @@
 #pragma once
+#include "lagwatch.h"
 #include "stream.h"
 #include "wake.h"
 #include "microphones.h"
@@ -619,6 +620,10 @@ private:
     int mostRate = 0;
     int rateOf(int i) const {return mostRate ? qMin(rates[i],mostRate) : rates[i];}
     QTimer *timer, *pointer;
+    // For the log: how long pictures took since the last look, see LagWatch.
+    LagWatch lag;
+    int typical=0,slowest=0;
+    void watchLag();
     qint64 limit = 0, lastRead = 0;
     QByteArray buffer;
     std::array<std::unique_ptr<Sender>,maxDisplays> senders;

@@ -1,5 +1,6 @@
 #include "delay.h"
 #include "filewindow.h"
+#include "lagwatch.h"
 #include "playout.h"
 #include "rhythm.h"
 #include <algorithm>
@@ -300,6 +301,23 @@ int main() {
         if (recovery.mbps()<=3 || recovery.report().p95!=rtt+3000) return 6;
         recovery.path(0,true);
         if (recovery.window()!=2 || recovery.report().count) return 7;
+    }
+    {
+        // Hours without trouble, a single slow second, and then a real lag.
+        LagWatch watch;
+        int regular=0;
+        for (int i=1;i<=7200;++i) {
+            const auto news=watch.look(i==900?900000:i%3?60000:0);
+            if (news==LagWatch::News::Regular) ++regular;
+            else if (news!=LagWatch::News::None) return 14;
+        }
+        if (regular!=12) return 14;
+        int slow=0,quick=0;
+        for (int i=0;i<200;++i) {
+            const auto news=watch.look(i<100?500000:60000);
+            slow+=news==LagWatch::News::Slow;quick+=news==LagWatch::News::Quick;
+        }
+        if (slow!=1 || quick!=1 || watch.lasted()<100) return 14;
     }
     for (const auto [before,after]:{std::pair{8000,30000},{30000,50000},{30000,150000},{150000,30000}}) {
         const int rate=afterDetour(before,after);

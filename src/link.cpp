@@ -1056,6 +1056,7 @@ bool Link::handle(Kind kind,int id,QByteArray b) {
         }
         if (kind==Ack && b.size()==(net?8:4)) {
             auto r=senders[id]->ack(get<quint32>(b),net ? int(get<quint32>(b,4)) : 0);
+            if (r.count) {typical=std::max(typical,r.median);slowest=std::max(slowest,r.p95);}
             if (r.count && (net || cfg.liveControls)) {
                 QByteArray stats;put(stats,quint32(r.median));put(stats,quint32(r.p95));put(stats,quint16(net?r.mbps:0));
                 send(Timing,id,stats);
@@ -1109,6 +1110,7 @@ bool Link::handle(Kind kind,int id,QByteArray b) {
     if ((net || cfg.liveControls) && kind==Timing && b.size()==10) {
         const auto median=get<quint32>(b),p95=get<quint32>(b,4);
         if (!median || p95<median || p95>60000000 || get<quint16>(b,8)>500) return false;
+        typical=std::max(typical,int(median));slowest=std::max(slowest,int(p95));
         emit timing(id,int(median),int(p95),get<quint16>(b,8));
         return true;
     }
@@ -2007,6 +2009,16 @@ void Link::probe(qint64 now) {
     probes[nextProbe++%probes.size()]=now;
     QByteArray b;put(b,now);send(Ping,0,b);
 }
+void Link::watchLag() {
+    const int usual=std::exchange(typical,0),worst=std::exchange(slowest,0);
+    const auto news=lag.look(worst);
+    if (news==LagWatch::News::None) return;
+    const auto line=pipe?" "+pipe->summary():QString();
+    const auto pictures=worst?QString("Pictures take %1 ms, the slowest %2 ms.").arg(usual/1000).arg(worst/1000):QString("Nothing moves.");
+    if (news==LagWatch::News::Slow) qCWarning(lcSession).noquote()<<tag()+": It lags. "+pictures+line;
+    else if (news==LagWatch::News::Quick) qCInfo(lcSession).noquote()<<tag()+QString(": It is quick again after %1 s. ").arg(lag.lasted())+pictures+line;
+    else qCInfo(lcSession).noquote()<<tag()+": "+pictures+line;
+}
 void Link::tick() {
     const auto now = micros();
     const auto late=ticked ? now-ticked-1000000 : 0;
@@ -2021,6 +2033,7 @@ void Link::tick() {
     // The rules can change while someone is here. The transport looks after its own connections.
     if (hosting && socket && phase!=Phase::Handshake && !Guard::admits(socket->peerAddress()))
         return stop(tr("The viewer is at an address that may not connect here."));
+    if (phase==Phase::Live) watchLag();
     if (phase==Phase::Live) {
         if (hosting) {
             if (screenDeadline && now>=screenDeadline) {
