@@ -210,20 +210,25 @@ class Release(unittest.TestCase):
                 (tree/name).parent.mkdir(parents=True,exist_ok=True)
                 (tree/name).write_text(text)
             (tree/"usr/bin/FluxDesk").chmod(0o755)
-            for lite, own, other in (False,"fluxdesk","fluxdesk-lite"), (True,"fluxdesk-lite","fluxdesk"):
-                for n in "a", "b":
-                    module.deb(tree,root/n,"1.2.3","aarch64",lite,"libc6 (>= 2.38), libegl1")
-                data = (root/"a").read_bytes()
-                self.assertEqual(data,(root/"b").read_bytes())
+            def inside(data):
                 self.assertTrue(data.startswith(b"!<arch>\ndebian-binary   "))
                 parts, at = {}, 8
                 while at<len(data):
                     size = int(data[at+48:at+58])
                     parts[data[at:at+16].decode().strip()] = data[at+60:at+60+size]
                     at += 60+size+size%2
+                return parts
+            def about(parts):
+                return tarfile.open(fileobj=io.BytesIO(parts["control.tar.gz"])).extractfile("./control").read().decode()
+            for lite, own, other in (False,"fluxdesk","fluxdesk-lite"), (True,"fluxdesk-lite","fluxdesk"):
+                for n in "a", "b":
+                    module.deb(tree,root/n,"1.2.3","aarch64",lite,"libc6 (>= 2.38), libegl1")
+                data = (root/"a").read_bytes()
+                self.assertEqual(data,(root/"b").read_bytes())
+                parts = inside(data)
                 self.assertEqual([*parts],["debian-binary","control.tar.gz","data.tar.gz"])
                 control = tarfile.open(fileobj=io.BytesIO(parts["control.tar.gz"]))
-                text = control.extractfile("./control").read().decode()
+                text = about(parts)
                 for line in (f"Package: {own}\n","Architecture: arm64\n",f"Conflicts: {other}\n","Depends: libc6 (>= 2.38), libegl1, libgles2,"):
                     self.assertIn(line,text)
                 for name in "postinst", "prerm", "postrm":
@@ -236,9 +241,16 @@ class Release(unittest.TestCase):
                 self.assertEqual(files.extractfile("./usr/bin/FluxDesk").read(),b"program")
                 self.assertEqual(files.extractfile("./usr/share/fluxdesk/package").read(),b"deb\n") # src/update.cpp asks for it.
                 self.assertEqual({(m.uname,m.gname,m.uid) for m in files},{("root","root",0)})
+                self.assertIn("\nVersion: 1.2.3\n",text)
                 spec = module.spec("1.2.3",lite)
                 for line in (f"Name: {own}\n",f"Conflicts: {other}\n","Requires: libEGL.so.1()(64bit)\n","%preun\nif [ $1 -eq 0 ]"):
                     self.assertIn(line,spec)
+            # Built again under the same number, both have to count as newer.
+            with patch.dict(module.BUILDS,{"1.2.3":2}):
+                module.deb(tree,root/"a","1.2.3","aarch64",False,"libc6 (>= 2.38)")
+                self.assertIn("\nVersion: 1.2.3-2\n",about(inside((root/"a").read_bytes())))
+                self.assertIn("Version: 1.2.3\nRelease: 2\n",module.spec("1.2.3",False))
+            self.assertIn("Version: 1.2.3\nRelease: 1\n",module.spec("1.2.3",False))
             # The names that the app itself uses for its service and its store.
             source = (ROOT/"src/loginlinux.cpp").read_text(encoding="utf-8")
             self.assertIn('return shortName()+"-login.service"',source)
@@ -427,6 +439,8 @@ class Release(unittest.TestCase):
         # Everybody's program must not be where everybody can change it.
         self.assertEqual([e.get("Id") for e in source.iter(wix+"StandardDirectory")][0],"ProgramFiles6432Folder")
         self.assertNotIn("INSTALLFOLDER",text)
+        # A version that was built again must not end up beside the first one.
+        self.assertEqual([e.get("AllowSameVersionUpgrades") for e in source.iter(wix+"MajorUpgrade")],["yes"])
 
     def test_managed_relay_policy(self):
         root = ROOT/"packaging/PolicyDefinitions"

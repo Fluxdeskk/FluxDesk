@@ -134,9 +134,10 @@ jobs:
         run: |
           $pwsh=Join-Path $PSHOME 'pwsh.exe'
           foreach ($edition in 'full','lite') {
+            & packaging/msi.ps1 -Lite:($edition -eq 'lite') -Out again | Out-Null
             & packaging/msi.ps1 -Lite:($edition -eq 'lite') -As 99.0.0 -Out newer | Out-Null
             $msi=Get-ChildItem dist -Recurse -Filter "FluxDesk$(if ($edition -eq 'lite') {'-Lite'})-win*.msi" | Select-Object -First 1
-            python packaging/ci-run.py "installer-$edition" $pwsh -NoProfile -File packaging/msi-check.ps1 -Msi $msi.FullName -Newer "newer/$($msi.Name)"
+            python packaging/ci-run.py "installer-$edition" $pwsh -NoProfile -File packaging/msi-check.ps1 -Msi $msi.FullName -Again "again/$($msi.Name)" -Newer "newer/$($msi.Name)"
             if ($LASTEXITCODE) {throw "$edition installer check failed"}
           }
       - &diagnostics

@@ -11,8 +11,9 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
   <Package Name="$(Title)" Manufacturer="$(Maker)" Version="$(Version)" UpgradeCode="$(UpgradeCode)" Scope="perMachine" InstallerVersion="500" Compressed="yes">
     <SummaryInformation Description="$(Title) $(Version)" />
-    <!-- The version before goes first, and with it whatever of it still runs. -->
-    <MajorUpgrade Schedule="afterInstallInitialize" DowngradeErrorMessage="A newer version of $(Title) is already installed." />
+    <!-- The version before goes first, and with it whatever of it still runs. So does the same version
+         from another build. Windows would otherwise list both and keep the earlier files. -->
+    <MajorUpgrade Schedule="afterInstallInitialize" AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of $(Title) is already installed." />
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
     <Icon Id="Program.ico" SourceFile="$(Icon)" />
     <Property Id="ARPPRODUCTICON" Value="Program.ico" />

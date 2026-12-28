@@ -21,6 +21,16 @@ FluxDesk is a free, open-source remote desktop for Windows, macOS and Linux. See
 
 New access is off until you allow it. Install $version on both computers for all of this. It still connects to 1.0.1.
 
+### Built again on December 28, 2026
+
+**If you already have 1.0.2, download it once more and install it over the one you have.** FluxDesk can't offer it to you, as the number is the same. Your settings and computers stay.
+
+- **Updates from inside the app** work for every kind of installation again.
+- **A new version takes over** from an earlier one that still runs in the background.
+- **After a change of network,** such as from Wi-Fi to a cable, a session finds its direct route again and does not stay slow.
+- **Long sessions stay quick,** also after a busy moment, a large file or on a route that got longer.
+- **Shared code** goes on where you left off with a computer, and its window says whose it is.
+
 ### What it does
 
 - **Screen and control:** sharp text, low delay, several monitors and virtual screens.

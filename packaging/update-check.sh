@@ -42,7 +42,7 @@ codesign --verify -R="$identity" "$app" || { echo "macOS takes it for another ap
 echo "$from updated itself to $to and runs."
 kill $now; sleep 4
 # Someone opens the new version by hand while the earlier one still runs in the background.
-if [[ "$(printf '%s\n' "$to" 1.0.3 | sort -V | head -1)" == 1.0.3 ]]; then
+if [[ "$(printf '%s\n' "$to" 1.0.2 | sort -V | head -1)" == 1.0.2 ]]; then
     ditto -x -k "$work/old.zip" "$work/earlier"
     earlier=$(find "$work/earlier" -maxdepth 2 -name '*.app' | head -1)
     open -n "$earlier" --args --background; sleep 10

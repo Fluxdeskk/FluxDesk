@@ -54,8 +54,9 @@ jobs:
             # The MSI. Installing it asks the app for things that it can do since 1.0.2.
             packaging/msi.ps1 -Lite:$lite
             if ([version]$env:VERSION -ge [version]'1.0.2') {
+              packaging/msi.ps1 -Lite:$lite -Out again
               packaging/msi.ps1 -Lite:$lite -As 99.0.0 -Out newer
-              packaging/msi-check.ps1 -Msi "$release\$name-${{ matrix.suffix }}.msi" -Newer "newer\$name-${{ matrix.suffix }}.msi"
+              packaging/msi-check.ps1 -Msi "$release\$name-${{ matrix.suffix }}.msi" -Again "again\$name-${{ matrix.suffix }}.msi" -Newer "newer\$name-${{ matrix.suffix }}.msi"
             }
           }
           Get-ChildItem $release -Filter *.exe | Format-Table Name,Length

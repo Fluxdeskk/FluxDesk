@@ -1,7 +1,8 @@
 # Installs a FluxDesk installer for real, starts it, upgrades it, sets it up and removes it again.
 # For a computer that is thrown away afterwards, such as a build machine:
-#   packaging/msi-check.ps1 -Msi FluxDesk-Lite-win64.msi -Newer newer\FluxDesk-Lite-win64.msi
-param([Parameter(Mandatory)][string]$Msi,[string]$Newer)
+#   packaging/msi-check.ps1 -Msi FluxDesk-Lite-win64.msi -Again again\FluxDesk-Lite-win64.msi -Newer newer\FluxDesk-Lite-win64.msi
+# -Again is the same version from another build, -Newer a later version.
+param([Parameter(Mandatory)][string]$Msi,[string]$Again,[string]$Newer)
 $ErrorActionPreference='Stop'
 if ($env:GITHUB_ACTIONS -ne 'true') { throw 'This changes the whole computer, so it only runs on a build machine.' }
 $title=if ((Split-Path $Msi -Leaf) -like '*-Lite-*') {'FluxDesk Lite'} else {'FluxDesk'}
@@ -50,6 +51,16 @@ Check ((Get-ItemProperty 'HKLM:\SOFTWARE\Classes\flux\shell\open\command').'(def
 '{"format":1,"unattended":false}' | Set-Content (Join-Path $safe 'off.json') -Encoding ascii
 Install '/fa',"`"$Msi`"","SETUPFILE=`"$safe\off.json`""
 Check (((Ask '--status').Text | ConvertFrom-Json).beforeSignIn.on) 'a repair takes no setup file'
+if ($Again) {
+    $before=Installed
+    $files=@(Get-ChildItem $folder -Recurse -File).Count
+    Install '/i',"`"$((Resolve-Path $Again).Path)`""
+    Check (@(Installed).Count -eq 1 -and (Installed) -eq $before) 'the same version from another build takes the place of the first'
+    Check (@(Get-ChildItem $folder -Recurse -File).Count -eq $files) 'with all its files'
+    Check ((Start-Process $program -ArgumentList '--check-runtime' -Wait -PassThru).ExitCode -eq 0) 'and it still has all that it needs'
+    Check (((Ask '--status').Text | ConvertFrom-Json).beforeSignIn.on) 'and keeps access before sign-in'
+    $Msi=(Resolve-Path $Again).Path
+}
 if ($Newer) {
     $before=Installed
     $open=Start-Process $program -ArgumentList '--background' -PassThru

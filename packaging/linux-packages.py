@@ -31,6 +31,9 @@ DEB_NEEDS = ("libegl1","libgles2","libxkbcommon0","libsystemd0","libxfixes3","li
 DEB_WISHES = ("pkexec | policykit-1","qt6-wayland","pipewire","xdg-desktop-portal","libei1")
 RPM_NEEDS = ("libEGL.so.1()(64bit)","libGLESv2.so.2()(64bit)","libxkbcommon.so.0()(64bit)","libsystemd.so.0()(64bit)",
              "libXfixes.so.3()(64bit)","libXdamage.so.1()(64bit)","libXi.so.6()(64bit)","libpulse.so.0()(64bit)","qt6-qtbase-gui")
+# How often the packages of a published version were built. apt and dnf leave a package alone whose
+# number is already installed, so a second one counts up. The next version starts at 1 again.
+BUILDS = {"1.0.2": 2}
 RPM_WISHES = ("polkit","qt6-qtwayland","pipewire","xdg-desktop-portal","libei.so.1()(64bit)")
 
 
@@ -103,6 +106,7 @@ def mark(tree, kind):
 
 def deb(tree, output, version, cpu, lite, depends=None, time=0):
     name, other, _ = names(lite)
+    build = f"-{BUILDS[version]}" if version in BUILDS else ""
     files, size, sums = [("",None,0)], 0, []
     mark(tree,"deb")
     for path in sorted(tree.rglob("*")):
@@ -117,7 +121,7 @@ def deb(tree, output, version, cpu, lite, depends=None, time=0):
             size += len(data)
             sums.append(f"{hashlib.md5(data).hexdigest()}  {relative}\n")
     needed = list(dict.fromkeys([*needs(tree,depends),*DEB_NEEDS]))
-    control = (f"Package: {name}\nVersion: {version}\nArchitecture: {'arm64' if cpu=='aarch64' else 'amd64'}\nMaintainer: {MAINTAINER}\n"
+    control = (f"Package: {name}\nVersion: {version}{build}\nArchitecture: {'arm64' if cpu=='aarch64' else 'amd64'}\nMaintainer: {MAINTAINER}\n"
                f"Installed-Size: {(size+1023)//1024}\nDepends: {', '.join(needed)}\nRecommends: {', '.join(DEB_WISHES)}\n"
                f"Conflicts: {other}\nReplaces: {other}\nSection: net\nPriority: optional\nHomepage: {SITE}\n"
                f"Description: {SUMMARY}{' (Lite)' if lite else ''}\n "+TEXT.replace("\n","\n ")+"\n")
@@ -133,7 +137,7 @@ def deb(tree, output, version, cpu, lite, depends=None, time=0):
 
 def spec(version, lite):
     name, other, service = names(lite)
-    lines = [f"Name: {name}",f"Version: {version}","Release: 1",f"Summary: {SUMMARY}{' (Lite)' if lite else ''}","License: AGPL-3.0-only",f"URL: {SITE}",
+    lines = [f"Name: {name}",f"Version: {version}",f"Release: {BUILDS.get(version,1)}",f"Summary: {SUMMARY}{' (Lite)' if lite else ''}","License: AGPL-3.0-only",f"URL: {SITE}",
              "Vendor: TLK Industries",f"Conflicts: {other}",*(f"Requires: {need}" for need in RPM_NEEDS),*(f"Recommends: {wish}" for wish in RPM_WISHES)]
     # Its own library is no offer to others, and nobody else has it.
     own = "%global __requires_exclude ^libfluxnet\\\\.so.*$\n%global __provides_exclude ^libfluxnet\\\\.so.*$\n%global debug_package %{nil}\n%global _build_id_links none\n"
