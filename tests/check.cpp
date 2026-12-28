@@ -836,6 +836,16 @@ int main(int argc,char **argv) {
     av_log_set_level(AV_LOG_ERROR);
 #endif
     try {
+        if (app.arguments().contains("--quiet")) {
+            // Nobody touches the displays meanwhile. What this prints says whether a capture started again.
+            std::vector<std::unique_ptr<Capture>> all;
+            for (const auto &d:displays()) all.push_back(capture(d,120,{}));
+            QElapsedTimer t;t.start();
+            std::vector<int> pictures(all.size());
+            while (t.elapsed()<45000) for (size_t i=0;i<all.size();++i) if (all[i]->acquire(10)) {++pictures[i];all[i]->release();}
+            for (size_t i=0;i<all.size();++i) qInfo()<<"Display"<<i+1<<"gave"<<pictures[i]<<"pictures in 45 s";
+            return 0;
+        }
 #if defined(Q_OS_LINUX) && !defined(FLUX_X11_ONLY)
         QImage portrait(90,160,QImage::Format_RGBA8888);
         portrait.fill(Qt::green);

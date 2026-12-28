@@ -17,6 +17,7 @@
 #include "macpen.h"
 #include "macclicks.h"
 #include "machdr.h"
+#include "stillness.h"
 #include "log.h"
 #include <QGuiApplication>
 #include <QThread>
@@ -280,6 +281,7 @@ class Desktop final : public Capture, public DeepSwitch {
                 throw std::runtime_error("Screen unavailable. Check Screen Recording permission.");
             }
             SCContentFilter *filter=[[SCContentFilter alloc] initWithDisplay:selected excludingWindows:skipped];
+            view=filter;
             config=[SCStreamConfiguration new];
             config.width=size.width(); config.height=size.height();
             config.pixelFormat=kCVPixelFormatType_32BGRA;
@@ -361,22 +363,36 @@ class Desktop final : public Capture, public DeepSwitch {
         QThread::msleep(qBound(5,timeout,45));
         return false;
     }
-    // macOS reports many times a second, also that nothing changed. When it goes
-    // silent without an error, the picture would stand still for good.
+    // A capture can go silent without an error, and the picture would stand
+    // still for good. See Stillness for how that is told from a quiet display.
     void revive() {
         const auto now=micros();
-        if (now-box->heard<patience) {if (now-box->heard<1000000) patience=4000000;return;}
+        const qint64 heard=box->heard;
+        const auto step=stillness.next(now,heard);
+        if (step==Stillness::Step::Nothing) return;
         const auto id=box->display;
-        box->heard=now;
         if (CGDisplayIsAsleep(id) || !listed(id)) return;
-        qCWarning(lcCapture).noquote()<<QString("macOS sent nothing of display %1 for %2. Its capture starts again.").arg(id).arg(Log::duration(patience/1000));
-        patience=qMin<qint64>(patience*2,60000000);
+        if (step==Stillness::Step::Look) {look();return;}
+        qCWarning(lcCapture).noquote()<<QString("macOS sent nothing of display %1 for %2, not even when asked. Its capture starts again.")
+            .arg(id).arg(Log::duration((now-heard)/1000));
         close();
         try {open(id,true);}
         catch (const std::exception &e) {qCWarning(lcCapture).noquote()<<"It did not start:"<<e.what();}
         box->heard=micros();
     }
-    qint64 patience=4000000;
+    // A small picture of the display, which nobody looks at. Before macOS 14
+    // there is no way to ask for one, so the capture starts again there.
+    void look() {
+        if (@available(macOS 14.0,*)) {
+            auto small=[SCStreamConfiguration new];
+            small.width=64;small.height=36;small.showsCursor=NO;
+            [SCScreenshotManager captureSampleBufferWithFilter:view configuration:small completionHandler:^(CMSampleBufferRef,NSError *error) {
+                if (error) qCDebug(lcCapture).noquote()<<"No picture of the quiet display:"<<nsError(error);
+            }];
+        }
+    }
+    SCContentFilter *view=nil;
+    Stillness stillness;
 public:
     Desktop(const Display &d,int fps,Sound s):logical(d.id),area(d.bounds),size(d.pixels),rate(fps),sound(std::move(s)) {
         const auto identifier=macDisplay(d.id,&standIn);
@@ -406,6 +422,7 @@ public:
         if (box->failed) {guard.unlock();return recover(timeout);}
         if (!box->latest) {guard.unlock();revive();return false;}
         current=std::exchange(box->latest,nullptr);
+        stillness.picture(micros());
         if (CVPixelBufferLockBaseAddress(current,kCVPixelBufferLock_ReadOnly)!=kCVReturnSuccess) {
             CVPixelBufferRelease(current);current=nullptr;return false;
         }

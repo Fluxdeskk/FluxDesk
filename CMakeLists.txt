@@ -646,6 +646,11 @@ if(BUILD_TESTING)
   target_include_directories(FluxDelayCheck PRIVATE src)
   set_target_properties(FluxDelayCheck PROPERTIES AUTOMOC OFF)
   add_test(NAME delay-controller COMMAND FluxDelayCheck)
+  # Whether a silent screen capture is dead or its display only quiet. See src/stillness.h.
+  add_executable(FluxStillnessCheck tests/stillness.cpp)
+  target_include_directories(FluxStillnessCheck PRIVATE src)
+  target_link_libraries(FluxStillnessCheck PRIVATE Qt6::Core)
+  add_test(NAME quiet-display COMMAND FluxStillnessCheck)
   # The diagnostic log: lines, rotation, an earlier run that did not exit. See src/log.h.
   add_executable(FluxReviveCheck tests/revive.cpp src/revive.cpp)
   target_include_directories(FluxReviveCheck PRIVATE src)
