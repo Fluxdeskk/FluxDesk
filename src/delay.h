@@ -29,8 +29,19 @@ public:
             tight=false;
             openingWindow=2;
             rate=std::min(rate,24000);
+            slow=0;lowest=unknown;
         }
-        if (rttUs>0) floor=std::min(floor,std::clamp(rttUs,1,2000000));
+        if (rttUs<=0) return;
+        const int rtt=std::clamp(rttUs,1,2000000);
+        floor=std::min(floor,rtt);
+        // A route can get longer without a word, and then every picture looks
+        // late, however little is sent. At the lowest rates hardly anything
+        // waits, so what the round trips are then is what the route takes.
+        if (rate>3000) {slow=0;lowest=unknown;return;}
+        lowest=std::min(lowest,rtt);
+        if (++slow<10) return;
+        floor=lowest;
+        slow=0;lowest=unknown;
     }
     int window() const {
         if (floor==unknown) return 2;
@@ -112,6 +123,7 @@ private:
     int fps,maximum,rate,floor=unknown;
     std::array<int,capacity> history{};
     int used=0,pos=0,late=0,good=0;
+    int slow=0,lowest=unknown; // Round trips seen at the lowest rates, and the shortest of them.
     int openingWindow=2;
     bool tight=false;
     std::int64_t lastTune=0,lastReport=0;

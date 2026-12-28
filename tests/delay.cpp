@@ -245,6 +245,24 @@ int gaps(double usual,double spike) {
     std::cout<<"sound that comes "<<usual<<" ms late on average, and "<<spike<<" ms now and then: "<<count/2.0<<" gaps a minute\n";
     return count;
 }
+// The way of the packets gets longer during a session, for example because a
+// provider sends them around another city. Nobody says so, and the pictures
+// have to become good again all the same. Returns the rate a minute later.
+int afterDetour(int before,int after) {
+    constexpr int fps=60;
+    constexpr us period=1000000/fps,encode=1000,viewer=1000;
+    DelayBudget controller(fps,80);
+    controller.path(before,true);
+    us now=1000000,told=0;
+    for (const int way:{before,after}) for (int i=0;i<60*fps;++i) {
+        now+=period;
+        // The transport reports the round trip twice a second.
+        if (now-told>=500000) {told=now;controller.path(way+300,false);}
+        const us bytes=us(controller.kbps())*1000/(fps*8);
+        controller.delivered({now-way-encode-viewer,now-way-viewer,bytes},now,viewer);
+    }
+    return controller.kbps();
+}
 int main() {
     if (!rhythms()) return 11;
     if (!playout(2,6) || !playout(1,9) || !playout(2,40)) return 12;
@@ -282,6 +300,10 @@ int main() {
         if (recovery.mbps()<=3 || recovery.report().p95!=rtt+3000) return 6;
         recovery.path(0,true);
         if (recovery.window()!=2 || recovery.report().count) return 7;
+    }
+    for (const auto [before,after]:{std::pair{8000,30000},{30000,50000},{30000,150000},{150000,30000}}) {
+        const int rate=afterDetour(before,after);
+        if (rate<20000) {std::cerr<<"after a detour from "<<before<<" to "<<after<<" us: "<<rate<<" kbit/s\n";return 11;}
     }
     return narrow?0:10;
 }
