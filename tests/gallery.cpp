@@ -20,6 +20,7 @@
 #include "parts.h"
 #include "link.h"
 #include "saveddevices.h"
+#include "secretstore.h"
 #include "viewingsession.h"
 #include <QDialogButtonBox>
 #include <QMenu>
@@ -354,6 +355,8 @@ int main(int argc,char **argv) {
     QTemporaryDir scratch;
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,scratch.path());
+    // This has the name of the app, and the login keychain would take it for the app itself.
+    Secrets::setFolder(scratch.path()+"/secrets");
     QSettings().setValue("publicRelays",false);
     if (qEnvironmentVariableIsSet("FLUXDESK_LANGUAGE")) Language::start();
     styleApp();

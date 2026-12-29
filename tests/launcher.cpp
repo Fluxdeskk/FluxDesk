@@ -1,5 +1,6 @@
 // Exercise local UI state only. No connection, clipboard access or capture.
 #include "home.h"
+#include "secretstore.h"
 #include "language.h"
 #include "workspace.h"
 #include "brandinfo.h"
@@ -120,6 +121,8 @@ int main(int argc,char **argv) {
     QSettings::setDefaultFormat(QSettings::IniFormat);
     qunsetenv("FLUXDESK_RELAY_URL");qunsetenv("FLUXDESK_PUBLIC_RELAYS");
     QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,scratch.path());
+    // This has the name of the app, and the login keychain would take it for the app itself.
+    Secrets::setFolder(scratch.path()+"/secrets");
     const bool preview=app.arguments().contains("--preview");
     QSettings().setValue("darkMode",false);
     const auto started=micros();
