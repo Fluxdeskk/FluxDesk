@@ -1157,6 +1157,7 @@ Nessuno
 Tutti tranne %n
 Scegli Aggiorna accesso prima del login in Avvio e accesso per usarlo nella schermata di accesso.
 Il servizio di accesso prima del login non ne è stato informato. Fino ad allora segue gli indirizzi precedenti.
+Icona di %1 da trascinare
 Autorizza %1 su questo Mac
 Un passaggio prima di condividere
 macOS ti chiede di consentirlo una volta. Attiva %1 in ogni finestra che si apre. Questa pagina se ne accorge da sola.
@@ -1164,8 +1165,14 @@ Apri impostazioni per %1
 Mostrare questo schermo
 In Impostazioni di Sistema si chiama Registrazione schermo.
 In Impostazioni di Sistema si chiama Accessibilità.
+Non è nell’elenco?
+Trascina questa icona nell’elenco.
 Se macOS propone di chiudere e riaprire %1, accetta. Potrai continuare subito dopo.
 Fai solo guardare
+Riapri %1
+Consentito. Riapri %1 per usarlo.
+macOS lo chiede in una piccola finestra. Scegli Apri Impostazioni di Sistema, poi attiva %1.
+Attiva %1 nell’elenco.
 Consentito
 È tutto consentito. Scegli Continua.
 Consentito. Ne manca ancora uno.

@@ -1157,6 +1157,7 @@ Ninguém
 Todos, exceto %n
 Escolha Atualizar acesso antes do login em Inicialização e login para usar isto na tela de login.
 O serviço de acesso antes do login não soube disso. Até lá, ele segue os endereços anteriores.
+Ícone do %1 para arrastar
 Permitir o %1 neste Mac
 Um passo antes de compartilhar
 O macOS pede que você permita isto uma vez. Ative o %1 em cada janela que abrir. Esta página percebe sozinha.
@@ -1164,8 +1165,14 @@ Abrir ajustes para %1
 Mostrar esta tela
 Nos Ajustes do Sistema, chama-se Gravação de Tela.
 Nos Ajustes do Sistema, chama-se Acessibilidade.
+Não está na lista?
+Arraste este ícone para a lista.
 Se o macOS sugerir encerrar e reabrir o %1, escolha essa opção. Você pode continuar logo depois.
 Deixar apenas assistir
+Reabrir %1
+Permitido. Reabra o %1 para usar.
+O macOS pergunta em uma janela pequena. Escolha Abrir Ajustes do Sistema e depois ative o %1.
+Ative o %1 na lista.
 Permitido
 Tudo foi permitido. Escolha Continuar.
 Permitido. Falta mais um.

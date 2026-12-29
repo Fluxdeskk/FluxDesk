@@ -1157,6 +1157,7 @@ Nikt
 Wszyscy oprócz %n
 Aby używać tego na ekranie logowania, wybierz Zaktualizuj dostęp przed zalogowaniem w sekcji Uruchamianie i logowanie.
 Usługa dostępu przed zalogowaniem nie dowiedziała się o tym. Do tego czasu kieruje się poprzednimi adresami.
+Ikona %1 do przeciągnięcia
 Zezwól na działanie %1 na tym Macu
 Jeszcze jeden krok przed udostępnianiem
 macOS prosi o jednorazową zgodę. Włącz %1 w każdym oknie, które się otworzy. Ta strona sama to zauważy.
@@ -1164,8 +1165,14 @@ Otwórz ustawienia: %1
 Pokazywanie tego ekranu
 W Ustawieniach systemowych nazywa się to Nagrywanie ekranu.
 W Ustawieniach systemowych nazywa się to Dostępność.
+Nie ma na liście?
+Przeciągnij tę ikonę na listę.
 Jeśli macOS zaproponuje zamknięcie i ponowne otwarcie %1, wybierz tę opcję. Zaraz potem możesz kontynuować.
 Pozwól tylko oglądać
+Otwórz ponownie %1
+Dozwolone. Otwórz ponownie %1, aby z tego korzystać.
+macOS pyta w małym oknie. Wybierz w nim Otwórz Ustawienia systemowe, a potem włącz %1.
+Włącz %1 na liście.
 Dozwolone
 Wszystko jest dozwolone. Wybierz Dalej.
 Dozwolone. Został jeszcze jeden krok.

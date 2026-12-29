@@ -4,8 +4,15 @@
 #include "link.h"
 #include "log.h"
 #include "parts.h"
+#include <QApplication>
 #include <QDateTime>
+#include <QDir>
+#include <QDrag>
+#include <QFileIconProvider>
+#include <QFileInfo>
 #include <QFutureWatcher>
+#include <QMimeData>
+#include <QMouseEvent>
 #include <QNetworkInterface>
 #include <QProgressBar>
 #include <QSettings>
@@ -18,26 +25,58 @@ namespace flux {
 using namespace parts;
 namespace {
 const QString product=QString::fromUtf8(brand::name);
+constexpr int opened=900; // Reopening takes a moment, not an hour.
+// The app as a file. The lists in Privacy & Security take it when it is dropped on them.
+class AppFile final : public QLabel {
+public:
+    AppFile() {
+        setObjectName("appFile");setCursor(Qt::OpenHandCursor);ui::fix(this,38,38);
+        const auto file=bundle();
+        setPixmap((file.isEmpty()?flux::mark():QFileIconProvider().icon(QFileInfo(file))).pixmap(QSize(38,38),devicePixelRatioF()));
+        setAccessibleName(tr("Icon of %1, to drag").arg(product));
+    }
+protected:
+    void mousePressEvent(QMouseEvent *event) override {from=event->position().toPoint();}
+    void mouseMoveEvent(QMouseEvent *event) override {
+        if (!(event->buttons()&Qt::LeftButton) || (event->position().toPoint()-from).manhattanLength()<QApplication::startDragDistance()) return;
+        const auto file=bundle();
+        if (file.isEmpty()) return;
+        auto *data=new QMimeData;data->setUrls({QUrl::fromLocalFile(file)});
+        auto *drag=new QDrag(this);drag->setMimeData(data);drag->setPixmap(pixmap());drag->setHotSpot(rect().center());
+        drag->exec(Qt::CopyAction);
+    }
+private:
+    // Empty for a build without one, which can't be on the list.
+    static QString bundle() {
+        QDir at(QCoreApplication::applicationDirPath());
+        return at.cdUp() && at.cdUp() && at.dirName().endsWith(".app")?at.path():QString();
+    }
+    QPoint from;
+};
 }
 #ifndef Q_OS_MACOS
 bool SystemAccess::allowed(Part) {return true;}
-void SystemAccess::request(Part) {}
+void SystemAccess::request(Part,QObject *,std::function<void(Step)> done) {done(Step::Page);}
+void SystemAccess::counts(QObject *,std::function<void(bool)> done) {done(true);}
+int SystemAccess::answer(int,char **) {return -1;}
+void SystemAccess::letQuit(QWidget *) {}
 #endif
 void SystemAccess::remember(bool control) {
     QSettings().setValue("guide/resume",QDateTime::currentSecsSinceEpoch()*2+int(control));
 }
+bool SystemAccess::reopening() {
+    const auto at=QSettings().value("guide/resume").toLongLong()/2;
+    return at && qAbs(QDateTime::currentSecsSinceEpoch()-at)<opened;
+}
 bool SystemAccess::resumes() {
-    QSettings prefs;
-    const auto at=prefs.value("guide/resume").toLongLong()/2;
-    if (!at) return false;
-    prefs.remove("guide/resume");
-    // Reopening takes a moment, not an hour.
-    return qAbs(QDateTime::currentSecsSinceEpoch()-at)<900 && allowed(Screen);
+    const bool recent=reopening();
+    QSettings().remove("guide/resume");
+    return recent && allowed(Screen);
 }
 bool AccessGuide::needed(bool control) {
     return !skip && (!SystemAccess::allowed(SystemAccess::Screen) || (control && !SystemAccess::allowed(SystemAccess::Control)));
 }
-AccessGuide::AccessGuide(bool control,QWidget *parent):QDialog(parent) {
+AccessGuide::AccessGuide(bool control,QWidget *parent):QDialog(parent),control(control) {
     setWindowTitle(tr("Allow %1 on this Mac").arg(product));setObjectName("accessGuide");
     ui::fix(this,480,0);
     auto *v=column(this,24,0);
@@ -48,22 +87,24 @@ AccessGuide::AccessGuide(bool control,QWidget *parent):QDialog(parent) {
         auto *card=frame("well");auto *r=horizontal(card,13);r->setContentsMargins(14,13,12,13);
         r->addWidget(tile(glyph,38,20),0,Qt::AlignTop);
         auto *words=column(nullptr,0,3);r->addLayout(words,1);
-        words->addWidget(label(name,"rowTitle"));words->addWidget(label(why,"note"));
+        words->addWidget(label(name,"rowTitle"));
+        auto *hint=label(why,"note");words->addWidget(hint);
         auto *state=label("","good");words->addWidget(state);
         auto *step=label("","step");
         auto *open=button(tr("Open settings"),"soft");open->setAccessibleName(tr("Open settings for %1").arg(name));
         r->addWidget(open);r->addWidget(step);
-        connect(open,&QPushButton::clicked,this,[this,part,control]{
-            SystemAccess::remember(control);
-            SystemAccess::request(part);
-            refresh();
-        });
+        connect(open,&QPushButton::clicked,this,[this,at=int(rows.size())]{ask(at);});
         v->addWidget(card);v->addSpacing(10);
-        rows.append({part,step,state,open});
+        rows.append({part,step,state,hint,open,why});
     };
     add(SystemAccess::Screen,Icon::Monitor,tr("Show this screen"),tr("In System Settings it is called Screen Recording."));
     if (control) add(SystemAccess::Control,Icon::Mouse,tr("Use the mouse and keyboard"),tr("In System Settings it is called Accessibility."));
-    v->addSpacing(4);
+    missing=frame("well");auto *m=horizontal(missing,13);m->setContentsMargins(14,11,12,11);
+    m->addWidget(new AppFile);
+    auto *drop=column(nullptr,0,3);m->addLayout(drop,1);
+    drop->addWidget(label(tr("Not on the list?"),"rowTitle"));
+    drop->addWidget(label(tr("Drag this icon into the list."),"note"));
+    v->addWidget(missing);v->addSpacing(12);
     v->addWidget(label(tr("If macOS offers to quit and reopen %1, choose that. You can continue right after.").arg(product),"note"));
     v->addSpacing(18);
     auto *actions=row(v,8);
@@ -75,10 +116,60 @@ AccessGuide::AccessGuide(bool control,QWidget *parent):QDialog(parent) {
     auto *no=button(tr("Cancel"));actions->addWidget(no);connect(no,&QPushButton::clicked,this,&QDialog::reject);
     done=button(tr("Continue"),"primary");done->setDefault(true);actions->addWidget(done);
     connect(done,&QPushButton::clicked,this,&QDialog::accept);
-    connect(this,&QDialog::finished,this,[]{QSettings().remove("guide/resume");});
+    // Quitting closes this too, and then the next start goes on from here.
+    connect(this,&QDialog::finished,this,[this]{if (!quits) QSettings().remove("guide/resume");});
+    qApp->installEventFilter(this);
     watch=new QTimer(this);watch->start(700);
     connect(watch,&QTimer::timeout,this,&AccessGuide::refresh);
     refresh();
+}
+void AccessGuide::showEvent(QShowEvent *event) {
+    QDialog::showEvent(event);
+    SystemAccess::letQuit(this);
+}
+bool AccessGuide::eventFilter(QObject *object,QEvent *event) {
+    if (object==qApp && event->type()==QEvent::Quit) {
+        quits=true;
+        // Something may still object to it.
+        QTimer::singleShot(10000,this,[this]{quits=false;});
+    }
+    return QDialog::eventFilter(object,event);
+}
+void AccessGuide::changeEvent(QEvent *event) {
+    QDialog::changeEvent(event);
+    if (event->type()!=QEvent::ActivationChange || !isActiveWindow() || !asked || reopens || SystemAccess::allowed(SystemAccess::Screen)) return;
+    // Back from the settings. Whoever chose Later there finds the way on here.
+    SystemAccess::counts(this,[this](bool yes){
+        if (yes && !SystemAccess::allowed(SystemAccess::Screen)) tell(0,SystemAccess::Step::Reopen);
+    });
+}
+void AccessGuide::ask(int row) {
+    SystemAccess::remember(control);
+    const auto part=rows[row].part;
+    if (part==SystemAccess::Screen && reopens) {
+        quits=true;
+        return QCoreApplication::exit(Language::changed);
+    }
+    asked=asked || part==SystemAccess::Screen;
+    rows[row].open->setEnabled(false);
+    SystemAccess::request(part,this,[this,row](SystemAccess::Step step){
+        rows[row].open->setEnabled(true);
+        tell(row,step);refresh();
+    });
+}
+void AccessGuide::tell(int row,SystemAccess::Step step) {
+    auto &r=rows[row];
+    const bool again=step==SystemAccess::Step::Reopen;
+    if (again) {
+        reopens=true;
+        r.open->setText(tr("Reopen %1").arg(product));r.open->setAccessibleName(r.open->text());
+    }
+    r.hint->setText(again?tr("Allowed. Reopen %1 to use it.").arg(product):
+                    step==SystemAccess::Step::Question?tr("macOS asks in a small window. Choose Open System Settings there, then turn %1 on.").arg(product):
+                    tr("Turn %1 on in the list.").arg(product));
+    ui::announce(this,r.hint->text());
+    // Longer texts take more lines, and the window does not grow by itself.
+    QTimer::singleShot(0,this,[this]{layout()->activate();adjustSize();});
 }
 void AccessGuide::refresh() {
     bool all=true,news=false;
@@ -90,9 +181,10 @@ void AccessGuide::refresh() {
         r.open->setVisible(!on);r.step->setVisible(on);
         r.step->setAlignment(Qt::AlignCenter);ui::fix(r.step,28,28);setFlag(r.step,"done",true);mark(r.step,Icon::Check);
         r.state->setText(on?tr("Allowed"):"");r.state->setVisible(on);
+        if (on && !r.why.isEmpty()) r.hint->setText(r.why);
     }
     if (lesser) lesser->setVisible(!all && SystemAccess::allowed(SystemAccess::Screen));
-    done->setEnabled(all);
+    done->setEnabled(all);missing->setVisible(!all);
     if (news) {
         ui::announce(this,all?tr("Everything is allowed. Choose Continue."):tr("Allowed. One more to go."));
         raise();activateWindow();

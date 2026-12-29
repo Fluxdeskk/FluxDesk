@@ -1,5 +1,6 @@
 #include "home.h"
 #include "guard.h"
+#include "guide.h"
 #include "commands.h"
 #include "copiedfiles.h"
 #include "language.h"
@@ -113,6 +114,8 @@ int main(int argc,char **argv) {
     // Waits beside the app to make the displays bright again after a crash. See coverparts.h.
     if (argc==2 && !qstrcmp(argv[1],"--cover-guard")) return flux::guardCover();
 #endif
+    // Asks macOS what a new process may do, for the one that runs.
+    if (const int code=flux::SystemAccess::answer(argc,argv);code>=0) return code;
     // What people and deployment tools do without the window, such as --status. See commands.h.
     if (const int code=flux::Commands::run(argc,argv);code>=0) return code;
 #ifdef Q_OS_WIN

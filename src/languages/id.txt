@@ -1157,6 +1157,7 @@ Tidak seorang pun
 Semua kecuali %n
 Pilih Perbarui akses sebelum masuk di Mulai dan masuk untuk memakai ini di layar masuk.
 Layanan akses sebelum masuk belum mengetahui hal ini. Sampai saat itu, layanan mengikuti alamat yang sebelumnya.
+Ikon %1 untuk diseret
 Izinkan %1 di Mac ini
 Satu langkah sebelum berbagi
 macOS meminta Anda mengizinkan ini sekali. Aktifkan %1 di setiap jendela yang terbuka. Halaman ini mendeteksinya sendiri.
@@ -1164,8 +1165,14 @@ Buka pengaturan untuk %1
 Tampilkan layar ini
 Di Pengaturan Sistem, namanya Perekaman Layar.
 Di Pengaturan Sistem, namanya Aksesibilitas.
+Tidak ada di daftar?
+Seret ikon ini ke daftar.
 Jika macOS menawarkan untuk keluar dan membuka ulang %1, pilih itu. Anda bisa langsung melanjutkan setelahnya.
 Hanya izinkan melihat
+Buka lagi %1
+Diizinkan. Buka lagi %1 untuk menggunakannya.
+macOS bertanya di jendela kecil. Pilih Buka Pengaturan Sistem di sana, lalu aktifkan %1.
+Aktifkan %1 di daftar.
 Diizinkan
 Semua sudah diizinkan. Pilih Lanjutkan.
 Diizinkan. Satu lagi.

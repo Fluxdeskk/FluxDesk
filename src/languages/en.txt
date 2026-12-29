@@ -1157,6 +1157,7 @@ Nobody
 All but %n
 Choose Update access before sign-in under Startup and sign-in to use this at the sign-in screen.
 The service for access before sign-in did not hear of this. Until it does, it goes by the addresses from before.
+Icon of %1, to drag
 Allow %1 on this Mac
 One step before you share
 macOS asks you to allow this once. Turn %1 on in each window that opens. This page notices by itself.
@@ -1164,8 +1165,14 @@ Open settings for %1
 Show this screen
 In System Settings it is called Screen Recording.
 In System Settings it is called Accessibility.
+Not on the list?
+Drag this icon into the list.
 If macOS offers to quit and reopen %1, choose that. You can continue right after.
 Only let them watch
+Reopen %1
+Allowed. Reopen %1 to use it.
+macOS asks in a small window. Choose Open System Settings there, then turn %1 on.
+Turn %1 on in the list.
 Allowed
 Everything is allowed. Choose Continue.
 Allowed. One more to go.

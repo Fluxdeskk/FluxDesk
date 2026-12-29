@@ -1157,6 +1157,7 @@ Không ai
 Tất cả trừ %n
 Chọn Cập nhật truy cập trước khi đăng nhập trong Khởi động và đăng nhập để dùng ở màn hình đăng nhập.
 Dịch vụ truy cập trước khi đăng nhập chưa biết điều này. Cho đến khi biết, dịch vụ vẫn theo các địa chỉ trước đó.
+Biểu tượng %1 để kéo
 Cho phép %1 trên máy Mac này
 Còn một bước trước khi chia sẻ
 macOS yêu cầu bạn cho phép việc này một lần. Bật %1 trong từng cửa sổ mở ra. Trang này sẽ tự nhận biết.
@@ -1164,8 +1165,14 @@ Mở cài đặt cho %1
 Hiển thị màn hình này
 Trong Cài đặt hệ thống, mục này có tên là Ghi màn hình.
 Trong Cài đặt hệ thống, mục này có tên là Trợ năng.
+Không có trong danh sách?
+Kéo biểu tượng này vào danh sách.
 Nếu macOS đề nghị thoát và mở lại %1, hãy chọn đề nghị đó. Bạn có thể tiếp tục ngay sau đó.
 Chỉ cho họ xem
+Mở lại %1
+Đã cho phép. Mở lại %1 để sử dụng.
+macOS hỏi trong một cửa sổ nhỏ. Chọn Mở Cài đặt hệ thống ở đó, rồi bật %1.
+Bật %1 trong danh sách.
 Đã cho phép
 Đã cho phép mọi thứ. Chọn Tiếp tục.
 Đã cho phép. Còn một mục nữa.

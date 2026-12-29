@@ -1157,6 +1157,7 @@ Nadie
 Todas menos %n
 Elige Actualizar el acceso antes de iniciar sesión en Arranque e inicio de sesión para usarlo en la pantalla de inicio de sesión.
 El servicio de acceso antes de iniciar sesión no se ha enterado de esto. Hasta entonces se guía por las direcciones anteriores.
+Icono de %1 para arrastrar
 Permite %1 en este Mac
 Un paso antes de compartir
 macOS te pide permitirlo una vez. Activa %1 en cada ventana que se abra. Esta página lo detecta sola.
@@ -1164,8 +1165,14 @@ Abrir los ajustes de %1
 Mostrar esta pantalla
 En Ajustes del Sistema se llama Grabación de pantalla.
 En Ajustes del Sistema se llama Accesibilidad.
+¿No está en la lista?
+Arrastra este icono a la lista.
 Si macOS ofrece salir y volver a abrir %1, elige eso. Podrás continuar enseguida.
 Solo dejar mirar
+Volver a abrir %1
+Permitido. Vuelve a abrir %1 para usarlo.
+macOS pregunta en una ventana pequeña. Elige Abrir Ajustes del Sistema y luego activa %1.
+Activa %1 en la lista.
 Permitido
 Todo está permitido. Elige Continuar.
 Permitido. Falta uno.

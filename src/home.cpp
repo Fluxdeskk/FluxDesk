@@ -2084,7 +2084,8 @@ void Home::closeEvent(QCloseEvent *e) {
     }
     stopWaiting();
     clearInvitation();
-    if (availableInBackground()) {
+    // macOS quits the app to open it again with what was just allowed. That must not end in the background.
+    if (availableInBackground() && !(going && SystemAccess::reopening())) {
         e->ignore();
         return toTray();
     }

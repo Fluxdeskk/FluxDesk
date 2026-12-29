@@ -1157,6 +1157,7 @@ Personne
 Tous sauf %n
 Choisissez Mettre à jour l’accès avant ouverture de session sous Démarrage et ouverture de session pour l’utiliser sur l’écran d’ouverture de session.
 Le service d’accès avant ouverture de session n’en a pas été informé. D’ici là, il s’en tient aux adresses précédentes.
+Icône de %1 à faire glisser
 Autorisez %1 sur ce Mac
 Une étape avant de partager
 macOS vous demande de l’autoriser une fois. Activez %1 dans chaque fenêtre qui s’ouvre. Cette page le détecte toute seule.
@@ -1164,8 +1165,14 @@ Ouvrir les réglages pour %1
 Afficher cet écran
 Dans les Réglages Système, cela s’appelle Enregistrement de l’écran.
 Dans les Réglages Système, cela s’appelle Accessibilité.
+Absent de la liste ?
+Faites glisser cette icône dans la liste.
 Si macOS propose de quitter et de rouvrir %1, acceptez. Vous pourrez continuer juste après.
 Autoriser seulement à regarder
+Rouvrir %1
+Autorisé. Rouvrez %1 pour l’utiliser.
+macOS pose la question dans une petite fenêtre. Choisissez Ouvrir Réglages Système, puis activez %1.
+Activez %1 dans la liste.
 Autorisé
 Tout est autorisé. Choisissez Continuer.
 Autorisé. Plus qu’une étape.

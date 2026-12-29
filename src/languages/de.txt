@@ -1157,6 +1157,7 @@ Niemand
 Alle außer %n
 Wählen Sie unter „Start und Anmeldung“ die Option „Zugriff vor der Anmeldung aktualisieren“, um dies am Anmeldebildschirm zu nutzen.
 Der Dienst für den Zugriff vor der Anmeldung hat davon nichts erfahren. Bis dahin gelten dort die bisherigen Adressen.
+Symbol von %1 zum Ziehen
 %1 auf diesem Mac erlauben
 Ein Schritt, bevor Sie freigeben
 macOS bittet Sie, dies einmal zu erlauben. Schalten Sie %1 in jedem Fenster ein, das sich öffnet. Diese Seite bemerkt es selbst.
@@ -1164,8 +1165,14 @@ Einstellungen für %1 öffnen
 Diesen Bildschirm zeigen
 In den Systemeinstellungen heißt das „Bildschirmaufnahme“.
 In den Systemeinstellungen heißt das „Bedienungshilfen“.
+Nicht in der Liste?
+Ziehen Sie dieses Symbol in die Liste.
 Wenn macOS anbietet, %1 zu beenden und neu zu öffnen, wählen Sie das. Danach können Sie gleich weitermachen.
 Nur zusehen lassen
+%1 neu öffnen
+Erlaubt. Öffnen Sie %1 neu, um es zu verwenden.
+macOS fragt in einem kleinen Fenster. Wählen Sie dort „Systemeinstellungen öffnen“ und schalten Sie %1 ein.
+Schalten Sie %1 in der Liste ein.
 Erlaubt
 Alles ist erlaubt. Wählen Sie „Weiter“.
 Erlaubt. Noch eines.

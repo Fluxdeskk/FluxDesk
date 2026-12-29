@@ -1157,6 +1157,7 @@ Niemand
 Iedereen behalve %n
 Kies Toegang vóór aanmelding bijwerken onder Opstarten en aanmelden om dit op het aanmeldscherm te gebruiken.
 De dienst voor toegang vóór aanmelding heeft dit niet gehoord. Tot die tijd gaat die uit van de vorige adressen.
+Pictogram van %1 om te slepen
 %1 toestaan op deze Mac
 Nog één stap voordat je deelt
 macOS vraagt je dit één keer toe te staan. Zet %1 aan in elk venster dat opent. Deze pagina merkt het vanzelf.
@@ -1164,8 +1165,14 @@ Instellingen openen voor %1
 Dit scherm tonen
 In Systeeminstellingen heet dit Schermopname.
 In Systeeminstellingen heet dit Toegankelijkheid.
+Niet in de lijst?
+Sleep dit pictogram naar de lijst.
 Als macOS aanbiedt %1 te stoppen en opnieuw te openen, kies dat dan. Je kunt daarna meteen verder.
 Alleen laten meekijken
+%1 opnieuw openen
+Toegestaan. Open %1 opnieuw om het te gebruiken.
+macOS vraagt dit in een klein venster. Kies daar Open Systeeminstellingen en zet %1 aan.
+Zet %1 aan in de lijst.
 Toegestaan
 Alles is toegestaan. Kies Doorgaan.
 Toegestaan. Nog één te gaan.

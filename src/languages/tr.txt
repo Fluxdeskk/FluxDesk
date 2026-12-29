@@ -1157,6 +1157,7 @@ Hiç kimse
 Bunlar dışında herkes: %n
 Bunu oturum açma ekranında kullanmak için Başlangıç ve oturum açma bölümünde Oturum açma öncesi erişimi güncelle'yi seçin.
 Oturum açma öncesi erişim hizmeti bunu öğrenmedi. Öğrenene kadar önceki adreslere göre davranır.
+Sürüklemek için %1 simgesi
 Bu Mac'te %1 uygulamasına izin verin
 Paylaşmadan önce bir adım
 macOS buna bir kez izin vermenizi ister. Açılan her pencerede %1 uygulamasını açın. Bu sayfa bunu kendiliğinden fark eder.
@@ -1164,8 +1165,14 @@ macOS buna bir kez izin vermenizi ister. Açılan her pencerede %1 uygulamasın�
 Bu ekranı göster
 Sistem Ayarları'nda adı Ekran Kaydı'dır.
 Sistem Ayarları'nda adı Erişilebilirlik'tir.
+Listede yok mu?
+Bu simgeyi listeye sürükleyin.
 macOS %1 uygulamasından çıkıp yeniden açmayı önerirse bunu seçin. Hemen ardından devam edebilirsiniz.
 Yalnızca izlesinler
+%1 uygulamasını yeniden aç
+İzin verildi. Kullanmak için %1 uygulamasını yeniden açın.
+macOS küçük bir pencerede sorar. Orada Sistem Ayarları’nı Aç’ı seçin, sonra %1 uygulamasını açık duruma getirin.
+Listede %1 uygulamasını açık duruma getirin.
 İzin verildi
 Her şeye izin verildi. Devam'ı seçin.
 İzin verildi. Bir tane daha kaldı.

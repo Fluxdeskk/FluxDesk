@@ -84,6 +84,8 @@ If a permanent password is set on that computer, the visitor can type it instead
 
 The first time you share a Mac, **One step before you share** opens, because macOS asks you to allow this once. **Show this screen** needs the permission that System Settings calls Screen Recording. **Use the mouse and keyboard** needs Accessibility. Choose **Open settings** beside each one and turn FluxDesk on in the window that opens. The page notices by itself. Then choose **Continue**.
 
+macOS asks about Screen Recording in a small window first. Choose **Open System Settings** there. If FluxDesk is not on the list, drag its icon from **Not on the list?** into it. FluxDesk clears an entry that an earlier build left behind, as macOS shows that as on and still does not count it.
+
 If macOS offers to quit and reopen FluxDesk, choose that. FluxDesk then says that this Mac can be shared and offers **Show code** again. With Screen Recording alone, you can choose **Only let them watch**.
 
 ## Personal and Teams
