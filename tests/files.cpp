@@ -28,7 +28,10 @@
 #include <QMimeData>
 #include <QEventLoop>
 #include <QMessageBox>
+#include <QDir>
+#include <QTextStream>
 #include <QTimer>
+#include <QWidget>
 #include <QMouseEvent>
 #include <QNetworkInterface>
 #include <QProcess>
@@ -58,6 +61,10 @@
 #undef KeyPress
 #undef KeyRelease
 #endif
+#ifdef Q_OS_WIN
+#include <windows.h>
+#endif
+#include <cstring>
 using namespace flux;
 namespace {
 void check(bool ok,const char *why) {if (!ok) throw std::runtime_error(why);}
@@ -1129,6 +1136,76 @@ void leaving() {
     }
     QApplication::setQuitOnLastWindowClosed(last);
 }
+#ifdef Q_OS_WIN
+// Another program with a window, as Rescue::fetch() leaves those of its own alone.
+int strayWindow(const QString &how) {
+    QWidget window;window.setWindowTitle("FluxDesk stray window");window.resize(420,260);window.show();
+    const HWND w=reinterpret_cast<HWND>(window.winId());
+    SetWindowPos(w,nullptr,-9000,-9000,420,260,SWP_NOZORDER|SWP_NOACTIVATE);
+    if (how=="minimized") ShowWindow(w,SW_MINIMIZE);
+    QTextStream(stdout)<<quintptr(w)<<Qt::endl;
+    QTimer::singleShot(30000,qApp,&QCoreApplication::quit);
+    return QApplication::exec();
+}
+// Runs this program once more with fewer rights. Says how it ended, or -1.
+int withLessRights(const QStringList &arguments) {
+    HANDLE own=nullptr,token=nullptr;
+    BYTE sid[SECURITY_MAX_SID_SIZE];DWORD size=sizeof sid;
+    PROCESS_INFORMATION process{};STARTUPINFOW start{};start.cb=sizeof start;
+    DWORD code=DWORD(-1);
+    auto line=("\""+QDir::toNativeSeparators(QCoreApplication::applicationFilePath())+"\" "+arguments.join(' ')).toStdWString();
+    if (OpenProcessToken(GetCurrentProcess(),TOKEN_DUPLICATE|TOKEN_QUERY|TOKEN_ASSIGN_PRIMARY|TOKEN_ADJUST_DEFAULT,&own)
+        && DuplicateTokenEx(own,0,nullptr,SecurityImpersonation,TokenPrimary,&token) && CreateWellKnownSid(WinLowLabelSid,nullptr,sid,&size)) {
+        TOKEN_MANDATORY_LABEL label{};label.Label.Attributes=SE_GROUP_INTEGRITY;label.Label.Sid=sid;
+        if (SetTokenInformation(token,TokenIntegrityLevel,&label,sizeof label+GetLengthSid(sid))
+            && CreateProcessAsUserW(token,nullptr,line.data(),nullptr,nullptr,FALSE,0,nullptr,nullptr,&start,&process)) {
+            WaitForSingleObject(process.hProcess,30000);
+            GetExitCodeProcess(process.hProcess,&code);
+            CloseHandle(process.hThread);CloseHandle(process.hProcess);
+        } else qWarning()<<"No program with fewer rights:"<<GetLastError();
+    }
+    for (auto h:{own,token}) if (h) CloseHandle(h);
+    return int(code);
+}
+// A window that is on no display comes to the main one, and keeps its size.
+void fetching(const QString &program) {
+    const auto begin=[&](QProcess &other,const QString &how) {
+        other.start(program,{"--stray-window",how});
+        check(other.waitForStarted(20000) && other.waitForReadyRead(20000),"the other program did not start");
+        return other.readLine().trimmed().toULongLong();
+    };
+    const auto place=[](quintptr window) {
+        RECT r{};GetWindowRect(reinterpret_cast<HWND>(window),&r);
+        return QRect(int(r.left),int(r.top),int(r.right-r.left),int(r.bottom-r.top));
+    };
+    MONITORINFO info{};info.cbSize=sizeof info;
+    GetMonitorInfoW(MonitorFromPoint({0,0},MONITOR_DEFAULTTOPRIMARY),&info);
+    const QRect home(int(info.rcMonitor.left),int(info.rcMonitor.top),int(info.rcMonitor.right-info.rcMonitor.left),int(info.rcMonitor.bottom-info.rcMonitor.top));
+    {
+        QProcess other;const auto window=quintptr(begin(other,"normal"));
+        check(Rescue::open().contains(window) && !Rescue::barred(window),"a window that is open and takes input");
+        // For a program with fewer rights it takes none.
+        check(withLessRights({"--barred",QString::number(window)})==3,"Windows keeps input away, and nobody notices");
+        const auto before=place(window);
+        check(window && !home.intersects(before),"the window did not start out of sight");
+        check(Rescue::fetch(window,home),"the window did not come");
+        check(home.contains(place(window)) && place(window).size()==before.size(),"the window came to another place or in another size");
+        other.kill();other.waitForFinished();
+    }
+    {
+        QProcess other;const auto window=quintptr(begin(other,"minimized"));
+        check(!Rescue::open().contains(window),"a minimised window counts as open");
+        check(!Rescue::fetch(window,home) && IsIconic(reinterpret_cast<HWND>(window)),"a minimised window was opened");
+        other.kill();other.waitForFinished();
+    }
+    check(!Rescue::fetch(1,home),"a window that is not there came");
+    // Whatever is in front on this computer, looking at it works. No window of this program counts.
+    QWidget own;own.show();QCoreApplication::processEvents();
+    const auto now=Rescue::front();
+    check(now.window!=quintptr(own.winId()) && (!now.window || !now.area.isEmpty()),"a look at the window in front");
+    qInfo()<<"A window on no display came to the main one";
+}
+#endif
 // Opt-in, as it watches the real screen for a moment: the app quits while
 // somebody is connected.
 void leavingVisitor() {
@@ -1161,6 +1238,10 @@ void leavingVisitor() {
     ended=true;
 }
 int main(int argc,char **argv) {
+#ifdef Q_OS_WIN
+    // Before anything that needs more rights than this one has.
+    if (argc==3 && !std::strcmp(argv[1],"--barred")) return Rescue::barred(quintptr(std::strtoull(argv[2],nullptr,10)))?3:4;
+#endif
     QApplication app(argc,argv);
 #if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     if (const int at=int(app.arguments().indexOf("--drag-source"));at>0) {DragSource w(app.arguments().at(at+1));w.show();return app.exec();}
@@ -1176,6 +1257,13 @@ int main(int argc,char **argv) {
     }
     if (app.arguments().contains("--real-rescue")) {
         try {realRescue();} catch (const std::exception &e) {qCritical()<<e.what();return 1;}
+        return 0;
+    }
+#endif
+#ifdef Q_OS_WIN
+    if (app.arguments().value(1)=="--stray-window") return strayWindow(app.arguments().value(2));
+    if (app.arguments().contains("--fetch")) {
+        try {fetching(app.applicationFilePath());} catch (const std::exception &e) {qCritical()<<e.what();return 1;}
         return 0;
     }
 #endif

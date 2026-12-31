@@ -1027,6 +1027,9 @@ Kết thúc quyền quản trị viên
 Yêu cầu quyền quản trị viên…
 Thao tác nhập của bạn trở lại cách thông thường, và các chương trình chạy bằng quyền quản trị viên ở đó sẽ không còn nhận nữa.
 Hỏi người ở đó. Khi họ cho phép và chấp thuận lời nhắc của Windows, bàn phím và chuột của bạn cũng dùng được với các chương trình chạy bằng quyền quản trị viên ở đó. Bạn vẫn không thao tác được trên lời nhắc của Windows.
+Một cửa sổ đã mở trên một màn hình của máy tính đó mà bạn không thấy. Hãy chia sẻ màn hình đó từ phía bên kia để dùng.
+Cửa sổ này chạy bằng quyền quản trị viên ở đó, nên Windows không cho chuột và bàn phím của bạn tác động đến nó.
+Truy cập trước khi đăng nhập, được thiết lập trên máy tính đó, dùng được với nó.
 Đang bật quyền quản trị viên
 %1 cũng dùng được các chương trình chạy bằng quyền quản trị viên trên máy tính này. Lời nhắc của Windows vẫn ngoài tầm với. Quyền này kết thúc cùng phiên.
 người xem

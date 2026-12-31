@@ -56,6 +56,9 @@ quint32 macDisplay(const QString &id,std::shared_ptr<void> *hold=nullptr);
 // Before sign-in, only a thread on the desktop that Windows shows may change
 // the displays. Does nothing in an ordinary window.
 void joinInputDesktop();
+#ifdef Q_OS_WIN
+quint64 inputsPassed(); // How often inject() passed something on.
+#endif
 // Windows needs an administrator to add a monitor. One approval can cover
 // later sessions, so a computer can be prepared before nobody is at it.
 enum class ScreenApproval { NotNeeded, Missing, Remembered };

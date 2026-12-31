@@ -2,6 +2,9 @@
 #include <QRect>
 #include <QString>
 #include <functional>
+#ifdef Q_OS_WIN
+#include "hostcontrol.h"
+#endif
 
 namespace flux {
 // The windows of other programs on a virtual screen that is about to go away.
@@ -21,6 +24,14 @@ int bringHome(const QString &key,const QRect &leaving);
 void sendBack(const QString &key,const QRect &area);
 // The same in a moment, once the new screen has its place among the others.
 void welcome(const QString &key,std::function<QRect()> where);
+#ifdef Q_OS_WIN
+// The window in front, and what Windows keeps input away from. For Link::setReach().
+InFront front();
+QSet<quintptr> open(); // All that are open, minimised ones aside.
+bool barred(quintptr window); // Input from here does not reach it, as its program has more rights.
+// Brings this window to a display.
+bool fetch(quintptr window,const QRect &display);
+#endif
 // Runs this on a worker. The program does not end before it is done.
 void later(std::function<void()> work);
 }

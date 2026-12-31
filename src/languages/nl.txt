@@ -1027,6 +1027,9 @@ Wachten op beheerderstoegang…
 Beheerderstoegang vragen…
 Je invoer gaat weer de gewone weg, en programma's daar die als administrator worden uitgevoerd, nemen die niet meer aan.
 Vraagt het aan de persoon daar. Zodra die het toestaat en de Windows-vraag goedkeurt, bereiken je toetsenbord en muis daar ook programma's die als administrator worden uitgevoerd. Windows-vragen blijven buiten bereik.
+Er is een venster geopend op een scherm van die computer dat je niet ziet. Deel dat scherm daar om het te gebruiken.
+Dit venster wordt daar als administrator uitgevoerd, dus Windows houdt je muis en toetsenbord erbij weg.
+Toegang vóór aanmelding, ingesteld op die computer, bereikt het wel.
 Beheerderstoegang staat aan
 %1 kan ook programma's gebruiken die op deze computer als administrator worden uitgevoerd. Windows-vragen blijven buiten bereik. Dit stopt met de sessie.
 de kijker

@@ -12,6 +12,7 @@
 #include <QApplication>
 #include <QElapsedTimer>
 #include <QLabel>
+#include <QMessageBox>
 #include <QMouseEvent>
 #include <QPushButton>
 #include <QScreen>
@@ -774,6 +775,156 @@ void resized(bool quic) {
     }
     qInfo()<<"A display that someone else resizes stays in the session";
 }
+// Windows that open where the viewer does not see them, and ones that take no
+// input from here. The windows are made up. The host shares one of two displays.
+struct Helper final : Elevation {};
+void reaching(bool rights) {
+    std::mutex mutex;
+    InFront now;
+    int looks=0;
+    bool moves=true,held=false;
+    QSet<quintptr> open;
+    QList<std::pair<quintptr,QRect>> brought;
+    const auto show=[&](quintptr window,QRect area,QPoint pointer={100,100}) {
+        std::lock_guard lock(mutex);
+        now={};now.pointer=pointer;now.window=window;now.area=area;
+    };
+    const auto count=[&]{std::lock_guard lock(mutex);return brought.size();};
+    const auto looked=[&]{std::lock_guard lock(mutex);return looks;};
+    const QRect first(0,0,640,360),there(700,40,300,200);
+    const auto begin=[&](Pair &pair) {
+        {std::lock_guard lock(mutex);looks=0;brought.clear();moves=true;held=false;}
+        pair.desk->list={{"a","First",first,{640,360}},{"b","Second",{640,0,640,360},{640,360}}};
+        pair.host.setReach({[&]{std::lock_guard lock(mutex);++looks;return now;},[&](quintptr window,const QRect &to){
+            std::lock_guard lock(mutex);
+            brought.append({window,to});
+            if (moves) now.area.moveTo(to.topLeft()+QPoint(20,20));
+            return moves;
+        },[&]{return open;},[&]{return held?quint64(0):quint64(pair.hits.size());}});
+    };
+    const auto click=[](Pair &pair){pair.viewer.input(0,{Action::Down,9000,9000,1});pair.viewer.input(0,{Action::Up,9000,9000,1});};
+    open={1,2,20};
+    if (!rights) {
+        Pair pair;QList<int> told;
+        QObject::connect(&pair.viewer,&Link::outOfReach,&pair.session,[&](int why){told<<why;});
+        show(1,there);begin(pair);
+        pair.connectAll(sharing({pair.desk->list.first()}));
+        until(600,[]{return false;});
+        check(!looked(),"it looks at windows although the viewer did nothing");
+        // It was in front before the viewer came, so someone there put it on that display.
+        click(pair);
+        pair.wait([&]{return looked()>4;},"it does not look after a click");
+        check(!count(),"a window that was there already was moved");
+        // The viewer closes a window, and Windows brings up the next one. It was there as well.
+        const auto stays=[&](const char *why){const auto before=count();until(700,[]{return false;});check(count()==before,why);};
+        show(2,{50,50,300,200});stays("a window that the viewer sees was moved");
+        show(0,{});stays("something was moved with nothing in front");
+        show(1,there);stays("a window that came up again was moved");
+        show(20,there);stays("a window that was open already was moved");
+        // Then a click opens one over there.
+        show(3,there);
+        pair.wait([&]{return count()==1;},"a new window stayed out of sight");
+        check(brought.first()==std::pair{quintptr(3),first},"another window was moved, or to another display");
+        until(700,[]{return false;});
+        check(count()==1 && told.isEmpty(),"a window was moved twice");
+        // The viewer puts it back over there. It stays.
+        show(3,there);click(pair);until(900,[]{return false;});
+        check(count()==1,"a window that was moved away came back");
+        // Called from the taskbar, a window comes whether it was open or not.
+        const auto taskbar=[&]{{std::lock_guard lock(mutex);now.taskbar=true;}click(pair);until(100,[]{return false;});};
+        show(2,{50,50,300,200});taskbar();show(20,there);
+        pair.wait([&]{return count()==2;},"a window called from the taskbar stayed out of sight");
+        // But the button of the one in front minimises it, and nobody called for the next.
+        show(20,there);taskbar();show(1,there);stays("a window came although another one was minimised");
+        {std::lock_guard lock(mutex);brought.removeLast();}
+        // Someone works over there: the pointer is on that display.
+        show(4,there,{800,100});click(pair);until(900,[]{return false;});
+        check(count()==1,"a window of someone else was moved");
+        // A show in full screen belongs on its display.
+        {std::lock_guard lock(mutex);now={};now.pointer={100,100};now.window=5;now.area={640,0,640,360};now.still=true;}
+        click(pair);until(900,[]{return false;});
+        check(count()==1,"a window in full screen was moved");
+        // Enough of it can be seen here.
+        show(6,{500,40,400,200});click(pair);until(900,[]{return false;});
+        check(count()==1,"a window that can be seen was moved");
+        // One on no display at all, such as one that was unplugged, after a key.
+        show(7,{-9000,-9000,300,200});pair.viewer.input(0,{Action::KeyDown,0,0,Qt::Key_Return});
+        pair.wait([&]{return count()==2;},"a window on no display stayed there");
+        // It cannot be moved, so the viewer hears about it.
+        {std::lock_guard lock(mutex);moves=false;}
+        show(8,there);click(pair);
+        pair.wait([&]{return count()==3 && told==QList<int>{W::Elsewhere};},"nobody said where the window is");
+    }
+    if (rights) {
+        // A program with the rights of an administrator, first where nobody can ask for them.
+        Pair pair;QList<int> told;
+        QObject::connect(&pair.viewer,&Link::outOfReach,&pair.session,[&](int why){told<<why;});
+        show(9,{50,50,300,200});begin(pair);
+        pair.connectAll(sharing(pair.desk->list));
+        const auto box=[&]{
+            for (auto *w:pair.session.windows()) if (auto *b=w->findChild<QMessageBox *>("administratorNeeded")) return b;
+            return static_cast<QMessageBox *>(nullptr);
+        };
+        const auto bar=[&](bool front,bool below){std::lock_guard lock(mutex);now.barred=front;now.barredBelow=below;};
+        bar(true,false);click(pair);until(700,[]{return false;});
+        check(told.isEmpty(),"a click on another window counts as one on that program");
+        bar(false,true);click(pair);
+        pair.wait([&]{return told.size()==1;},"a click that did nothing was not explained");
+        check(told.first()==W::Barred && !box(),"a question without a way to ask");
+        click(pair);until(700,[]{return false;});
+        check(told.size()==1,"the same message came twice in a moment");
+    }
+    if (rights) {
+        // Then where the person there can allow it.
+        Pair pair;int asked=0;
+        QObject::connect(&pair.host,&Link::elevationRequested,&pair.session,[&]{++asked;});
+        pair.host.enableElevation([](auto,auto){return std::make_unique<Helper>();});
+        begin(pair);show(9,{50,50,300,200});
+        {std::lock_guard lock(mutex);now.barred=true;}
+        pair.connectAll(sharing(pair.desk->list));
+        until(400,[]{return false;});
+        pair.viewer.input(0,{Action::KeyDown,0,0,Qt::Key_A});
+        QMessageBox *box=nullptr;
+        const auto asks=[&]{box=nullptr;for (auto *w:pair.session.windows()) if (auto *b=w->findChild<QMessageBox *>("administratorNeeded")) box=b;return box!=nullptr;};
+        pair.wait(asks,"a key that did nothing was not explained");
+        // A key that was meant for the other computer closes it at once. It comes again.
+        box->reject();until(5200,[]{return false;});
+        pair.viewer.input(0,{Action::KeyDown,0,0,Qt::Key_A});
+        pair.wait(asks,"the question did not come again");
+        check(box->defaultButton()==box->button(QMessageBox::Cancel) && !asked,"what is typed there could accept the question");
+        for (auto *b:box->buttons()) if (box->buttonRole(b)==QMessageBox::AcceptRole) b->click();
+        pair.wait([&]{return asked==1;},"the request did not reach the host");
+    }
+    if (!rights) {
+        // While someone here holds all input back, a click opens nothing.
+        Pair pair;begin(pair);show(30,there);
+        {std::lock_guard lock(mutex);held=true;}
+        pair.connectAll(sharing({pair.desk->list.first()}));
+        click(pair);until(800,[]{return false;});
+        check(!looked() && !count(),"it looks although the click was held back");
+    }
+    if (!rights) {
+        // A viewer from before hears nothing that it does not know. Its windows still come.
+        Pair pair;int told=0;
+        QObject::connect(&pair.viewer,&Link::outOfReach,&pair.session,[&]{++told;});
+        pair.viewer.limitAbilities(~Abilities(OutOfReach));
+        show(1,{50,50,300,200});begin(pair);
+        pair.connectAll(sharing({pair.desk->list.first()}));
+        {std::lock_guard lock(mutex);now.barredBelow=true;}
+        click(pair);until(500,[]{return false;});
+        show(40,there);
+        pair.wait([&]{return count()==1;},"an earlier viewer did not get the window");
+        check(!told && !pair.ended,"an earlier viewer got a message that it does not know");
+    }
+    if (!rights) {
+        // Who only watches opens nothing.
+        Pair pair;show(1,there);begin(pair);
+        auto cfg=sharing({pair.desk->list.first()});cfg.control=false;
+        pair.connectAll(cfg);click(pair);until(500,[]{return false;});
+        check(!looked(),"it looks for someone who only watches");
+    }
+    qInfo()<<"Windows come to where the viewer sees them, and a click that does nothing is explained";
+}
 // The viewer looks at one display and wants to be where the pointer or the
 // active window of the host is.
 void following(bool quic) {
@@ -823,6 +974,7 @@ int main(int argc,char **argv) {
     QSslSocket::setActiveBackend("openssl");
     const bool quic=app.arguments().contains("--quic");
     try {
+        if (app.arguments().contains("--reach")) {reaching(app.arguments().contains("--rights"));return 0;}
         if (!quic) {geometry();crossing();slowComputer();sharedWork();smallWindow();computers();memory();wire();earlier();returning();drags();}
         follow(quic);resized(quic);following(quic);dialogs(quic);
     } catch (const std::exception &e) {qCritical()<<e.what();return 1;}

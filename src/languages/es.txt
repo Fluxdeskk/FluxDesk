@@ -1027,6 +1027,9 @@ Esperando el acceso de administrador…
 Pedir acceso de administrador…
 Tu entrada vuelve a ir por la vía normal, y los programas de allí que se ejecutan como administrador dejan de recibirla.
 Se le pregunta a la persona que está allí. Cuando lo permita y apruebe el aviso de Windows, tu teclado y ratón llegarán también a los programas que se ejecutan como administrador. Los avisos de Windows siguen fuera de alcance.
+Se abrió una ventana en una pantalla de ese equipo que no ves. Comparte allí esa pantalla para usarla.
+Esta ventana se ejecuta allí como administrador, así que Windows no deja que tu ratón y tu teclado lleguen a ella.
+El acceso antes de iniciar sesión, configurado en ese equipo, sí llega.
 El acceso de administrador está activado
 %1 también puede usar los programas que se ejecutan como administrador en este equipo. Los avisos de Windows siguen fuera de alcance. Termina con la sesión.
 la persona que mira

@@ -1027,6 +1027,9 @@ Waiting for administrator access…
 Request administrator access…
 Your input goes the ordinary way again, and programs there that run as administrator stop taking it.
 Asks the person there. Once they allow it and approve the Windows prompt, your keyboard and mouse also reach programs there that run as administrator. Windows prompts stay out of reach.
+A window opened on a screen of that computer that you don't see. Share that screen there to use it.
+This window runs as administrator there, so Windows keeps your mouse and keyboard away from it.
+Access before sign-in, set up on that computer, reaches it.
 Administrator access is on
 %1 can also use programs that run as administrator on this computer. Windows prompts stay out of reach. It ends with the session.
 the viewer

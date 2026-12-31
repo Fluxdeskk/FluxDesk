@@ -811,7 +811,10 @@ QRect activeWindow() {
 QPoint cursorPosition() {return following ? stage().ask([]{return cursorHere();}) : cursorHere();}
 PointerShape pointerShape(quint64 known) {return following ? stage().ask([known]{return shapeHere(known);}) : shapeHere(known);}
 void releaseInput() {if (following) stage().post([]{releaseHere();}); else releaseHere();}
+namespace {std::atomic<quint64> passedOn{0};}
+quint64 inputsPassed() {return passedOn;}
 void inject(const Display &d,Input in) {
+    ++passedOn;
     if (in.action==Action::WindowsSecurity && askSecurity) return askSecurity();
     if (following) stage().post([d,in]{injectHere(d,in);}); else injectHere(d,in);
 }

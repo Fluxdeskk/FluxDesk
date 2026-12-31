@@ -1027,6 +1027,9 @@ Czekanie na dostęp administratora…
 Poproś o dostęp administratora…
 Twoje działania trafiają znów zwykłą drogą i tamtejsze programy działające jako administrator przestają je przyjmować.
 Wysyła prośbę do osoby po tamtej stronie. Gdy się zgodzi i zatwierdzi monit systemu Windows, Twoja klawiatura i mysz będą działać także w tamtejszych programach uruchomionych jako administrator. Monity Windows pozostają poza zasięgiem.
+Okno otworzyło się na ekranie tamtego komputera, którego nie widzisz. Udostępnij tam ten ekran, aby z niego korzystać.
+To okno działa tam jako administrator, dlatego Windows nie dopuszcza do niego Twojej myszy i klawiatury.
+Dostęp przed zalogowaniem, skonfigurowany na tamtym komputerze, na to pozwala.
 Dostęp administratora jest włączony
 %1 może też używać na tym komputerze programów uruchomionych jako administrator. Monity Windows pozostają poza zasięgiem. Dostęp kończy się wraz z sesją.
 oglądający

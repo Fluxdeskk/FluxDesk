@@ -78,6 +78,7 @@ enum Ability : Abilities {
     PhoneHost=Abilities(1)<<34, // The host is a phone, with buttons for the viewer to press. See phonehost.h.
     Brings=Abilities(1)<<36, // The host may let a saved device bring the other devices of its person. See bringlink.cpp.
     Wakes=Abilities(1)<<35, // The host tells which network cards it has, and calls others that sleep in its network. See wake.h.
+    OutOfReach=Abilities(1)<<41, // The host says why a click there did nothing, or where a window went. See reachlink.cpp.
     SharedDocuments=Abilities(1)<<40, // Both sides can write documents together. See shareddocs.h.
 };
 struct Display {

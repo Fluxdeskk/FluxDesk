@@ -1027,6 +1027,9 @@ Menunggu akses administrator…
 Minta akses administrator…
 Input Anda kembali berjalan seperti biasa, dan program di sana yang berjalan sebagai administrator berhenti menerimanya.
 Meminta izin kepada orang di sana. Setelah mereka mengizinkan dan menyetujui perintah Windows, keyboard dan mouse Anda juga menjangkau program di sana yang berjalan sebagai administrator. Perintah Windows tetap di luar jangkauan.
+Sebuah jendela terbuka di layar komputer itu yang tidak Anda lihat. Bagikan layar itu di sana untuk memakainya.
+Jendela ini berjalan sebagai administrator di sana, jadi Windows menjauhkan mouse dan keyboard Anda darinya.
+Akses sebelum masuk, yang disiapkan di komputer itu, dapat menjangkaunya.
 Akses administrator aktif
 %1 juga dapat menggunakan program yang berjalan sebagai administrator di komputer ini. Perintah Windows tetap di luar jangkauan. Akses berakhir bersama sesi.
 penampil

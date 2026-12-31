@@ -100,7 +100,7 @@ target_link_libraries(weave PUBLIC Threads::Threads)
 # The session, codecs and sound, as in `core`, with a platform layer that only views.
 add_library(mobile_core STATIC src/guard.cpp src/wake.cpp src/wakelink.cpp src/bringlink.cpp src/sideslink.cpp src/portallink.cpp src/link.cpp src/screenlink.cpp src/profilelink.cpp src/colorprofile.cpp src/media.cpp
   src/stream.cpp src/gamepad.cpp src/audio.cpp src/soundcodec.cpp src/microphones.cpp src/scale.cpp src/echo.cpp
-  src/hostcontrol.cpp src/hostlink.cpp src/picturelink.cpp src/arrange.cpp src/arrangelink.cpp src/loopguard.cpp src/endlock.cpp src/followlink.cpp src/phonehost.cpp src/elevation.cpp src/elevationlink.cpp src/signedin.cpp src/sessionslink.cpp src/log.cpp src/revive.cpp
+  src/hostcontrol.cpp src/hostlink.cpp src/picturelink.cpp src/arrange.cpp src/arrangelink.cpp src/loopguard.cpp src/endlock.cpp src/followlink.cpp src/reachlink.cpp src/phonehost.cpp src/elevation.cpp src/elevationlink.cpp src/signedin.cpp src/sessionslink.cpp src/log.cpp src/revive.cpp
   src/webcam.cpp src/virtualcam.cpp src/webcamlink.cpp
   src/places.cpp src/pake.cpp third_party/lz4/lz4.c mobile/platform.cpp)
 # Shared code itself is on computers only.

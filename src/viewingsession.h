@@ -105,6 +105,9 @@ private:
     void watchElevation();
     void elevationMenu(QMenu *menu);
     void askAdministrator();
+    void requestAdministrator(); // Asks the host, or first for an account.
+    void explainReach(int why);
+    bool toldBarred=false;
     // Who is signed in to a Windows PC there, and whose screen this shows. See sessionsmenu.cpp.
     QVector<SignedIn> signedIn;
     SignedIn chosenPerson;

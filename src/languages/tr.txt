@@ -1027,6 +1027,9 @@ Yönetici erişimi bekleniyor…
 Yönetici erişimi iste…
 Girdileriniz yeniden normal yoldan gider ve oradaki yönetici olarak çalışan programlar artık bunları almaz.
 Oradaki kişiden istenir. İzin verip Windows istemini onayladığında klavyeniz ve fareniz oradaki yönetici olarak çalışan programlara da ulaşır. Windows istemlerine erişilemez.
+O bilgisayarın görmediğiniz bir ekranında bir pencere açıldı. Kullanmak için o ekranı oradan paylaşın.
+Bu pencere orada yönetici olarak çalışıyor, bu yüzden Windows farenizi ve klavyenizi ondan uzak tutuyor.
+O bilgisayarda kurulan oturum açma öncesi erişim ona ulaşır.
 Yönetici erişimi açık
 %1 bu bilgisayarda yönetici olarak çalışan programları da kullanabilir. Windows istemlerine erişilemez. Oturumla birlikte sona erer.
 görüntüleyen

@@ -332,7 +332,7 @@ target_sources(core PRIVATE src/places.cpp src/pake.cpp)
 # What a key of the viewer's keyboard means here, see keymapper.h.
 target_sources(core PRIVATE src/keymapper.cpp)
 # Where the host's displays are, and moving them from the viewer.
-target_sources(core PRIVATE src/arrange.cpp src/arrangelink.cpp src/loopguard.cpp src/endlock.cpp src/followlink.cpp src/phonehost.cpp)
+target_sources(core PRIVATE src/arrange.cpp src/arrangelink.cpp src/loopguard.cpp src/endlock.cpp src/followlink.cpp src/reachlink.cpp src/phonehost.cpp)
 # Diagnostic logs with a rotating file per process. See src/log.h.
 target_sources(core PRIVATE src/log.cpp src/revive.cpp)
 target_sources(core PRIVATE src/virtualmic.cpp)
@@ -831,6 +831,8 @@ if(BUILD_TESTING)
   target_link_libraries(FluxArrangeCheck PRIVATE desktop_ui)
   link_flux(FluxArrangeCheck)
   add_test(NAME arrange-displays COMMAND FluxArrangeCheck -platform offscreen)
+  add_test(NAME windows-in-reach COMMAND FluxArrangeCheck -platform offscreen --reach)
+  add_test(NAME windows-with-rights COMMAND FluxArrangeCheck -platform offscreen --reach --rights)
   add_test(NAME arrange-displays-quic COMMAND FluxArrangeCheck -platform offscreen --quic)
   set_tests_properties(arrange-displays arrange-displays-quic PROPERTIES TIMEOUT 120)
   # Administrator access: the helper's input records, the session messages and the
@@ -1101,6 +1103,11 @@ if(BUILD_TESTING)
     link_flux(FluxFilesCheck)
     add_test(NAME file-drags COMMAND FluxFilesCheck -platform offscreen --files)
     add_test(NAME reopen-sessions COMMAND FluxFilesCheck -platform offscreen --sessions)
+    if(WIN32)
+      # With real windows of another program, on the desktop of the account.
+      add_test(NAME windows-fetch COMMAND FluxFilesCheck --fetch)
+      set_tests_properties(windows-fetch PROPERTIES TIMEOUT 120)
+    endif()
     if(UNIX AND NOT APPLE)
       # Always on an X server of their own: one of them turns the monitors off.
       find_program(XVFB_RUN xvfb-run)

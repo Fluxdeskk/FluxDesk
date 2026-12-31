@@ -1027,6 +1027,9 @@ Warten auf Administratorzugriff…
 Administratorzugriff anfordern…
 Ihre Eingaben gehen wieder den normalen Weg, und Programme dort, die als Administrator laufen, nehmen sie nicht mehr an.
 Fragt die Person dort. Sobald sie es erlaubt und die Windows-Abfrage bestätigt, erreichen Tastatur und Maus auch Programme dort, die als Administrator laufen. Windows-Abfragen bleiben unerreichbar.
+Ein Fenster wurde auf einem Bildschirm jenes Computers geöffnet, den Sie nicht sehen. Geben Sie dort diesen Bildschirm frei, um es zu verwenden.
+Dieses Fenster läuft dort als Administrator. Deshalb hält Windows Ihre Maus und Tastatur davon fern.
+Der Zugriff vor der Anmeldung, auf jenem Computer eingerichtet, erreicht es.
 Administratorzugriff ist an
 %1 kann auch Programme verwenden, die auf diesem Computer als Administrator laufen. Windows-Abfragen bleiben unerreichbar. Das endet mit der Sitzung.
 der Betrachter

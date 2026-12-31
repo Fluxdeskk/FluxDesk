@@ -4,9 +4,11 @@
 #include "phonehost.h"
 #include "signedin.h"
 #include <QRect>
+#include <QSet>
 #include <QTimer>
 #include <array>
 #include <atomic>
+#include <functional>
 #include <mutex>
 #include <optional>
 
@@ -15,6 +17,25 @@
 // The person there agrees to each request. The platform parts sit behind
 // these interfaces, so tests use made-up displays and never switch anything.
 namespace flux {
+// What is in front on a host after a click or a key of the viewer. See reachlink.cpp.
+struct InFront {
+    QPoint pointer;
+    quintptr window=0;      // 0: none, or nothing that a program opened.
+    QRect area;
+    bool still=false;       // In full screen, so it belongs on its display.
+    bool barred=false;      // It has more rights than this program, so the system passes no input on to it.
+    bool barredBelow=false; // The same for the window below the pointer.
+    bool taskbar=false;     // The pointer is on the taskbar.
+};
+struct Reach {
+    // These two run on a worker. The second says whether the window is on that display now.
+    std::function<InFront()> look;
+    std::function<bool(quintptr window,const QRect &display)> bring;
+    // The windows that are open, minimised ones aside. Quick, as the click waits for it.
+    std::function<QSet<quintptr>()> open;
+    // Goes up with all input that is passed on. None is while someone holds it back.
+    std::function<quint64()> passed;
+};
 struct DisplayMode {
     QSize pixels;      // What capture sees.
     int refresh=0;     // Hundredths of a hertz. Zero if the display doesn't say.
@@ -119,6 +140,7 @@ enum Op : quint8 {
     Cards=30, // The network cards of this computer, see wake.h.
     Brought=32,  // A key of 32 bytes, and whether that device may connect now.
     MayBring=33, // 0 or 1.
+    Reached=38,  // A Reach below: why what the viewer did there shows nothing.
     DesktopAsks=36, // A display, and what became of the question of a Wayland desktop: a Link::DesktopNews. See portallink.cpp.
     // To the host.
     AskMode=17, RestoreMode, AskPower, ResumeKey, Proof, AskLayout,
@@ -132,6 +154,7 @@ enum Op : quint8 {
     BringDevice=34, // The key of another device of this person, and its name.
     AskPhone=44
 };
+enum Reach : quint8 { Barred=1, Elsewhere=2 };
 enum Answer : quint8 { Done, Restored, Declined, Failed, Busy, Unavailable, Asking };
 enum SidesAnswer : quint8 { SidesDeclined, SidesAgreed, SidesTaken, SidesBusy, SidesWanted };
 enum ModeFlag : quint8 { Scaled=1, Current=2, Original=4 };
@@ -256,6 +279,17 @@ struct HostControls {
     std::unique_ptr<QTimer> placeTimer;
     std::pair<int,int> toldPlace{-2,-2};
     bool following=false,lookingAtPlace=false;
+    // What the viewer sets off here. See reachlink.cpp.
+    Reach reach;
+    std::unique_ptr<QTimer> reachTimer;
+    qint64 reachUntil=0;
+    bool clicked=false,typed=false,lookingAround=false,penDown=false;
+    bool viaTaskbar=false;  // The last click was there, and may bring back any window.
+    quintptr clickedWhile=0; // What was in front then.
+    quintptr astray=0;      // Seen where the viewer does not see it, since then.
+    qint64 astrayAt=0;
+    QSet<quintptr> openBefore,settled;
+    std::array<qint64,2> reachTold{};
     // Who is signed in to a Windows PC. The host's own list, or for the viewer
     // what the host said, and its parts as they arrive. See sessionslink.cpp.
     QVector<SignedIn> people,peopleComing;

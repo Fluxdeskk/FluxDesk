@@ -1027,6 +1027,9 @@ En attente de l’accès administrateur…
 Demander l’accès administrateur…
 Votre saisie reprend la voie normale, et les programmes exécutés là-bas en tant qu’administrateur ne la reçoivent plus.
 Envoie la demande à la personne sur place. Quand elle l’autorise et approuve l’invite Windows, votre clavier et votre souris atteignent aussi les programmes exécutés là-bas en tant qu’administrateur. Les invites Windows restent hors d’atteinte.
+Une fenêtre s’est ouverte sur un écran de cet ordinateur que vous ne voyez pas. Partagez cet écran là-bas pour l’utiliser.
+Cette fenêtre s’exécute là-bas en tant qu’administrateur : Windows en tient donc votre souris et votre clavier à l’écart.
+L’accès avant ouverture de session, configuré sur cet ordinateur, permet de l’atteindre.
 L’accès administrateur est activé
 %1 peut aussi utiliser les programmes exécutés en tant qu’administrateur sur cet ordinateur. Les invites Windows restent hors d’atteinte. L’accès prend fin avec la session.
 la personne connectée

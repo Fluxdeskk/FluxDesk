@@ -371,6 +371,7 @@ bool elevatedInput(const INPUT *events,UINT count) {
     for (UINT i=0;i<count;++i) if (!record(events[i],records[i])) return false;
     return deliver(records,count);
 }
+bool elevatedRoute() {auto &r=route();std::lock_guard lock(r.mutex);return r.pipe;}
 bool elevatedPen(const POINTER_TYPE_INFO &info) {
     const auto &pen=info.penInfo;
     if (info.type!=PT_PEN || pen.pressure>1024 || pen.rotation>=360 || pen.tiltX<-90 || pen.tiltX>90 ||

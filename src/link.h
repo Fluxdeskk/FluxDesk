@@ -166,6 +166,7 @@ public:
     void setInputBlock(bool on);
     void followPlace(bool on); // Viewer: placeChanged() tells from now on, or no longer.
     void setActivePlace(std::function<std::pair<QPoint,QRect>()> look); // For tests.
+    void setReach(Reach reach); // Host: how it looks at windows and moves them. A Windows host does that by itself.
     // Viewer: take HDR from displays that show it, or ordinary color.
     void setDeepColor(bool on);
     // Viewer: ask for the profiles of the host's displays, or no longer.
@@ -283,6 +284,7 @@ signals:
     void desktopNews(int id,flux::Link::DesktopNews what); // Both sides.
     // The displays with the pointer and with the active window there. -1: none that is shared.
     void placeChanged(int pointer,int window);
+    void outOfReach(int why); // Viewer: a HostWire::Reach.
     // Viewer: the profile of a display there, checked. Empty if unknown there.
     void colorProfile(int id,QByteArray icc);
     void ping(double ms);
@@ -424,6 +426,11 @@ private:
     bool takesSizes() const {return can(DisplayModes) || can(Introduces);}
     void watchPlace(bool on);
     void lookAtPlace();
+    quint64 aboutToAct(); // Host: before a click or a key goes on,
+    void acted(bool clicked,quint64 before); // and after it, with what the other one said.
+    void lookAround();
+    void weigh(const InFront &seen,bool clicked,bool typed);
+    void tellReach(HostWire::Reach what);
     void askComputer(const QByteArray &question);
     bool computerMessage(const QByteArray &b);
     void forgetComputer();

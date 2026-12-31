@@ -10,6 +10,8 @@
 #include <optional>
 #include <utility>
 #ifdef Q_OS_WIN
+#include "virtualscreen.h"
+#include "winadmin.h"
 #include <windows.h>
 #include <dwmapi.h>
 #elif defined(Q_OS_MACOS)
@@ -134,6 +136,101 @@ void put(HWND w,const QRect &to,State state) {
     p.showCmd=SW_SHOWNOACTIVATE;SetWindowPlacement(w,&p);
     p.showCmd=SW_SHOWMAXIMIZED;SetWindowPlacement(w,&p);
 }
+// Whether this thread sees the desktop with the programs, and not the sign-in screen or a Windows prompt.
+bool amongPrograms() {
+    joinInputDesktop();
+    wchar_t name[64]{};
+    DWORD size=0;
+    return GetUserObjectInformationW(GetThreadDesktop(GetCurrentThreadId()),UOI_NAME,name,sizeof name,&size) && !_wcsicmp(name,L"Default");
+}
+// A window with a frame or a button in the taskbar. The desktop has surfaces of its own that are neither.
+bool program(HWND w) {
+    if (!ordinary(w)) return false;
+    wchar_t type[64]{};
+    GetClassNameW(w,type,64);
+    for (const auto *shell:{L"XamlExplorerHostIslandWindow",L"MultitaskingViewFrame",L"TaskListThumbnailWnd",L"NotifyIconOverflowWindow",
+                            L"TopLevelWindowForOverflowXamlIsland",L"Ghost"}) if (!wcscmp(type,shell)) return false;
+    const auto style=GetWindowLongW(w,GWL_STYLE),extra=GetWindowLongW(w,GWL_EXSTYLE);
+    return (extra&WS_EX_APPWINDOW) || (!(extra&WS_EX_TOOLWINDOW) && ((style&WS_CAPTION)==WS_CAPTION || (style&WS_THICKFRAME)));
+}
+State stateOf(const WINDOWPLACEMENT &p,const QRect &frame,const QRect &display) {
+    return p.showCmd==SW_SHOWMAXIMIZED?State::Maximized:p.showCmd==SW_SHOWMINIMIZED?State::Minimized:
+        !display.isEmpty() && frame.contains(display)?State::FullScreen:State::Normal;
+}
+}
+bool barred(quintptr window) {
+    const HWND w=reinterpret_cast<HWND>(window);
+    DWORD process=0;
+    if (!w || !GetWindowThreadProcessId(w,&process) || process==GetCurrentProcessId() || elevatedRoute()) return false;
+    // The keyboard on the screen has more rights as well, but no administrator can help with that.
+    wchar_t type[64]{};
+    GetClassNameW(w,type,64);
+    if (!wcscmp(type,L"OSKMainClass")) return false;
+    // Windows holds messages back in the same way as input, and says so. No program knows this one, so where it
+    // arrives, nothing happens. (RemoveProp() should say so too, but does not for a property that is not there.)
+    static const UINT nothing=RegisterWindowMessageW(L"FluxDesk.Reach");
+    return nothing && !PostMessageW(w,nothing,0,0) && GetLastError()==ERROR_ACCESS_DENIED;
+}
+QSet<quintptr> open() {
+    QSet<quintptr> all;
+    const auto add=[](HWND w,LPARAM p)->BOOL{
+        if (IsWindowVisible(w) && !IsIconic(w)) reinterpret_cast<QSet<quintptr> *>(p)->insert(reinterpret_cast<quintptr>(w));
+        return TRUE;
+    };
+    // The one that input goes to. This thread may belong to another.
+    const HDESK desktop=OpenInputDesktop(0,FALSE,DESKTOP_READOBJECTS|DESKTOP_ENUMERATE);
+    EnumDesktopWindows(desktop,add,reinterpret_cast<LPARAM>(&all));
+    if (desktop) CloseDesktop(desktop);
+    return all;
+}
+InFront front() {
+    InFront found;
+    found.pointer={-100000,-100000};
+    if (!amongPrograms()) return found;
+    POINT at{};
+    if (GetCursorPos(&at)) {
+        found.pointer={int(at.x),int(at.y)};
+        if (const HWND below=WindowFromPoint(at)) {
+            const HWND root=GetAncestor(below,GA_ROOT);
+            wchar_t type[64]{};
+            GetClassNameW(root,type,64);
+            for (const auto *bar:{L"Shell_TrayWnd",L"Shell_SecondaryTrayWnd",L"TaskListThumbnailWnd",L"XamlExplorerHostIslandWindow"}) found.taskbar|=!wcscmp(type,bar);
+            found.barredBelow=barred(reinterpret_cast<quintptr>(root));
+        }
+    }
+    const HWND w=GetForegroundWindow();
+    if (!w) return found;
+    found.barred=barred(reinterpret_cast<quintptr>(w));
+    WINDOWPLACEMENT p{};p.length=sizeof p;
+    RECT now{};
+    if (!program(w) || IsIconic(w) || !GetWindowPlacement(w,&p) || !GetWindowRect(w,&now)) return found;
+    found.window=reinterpret_cast<quintptr>(w);found.area=rectangle(now);
+    found.still=stateOf(p,found.area,describe(MonitorFromWindow(w,MONITOR_DEFAULTTONULL)).all)==State::FullScreen;
+    return found;
+}
+bool fetch(quintptr window,const QRect &display) {
+    const HWND w=reinterpret_cast<HWND>(window);
+    if (!amongPrograms()) return false;
+    const auto home=at(display);
+    // The nearest one, if it is on none at all.
+    const auto from=describe(MonitorFromWindow(w,MONITOR_DEFAULTTONEAREST));
+    WINDOWPLACEMENT p{};p.length=sizeof p;
+    RECT now{};
+    if (!home.handle || !from.handle || barred(window) || !GetWindowPlacement(w,&p) || !GetWindowRect(w,&now)) return false;
+    const auto state=stateOf(p,rectangle(now),from.all);
+    if (state==State::Minimized || state==State::FullScreen) return false;
+    put(w,place(state==State::Maximized?rectangle(p.rcNormalPosition):rectangle(now),from.work,home.work),state);
+    // It moves in its own time, which is long while its program still loads, and changes its size where the display
+    // has another scaling.
+    for (int i=0;i<40;++i) {
+        QThread::msleep(i<10?150:300);
+        if (!IsWindow(w)) return true;
+        const auto there=normal(w,State::Normal);
+        if (!there || !home.all.contains(there->center())) continue;
+        if (state==State::Normal && !home.work.contains(*there)) put(w,place(*there,home.work,home.work),state);
+        return true;
+    }
+    return false;
 }
 int bringHome(const QString &key,const QRect &leaving) {
     const auto from=at(leaving);
@@ -153,8 +250,7 @@ int bringHome(const QString &key,const QRect &leaving) {
         RECT now{};
         if (!GetWindowPlacement(w,&p) || !GetWindowRect(w,&now)) continue;
         const auto frame=rectangle(now);
-        const auto state=p.showCmd==SW_SHOWMAXIMIZED?State::Maximized:p.showCmd==SW_SHOWMINIMIZED?State::Minimized:
-            frame.contains(from.all)?State::FullScreen:State::Normal;
+        const auto state=stateOf(p,frame,from.all);
         if (state==State::Normal && GetWindow(w,GW_OWNER) && !(GetWindowLongW(w,GWL_STYLE)&WS_CAPTION)) continue;
         const auto was=state==State::Maximized || state==State::Minimized?rectangle(p.rcNormalPosition):frame;
         const auto to=state==State::FullScreen?home.all:place(was,from.work,home.work);

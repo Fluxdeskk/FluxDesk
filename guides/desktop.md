@@ -755,9 +755,22 @@ On Linux it depends on the desktop. With X11, and with GNOME or Sway on Wayland,
 
 On Wayland only the system itself can hold back a keyboard. The first time, FluxDesk therefore asks for an administrator and adds the small service that access before sign-in also uses, without letting anyone in. The AppImage and the Flatpak can't add it. On X11 nothing is added. The power button always works. A display that is switched on meanwhile can show the desktop for a moment before it goes dark. On GNOME, all displays can, each time a monitor comes or goes, also when the viewer adds a virtual screen. If something keeps making the displays bright again, such as a program for warmer colors at night, privacy mode ends, and the computer locks before the light comes back. If FluxDesk stops unexpectedly, the keyboard and mouse work again at once, and a second process brings the light back. **Esc** locks a Linux computer only if its desktop has a lock screen. All of this was tried with virtual monitors and keyboards on an X server, GNOME 50 and Sway 1.11, and the block alone on Plasma 6.6, not yet in front of a real monitor.
 
+## Windows that open on another screen
+
+A program on the other computer may open its window on a screen that you don't share or see, for example on a second monitor. All that shows of it is its button in the taskbar. On a Windows host, a window that opens there after your click or key press comes to the screen that you see. So does an open window that you choose in the taskbar. These stay where they are:
+
+- other windows that were open already
+- windows that you or someone there moved to the other screen
+- programs in full screen
+- windows of programs that run as administrator, which only [administrator access](#administrator-access-on-a-windows-host) can reach
+
+If a window can't come, the viewer tells you. To see all screens, choose them on that computer under **Share → Screens**. A saved computer shows the screens that were shared when it was saved.
+
 ## Administrator access on a Windows host
 
 Windows keeps the keyboard and mouse that FluxDesk passes on away from programs that run as administrator, such as installers, Device Manager or an administrator command prompt. [Access before sign-in](#access-before-sign-in) reaches them. Without it, the viewer can ask for administrator access for one session.
+
+If you click or type in such a program, the viewer tells you that Windows holds it back, and offers to ask for access.
 
 1. On the host, share **Mouse and keyboard**. Keep **FluxScreen.exe** beside FluxDesk.
 2. On the viewer, choose **Sessions → Request administrator access…**. FluxDesk asks who has the password of an administrator. Choose **Someone there**, or [type an account yourself](#with-an-account-that-you-type).

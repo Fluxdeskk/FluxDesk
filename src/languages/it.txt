@@ -1027,6 +1027,9 @@ In attesa dell'accesso amministratore…
 Richiedi accesso amministratore…
 Il tuo input torna a passare per la via normale e i programmi lì eseguiti come amministratore smettono di riceverlo.
 Lo chiede alla persona lì. Quando lo consente e approva la richiesta di Windows, tastiera e mouse raggiungono anche i programmi eseguiti lì come amministratore. Le richieste di Windows restano fuori portata.
+Si è aperta una finestra su uno schermo di quel computer che non vedi. Condividi lì quello schermo per usarla.
+Questa finestra è eseguita lì come amministratore, quindi Windows tiene lontani il tuo mouse e la tua tastiera.
+L'accesso prima del login, configurato su quel computer, la raggiunge.
 Accesso amministratore attivo
 %1 può usare anche i programmi eseguiti come amministratore su questo computer. Le richieste di Windows restano fuori portata. Termina con la sessione.
 chi visualizza

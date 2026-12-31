@@ -8,8 +8,11 @@
 #include "dialogsheet.h"
 #include <QCheckBox>
 #endif
+#include <QApplication>
+#include <QElapsedTimer>
 #include <QLineEdit>
 #include <QMenu>
+#include <QMessageBox>
 #include <QPushButton>
 
 // The viewer's side of administrator access on a Windows host: the session
@@ -116,6 +119,7 @@ void ViewingSession::watchElevation() {
         if (!text.isEmpty()) tell(text);
     });
     connect(transport,&Link::abilitiesChanged,this,[this](Abilities allowed){if (!(allowed&ElevatedInput)) elevation=W::Off;});
+    connect(transport,&Link::outOfReach,this,&ViewingSession::explainReach);
 }
 void ViewingSession::elevationMenu(QMenu *menu) {
     if (!(abilities&ElevatedInput) || !canControl()) return;
@@ -128,9 +132,36 @@ void ViewingSession::elevationMenu(QMenu *menu) {
         tr("Asks the person there. Once they allow it and approve the Windows prompt, your keyboard and mouse also reach "
         "programs there that run as administrator. Windows prompts stay out of reach."));
     connect(admin,&QAction::triggered,this,[this,on]{
-        if (!stopping && !on && (abilities&AdminSignIn)) return askAdministrator();
-        if (!stopping) QMetaObject::invokeMethod(transport,[l=transport,on]{if (on) l->endElevation(); else l->requestElevation();});
+        if (!on) return requestAdministrator();
+        if (!stopping) QMetaObject::invokeMethod(transport,[l=transport]{l->endElevation();});
     });
+}
+void ViewingSession::requestAdministrator() {
+    if (stopping) return;
+    if (abilities&AdminSignIn) return askAdministrator();
+    QMetaObject::invokeMethod(transport,[l=transport]{l->requestElevation();});
+}
+// What the viewer did there shows nothing. See reachlink.cpp.
+void ViewingSession::explainReach(int why) {
+    if (stopping || !canControl()) return;
+    if (why==HostWire::Elsewhere) return tell(tr("A window opened on a screen of that computer that you don't see. Share that screen there to use it."));
+    const auto state=W::Answer(elevation);
+    if (state==W::On || W::waiting(state)) return;
+    const auto text=tr("This window runs as administrator there, so Windows keeps your mouse and keyboard away from it.");
+    if (!(abilities&ElevatedInput)) return tell(text+" "+tr("Access before sign-in, set up on that computer, reaches it."));
+    auto *over=voice();
+    if (!over || toldBarred) return tell(text);
+    toldBarred=true;
+    // Once with a way out. Nothing typed for the other computer may accept it.
+    auto *box=new QMessageBox(QMessageBox::Information,qApp->applicationName(),text,QMessageBox::Cancel,over);
+    box->setObjectName("administratorNeeded");box->setAttribute(Qt::WA_DeleteOnClose);
+    auto *ask=box->addButton(tr("Request administrator access…"),QMessageBox::AcceptRole);
+    ask->setAutoDefault(false);box->setDefaultButton(QMessageBox::Cancel);
+    connect(ask,&QPushButton::clicked,this,&ViewingSession::requestAdministrator);
+    // Gone within a moment, it was closed by a key that was meant for the other computer. Then it comes once more.
+    QElapsedTimer shown;shown.start();
+    connect(box,&QDialog::finished,this,[this,shown]{if (shown.elapsed()<1000) toldBarred=false;});
+    box->open();
 }
 void ViewingSession::askAdministrator() {
     QWidget *over=active?active.data():views.value(0).data();

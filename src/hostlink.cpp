@@ -458,6 +458,10 @@ bool Link::machineMessage(const QByteArray &b) {
         return true;
     }
     case W::Computer: return computerMessage(b);
+    case W::Reached:
+        if (b.size()!=2 || (b[1]!=char(W::Barred) && b[1]!=char(W::Elsewhere))) return false;
+        emit outOfReach(int(b[1]));
+        return true;
     case W::PointerOn:
         if (b.size()!=3 || quint8(b[1])>maxDisplays || quint8(b[2])>maxDisplays) return false;
         if (c.following) emit placeChanged(int(quint8(b[1]))-1,int(quint8(b[2]))-1);

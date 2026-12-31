@@ -1027,6 +1027,9 @@ Aguardando o acesso de administrador…
 Solicitar acesso de administrador…
 Sua entrada volta a seguir o caminho normal, e os programas de lá executados como administrador deixam de recebê-la.
 Pede à pessoa que está lá. Quando ela permitir e aprovar o aviso do Windows, seu teclado e mouse também alcançarão os programas de lá executados como administrador. Os avisos do Windows continuam fora de alcance.
+Uma janela foi aberta em uma tela daquele computador que você não vê. Compartilhe essa tela lá para usá-la.
+Esta janela é executada lá como administrador, por isso o Windows mantém seu mouse e teclado longe dela.
+O acesso antes do login, configurado naquele computador, consegue alcançá-la.
 O acesso de administrador está ativado
 %1 também pode usar programas executados como administrador neste computador. Os avisos do Windows continuam fora de alcance. Isso termina com a sessão.
 o visualizador

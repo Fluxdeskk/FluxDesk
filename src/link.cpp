@@ -644,7 +644,7 @@ void Link::stop(QString message) {
         else if (saved && hosting && phase==Phase::Listening) qCDebug(lcSession).noquote()<<line;
         else qCInfo(lcSession).noquote()<<line;
     } else if (!message.isEmpty()) qCWarning(lcSession).noquote()<<tag()<<"could not start:"<<message;
-    phase = Phase::Ended; timer->stop(); pointer->stop(); controls->placeTimer.reset(); close();
+    phase = Phase::Ended; timer->stop(); pointer->stop(); controls->placeTimer.reset(); controls->reachTimer.reset(); close();
     if (cancelScreen) cancelScreen->store(true);
     if (microphones) microphones->stop();
     webcams.reset();
@@ -1090,7 +1090,16 @@ bool Link::handle(Kind kind,int id,QByteArray b) {
             if (event.action!=Action::Release && event.action!=Action::Locks) activeAt=micros();
             if (event.action==Action::Move && !event.free) ++motions;
             if (event.action==Action::KeyDown || event.action==Action::Text) typedAt=micros();
+            bool press=event.action==Action::Down;
+            if (event.action==Action::Pen) {
+                const bool touching=event.pen.flags&PenState::Touching;
+                press=touching && !std::exchange(controls->penDown,touching);
+                if (!touching) controls->penDown=false;
+            }
+            const bool acts=press || event.action==Action::KeyDown || event.action==Action::Text;
+            const auto before=acts?aboutToAct():0;
             inputSink(cfg.screens[id],event);
+            if (acts) acted(press,before);
             if (pipe) {
                 if (event.action!=Action::Release && event.action!=Action::Locks) {if (pipe->worked.exchange(id)!=id) pipe->prefer(id);pipe->workedAt=micros();}
                 if (event.action==Action::KeyDown || event.action==Action::Text) {pipe->typedAt=micros();++pipe->inputs;}
@@ -1276,7 +1285,7 @@ void Link::openEarly() {
 // What this side may do. Permissions and the platform limit the host's part.
 Abilities Link::abilities() const {
     Abilities result=FreePointer|PenInput|ManyScreens|Gamepads|PrivacyMode|DeepColor|DisplayModes|PowerControl|ResumeVisit|
-        ArrangeDisplays|SecureShell|OwnShell|SmartKeys|FinerWeave|ScreenWishes|Webcams|PictureChoice|Introduces|InputBlock|PointerPlace|Wakes|Brings|OtherSessions;
+        ArrangeDisplays|SecureShell|OwnShell|SmartKeys|FinerWeave|ScreenWishes|Webcams|PictureChoice|Introduces|InputBlock|PointerPlace|Wakes|Brings|OtherSessions|OutOfReach;
 #ifndef FLUX_MOBILE
     result|=SideSwitch;
 #endif
