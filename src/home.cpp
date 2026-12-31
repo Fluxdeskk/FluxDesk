@@ -997,7 +997,10 @@ void Home::openLibrary(int index,QString filter) {
 }
 void Home::openWorkspace(QString page) {
     if (busy()) return;
-    if (workspaceDialog) {workspaceDialog->raise();workspaceDialog->activateWindow();return;}
+    if (workspaceDialog) {
+        if (auto *open=qobject_cast<Workspace *>(workspaceDialog)) open->selectPage(page);
+        workspaceDialog->raise();workspaceDialog->activateWindow();return;
+    }
     auto *dialog=new Workspace(team,sessions.isEmpty(),this);
     workspaceDialog=dialog;
     dialog->selectPage(page);
@@ -1187,7 +1190,7 @@ void Home::summarizeShare() {
 }
 void Home::host() {
     if (busy() || !sessions.isEmpty()) return;
-    if (team->signedIn() && !recipient) return openWorkspace("Members");
+    if (team->signedIn() && !recipient) return openWorkspace(tr("Members"));
     if (team->managed() && !team->signedIn()) return openWorkspace();
     auto cfg=offered();
     if (!cfg.supportedDisplays()) return;

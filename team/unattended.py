@@ -246,6 +246,11 @@ def own_computer(ctx):
     return row
 
 
+def plain(name):
+    """FluxDesk up to 1.0.2 on the computer passes over a request from a name with an apostrophe."""
+    return re.sub("['\u2019]", " ", name).strip() or "-"
+
+
 def poll_action(ctx):
     require(set(ctx.body) == {"installation"}, "Invalid poll.", 400)
     row = own_computer(ctx)
@@ -255,7 +260,7 @@ def poll_action(ctx):
     # Requests carry the name and group from when they were made. The lease names the
     # person again when the share starts, and the computer checks both.
     waiting = [(rid, r) for rid, r in state.requests.items() if r["computer"] == row["id"] and r["state"] == "waiting"]
-    answer = {"requests": [dict(id=rid, viewer=r["viewer"], name=r["name"], team=r["team"], control=r["control"]) for rid, r in waiting]}
+    answer = {"requests": [dict(id=rid, viewer=r["viewer"], name=plain(r["name"]), team=r["team"], control=r["control"]) for rid, r in waiting]}
     if ctx.key in ctx.ws.computers:
         # Nobody there can look anything up, so it gets all that a share needs.
         answer["policy"] = ctx.rules
@@ -352,7 +357,7 @@ def publish(ws, sid, body, uid, viewer, flags, peers, ttl, now):
 def claimer(s, members):
     """Who claimed an unattended share, for the computer to check against its own list."""
     member = members.get(s["viewer"])
-    return dict(id=member["id"], name=member["name"], team=member["team"]) if member else {}
+    return dict(id=member["id"], name=plain(member["name"]), team=member["team"]) if member else {}
 
 
 def event(ws, kind, data):

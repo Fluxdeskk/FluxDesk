@@ -619,6 +619,51 @@ class Teams(unittest.TestCase):
         bearer = self.call(key, "login")["session"]
         self.assertEqual(self.call(bearer, "directory")["me"], self.bob["id"])
 
+    def test_names_come_free_again(self):
+        def add(user, name, **extra):
+            return self.call(user, "issue", **dict(dict(name=name, role="member", team="Audio", days=1), **extra))
+        names = lambda: {m["name"]: m["id"] for m in self.call(self.owner, "directory")["members"]}
+        for name in ("D'Angelo", "O’Brien", "José Muñoz"):
+            self.assertEqual(add(self.owner, name)["id"], names()[name])
+        for name in ("", " ", "a<b", "a [1]", "x" * 49):
+            self.assertRaises(Error, add, self.owner, name)
+        self.assertRaises(Error, add, self.owner, "Dot", team="D'Angelo")
+
+        first = add(self.owner, "Robin")
+        self.assertRaises(Error, add, self.owner, "Robin")
+        self.assertRaises(Error, add, self.owner, "robin")
+        self.call(self.owner, "revoke", id=first["id"])
+        self.assertNotIn("Robin", names())
+        second = add(self.owner, "robin")
+        self.assertNotEqual(first["id"], second["id"])
+        self.assertEqual(names()["robin"], second["id"])
+        self.assertRaises(Error, self.call, first, "login")
+        self.assertEqual(self.call(self.call(second, "login")["session"], "directory")["me"], second["id"])
+
+        # The same after the access ran out.
+        session = self.call(second, "login")["session"]
+        self.ws.db.execute("UPDATE members SET expires=1 WHERE id=?", (second["id"],))
+        third = add(self.owner, "Robin", days=0)
+        self.assertEqual(names()["Robin"], third["id"])
+        self.assertRaises(Error, self.call, second, "login")
+        self.assertRaises(Error, self.call, session, "directory")
+
+        # Not for accounts of an identity provider, nor beyond what an administrator manages.
+        self.call(self.owner, "revoke", id=third["id"])
+        self.ws.db.execute("INSERT INTO identities VALUES (?,'https://id.test','robin',1)", (third["id"],))
+        self.assertRaises(Error, add, self.owner, "Robin")
+        lead, chief = self.issue("Lead", "admin"), self.issue("Chief", "admin")
+        self.call(self.owner, "revoke", id=chief["id"])
+        with self.assertRaisesRegex(Error, "former member"):
+            add(lead, "Chief")
+        self.assertTrue(add(self.owner, "Chief"))
+        # An account that only signs in through one is like any other, but its link stays with the former member.
+        linked = add(self.owner, "Linked")
+        self.ws.db.execute("INSERT INTO identities VALUES (?,'https://id.test','linked',0)", (linked["id"],))
+        self.call(self.owner, "revoke", id=linked["id"])
+        self.assertTrue(add(self.owner, "Linked"))
+        self.assertEqual(self.ws.db.execute("SELECT uid FROM identities WHERE sub='linked'").fetchone()[0], linked["id"])
+
     def test_operations(self):
         self.ws.automatic=True
         rid=self.call(self.sue,"request",subject="Review image",priority="Urgent")["id"]

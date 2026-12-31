@@ -1419,6 +1419,7 @@ Software libre que puedes compartir bajo AGPL 3.0, sin garantía. Consulta LICEN
 Comprobar mi conexión
 Mostrar archivos de registro
 Elige al menos una pantalla.
+Miembros
 Este equipo no está en ninguna red. Conéctate a una red wifi o enchufa un cable e inténtalo de nuevo.
 Desactiva el control, el audio, los micrófonos y todas las herramientas de colaboración para aprobar de antemano.
 Aprobar una sesión de antemano
@@ -1968,7 +1969,6 @@ actividad eventos sesiones exportar notas
 archivo vídeo audio archivos índice conservación limpieza
 Organización · %1
 bandeja invitación invitado navegador personal cerrar sesión
-Miembros
 destinatario mensaje contacto
 Dispositivos
 inscribir activar
@@ -3491,6 +3491,10 @@ Guardar vídeo, audio o capturas
 Audio del sistema
 Micrófonos
 Ayuda con cámara
+Usa solo letras, números, espacios y estos signos: %1
+Ya hay un miembro con este nombre.
+Este nombre era de un antiguo miembro. Pregunta al propietario.
+Todas las plazas de este espacio de trabajo están ocupadas.
 Retirada hasta %1. Devuélvela cuando termines. FluxDesk no guarda este secreto.
 Secreto
 Copiado. FluxDesk borrará el portapapeles en 30 segundos.

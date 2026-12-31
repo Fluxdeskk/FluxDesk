@@ -64,7 +64,8 @@ private:
     void ticket(QJsonObject info);
     void policy();
     void audit();
-    void editMember(QJsonObject existing={});
+    void editMember(const QJsonObject &existing={});
+    void showKey(const QString &secret);
     void execute(QString method,QJsonObject body);
     QString name(int id) const;
     Team *team;

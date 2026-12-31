@@ -1419,6 +1419,7 @@ Free software you may share under AGPL 3.0, without warranty. See LICENSE and NO
 Check my connection
 Show log files
 Choose at least one screen.
+Members
 This computer is not on a network. Connect to Wi-Fi or plug in a cable, then try again.
 Turn off control, audio, microphones and all collaboration tools for advance approval.
 Preapprove one visit
@@ -1968,7 +1969,6 @@ activity events sessions export notes
 archive video audio files index retention cleanup
 Team · %1
 inbox invitation guest browser personal sign out
-Members
 recipient message contact
 Devices
 enroll wake
@@ -3491,6 +3491,10 @@ Save video, audio or snapshots
 System audio
 Microphones
 Camera assistance
+Use only letters, digits, spaces and these signs: %1
+There is already a member with this name.
+This name belonged to a former member. Ask the owner.
+All seats of this workspace are taken.
 Checked out until %1. Check it in when you are done. FluxDesk does not save this secret.
 Secret
 Copied. FluxDesk clears the clipboard in 30 seconds.

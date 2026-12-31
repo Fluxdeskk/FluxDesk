@@ -73,6 +73,12 @@ class Unattended(unittest.TestCase):
         body = dict(installation=place, enabled=True, name="Studio PC", groups=[], members=[], control=True, own=True, clipboard=True, files=True)
         return self.call(user or self.hana, "unattended-report", **dict(body, **more))["computer"]
 
+    def test_computers_get_names_they_know(self):
+        from team import unattended
+        for name, plain in (("Tess", "Tess"), ("Tess D'Angelo", "Tess D Angelo"), ("'t Hooft", "t Hooft"), ("'", "-")):
+            self.assertEqual(unattended.plain(name), plain)
+            self.assertTrue(unattended.LABEL.fullmatch(plain))
+
     def test_own_computer_with_the_same_account(self):
         self.policy()
         rules = self.permit(self.ALL)

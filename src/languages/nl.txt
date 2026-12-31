@@ -1419,6 +1419,7 @@ Vrije software die je mag delen onder AGPL 3.0, zonder garantie. Zie LICENSE en 
 Mijn verbinding controleren
 Logbestanden tonen
 Kies minstens één scherm.
+Leden
 Deze computer is niet met een netwerk verbonden. Maak verbinding met wifi of sluit een kabel aan en probeer het opnieuw.
 Zet besturing, audio, microfoons en alle samenwerkingsfuncties uit voor goedkeuring vooraf.
 Eén bezoek vooraf goedkeuren
@@ -1968,7 +1969,6 @@ activiteit gebeurtenissen sessies exporteren notities
 archief video audio bestanden index bewaren opruimen
 Team · %1
 inbox uitnodiging gast browser persoonlijk afmelden
-Leden
 ontvanger bericht contact
 Apparaten
 inschrijven wekken
@@ -3491,6 +3491,10 @@ Video, audio of momentopnamen opslaan
 Systeemaudio
 Microfoons
 Camerahulp
+Gebruik alleen letters, cijfers, spaties en deze tekens: %1
+Er is al een lid met deze naam.
+Deze naam was van een voormalig lid. Vraag het de eigenaar.
+Alle plaatsen in deze werkruimte zijn bezet.
 Uitgecheckt tot %1. Check het weer in als je klaar bent. FluxDesk slaat dit geheim niet op.
 Geheim
 Gekopieerd. FluxDesk wist het klembord over 30 seconden.

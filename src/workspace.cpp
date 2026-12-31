@@ -111,7 +111,7 @@ Records *table(QVBoxLayout *layout,QStringList labels) {
     t->horizontalHeader()->setDefaultAlignment(Qt::AlignLeft|Qt::AlignVCenter);
     t->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     // Half a date says nothing, so these take what they need.
-    static const QStringList dates{tr("When"),tr("Expires"),tr("Last check-in"),tr("Check-in"),tr("Saved"),tr("Appointment")};
+    const QStringList dates{tr("When"),tr("Expires"),tr("Last check-in"),tr("Check-in"),tr("Saved"),tr("Appointment")};
     for (int i=0;i<labels.size();++i) if (dates.contains(labels[i])) t->horizontalHeader()->setSectionResizeMode(i,QHeaderView::ResizeToContents);
     t->setEditTriggers(QAbstractItemView::NoEditTriggers);t->setShowGrid(false);
     t->setSelectionBehavior(QAbstractItemView::SelectRows);t->setSelectionMode(QAbstractItemView::SingleSelection);
@@ -149,10 +149,11 @@ QHBoxLayout *filter(QVBoxLayout *layout,Records *t,QString placeholder=tr("Searc
     });
     return r;
 }
-void needsSelection(QTableWidget *t,QPushButton *button) {
+void needsSelection(QTableWidget *t,QPushButton *button,std::function<bool(QVariant)> fits={}) {
     button->setEnabled(false);
-    QObject::connect(t,&QTableWidget::currentItemChanged,button,[t,button]{
-        button->setEnabled(!button->property("busy").toBool() && selected(t).isValid());
+    QObject::connect(t,&QTableWidget::currentItemChanged,button,[t,button,fits=std::move(fits)]{
+        const auto id=selected(t);
+        button->setEnabled(!button->property("busy").toBool() && id.isValid() && (!fits || fits(id)));
     });
 }
 QString date(qint64 stamp) {
@@ -195,6 +196,34 @@ int bits(QList<QCheckBox *> boxes) {
     for (int i=0;i<boxes.size();++i) if (boxes[i]->isChecked()) flags|=1<<i;
     return flags;
 }
+void copySecret(const QString &secret) {
+    auto *mime=new QMimeData;mime->setText(secret);
+    // Ask clipboard managers to skip the secret where the platform has a convention for it.
+    mime->setData("x-kde-passwordManagerHint","secret");
+#ifdef Q_OS_WIN
+    mime->setData("application/x-qt-windows-mime;value=\"ExcludeClipboardContentFromMonitorProcessing\"",QByteArray(4,0));
+    mime->setData("application/x-qt-windows-mime;value=\"CanIncludeInClipboardHistory\"",QByteArray(4,0));
+#endif
+    QGuiApplication::clipboard()->setMimeData(mime);
+}
+// The address of a team server as people type it. Only one on this computer goes without encryption.
+QUrl typedServer(QString text) {
+    text=text.trimmed();
+    static const QRegularExpression here("^(127\\.0\\.0\\.1|localhost)([:/]|$)",QRegularExpression::CaseInsensitiveOption);
+    if (!text.isEmpty() && !text.contains("://")) text.prepend(here.match(text).hasMatch()?"http://":"https://");
+    QUrl url(text,QUrl::StrictMode);
+    if (url.scheme()=="http" && url.host()=="localhost") url.setHost("127.0.0.1");
+    return url;
+}
+// What the server says about a member, in the language of the app.
+QString aboutMember(const QString &error) {
+    if (error=="Invalid name.") return tr("Use only letters, digits, spaces and these signs: %1").arg(". @ ( ) + - _ '");
+    if (error=="Invalid team." || error=="Invalid scope.") return tr("Use only letters, digits, spaces and these signs: %1").arg(". @ ( ) + - _");
+    if (error=="Name already exists.") return tr("There is already a member with this name.");
+    if (error=="This name belonged to a former member. Ask the owner.") return tr("This name belonged to a former member. Ask the owner.");
+    if (error=="Workspace seat limit reached.") return tr("All seats of this workspace are taken.");
+    return error;
+}
 // Shows a checked-out secret once. It is never logged or saved, and a copy is
 // cleared after 30 seconds unless the clipboard has changed since.
 void reveal(QWidget *parent,QString title,QString secret,qint64 until,Team *team,int checkout) {
@@ -206,14 +235,7 @@ void reveal(QWidget *parent,QString title,QString secret,qint64 until,Team *team
     text->setAccessibleName(tr("Secret"));text->setMaximumHeight(secret.contains('\n')?200:64);v->addWidget(text);
     auto *row=bar(v);row->addStretch();
     action(row,tr("Copy"),[&secret,note]{
-        auto *mime=new QMimeData;mime->setText(secret);
-        // Ask clipboard managers to skip the secret where the platform has a convention for it.
-        mime->setData("x-kde-passwordManagerHint","secret");
-#ifdef Q_OS_WIN
-        mime->setData("application/x-qt-windows-mime;value=\"ExcludeClipboardContentFromMonitorProcessing\"",QByteArray(4,0));
-        mime->setData("application/x-qt-windows-mime;value=\"CanIncludeInClipboardHistory\"",QByteArray(4,0));
-#endif
-        QGuiApplication::clipboard()->setMimeData(mime);
+        copySecret(secret);
         QTimer::singleShot(30000,qApp,[digest=QCryptographicHash::hash(secret.toUtf8(),QCryptographicHash::Sha256)]{
             auto *clip=QGuiApplication::clipboard();
             if (QCryptographicHash::hash(clip->text().toUtf8(),QCryptographicHash::Sha256)==digest) clip->clear();
@@ -328,15 +350,24 @@ void Workspace::execute(QString method,QJsonObject body) {
             }
             accept();emit connectTo(link);return;
         }
-        if (reply.contains("key")) {
-            QDialog dialog(this);dialog.setWindowTitle(tr("New workspace key"));
-            auto *v=new QVBoxLayout(&dialog);v->setContentsMargins(22,22,22,22);
-            v->addWidget(caption(tr("Send this private key to its recipient over a trusted channel. You cannot retrieve it again.")));
-            auto *key=new QLineEdit(reply["key"].toString());key->setReadOnly(true);key->setMinimumWidth(480);
-            v->addWidget(key);action(v,tr("Done"),[&dialog]{dialog.accept();});dialog.exec();
-        }
+        if (const auto key=reply["key"].toString();!key.isEmpty()) showKey(key);
         refresh();
     });
+}
+void Workspace::showKey(const QString &secret) {
+    QDialog dialog(this);dialog.setWindowTitle(tr("New workspace key"));
+    auto *v=new QVBoxLayout(&dialog);v->setContentsMargins(22,22,22,22);
+    v->addWidget(caption(tr("Send this private key to its recipient over a trusted channel. You cannot retrieve it again.")));
+    auto *form=new QFormLayout;v->addLayout(form);
+    auto *server=new QLineEdit(team->origin().toString()),*key=new QLineEdit(secret);
+    for (auto *line:{server,key}) {line->setReadOnly(true);line->setMinimumWidth(440);line->setCursorPosition(0);}
+    key->setObjectName("newKey");
+    form->addRow(tr("Team server"),server);form->addRow(tr("Workspace key"),key);
+    auto *row=bar(v);row->addStretch();
+    auto *copy=new QPushButton(tr("Copy"));copy->setObjectName("primary");row->addWidget(copy);
+    connect(copy,&QPushButton::clicked,copy,[copy,secret]{copySecret(secret);copy->setText(tr("Copied"));});
+    action(row,tr("Done"),[&dialog]{dialog.accept();});
+    copy->setFocus();dialog.exec();
 }
 void Workspace::login() {
     auto *v=page(tr("Teams"));
@@ -366,7 +397,7 @@ void Workspace::login() {
         };
     };
     auto *go=action(row,tr("Join workspace"),[this,server,key,code,device,joined]{
-        auto url=QUrl(server->text().trimmed(),QUrl::StrictMode);auto token=key->text().trimmed().toLatin1();
+        const auto url=typedServer(server->text());const auto token=key->text().trimmed().toLatin1();
         QString certificate;
         QByteArray password;
         if (device->isChecked()) {
@@ -378,13 +409,15 @@ void Workspace::login() {
                                             QLineEdit::Password,{},&ok).toUtf8();
             if (!ok) return;
         }
-        key->clear();tabs->setEnabled(false);status->setText(tr("Signing in…"));
-        team->signIn(url,token,joined(url),code->text().trimmed(),certificate,password);
-        code->clear();
+        // With a wrong address nothing is sent, and nobody has to find the key again.
+        const auto digits=code->text().trimmed();
+        if (team->permitsOrigin(url) && token.size()==43) {key->clear();code->clear();}
+        tabs->setEnabled(false);status->setText(tr("Signing in…"));
+        team->signIn(url,token,joined(url),digits,certificate,password);
     },"primary");
     go->setEnabled(canHost);connect(key,&QLineEdit::returnPressed,go,&QPushButton::click);
     action(row,tr("Single sign-on"),[this,server,key]{
-        QUrl url(server->text().trimmed(),QUrl::StrictMode);
+        auto url=typedServer(server->text());
         if (!team->permitsOrigin(url) || url.scheme()!="https") return status->setText(tr("Enter your team's HTTPS server first."));
         url.setPath("/sso/start");
         if (!QDesktopServices::openUrl(url)) {
@@ -394,7 +427,7 @@ void Workspace::login() {
         key->clear();key->setFocus();status->setText(tr("Paste the single-use key from your browser within 90 seconds."));
     })->setEnabled(canHost);
     action(row,tr("Directory sign-in"),[this,server,code,joined]{
-        const QUrl url(server->text().trimmed(),QUrl::StrictMode);
+        const auto url=typedServer(server->text());
         if (!team->permitsOrigin(url)) return status->setText(tr("Enter your team server first."));
         bool ok=false;
         const auto user=QInputDialog::getText(this,tr("Directory sign-in"),tr("Directory username for %1").arg(url.toDisplayString()),
@@ -410,7 +443,7 @@ void Workspace::login() {
     row->addWidget(caption(canHost?tr("Your key is never saved. The workspace decides how long a sign-in lasts and can end it at any time."):tr("Disconnect active sessions to switch workspaces.")),1);
     v->addStretch();v->addWidget(caption(tr("Running your own team? The included Teams guide covers server setup, roles and policy.")));
     // Someone who stayed signed in here is asked for nothing.
-    const QUrl last(server->text().trimmed(),QUrl::StrictMode);
+    const auto last=typedServer(server->text());
     if (canHost && !resumed && Team::remembered(last)) {
         resumed=true;tabs->setEnabled(false);status->setText(tr("Signing in…"));
         team->resume(last,joined(last));
@@ -426,7 +459,7 @@ void Workspace::directory() {
                    date(s["until"].toInteger())},s["id"].toString());
     }
     auto *r=bar(in);r->addWidget(caption(inbox->rowCount()?tr("Select an invitation to connect."):tr("No pending invitations. Refresh to check again.")),1);
-    action(r,tr("Connect"),[this,inbox]{
+    needsSelection(inbox,action(r,tr("Connect"),[this,inbox]{
         auto id=selected(inbox);if (!id.isValid()) return;
         QJsonObject req{{"id",id.toString()}};
         if (data["stepUp"].toBool()) {
@@ -439,7 +472,8 @@ void Workspace::directory() {
         // Device compliance checks on the server need the enrolled installation.
         if (const auto installation=Managed::installation(team->origin());!installation.isEmpty()) req["installation"]=installation;
         execute("claim",req);
-    },"primary")->setEnabled(inbox->rowCount()>0);
+    },"primary"));
+    if (inbox->rowCount()==1) inbox->selectRow(0);
     in->addWidget(caption(tr("Workspace sessions"),"field"));
     auto *live=table(in,{tr("Host"),tr("Recipient"),tr("Status"),tr("Expires")});
     for (auto item:data["sessions"].toArray()) {
@@ -455,11 +489,11 @@ void Workspace::directory() {
             dialog->show();
         });
     }
-    action(r,tr("End selected session"),[this,live]{
+    needsSelection(live,action(r,tr("End selected session"),[this,live]{
         auto id=selected(live);
         if (id.isValid() && QMessageBox::question(this,tr("End session"),tr("Withdraw this invitation or end this session?"))==QMessageBox::Yes)
             execute("end",{{"id",id.toString()}});
-    },"danger")->setEnabled(live->rowCount()>0);
+    },"danger"));
     auto *members=page(tr("Members"));
     members->addWidget(caption(tr("Each key identifies a person or workstation. Select a recipient to share this device.")));
     auto *list=table(members,{tr("Name"),tr("Access group"),tr("Role"),tr("Last check-in"),tr("Expires")});filter(members,list);
@@ -470,14 +504,20 @@ void Workspace::directory() {
                   +(m["mfa"].toBool()?" · MFA":"")+(m["scim"].toBool()?" · SCIM":""),
                   date(m["seen"].toInteger()),date(m["expires"].toInteger())},id);
     }
-    auto *row=bar(members);
+    auto *row=new parts::Wrap;members->addLayout(row);
+    const auto others=[me=data["me"].toInt()](const QVariant &id){return id.toInt()!=me;};
+    // As the server decides it. Nobody changes their own access or the owner's.
+    const auto managed=[this,others](const QVariant &id){
+        const auto role=team->member(id.toInt())["role"].toString();
+        return others(id) && role!="owner" && (team->role()=="owner" || role!="admin");
+    };
     auto *share=action(row,tr("Share with selected"),[this,list]{
         auto id=selected(list).toInt();
         if (!id || id==data["me"].toInt()) return status->setText(tr("Select another member first."));
         accept();emit shareWith(id);
     },"primary");
-    share->setEnabled(canHost && (admin || team->role()=="member"));
-    if (team->rules()["allow"].toInt()&Chat) action(row,tr("Messages"),[this,list]{
+    if (canHost && (admin || team->role()=="member")) needsSelection(list,share,others);else share->setEnabled(false);
+    if (team->rules()["allow"].toInt()&Chat) needsSelection(list,action(row,tr("Messages"),[this,list]{
         const int id=selected(list).toInt();
         if (!id || id==data["me"].toInt()) return status->setText(tr("Choose another member to message."));
         if (!(team->permissions(id)&Chat)) return status->setText(tr("Chat is disabled for this contact."));
@@ -511,31 +551,35 @@ void Workspace::directory() {
         auto *send=action(line,tr("Send"),[load]{load(true);},"primary");
         connect(entry,&QLineEdit::returnPressed,send,&QPushButton::click);
         dialog->open();load(false);
-    });
-    row->addStretch();
+    }),others);
     if (!admin) return;
     action(row,tr("Add member"),[this]{editMember();});
-    action(row,tr("Edit"),[this,list]{if (int id=selected(list).toInt()) editMember(team->member(id));});
-    for (const bool revoke:{false,true}) action(row,revoke?tr("Revoke"):tr("Rotate"),[this,list,revoke]{
+    needsSelection(list,action(row,tr("Edit"),[this,list]{if (int id=selected(list).toInt()) editMember(team->member(id));}),managed);
+    for (const bool revoke:{false,true}) needsSelection(list,action(row,revoke?tr("Revoke"):tr("Rotate"),[this,list,revoke]{
         int id=selected(list).toInt();
         if (team->member(id)["scim"].toBool()) return status->setText(tr("Use your identity provider to manage this account."));
         if (id && QMessageBox::question(this,revoke?tr("Revoke key"):tr("Rotate key"),(revoke?tr("Revoke the key for %1 and end their sessions?"):tr("Rotate the key for %1 and end their sessions?")).arg(name(id)))==QMessageBox::Yes)
             execute(revoke?"revoke":"rotate",{{"id",id}});
-    },revoke?"danger":"");
+    },revoke?"danger":""),managed);
 }
-void Workspace::editMember(QJsonObject existing) {
-    QDialog dlg(this);dlg.setWindowTitle(existing.isEmpty()?tr("Add member"):tr("Edit access"));
-    auto *v=new QVBoxLayout(&dlg);v->setContentsMargins(22,22,22,22);dlg.setMinimumWidth(400);
+// Constant, as reading a missing field of an object that can change adds it, and a new member would then count as an existing one.
+void Workspace::editMember(const QJsonObject &existing) {
+    const bool fresh=existing.isEmpty();const int id=existing["id"].toInt();
+    auto *dialog=new QDialog(this);dialog->setAttribute(Qt::WA_DeleteOnClose);dialog->setWindowTitle(fresh?tr("Add member"):tr("Edit access"));
+    auto *v=new QVBoxLayout(dialog);v->setContentsMargins(22,22,22,22);dialog->setMinimumWidth(420);
     auto *form=new QFormLayout;v->addLayout(form);
-    auto *label=new QLineEdit(existing["name"].toString());label->setMaxLength(48);label->setReadOnly(!existing.isEmpty());
+    auto *label=new QLineEdit(existing["name"].toString());label->setMaxLength(48);label->setEnabled(fresh);
     auto *group=new QLineEdit(existing["team"].toString("General"));group->setMaxLength(48);
     auto *role=new ui::Combo;role->addItems({"viewer","member"});
     if (!existing["scim"].toBool()) {role->addItem("guest");if (team->role()=="owner") role->addItem("admin");}
     if (!existing["scim"].toBool()) role->addItems(data["customRoles"].toObject().keys());
     role->setCurrentText(existing["profile"].toString(existing["role"].toString("viewer")));
-    auto *days=number(1,0,365,tr(" days"));days->setSpecialValueText(tr("No expiry"));
+    // Saving starts the time again, so an edit offers what is left of it.
+    const auto until=existing["expires"].toInteger();
+    const int left=fresh?30:until?int(std::clamp<qint64>((until-QDateTime::currentSecsSinceEpoch()+86399)/86400,1,365)):0;
+    auto *days=number(left,0,365,tr(" days"));days->setSpecialValueText(tr("No expiry"));
     auto adjust=[role,days]{bool guest=role->currentText()=="guest";days->setRange(guest?1:0,guest?30:365);};
-    connect(role,&QComboBox::currentTextChanged,&dlg,adjust);adjust();
+    connect(role,&QComboBox::currentTextChanged,dialog,adjust);adjust();
     form->addRow(tr("Name"),label);form->addRow(tr("Access group"),group);form->addRow(tr("Role"),role);form->addRow(tr("Access from now"),days);
     // Only the owner may limit an administrator to one department; an empty field removes the limit.
     auto *scope=new QLineEdit(existing["scope"].toString());scope->setMaxLength(48);
@@ -543,14 +587,41 @@ void Workspace::editMember(QJsonObject existing) {
     const bool owner=team->role()=="owner";
     if (owner) form->addRow(tr("Department (group)"),scope);
     auto department=[form,role,scope,owner]{if (owner) form->setRowVisible(scope,role->currentText()=="admin");};
-    connect(role,&QComboBox::currentTextChanged,&dlg,department);department();
+    connect(role,&QComboBox::currentTextChanged,dialog,department);department();
     v->addWidget(caption(tr("Viewers and guests can watch, chat and draw when allowed. Members may host. Changing access replaces the expiry and ends active sessions.")));
-    finishButtons(v,&dlg);
-    if (dlg.exec()!=Accepted) return;
-    QJsonObject body{{"name",label->text()},{"team",group->text()},{"role",role->currentText()},{"days",days->value()}};
-    if (!existing.isEmpty()) body["id"]=existing["id"];
-    if (owner && role->currentText()=="admin") body["scope"]=scope->text().trimmed();
-    execute(existing.isEmpty()?"issue":"update",body);
+    auto *wrong=caption("","warning");wrong->hide();v->addWidget(wrong);
+    auto *buttons=new QDialogButtonBox(QDialogButtonBox::Save|QDialogButtonBox::Cancel);v->addWidget(buttons);
+    auto *save=buttons->button(QDialogButtonBox::Save);
+    const auto ready=[label,group,save]{save->setEnabled(!label->text().trimmed().isEmpty() && !group->text().trimmed().isEmpty());};
+    for (auto *line:{label,group}) connect(line,&QLineEdit::textChanged,save,ready);
+    ready();
+    connect(buttons,&QDialogButtonBox::rejected,dialog,&QDialog::reject);
+    // The server may have done it although its answer was lost. Then the list shows it.
+    connect(dialog,&QDialog::rejected,this,[this,dialog]{if (dialog->property("tried").toBool()) refresh();});
+    // The window stays until the server agrees, so nothing has to be typed again.
+    connect(buttons,&QDialogButtonBox::accepted,dialog,[=,this]{
+        QJsonObject body{{"name",label->text().trimmed()},{"team",group->text().trimmed()},{"role",role->currentText()},{"days",days->value()}};
+        if (!fresh) body["id"]=id;
+        if (owner && role->currentText()=="admin") body["scope"]=scope->text().trimmed();
+        // Cancel stays, as a sign-in that ends meanwhile gets no answer.
+        const QList<QWidget *> fields{label,group,role,days,scope,save};
+        for (auto *field:fields) field->setEnabled(false);
+        wrong->hide();dialog->setProperty("tried",true);
+        team->call(fresh?"issue":"update",body,this,[=,this,open=QPointer<QDialog>(dialog)](QJsonObject reply,QString error){
+            if (!error.isEmpty()) {
+                if (!open) return status->setText(aboutMember(error));
+                for (auto *f:fields) f->setEnabled(f!=label || fresh);
+                wrong->setText(aboutMember(error));wrong->show();
+                auto *field=error=="Invalid team."?group:error=="Invalid scope."?scope:fresh?label:group;
+                field->setFocus();return field->selectAll();
+            }
+            if (open) open->accept();
+            // Shown even if the window was closed meanwhile, as the key exists only here.
+            if (const auto key=reply["key"].toString();!key.isEmpty()) showKey(key);
+            refresh();
+        });
+    });
+    (fresh?label:group)->setFocus();dialog->open();
 }
 void Workspace::devices() {
     auto *v=page(tr("Devices"));
@@ -571,7 +642,7 @@ void Workspace::devices() {
     }
     auto *t=table(v,{tr("Device"),tr("Owner"),tr("System"),tr("Version"),tr("Check-in"),tr("Health")});filter(v,t);
     auto *info=caption(tr("Load the directory to see enrolled devices."));v->addWidget(info);
-    auto *row=bar(v);
+    auto *row=new parts::Wrap;v->addLayout(row);
     action(row,tr("Load devices"),[this,t,info]{
         team->call("devices",{},t,[this,t,info](QJsonObject reply,QString error){
             t->setRowCount(0);
@@ -662,7 +733,7 @@ void Workspace::devices() {
         });
     },"primary");
     action(row,tr("Stop check-ins"),[this]{team->checkIn({},0);render();})->setEnabled(team->reporting()>0);
-    action(row,tr("Remove listing"),[this,t]{
+    needsSelection(t,action(row,tr("Remove listing"),[this,t]{
         int id=selected(t).toInt();
         if (id && QMessageBox::question(this,tr("Remove device"),tr("End check-ins and remove the selected listing?"))==QMessageBox::Yes) {
             const bool own=team->reporting()==id;
@@ -671,7 +742,7 @@ void Workspace::devices() {
             // Without its listing this device is no longer managed, so its settings profile ends as well.
             if (own) team->device()->forget();
         }
-    },"danger");
+    },"danger"));
 }
 void Workspace::ticket(QJsonObject info) {
     const int id=info["id"].toInt();
@@ -679,7 +750,7 @@ void Workspace::ticket(QJsonObject info) {
     auto *col=new QVBoxLayout(d);col->setContentsMargins(18,18,18,18);d->resize(680,460);
     bool closed=info["closed"].toInt();
     auto *summary=caption(tr("%1 · %2 · %3\nFirst reply target %4   ·   Appointment %5")
-                .arg(info["priority"].toString(),name(info["assigned"].toInt()),closed?tr("Closed"):info["responded"].toInteger()?tr("Responded"):
+                .arg(translated(info["priority"].toString()),name(info["assigned"].toInt()),closed?tr("Closed"):info["responded"].toInteger()?tr("Responded"):
                      info["overdue"].toBool()?tr("Overdue"):tr("Open"),date(info["due"].toInteger()),date(info["appointment"].toInteger())));
     col->addWidget(summary);
     auto *log=new QPlainTextEdit;log->setReadOnly(true);col->addWidget(log,1);
@@ -777,22 +848,27 @@ void Workspace::ticket(QJsonObject info) {
 void Workspace::support() {
     auto *v=page(tr("Support"));
     auto *row=bar(v);auto *topic=new QLineEdit;topic->setMaxLength(48);topic->setPlaceholderText(tr("Brief topic without secrets or invitation links"));row->addWidget(topic,1);
-    auto *priority=new ui::Combo;priority->setMinimumWidth(110);priority->addItems({tr("Normal"),tr("High"),tr("Urgent"),tr("Low")});row->addWidget(priority);
-    auto *request=action(row,tr("Request help"),[this,topic,priority]{execute("request",{{"subject",topic->text()},{"priority",priority->currentText()}});},"primary");
-    request->setEnabled(data["supportEnabled"].toBool(true));
-    request->setToolTip(request->isEnabled()?tr("Up to %1 open cases per member.").arg(data["caseLimit"].toInt(5)):tr("Contact an administrator for support access."));
+    auto *priority=new ui::Combo;priority->setMinimumWidth(110);row->addWidget(priority);
+    // The server knows them by their English names.
+    for (const auto *level:{QT_TR_NOOP("Normal"),QT_TR_NOOP("High"),QT_TR_NOOP("Urgent"),QT_TR_NOOP("Low")}) priority->addItem(tr(level),QString(level));
+    auto *request=action(row,tr("Request help"),[this,topic,priority]{execute("request",{{"subject",topic->text()},{"priority",priority->currentData().toString()}});},"primary");
+    const bool offered=data["supportEnabled"].toBool(true);request->setEnabled(false);
+    if (offered) connect(topic,&QLineEdit::textChanged,request,[request](const QString &text){request->setEnabled(!text.trimmed().isEmpty());});
+    connect(topic,&QLineEdit::returnPressed,request,&QPushButton::click);
+    request->setToolTip(offered?tr("Up to %1 open cases per member.").arg(data["caseLimit"].toInt(5)):tr("Contact an administrator for support access."));
     auto *t=table(v,{tr("Priority"),tr("Requester"),tr("Topic"),tr("Assigned to"),tr("Appointment"),tr("Status")});
     QHash<int,QJsonObject> tickets;
     for (auto key:{"requests","closed"}) for (auto it:data[key].toArray()) {
         auto r=it.toObject();tickets.insert(r["id"].toInt(),r);
         auto state=r["rating"].toInt()?tr("Rated %1/5").arg(r["rating"].toInt()):r["closed"].toInt()?tr("Closed"):
                    r["responded"].toInteger()?tr("Responded"):r["overdue"].toBool()?tr("Overdue"):tr("Open");
-        add(t,{r["priority"].toString(),name(r["author"].toInt()),r["subject"].toString(),name(r["assigned"].toInt()),date(r["appointment"].toInteger()),state},r["id"].toInt());
+        add(t,{translated(r["priority"].toString()),name(r["author"].toInt()),r["subject"].toString(),name(r["assigned"].toInt()),date(r["appointment"].toInteger()),state},r["id"].toInt());
     }
     row=bar(v);row->addWidget(caption(tr("No access granted. Times are local.")),1);
-    action(row,tr("Conversation"),[this,t,tickets]{if (int id=selected(t).toInt()) ticket(tickets.value(id));});
-    if (admin) action(row,tr("Assign to me"),[this,t]{if (int id=selected(t).toInt()) execute("take",{{"id",id}});});
-    action(row,tr("Close request"),[this,t,tickets]{if (int id=selected(t).toInt();id && !tickets.value(id)["closed"].toInt()) execute("close",{{"id",id}});});
+    const auto going=[tickets](const QVariant &id){return !tickets.value(id.toInt())["closed"].toInt();};
+    needsSelection(t,action(row,tr("Conversation"),[this,t,tickets]{if (int id=selected(t).toInt()) ticket(tickets.value(id));}));
+    if (admin) needsSelection(t,action(row,tr("Assign to me"),[this,t]{if (int id=selected(t).toInt()) execute("take",{{"id",id}});}),going);
+    needsSelection(t,action(row,tr("Close request"),[this,t]{if (int id=selected(t).toInt()) execute("close",{{"id",id}});}),going);
 }
 void Workspace::vault() {
     auto *v=page(tr("Vault"));
@@ -893,7 +969,8 @@ void Workspace::policy() {
 }
 void Workspace::audit() {
     auto *v=page(tr("Audit"));auto *t=table(v,{tr("When"),tr("Actor"),tr("Action"),tr("Details")});filter(v,t);
-    auto *row=bar(v);row->addWidget(caption(tr("Latest 500 events. Hover for full details.")),1);
+    v->addWidget(caption(tr("Latest 500 events. Hover for full details.")));
+    auto *row=new parts::Wrap;v->addLayout(row);
     action(row,tr("Usage report"),[this]{
         auto *dialog=new QDialog(this);dialog->setAttribute(Qt::WA_DeleteOnClose);dialog->resize(720,420);
         dialog->setWindowTitle(tr("Team usage"));

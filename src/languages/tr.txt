@@ -1419,6 +1419,7 @@ AGPL 3.0 kapsamında paylaşabileceğiniz, garantisiz özgür yazılım. LICENSE
 Bağlantımı denetle
 Günlük dosyalarını göster
 En az bir ekran seçin.
+Üyeler
 Bu bilgisayar bir ağa bağlı değil. Wi-Fi'ye bağlanın veya bir kablo takın, ardından yeniden deneyin.
 Önceden onay için denetimi, sesi, mikrofonları ve tüm ortak çalışma araçlarını kapatın.
 Bir ziyareti önceden onayla
@@ -1968,7 +1969,6 @@ etkinlik olaylar oturumlar dışa aktar notlar
 arşiv video ses dosyaları dizin saklama temizleme
 Ekip · %1
 gelen kutusu davet konuk tarayıcı kişisel oturumu kapat
-Üyeler
 alıcı mesaj kişi
 Aygıtlar
 kaydet kayıt uyandır
@@ -3491,6 +3491,10 @@ Video, ses veya anlık görüntü kaydetme
 Sistem sesi
 Mikrofonlar
 Kamera yardımı
+Yalnızca harf, rakam, boşluk ve şu işaretleri kullanın: %1
+Bu ada sahip bir üye zaten var.
+Bu ad eski bir üyeye aitti. Sahibine sorun.
+Bu çalışma alanındaki tüm yerler dolu.
 Şu zamana kadar teslim alındı: %1. İşiniz bitince teslim edin. FluxDesk bu gizli bilgiyi kaydetmez.
 Gizli bilgi
 Kopyalandı. FluxDesk panoyu 30 saniye içinde temizler.

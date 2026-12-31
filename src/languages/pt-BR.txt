@@ -1419,6 +1419,7 @@ Software livre que você pode compartilhar sob a AGPL 3.0, sem garantia. Veja LI
 Testar minha conexão
 Mostrar arquivos de log
 Escolha pelo menos uma tela.
+Membros
 Este computador não está em uma rede. Conecte-se ao Wi-Fi ou ligue um cabo e tente novamente.
 Desative o controle, o áudio, os microfones e todas as ferramentas de colaboração para aprovação antecipada.
 Pré-aprovar um acesso
@@ -1968,7 +1969,6 @@ atividade eventos sessões exportar notas
 arquivamento vídeo áudio arquivos índice retenção limpeza
 Equipe · %1
 caixa de entrada convite convidado navegador pessoal sair
-Membros
 destinatário mensagem contato
 Dispositivos
 registrar ativar pela rede
@@ -3491,6 +3491,10 @@ Salvar vídeo, áudio ou capturas de tela
 Áudio do sistema
 Microfones
 Assistência por câmera
+Use apenas letras, números, espaços e estes sinais: %1
+Já existe um membro com este nome.
+Este nome era de um antigo membro. Pergunte ao proprietário.
+Todas as vagas deste espaço de trabalho estão ocupadas.
 Retirada até %1. Devolva quando terminar. O FluxDesk não salva este segredo.
 Segredo
 Copiado. O FluxDesk limpa a área de transferência em 30 segundos.

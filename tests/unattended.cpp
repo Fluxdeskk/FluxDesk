@@ -122,6 +122,9 @@ struct Viewing {
 void parsing() {
     const QJsonObject good{{"id","0123456789abcdef"},{"viewer",7},{"name","Tess"},{"team","IT"},{"control",false}};
     check(UnattendedRequest::parse(good).has_value(),"valid request refused");
+    auto person=good;person["name"]="Tess D'Angelo";
+    check(UnattendedRequest::parse(person).has_value(),"name with an apostrophe");
+    person["team"]="D'Angelo";check(!UnattendedRequest::parse(person),"group with an apostrophe");
     for (const auto &[field,value]:std::initializer_list<std::pair<const char *,QJsonValue>>{
              {"id","0123456789ABCDEF"},{"id",""},{"id",5},{"viewer",0},{"viewer",-3},{"viewer",2.5},{"viewer","7"},
              {"name",""},{"name","a<b"},{"name",QString(49,'a')},{"team"," IT"},{"team",QJsonValue()},{"control","yes"}}) {

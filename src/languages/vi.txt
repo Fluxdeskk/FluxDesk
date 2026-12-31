@@ -1419,6 +1419,7 @@ Phần mềm tự do, bạn có thể chia sẻ theo AGPL 3.0, không kèm bảo
 Kiểm tra kết nối của tôi
 Hiện tệp nhật ký
 Chọn ít nhất một màn hình.
+Thành viên
 Máy tính này không ở trong mạng nào. Kết nối Wi-Fi hoặc cắm cáp rồi thử lại.
 Để phê duyệt trước, hãy tắt điều khiển, âm thanh, micrô và mọi công cụ cộng tác.
 Phê duyệt trước một lượt
@@ -1968,7 +1969,6 @@ hoạt động sự kiện phiên xuất ghi chú
 lưu trữ video âm thanh tệp chỉ mục lưu giữ dọn dẹp
 Nhóm · %1
 hộp thư lời mời khách trình duyệt cá nhân đăng xuất
-Thành viên
 người nhận tin nhắn liên hệ
 Thiết bị
 đăng ký đánh thức
@@ -3491,6 +3491,10 @@ Lưu video, âm thanh hoặc ảnh chụp
 Âm thanh hệ thống
 Micrô
 Hỗ trợ bằng camera
+Chỉ dùng chữ cái, chữ số, dấu cách và các ký hiệu này: %1
+Đã có thành viên mang tên này.
+Tên này từng thuộc về một thành viên cũ. Hãy hỏi chủ sở hữu.
+Mọi chỗ trong không gian làm việc này đã được dùng.
 Đã lấy ra đến %1. Hãy trả lại khi dùng xong. FluxDesk không lưu bí mật này.
 Bí mật
 Đã sao chép. FluxDesk sẽ xóa bảng nhớ tạm sau 30 giây.

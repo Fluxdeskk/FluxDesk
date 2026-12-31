@@ -47,6 +47,8 @@ ADMIN = ("owner", "admin")
 # Of one share at the same time. Each has an invitation and an approval of its own.
 MOST_VIEWERS = 100
 LABEL = re.compile(r"[\w .@()+-]{1,48}")
+# Of a person, such as D'Angelo. Groups are also named in settings and stay plain.
+NAME = re.compile(r"[\w .@()+'’-]{1,48}")
 KEY = re.compile(r"[a-zA-Z0-9_-]{43}")
 ASSETS = {"/watch": ("watch.html", "text/html"), "/watch.js": ("watch.js", "text/javascript"),
           "/watch.css": ("watch.css", "text/css"), "/": ("console.html", "text/html"), "/console.css": ("console.css", "text/css"),
@@ -72,9 +74,9 @@ def number(obj, field, low=1, high=2147483647):
     return value
 
 
-def label(obj, field):
+def label(obj, field, allowed=LABEL):
     value = obj.get(field)
-    require(isinstance(value, str) and LABEL.fullmatch(value.strip()), "Invalid " + field + ".", 400)
+    require(isinstance(value, str) and allowed.fullmatch(value.strip()), "Invalid " + field + ".", 400)
     return value.strip()
 
 
@@ -375,12 +377,26 @@ class Workspace:
             raise Error("Name already exists.", 409) from exc
         return uid, token
 
+    def free_name(self, name, me, now):
+        """A member whose key was revoked or has expired is on no list any more. Whoever manages that
+        member may give the name to a new one, who gets nothing of the old: no messages, computers or grants."""
+        row = self.db.execute("""SELECT id,name,role,team,scope FROM members WHERE name=? AND role!='owner'
+            AND (hash IS NULL OR (expires>0 AND expires<=?)) AND id NOT IN (SELECT uid FROM identities WHERE managed=1)""", (name, now)).fetchone()
+        if not row:
+            return
+        require(self.manages(me, dict(row)), "This name belonged to a former member. Ask the owner.", 409)
+        self.invalidate(row["id"])
+        self.db.execute("DELETE FROM devices WHERE owner=?", (row["id"],))
+        # No name can have brackets, so this one is never taken.
+        self.db.execute("UPDATE members SET hash=NULL,name=? WHERE id=?", (f'{row["name"]} [{row["id"]}]', row["id"]))
+        self.emit("member", action="revoke", id=row["id"], actor=me["id"])
+
     def initialize(self, name, owner):
         with self.lock, self.db:
             require(not self.db.execute("SELECT 1 FROM settings").fetchone(), "Already initialized.", 409)
             self.db.execute("INSERT INTO settings VALUES (1,?,?)",
                             (label({"name": name}, "name"), json.dumps(DEFAULT)))
-            uid, token = self.issue(label({"owner": owner}, "owner"), "owner", "General", 0)
+            uid, token = self.issue(label({"owner": owner}, "owner", NAME), "owner", "General", 0)
             self.log(uid, "created", name)
             return token
 
@@ -584,8 +600,10 @@ class Workspace:
                 self.check_scope(me, team)
                 scope = self.scope_for(body, role, me)
                 self.check_capacity()
-                who, token = self.issue(label(body, "name"), role, team, now + days * 86400 if days else 0, scope)
-                self.log(uid, "issued", f'{who} · {role} · {body["name"].strip()} · {team} · {days} days'
+                name = label(body, "name", NAME)
+                self.free_name(name, me, now)
+                who, token = self.issue(name, role, team, now + days * 86400 if days else 0, scope)
+                self.log(uid, "issued", f'{who} · {role} · {name} · {team} · {days} days'
                                         + (f" · department {scope}" if scope else ""))
                 self.emit("member", action="issued", id=who, actor=uid)
                 return dict(id=who, key=token)

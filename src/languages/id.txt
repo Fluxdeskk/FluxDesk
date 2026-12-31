@@ -1419,6 +1419,7 @@ Perangkat lunak bebas yang boleh Anda bagikan berdasarkan AGPL 3.0, tanpa garans
 Periksa koneksi saya
 Tampilkan file log
 Pilih setidaknya satu layar.
+Anggota
 Komputer ini tidak berada di jaringan. Sambungkan ke Wi-Fi atau colokkan kabel, lalu coba lagi.
 Nonaktifkan kontrol, audio, mikrofon, dan semua alat kolaborasi untuk persetujuan di muka.
 Setujui satu kunjungan di muka
@@ -1968,7 +1969,6 @@ aktivitas peristiwa sesi ekspor catatan
 arsip video audio file indeks retensi pembersihan
 Tim · %1
 kotak masuk undangan tamu browser pribadi keluar
-Anggota
 penerima pesan kontak
 Perangkat
 daftarkan bangunkan
@@ -3491,6 +3491,10 @@ Simpan video, audio, atau tangkapan layar
 Audio sistem
 Mikrofon
 Bantuan kamera
+Gunakan hanya huruf, angka, spasi, dan tanda berikut: %1
+Sudah ada anggota dengan nama ini.
+Nama ini milik mantan anggota. Tanyakan kepada pemilik.
+Semua kursi di ruang kerja ini sudah terisi.
 Dipinjam sampai %1. Kembalikan setelah selesai. FluxDesk tidak menyimpan rahasia ini.
 Rahasia
 Disalin. FluxDesk mengosongkan papan klip dalam 30 detik.

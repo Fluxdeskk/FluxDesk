@@ -1419,6 +1419,7 @@ Freie Software, die Sie unter der AGPL 3.0 weitergeben dürfen, ohne Gewährleis
 Meine Verbindung prüfen
 Protokolldateien anzeigen
 Wählen Sie mindestens einen Bildschirm.
+Mitglieder
 Dieser Computer ist in keinem Netzwerk. Verbinden Sie sich mit dem WLAN oder stecken Sie ein Kabel ein und versuchen Sie es erneut.
 Für die Vorab-Genehmigung schalten Sie Steuerung, Ton, Mikrofone und alle Werkzeuge zur Zusammenarbeit aus.
 Einen Besuch vorab genehmigen
@@ -1968,7 +1969,6 @@ aktivität ereignisse sitzungen export notizen
 archiv video audio dateien index aufbewahrung bereinigen
 Team · %1
 posteingang einladung gast browser privat abmelden
-Mitglieder
 empfänger nachricht kontakt
 Geräte
 registrieren aufwecken
@@ -3491,6 +3491,10 @@ Video, Ton oder Schnappschüsse speichern
 Systemton
 Mikrofone
 Kamerahilfe
+Verwenden Sie nur Buchstaben, Ziffern, Leerzeichen und diese Zeichen: %1
+Es gibt bereits ein Mitglied mit diesem Namen.
+Dieser Name gehörte einem früheren Mitglied. Fragen Sie den Eigentümer.
+Alle Plätze dieses Arbeitsbereichs sind belegt.
 Ausgecheckt bis %1. Checken Sie es wieder ein, wenn Sie fertig sind. FluxDesk speichert dieses Geheimnis nicht.
 Geheimnis
 Kopiert. FluxDesk leert die Zwischenablage in 30 Sekunden.

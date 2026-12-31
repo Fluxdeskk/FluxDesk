@@ -1419,6 +1419,7 @@ Software libero che puoi condividere secondo la licenza AGPL 3.0, senza garanzia
 Controlla la mia connessione
 Mostra file di log
 Scegli almeno uno schermo.
+Membri
 Questo computer non è in rete. Connettiti al Wi-Fi o collega un cavo, poi riprova.
 Disattiva controllo, audio, microfoni e tutti gli strumenti di collaborazione per l'approvazione anticipata.
 Preapprova una sessione
@@ -1968,7 +1969,6 @@ attività eventi sessioni esportare note
 archivio video audio file indice conservazione pulizia
 Team · %1
 posta invito ospite browser personale esci disconnetti
-Membri
 destinatario messaggio contatto
 Dispositivi
 registrare riattiva
@@ -3491,6 +3491,10 @@ Salvataggio di video, audio o istantanee
 Audio di sistema
 Microfoni
 Assistenza con fotocamera
+Usa solo lettere, cifre, spazi e questi segni: %1
+Esiste già un membro con questo nome.
+Questo nome apparteneva a un ex membro. Chiedi al proprietario.
+Tutti i posti di quest'area di lavoro sono occupati.
 In prestito fino a %1. Restituiscila quando hai finito. FluxDesk non salva questo segreto.
 Segreto
 Copiato. FluxDesk svuota gli appunti tra 30 secondi.

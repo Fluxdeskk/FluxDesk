@@ -1419,6 +1419,7 @@ Wolne oprogramowanie, które możesz udostępniać na licencji AGPL 3.0, bez gwa
 Sprawdź moje połączenie
 Pokaż pliki dziennika
 Wybierz co najmniej jeden ekran.
+Członkowie
 Ten komputer nie jest w sieci. Połącz się z Wi-Fi lub podłącz kabel, a potem spróbuj ponownie.
 Aby zatwierdzić z góry, wyłącz sterowanie, dźwięk, mikrofony i wszystkie narzędzia współpracy.
 Zatwierdź z góry jedną wizytę
@@ -1968,7 +1969,6 @@ aktywność zdarzenia sesje eksport notatki
 archiwum wideo audio pliki indeks przechowywanie czyszczenie
 Zespół · %1
 skrzynka zaproszenie gość przeglądarka osobiste wyloguj
-Członkowie
 odbiorca wiadomość kontakt
 Urządzenia
 rejestracja wybudź
@@ -3491,6 +3491,10 @@ Zapisywanie wideo, dźwięku i zrzutów ekranu
 Dźwięk systemowy
 Mikrofony
 Pomoc przez kamerę
+Używaj tylko liter, cyfr, spacji i tych znaków: %1
+Istnieje już członek o tej nazwie.
+Ta nazwa należała do byłego członka. Zapytaj właściciela.
+Wszystkie miejsca w tej przestrzeni roboczej są zajęte.
 Pobrane do %1. Zwróć po zakończeniu. FluxDesk nie zapisuje tego sekretu.
 Sekret
 Skopiowano. FluxDesk wyczyści schowek za 30 sekund.

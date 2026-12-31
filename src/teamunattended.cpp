@@ -42,11 +42,13 @@
 
 namespace flux {
 namespace {
-// The workspace's rule for names and groups.
+// The workspace's rule for computers and groups.
 bool label(const QString &text) {
     static const QRegularExpression pattern(R"(^[\w .@()+-]{1,48}$)",QRegularExpression::UseUnicodePropertiesOption);
     return text.trimmed()==text && pattern.match(text).hasMatch();
 }
+// A person may also be called D'Angelo.
+bool personal(const QString &text) {return label(QString(text).replace('\'','.').replace(QChar(0x2019),'.'));}
 QByteArray originBytes(const QUrl &origin) {return origin.adjusted(QUrl::StripTrailingSlash).toEncoded();}
 QString settingsKey(const QUrl &origin) {
     return "teamUnattended/"+QString::fromLatin1(QCryptographicHash::hash(originBytes(origin),QCryptographicHash::Sha256).toHex());
@@ -184,7 +186,7 @@ std::optional<UnattendedRequest> UnattendedRequest::parse(const QJsonObject &ent
     request.id=entry["id"].toString();request.name=entry["name"].toString();request.group=entry["team"].toString();
     request.viewer=entry["viewer"].toInt();request.control=entry["control"].toBool();
     if (!id.match(request.id).hasMatch() || !entry["viewer"].isDouble() || request.viewer<=0
-        || entry["viewer"].toDouble()!=request.viewer || !label(request.name) || !label(request.group) || !entry["control"].isBool()) return {};
+        || entry["viewer"].toDouble()!=request.viewer || !personal(request.name) || !label(request.group) || !entry["control"].isBool()) return {};
     if (entry["flags"].isDouble()) request.flags=entry["flags"].toInt()&511;
     return request;
 }
@@ -401,7 +403,7 @@ bool TeamUnattended::admits(const QJsonObject &claimer,int expected) const {
     const auto list=consent();
     const auto id=claimer["id"],group=claimer["team"],name=claimer["name"];
     return list && expected>0 && id.isDouble() && id.toDouble()==expected && group.isString() && name.isString()
-        && label(name.toString()) && list->admits(expected,group.toString());
+        && personal(name.toString()) && list->admits(expected,group.toString());
 }
 void TeamUnattended::refuse(const QString &id) {
     if (team && team->signedIn() && !place.isEmpty())

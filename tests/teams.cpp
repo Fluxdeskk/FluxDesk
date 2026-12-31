@@ -1,6 +1,7 @@
 // Exercise the desktop and a private, loopback-only workspace with generated
 // frames, temporary settings and no access to real clipboard, screen or input.
 #include "workspace.h"
+#include "language.h"
 #include "managed.h"
 #include "secretstore.h"
 #include "archivequeue.h"
@@ -31,7 +32,12 @@
 #include "viewingsession.h"
 #include <QApplication>
 #include <QCheckBox>
+#include <QClipboard>
+#include <QComboBox>
 #include <QDebug>
+#include <QDialogButtonBox>
+#include <QFormLayout>
+#include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
 #include <QKeyEvent>
@@ -39,11 +45,13 @@
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QSettings>
+#include <QSpinBox>
 #include <QTabWidget>
 #include <QTableWidget>
 #include <QStackedWidget>
 #include <QTemporaryDir>
 #include <QTextStream>
+#include <QTimer>
 #include <QtEndian>
 #include <stdexcept>
 
@@ -865,6 +873,168 @@ QPushButton *button(QWidget &window,QString label) {
     for (auto *b:window.findChildren<QPushButton *>()) there.append((b->isVisible()?"":"hidden ")+b->text());
     throw std::runtime_error(("Missing visible button "+label+" in a "+(window.isVisible()?"visible":"hidden")+" window with "+there.join(", ")).toStdString());
 }
+// Types on the keyboard, as text set by code also goes into a field that refuses it.
+void type(QLineEdit *line,const QString &text) {
+    line->selectAll();
+    for (const auto c:text) {
+        QKeyEvent press(QEvent::KeyPress,0,Qt::NoModifier,QString(c));
+        QApplication::sendEvent(line,&press);
+    }
+}
+// An owner adds and edits members in the window, and asks for help, in English and in another language.
+void testMembers(Server &server,const QString &language) {
+    check(Language::use(language),"language of the window");
+    const auto words=[](const char *text){return tr(text);};
+    Team owner(nullptr),added(nullptr);
+    login(owner,server.url,server.key);request(owner,"directory");
+    Workspace ws(&owner,true,nullptr);ws.show();
+    auto *tabs=ws.findChild<QTabWidget *>();
+    const auto idle=[&]{return tabs->isEnabled();};
+    check(until(idle),"workspace before a member");
+    const auto window=[&](const char *title){
+        QDialog *found=nullptr;
+        check(until([&]{
+            for (auto *d:ws.findChildren<QDialog *>()) if (d->isVisible() && d->windowTitle()==words(title)) found=d;
+            return found!=nullptr;
+        }),title);
+        return found;
+    };
+    struct Form {QDialog *window;QLineEdit *name,*group;QPushButton *save;QLabel *wrong;};
+    const auto form=[&](const char *title){
+        Form f{window(title),nullptr,nullptr,nullptr,nullptr};
+        const auto *rows=f.window->findChild<QFormLayout *>();
+        f.name=qobject_cast<QLineEdit *>(rows->itemAt(0,QFormLayout::FieldRole)->widget());
+        f.group=qobject_cast<QLineEdit *>(rows->itemAt(1,QFormLayout::FieldRole)->widget());
+        f.save=f.window->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Save);
+        f.wrong=f.window->findChild<QLabel *>("warning");
+        check(f.name && f.group && f.save && f.wrong,"fields for a member");
+        return f;
+    };
+    const auto member=[&](const QString &name){
+        for (const auto item:request(owner,"directory")["members"].toArray()) if (item.toObject()["name"].toString()==name) return item.toObject();
+        return QJsonObject();
+    };
+    const auto choose=[&](const QString &name){
+        auto *list=tabs->currentWidget()->findChild<QTableWidget *>();
+        for (int row=0;list && row<list->rowCount();++row) if (list->item(row,0)->text().startsWith(name)) return list->selectRow(row);
+        check(false,"member missing in the list");
+    };
+    const auto picture=[&](QWidget *w,const QString &file){
+        if (qApp->arguments().contains("--preview")) w->grab().save("member-"+file+"-"+language+".png");
+    };
+    // The key is shown once, in a window that waits. Nothing may be thrown out of it.
+    QString key,copied;
+    QTimer shown;
+    QObject::connect(&shown,&QTimer::timeout,&ws,[&]{
+        auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());
+        auto *line=dialog?dialog->findChild<QLineEdit *>("newKey"):nullptr;
+        if (!line) return;
+        for (auto *b:dialog->findChildren<QPushButton *>()) if (b->text()==words("Copy")) b->click();
+        picture(dialog,"key");
+        copied=QGuiApplication::clipboard()->text();key=line->text();dialog->accept();
+    });
+    shown.start(20);
+    const auto add=[&](const QString &name){
+        key.clear();button(ws,words("Add member"))->click();
+        auto f=form("Add member");
+        check(f.name->isEnabled() && !f.name->isReadOnly() && !f.save->isEnabled(),"empty form for a member");
+        type(f.name,name);
+        check(f.name->text()==name && f.save->isEnabled(),"the name of a new member cannot be typed");
+        f.save->click();
+        return f;
+    };
+
+    ws.selectPage(words("Members"));
+    for (const auto *label:{"Edit","Rotate","Revoke","Share with selected"}) check(!button(ws,words(label))->isEnabled(),"button without a member");
+    const auto name="Robin D'Angelo "+QString(language).remove('-');
+    add(name);
+    check(until([&]{return !key.isEmpty() && idle();}) && copied==key,"key of a new member");
+    const auto first=member(name);
+    check(first["id"].toInt()>0 && first["role"].toString()=="viewer" && first["team"].toString()=="General","member added in the window");
+    login(added,server.url,key.toLatin1());added.signOut();
+
+    // What the server refuses can be corrected in the same window.
+    ws.selectPage(words("Members"));
+    auto twice=add(name);
+    check(until([&]{return twice.wrong->isVisible();}) && twice.window->isEnabled() && twice.name->text()==name
+          && twice.wrong->text()==words("There is already a member with this name."),"name in use");
+    type(twice.name,"a<b");twice.save->click();
+    check(until([&]{return twice.wrong->isVisible() && twice.wrong->text().contains(". @ ( )");}),"signs in a name");
+    picture(twice.window,"refused");
+    twice.window->reject();
+    check(until(idle),"list after a refused name");
+
+    // The owner stays as they are, others can be edited.
+    choose("Sam");
+    check(!button(ws,words("Edit"))->isEnabled() && !button(ws,words("Revoke"))->isEnabled(),"buttons for the own account");
+    picture(&ws,"list");
+    choose(name);button(ws,words("Edit"))->click();
+    auto edit=form("Edit access");
+    check(edit.name->text()==name && !edit.name->isEnabled() && edit.window->findChild<QSpinBox *>()->value()==30,"fields of a member");
+    picture(edit.window,"edit");
+    type(edit.group,"Media");edit.save->click();
+    check(until([&]{return member(name)["team"].toString()=="Media";}) && until(idle),"member edited in the window");
+    check(member(name)["id"]==first["id"],"another member after an edit");
+
+    // After the key is revoked the name can be given to someone new.
+    request(owner,"revoke",{{"id",first["id"]}});
+    add(name);
+    check(until([&]{return !key.isEmpty() && idle();}),"name of a former member");
+    check(member(name)["id"].toInt()>first["id"].toInt(),"new member in place of a former one");
+    request(owner,"revoke",{{"id",member(name)["id"]}});
+
+    ws.selectPage(words("Support"));
+    auto *topic=tabs->currentWidget()->findChild<QLineEdit *>();
+    auto *ask=button(ws,words("Request help"));
+    check(topic && !ask->isEnabled() && !button(ws,words("Conversation"))->isEnabled(),"support without a topic");
+    type(topic,"Sound");
+    auto *priority=tabs->currentWidget()->findChild<QComboBox *>();
+    priority->setCurrentIndex(priority->findText(words("High")));ask->click();
+    check(until([&]{return !request(owner,"directory")["requests"].toArray().isEmpty();}) && until(idle),"request for help");
+    const auto asked=request(owner,"directory")["requests"].toArray().at(0).toObject();
+    check(asked["subject"].toString()=="Sound" && asked["priority"].toString()=="High","priority of a request");
+    request(owner,"close",{{"id",asked["id"]}});
+    ws.hide();Language::use("en");
+}
+// No page cuts off the words on its buttons, in any language and in the smallest window.
+void testFit(Server &server) {
+    Team owner(nullptr);
+    login(owner,server.url,server.key);request(owner,"directory");
+    QStringList cut;
+    for (const auto &language:Language::all()) {
+        check(Language::use(language.code),"language of the window");
+        Workspace ws(&owner,true,nullptr);ws.resize(ws.minimumSize());ws.show();
+        auto *tabs=ws.findChild<QTabWidget *>();
+        check(until([&]{return tabs->isEnabled();}),"workspace in another language");
+        for (int i=0;i<tabs->count();++i) {
+            tabs->setCurrentIndex(i);
+            for (int n=0;n<4;++n) QApplication::processEvents();
+            for (auto *b:ws.findChildren<QPushButton *>()) {
+                const auto right=b->mapTo(&ws,QPoint(b->width(),0)).x();
+                if (b->isVisible() && (b->width()<b->sizeHint().width() || right>ws.width()))
+                    cut.append(QString("%1 %2: %3 (%4 of %5)").arg(language.code,tabs->tabText(i),b->text()).arg(b->width()).arg(b->sizeHint().width()));
+            }
+        }
+        ws.hide();
+    }
+    Language::use("en");
+    for (const auto &line:cut) qWarning().noquote()<<line;
+    check(cut.isEmpty(),"buttons are cut off");
+}
+// The address works as people type it.
+void testServerAddress(Server &server) {
+    QSettings().remove("teamOrigin");
+    Team owner(nullptr);
+    Workspace ws(&owner,true,nullptr);ws.show();
+    auto *tabs=ws.findChild<QTabWidget *>();
+    auto *address=ws.findChild<QLineEdit *>("teamOrigin"),*key=ws.findChild<QLineEdit *>("teamKey");
+    const auto text=QString::fromLatin1(server.key);
+    address->setText("team.example.com/path");key->setText(text);button(ws,"Join workspace")->click();
+    check(until([&]{return tabs->isEnabled();}) && !owner.signedIn() && key->text()==text,"key kept for a wrong address");
+    address->setText(" localhost:"+QString::number(server.url.port())+" ");button(ws,"Join workspace")->click();
+    check(until([&]{return owner.signedIn() && tabs->isEnabled();}) && owner.origin()==server.url,"address without a scheme");
+    ws.hide();owner.signOut();QSettings().remove("teamOrigin"); // Nobody stays signed in for the next test.
+}
 void testLauncher(Server &server) {
     Team studio(nullptr);
     login(studio,server.url,server.key);
@@ -986,7 +1156,7 @@ int main(int argc,char **argv) {
     QSslSocket::setActiveBackend("openssl");styleApp();
     try {
         files(temp.path());testSignature();testDevice(temp.path());testPackages(temp.path());testAssistant(temp.path());
-        Server server(temp.path());testManaged(server);testLauncher(server);limits();
+        Server server(temp.path());testManaged(server);testMembers(server,"en");testMembers(server,"it");testServerAddress(server);testFit(server);testLauncher(server);limits();
         qInfo()<<"Teams, collaboration, files, recording, watermark, leases and deadlines passed";
     } catch (const std::exception &e) {qCritical("FAILED: %s",e.what());return 1;}
 }

@@ -1419,6 +1419,7 @@ Logiciel libre que vous pouvez partager sous AGPL 3.0, sans garantie. Voir LICEN
 Vérifier ma connexion
 Afficher les fichiers journaux
 Choisissez au moins un écran.
+Membres
 Cet ordinateur n’est sur aucun réseau. Connectez-vous au Wi-Fi ou branchez un câble, puis réessayez.
 Désactivez le contrôle, l’audio, les microphones et tous les outils de collaboration pour l’approbation préalable.
 Préapprouver une session
@@ -1968,7 +1969,6 @@ activité événements sessions exporter notes
 archive vidéo audio fichiers index conservation nettoyage
 Équipe · %1
 boîte invitation invité navigateur personnel déconnexion
-Membres
 destinataire message contact
 Appareils
 inscrire réveil
@@ -3491,6 +3491,10 @@ Enregistrer la vidéo, l’audio ou des instantanés
 Son système
 Microphones
 Assistance par caméra
+Utilisez uniquement des lettres, des chiffres, des espaces et ces signes : %1
+Un membre porte déjà ce nom.
+Ce nom appartenait à un ancien membre. Demandez au propriétaire.
+Toutes les places de cet espace de travail sont prises.
 Emprunté jusqu’à %1. Restituez-le quand vous avez terminé. FluxDesk n’enregistre pas ce secret.
 Secret
 Copié. FluxDesk efface le presse-papiers dans 30 secondes.
