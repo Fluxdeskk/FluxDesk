@@ -1,10 +1,14 @@
 #!/bin/bash
-# update-check.sh FROM TO PACKAGE [PICTURES]: update-check.ps1 for a Mac.
+# update-check.sh FROM TO PACKAGE [PICTURES]: update-check.ps1 for a Mac. PACKAGE is such as mac-arm64.
 set -euo pipefail
 from=$1 to=$2 package=$3 pictures=${4:-pictures}
 mkdir -p "$pictures" "$HOME/Applications"
 work=$(mktemp -d)
-curl -fsSL -o "$work/old.zip" "https://github.com/Fluxdeskk/FluxDesk/releases/download/v$from/$package"
+# Apple has checked the packages since 1.0.2, and their names say so.
+for kind in notarized local; do
+  curl -fsSL --retry 3 -o "$work/old.zip" "https://github.com/Fluxdeskk/FluxDesk/releases/download/v$from/FluxDesk-$from-$package-$kind.zip" && break
+done
+[[ -s "$work/old.zip" ]]
 ditto -x -k "$work/old.zip" "$work/app"
 name=$(basename "$(find "$work/app" -maxdepth 2 -name '*.app' | head -1)")
 app="$HOME/Applications/$name"; rm -rf "$app"

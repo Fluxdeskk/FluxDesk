@@ -11,12 +11,17 @@ on:
       to:
         description: The newest release. The same version as above only starts the app.
         required: true
+      platform:
+        type: choice
+        options: [all, windows, macos]
+        default: all
 
 permissions:
   contents: read
 
 jobs:
   windows:
+    if: inputs.platform != 'macos'
     strategy:
       fail-fast: false
       matrix:
@@ -49,6 +54,7 @@ jobs:
           retention-days: 5
 
   macos:
+    if: inputs.platform != 'windows'
     strategy:
       fail-fast: false
       matrix:
@@ -68,5 +74,5 @@ jobs:
         env:
           FROM: ${{ inputs.from }}
           TO: ${{ inputs.to }}
-        run: packaging/update-check.sh "$FROM" "$TO" "FluxDesk-$FROM-${{ matrix.package }}-local.zip"
+        run: packaging/update-check.sh "$FROM" "$TO" "${{ matrix.package }}"
       - *pictures
