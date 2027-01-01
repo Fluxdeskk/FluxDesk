@@ -9,7 +9,7 @@ export MACOSX_DEPLOYMENT_TARGET=13.0
 fetch() {
     local archive=${1##*/}
     if [[ ! -f "$archive" ]]; then
-        curl -fLsS --retry 3 --max-time 300 "$1" -o "$archive"
+        curl -fLsS --retry 6 --retry-all-errors --max-time 300 "$1" -o "$archive"
     fi
     echo "$2  $archive" | shasum -a 256 -c -
     tar -xf "$archive"
