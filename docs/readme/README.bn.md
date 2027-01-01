@@ -7,7 +7,7 @@
   </a>
 </p>
 
-<h3 align="center">Windows, macOS ও Linux-এর জন্য ফ্রি, ওপেন সোর্স রিমোট ডেস্কটপ।</h3>
+<h3 align="center">Windows, macOS, Linux ও Android-এর জন্য ফ্রি, ওপেন সোর্স রিমোট ডেস্কটপ।</h3>
 
 <p align="center">12 সংখ্যার একটি কোড দিয়ে অন্য কম্পিউটার দেখুন ও নিয়ন্ত্রণ করুন। এন্ড-টু-এন্ড এনক্রিপ্ট করা, কোনো অ্যাকাউন্ট লাগে না।</p>
 
@@ -15,6 +15,7 @@
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/windows.svg" height="44" alt="ডাউনলোড: Windows"></a>
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/macos.svg" height="44" alt="ডাউনলোড: macOS"></a>
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/linux.svg" height="44" alt="ডাউনলোড: Linux"></a>
+  <a href="https://github.com/Fluxdeskk/FluxDesk/releases/latest"><img src="../../docs/buttons/android.svg" height="44" alt="ডাউনলোড: Android"></a>
   <a href="https://fluxdeskk.github.io/"><img src="../../docs/buttons/website.svg" height="44" alt="ওয়েবসাইট: fluxdeskk.github.io"></a>
 </p>
 
@@ -147,6 +148,10 @@ Claude Code, Codex বা Cursor-কে MCP-র মাধ্যমে [FluxDesk 
 </tr>
 </table>
 
+## Android অ্যাপ
+
+Android ফোন বা ট্যাবলেট থেকে আপনার কম্পিউটার ব্যবহার করুন, অথবা ফোনের স্ক্রিন শেয়ার করুন। ফোনে [সর্বশেষ রিলিজ](https://github.com/Fluxdeskk/FluxDesk/releases/latest) থেকে `android-arm64-v8a.apk` দিয়ে শেষ হওয়া ফাইলটি ডাউনলোড করুন, খুলুন এবং ইনস্টল করার অনুমতি দিন। Android 9 বা তার পরের সংস্করণ লাগবে। [কীভাবে ইনস্টল করবেন](../../guides/desktop.md#the-android-app)
+
 ## শুরু থেকেই ব্যক্তিগত
 
 - প্রতিটি সংযোগ TLS 1.3 দিয়ে এন্ড-টু-এন্ড এনক্রিপ্ট করা, আর প্রতিটি নতুন ডিভাইস হোস্ট অনুমোদন করেন।
@@ -155,7 +160,7 @@ Claude Code, Codex বা Cursor-কে MCP-র মাধ্যমে [FluxDesk 
 
 ## গাইড (ইংরেজিতে)
 
-- ইনস্টল করুন [Windows](https://fluxdeskk.github.io/docs/install-windows/) · [macOS](https://fluxdeskk.github.io/docs/install-mac/) · [Linux](https://fluxdeskk.github.io/docs/install-linux/)
+- ইনস্টল করুন [Windows](https://fluxdeskk.github.io/docs/install-windows/) · [macOS](https://fluxdeskk.github.io/docs/install-mac/) · [Linux](https://fluxdeskk.github.io/docs/install-linux/) · [Android](../../guides/desktop.md#the-android-app)
 - [ধাপে ধাপে প্রথম সংযোগ](https://fluxdeskk.github.io/docs/getting-started/)
 - [কেউ সামনে না থাকলেও নিজের কম্পিউটারে পৌঁছান](https://fluxdeskk.github.io/docs/unattended-access/)
 - [পোর্ট ফরওয়ার্ডিং ছাড়াই সংযোগ](https://fluxdeskk.github.io/docs/no-port-forwarding/)
@@ -165,7 +170,7 @@ Claude Code, Codex বা Cursor-কে MCP-র মাধ্যমে [FluxDesk 
 - [সমস্যার সমাধান](https://fluxdeskk.github.io/docs/troubleshooting/)
 - [ডেস্কটপ গাইড](../../guides/desktop.md) · [Teams গাইড](../../guides/teams.md) · [Tailscale](../../guides/tailscale.md)
 
-## 1.0.2-এর অবস্থা
+## 1.0.3-এর অবস্থা
 
 Windows সবচেয়ে বেশি পরীক্ষা করা হয়েছে। Mac বা Linux কম্পিউটার শেয়ার করা এবং Android অ্যাপ এখনও প্রিভিউ পর্যায়ে আছে। দেখুন [প্যাকেজ](../../guides/distribution.md), অথবা [নিজে বিল্ড করুন](../../guides/desktop.md#build-from-source)।
 

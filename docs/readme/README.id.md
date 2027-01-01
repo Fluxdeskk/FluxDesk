@@ -7,7 +7,7 @@
   </a>
 </p>
 
-<h3 align="center">Desktop jarak jauh gratis dan sumber terbuka untuk Windows, macOS, dan Linux.</h3>
+<h3 align="center">Desktop jarak jauh gratis dan sumber terbuka untuk Windows, macOS, Linux, dan Android.</h3>
 
 <p align="center">Lihat dan kendalikan komputer lain dengan kode 12 digit. Terenkripsi ujung ke ujung, tanpa perlu akun.</p>
 
@@ -15,6 +15,7 @@
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/windows.svg" height="44" alt="Unduh: Windows"></a>
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/macos.svg" height="44" alt="Unduh: macOS"></a>
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/linux.svg" height="44" alt="Unduh: Linux"></a>
+  <a href="https://github.com/Fluxdeskk/FluxDesk/releases/latest"><img src="../../docs/buttons/android.svg" height="44" alt="Unduh: Android"></a>
   <a href="https://fluxdeskk.github.io/"><img src="../../docs/buttons/website.svg" height="44" alt="Situs web: fluxdeskk.github.io"></a>
 </p>
 
@@ -147,6 +148,10 @@ Aplikasi ini tersedia dalam 22 bahasa dan mengikuti sistem Anda.
 </tr>
 </table>
 
+## Aplikasi Android
+
+Gunakan komputer Anda dari ponsel atau tablet Android, atau bagikan layar ponsel. Di ponsel, unduh berkas yang berakhiran `android-arm64-v8a.apk` dari [rilis terbaru](https://github.com/Fluxdeskk/FluxDesk/releases/latest), buka, lalu izinkan pemasangan. Memerlukan Android 9 atau yang lebih baru. [Cara memasangnya](../../guides/desktop.md#the-android-app)
+
 ## Privat sejak dirancang
 
 - Setiap koneksi dienkripsi ujung ke ujung dengan TLS 1.3, dan host menyetujui setiap perangkat baru.
@@ -155,7 +160,7 @@ Aplikasi ini tersedia dalam 22 bahasa dan mengikuti sistem Anda.
 
 ## Panduan (dalam bahasa Inggris)
 
-- Instal di [Windows](https://fluxdeskk.github.io/docs/install-windows/) · [macOS](https://fluxdeskk.github.io/docs/install-mac/) · [Linux](https://fluxdeskk.github.io/docs/install-linux/)
+- Instal di [Windows](https://fluxdeskk.github.io/docs/install-windows/) · [macOS](https://fluxdeskk.github.io/docs/install-mac/) · [Linux](https://fluxdeskk.github.io/docs/install-linux/) · [Android](../../guides/desktop.md#the-android-app)
 - [Koneksi pertama Anda, langkah demi langkah](https://fluxdeskk.github.io/docs/getting-started/)
 - [Mengakses komputer Anda saat tidak ada orang di depannya](https://fluxdeskk.github.io/docs/unattended-access/)
 - [Terhubung tanpa penerusan port](https://fluxdeskk.github.io/docs/no-port-forwarding/)
@@ -165,7 +170,7 @@ Aplikasi ini tersedia dalam 22 bahasa dan mengikuti sistem Anda.
 - [Mengatasi masalah](https://fluxdeskk.github.io/docs/troubleshooting/)
 - [Panduan desktop](../../guides/desktop.md) · [Panduan Teams](../../guides/teams.md) · [Tailscale](../../guides/tailscale.md)
 
-## Status 1.0.2
+## Status 1.0.3
 
 Windows paling banyak diuji. Berbagi komputer Mac atau Linux, serta aplikasi Android, masih dalam tahap pratinjau. Lihat [paket](../../guides/distribution.md) atau [bangun sendiri](../../guides/desktop.md#build-from-source).
 

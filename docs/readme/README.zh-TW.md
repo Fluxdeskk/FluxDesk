@@ -7,7 +7,7 @@
   </a>
 </p>
 
-<h3 align="center">適用於 Windows、macOS 和 Linux 的免費開放原始碼遠端桌面。</h3>
+<h3 align="center">適用於 Windows、macOS、Linux 和 Android 的免費開放原始碼遠端桌面。</h3>
 
 <p align="center">用 12 位數代碼查看並控制另一台電腦。端對端加密，不需要帳號。</p>
 
@@ -15,6 +15,7 @@
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/windows.svg" height="44" alt="下載: Windows"></a>
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/macos.svg" height="44" alt="下載: macOS"></a>
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/linux.svg" height="44" alt="下載: Linux"></a>
+  <a href="https://github.com/Fluxdeskk/FluxDesk/releases/latest"><img src="../../docs/buttons/android.svg" height="44" alt="下載: Android"></a>
   <a href="https://fluxdeskk.github.io/"><img src="../../docs/buttons/website.svg" height="44" alt="網站: fluxdeskk.github.io"></a>
 </p>
 
@@ -147,6 +148,10 @@
 </tr>
 </table>
 
+## Android 應用程式
+
+用 Android 手機或平板電腦操作你的電腦，或分享手機螢幕。在手機上從[最新版本](https://github.com/Fluxdeskk/FluxDesk/releases/latest)下載檔名以 `android-arm64-v8a.apk` 結尾的檔案，開啟它並允許安裝。需要 Android 9 或更新版本。[安裝方法](../../guides/desktop.md#the-android-app)
+
 ## 隱私為本
 
 - 每個連線都使用 TLS 1.3 進行端對端加密，每部新裝置都由主機核准。
@@ -155,7 +160,7 @@
 
 ## 指南（英文）
 
-- 安裝 [Windows](https://fluxdeskk.github.io/docs/install-windows/) · [macOS](https://fluxdeskk.github.io/docs/install-mac/) · [Linux](https://fluxdeskk.github.io/docs/install-linux/)
+- 安裝 [Windows](https://fluxdeskk.github.io/docs/install-windows/) · [macOS](https://fluxdeskk.github.io/docs/install-mac/) · [Linux](https://fluxdeskk.github.io/docs/install-linux/) · [Android](../../guides/desktop.md#the-android-app)
 - [第一次連線，逐步說明](https://fluxdeskk.github.io/docs/getting-started/)
 - [無人在場時存取自己的電腦](https://fluxdeskk.github.io/docs/unattended-access/)
 - [不需連接埠轉送即可連線](https://fluxdeskk.github.io/docs/no-port-forwarding/)
@@ -165,7 +170,7 @@
 - [解決問題](https://fluxdeskk.github.io/docs/troubleshooting/)
 - [桌面版指南](../../guides/desktop.md) · [Teams 指南](../../guides/teams.md) · [Tailscale](../../guides/tailscale.md)
 
-## 1.0.2 現況
+## 1.0.3 現況
 
 Windows 經過最多測試。分享 Mac 或 Linux 電腦，以及 Android 應用程式，目前為預覽版。請參閱[套件](../../guides/distribution.md)，或[自行建置](../../guides/desktop.md#build-from-source)。
 

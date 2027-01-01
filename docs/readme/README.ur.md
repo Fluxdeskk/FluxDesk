@@ -9,7 +9,7 @@
   </a>
 </p>
 
-<h3 align="center">Windows، macOS اور Linux کے لیے مفت، اوپن سورس ریموٹ ڈیسک ٹاپ۔</h3>
+<h3 align="center">Windows، macOS، Linux اور Android کے لیے مفت، اوپن سورس ریموٹ ڈیسک ٹاپ۔</h3>
 
 <p align="center">12 ہندسوں کے کوڈ سے دوسرا کمپیوٹر دیکھیں اور کنٹرول کریں۔ اینڈ ٹو اینڈ انکرپٹڈ، اکاؤنٹ کی ضرورت نہیں۔</p>
 
@@ -17,6 +17,7 @@
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/windows.svg" height="44" alt="ڈاؤن لوڈ کریں: Windows"></a>
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/macos.svg" height="44" alt="ڈاؤن لوڈ کریں: macOS"></a>
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/linux.svg" height="44" alt="ڈاؤن لوڈ کریں: Linux"></a>
+  <a href="https://github.com/Fluxdeskk/FluxDesk/releases/latest"><img src="../../docs/buttons/android.svg" height="44" alt="ڈاؤن لوڈ کریں: Android"></a>
   <a href="https://fluxdeskk.github.io/"><img src="../../docs/buttons/website.svg" height="44" alt="ویب سائٹ: fluxdeskk.github.io"></a>
 </p>
 
@@ -149,6 +150,10 @@ Claude Code، Codex یا Cursor کو MCP کے ذریعے [FluxDesk چلانے](.
 </tr>
 </table>
 
+## Android ایپ
+
+Android فون یا ٹیبلٹ سے اپنے کمپیوٹر استعمال کریں، یا فون کی اسکرین شیئر کریں۔ فون پر [تازہ ترین ریلیز](https://github.com/Fluxdeskk/FluxDesk/releases/latest) سے وہ فائل ڈاؤن لوڈ کریں جس کا نام `android-arm64-v8a.apk` پر ختم ہوتا ہے، اسے کھولیں اور انسٹال کرنے کی اجازت دیں۔ Android 9 یا اس سے نیا ورژن درکار ہے۔ [انسٹال کرنے کا طریقہ](../../guides/desktop.md#the-android-app)
+
 ## رازداری بنیاد میں شامل
 
 - ہر کنکشن TLS 1.3 کے ساتھ اینڈ ٹو اینڈ انکرپٹڈ ہے، اور میزبان ہر نئی ڈیوائس کو منظور کرتا ہے۔
@@ -157,7 +162,7 @@ Claude Code، Codex یا Cursor کو MCP کے ذریعے [FluxDesk چلانے](.
 
 ## گائیڈز (انگریزی میں)
 
-- انسٹال کریں [Windows](https://fluxdeskk.github.io/docs/install-windows/) · [macOS](https://fluxdeskk.github.io/docs/install-mac/) · [Linux](https://fluxdeskk.github.io/docs/install-linux/)
+- انسٹال کریں [Windows](https://fluxdeskk.github.io/docs/install-windows/) · [macOS](https://fluxdeskk.github.io/docs/install-mac/) · [Linux](https://fluxdeskk.github.io/docs/install-linux/) · [Android](../../guides/desktop.md#the-android-app)
 - [پہلا کنکشن، قدم بہ قدم](https://fluxdeskk.github.io/docs/getting-started/)
 - [جب سامنے کوئی نہ ہو تب بھی اپنے کمپیوٹر تک پہنچیں](https://fluxdeskk.github.io/docs/unattended-access/)
 - [پورٹ فارورڈنگ کے بغیر کنکشن](https://fluxdeskk.github.io/docs/no-port-forwarding/)
@@ -167,7 +172,7 @@ Claude Code، Codex یا Cursor کو MCP کے ذریعے [FluxDesk چلانے](.
 - [مسئلہ حل کریں](https://fluxdeskk.github.io/docs/troubleshooting/)
 - [ڈیسک ٹاپ گائیڈ](../../guides/desktop.md) · [Teams گائیڈ](../../guides/teams.md) · [Tailscale](../../guides/tailscale.md)
 
-## 1.0.2 کی صورتحال
+## 1.0.3 کی صورتحال
 
 Windows کو سب سے زیادہ ٹیسٹ کیا گیا ہے۔ Mac یا Linux کمپیوٹر کو شیئر کرنا، اور Android ایپ، ابھی پیش نظارہ مرحلے میں ہیں۔ [پیکجز](../../guides/distribution.md) دیکھیں، یا [اسے خود بلڈ کریں](../../guides/desktop.md#build-from-source)۔
 

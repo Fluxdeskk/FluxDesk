@@ -7,7 +7,7 @@
   </a>
 </p>
 
-<h3 align="center">Área de trabalho remota gratuita e de código aberto para Windows, macOS e Linux.</h3>
+<h3 align="center">Área de trabalho remota gratuita e de código aberto para Windows, macOS, Linux e Android.</h3>
 
 <p align="center">Veja e controle outro computador com um código de 12 dígitos. Criptografia de ponta a ponta, sem precisar de conta.</p>
 
@@ -15,6 +15,7 @@
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/windows.svg" height="44" alt="Baixar: Windows"></a>
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/macos.svg" height="44" alt="Baixar: macOS"></a>
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/linux.svg" height="44" alt="Baixar: Linux"></a>
+  <a href="https://github.com/Fluxdeskk/FluxDesk/releases/latest"><img src="../../docs/buttons/android.svg" height="44" alt="Baixar: Android"></a>
   <a href="https://fluxdeskk.github.io/"><img src="../../docs/buttons/website.svg" height="44" alt="Site: fluxdeskk.github.io"></a>
 </p>
 
@@ -147,6 +148,10 @@ O app fala 22 idiomas e segue o do seu sistema.
 </tr>
 </table>
 
+## App para Android
+
+Use seus computadores em um celular ou tablet Android, ou compartilhe a tela do celular. No celular, baixe da [versão mais recente](https://github.com/Fluxdeskk/FluxDesk/releases/latest) o arquivo que termina em `android-arm64-v8a.apk`, abra-o e permita a instalação. É necessário o Android 9 ou mais recente. [Como instalar](../../guides/desktop.md#the-android-app)
+
 ## Privado desde a concepção
 
 - Toda conexão é criptografada de ponta a ponta com TLS 1.3, e o anfitrião aprova cada novo dispositivo.
@@ -155,7 +160,7 @@ O app fala 22 idiomas e segue o do seu sistema.
 
 ## Guias (em inglês)
 
-- Instalar no [Windows](https://fluxdeskk.github.io/docs/install-windows/) · [macOS](https://fluxdeskk.github.io/docs/install-mac/) · [Linux](https://fluxdeskk.github.io/docs/install-linux/)
+- Instalar no [Windows](https://fluxdeskk.github.io/docs/install-windows/) · [macOS](https://fluxdeskk.github.io/docs/install-mac/) · [Linux](https://fluxdeskk.github.io/docs/install-linux/) · [Android](../../guides/desktop.md#the-android-app)
 - [Sua primeira conexão, passo a passo](https://fluxdeskk.github.io/docs/getting-started/)
 - [Acesse seu computador quando não há ninguém nele](https://fluxdeskk.github.io/docs/unattended-access/)
 - [Conectar sem redirecionar portas](https://fluxdeskk.github.io/docs/no-port-forwarding/)
@@ -165,7 +170,7 @@ O app fala 22 idiomas e segue o do seu sistema.
 - [Resolver um problema](https://fluxdeskk.github.io/docs/troubleshooting/)
 - [Guia para computadores](../../guides/desktop.md) · [Guia do Teams](../../guides/teams.md) · [Tailscale](../../guides/tailscale.md)
 
-## Situação da versão 1.0.2
+## Situação da versão 1.0.3
 
 O Windows é o mais testado. O compartilhamento de um computador Mac ou Linux e o app para Android estão em versão prévia. Veja os [pacotes](../../guides/distribution.md) ou [compile você mesmo](../../guides/desktop.md#build-from-source).
 

@@ -7,7 +7,7 @@
   </a>
 </p>
 
-<h3 align="center">เดสก์ท็อประยะไกลแบบโอเพนซอร์ส ใช้ฟรี สำหรับ Windows, macOS และ Linux</h3>
+<h3 align="center">เดสก์ท็อประยะไกลแบบโอเพนซอร์ส ใช้ฟรี สำหรับ Windows, macOS, Linux และ Android</h3>
 
 <p align="center">ดูและควบคุมคอมพิวเตอร์อีกเครื่องด้วยรหัส 12 หลัก เข้ารหัสจากต้นทางถึงปลายทาง ไม่ต้องมีบัญชี</p>
 
@@ -15,6 +15,7 @@
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/windows.svg" height="44" alt="ดาวน์โหลด: Windows"></a>
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/macos.svg" height="44" alt="ดาวน์โหลด: macOS"></a>
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/linux.svg" height="44" alt="ดาวน์โหลด: Linux"></a>
+  <a href="https://github.com/Fluxdeskk/FluxDesk/releases/latest"><img src="../../docs/buttons/android.svg" height="44" alt="ดาวน์โหลด: Android"></a>
   <a href="https://fluxdeskk.github.io/"><img src="../../docs/buttons/website.svg" height="44" alt="เว็บไซต์: fluxdeskk.github.io"></a>
 </p>
 
@@ -147,6 +148,10 @@
 </tr>
 </table>
 
+## แอป Android
+
+ใช้คอมพิวเตอร์ของคุณจากโทรศัพท์หรือแท็บเล็ต Android หรือแชร์หน้าจอโทรศัพท์ บนโทรศัพท์ ให้ดาวน์โหลดไฟล์ที่ชื่อลงท้ายด้วย `android-arm64-v8a.apk` จาก[รุ่นล่าสุด](https://github.com/Fluxdeskk/FluxDesk/releases/latest) เปิดไฟล์แล้วอนุญาตให้ติดตั้ง ต้องใช้ Android 9 ขึ้นไป [วิธีติดตั้ง](../../guides/desktop.md#the-android-app)
+
 ## เป็นส่วนตัวตั้งแต่การออกแบบ
 
 - ทุกการเชื่อมต่อเข้ารหัสจากต้นทางถึงปลายทางด้วย TLS 1.3 และโฮสต์เป็นผู้อนุมัติอุปกรณ์ใหม่แต่ละเครื่อง
@@ -155,7 +160,7 @@
 
 ## คู่มือ (ภาษาอังกฤษ)
 
-- ติดตั้งบน [Windows](https://fluxdeskk.github.io/docs/install-windows/) · [macOS](https://fluxdeskk.github.io/docs/install-mac/) · [Linux](https://fluxdeskk.github.io/docs/install-linux/)
+- ติดตั้งบน [Windows](https://fluxdeskk.github.io/docs/install-windows/) · [macOS](https://fluxdeskk.github.io/docs/install-mac/) · [Linux](https://fluxdeskk.github.io/docs/install-linux/) · [Android](../../guides/desktop.md#the-android-app)
 - [การเชื่อมต่อครั้งแรก ทีละขั้นตอน](https://fluxdeskk.github.io/docs/getting-started/)
 - [เข้าถึงคอมพิวเตอร์ของคุณเมื่อไม่มีใครอยู่หน้าเครื่อง](https://fluxdeskk.github.io/docs/unattended-access/)
 - [เชื่อมต่อโดยไม่ต้องทำ port forwarding](https://fluxdeskk.github.io/docs/no-port-forwarding/)
@@ -165,7 +170,7 @@
 - [แก้ปัญหา](https://fluxdeskk.github.io/docs/troubleshooting/)
 - [คู่มือเดสก์ท็อป](../../guides/desktop.md) · [คู่มือ Teams](../../guides/teams.md) · [Tailscale](../../guides/tailscale.md)
 
-## สถานะของ 1.0.2
+## สถานะของ 1.0.3
 
 Windows ได้รับการทดสอบมากที่สุด การแชร์คอมพิวเตอร์ Mac หรือ Linux และแอป Android ยังอยู่ในขั้นพรีวิว ดู[แพ็กเกจ](../../guides/distribution.md) หรือ[บิลด์เอง](../../guides/desktop.md#build-from-source)
 

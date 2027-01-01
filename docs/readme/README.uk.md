@@ -7,7 +7,7 @@
   </a>
 </p>
 
-<h3 align="center">Безкоштовний віддалений робочий стіл із відкритим кодом для Windows, macOS і Linux.</h3>
+<h3 align="center">Безкоштовний віддалений робочий стіл із відкритим кодом для Windows, macOS, Linux і Android.</h3>
 
 <p align="center">Бачте інший комп’ютер і керуйте ним за 12-значним кодом. Наскрізне шифрування, обліковий запис не потрібен.</p>
 
@@ -15,6 +15,7 @@
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/windows.svg" height="44" alt="Завантажити: Windows"></a>
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/macos.svg" height="44" alt="Завантажити: macOS"></a>
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/linux.svg" height="44" alt="Завантажити: Linux"></a>
+  <a href="https://github.com/Fluxdeskk/FluxDesk/releases/latest"><img src="../../docs/buttons/android.svg" height="44" alt="Завантажити: Android"></a>
   <a href="https://fluxdeskk.github.io/"><img src="../../docs/buttons/website.svg" height="44" alt="Сайт: fluxdeskk.github.io"></a>
 </p>
 
@@ -147,6 +148,10 @@
 </tr>
 </table>
 
+## Застосунок для Android
+
+Працюйте за своїми комп’ютерами з телефона чи планшета Android або показуйте екран телефона. На телефоні завантажте з [останнього випуску](https://github.com/Fluxdeskk/FluxDesk/releases/latest) файл, назва якого закінчується на `android-arm64-v8a.apk`, відкрийте його й дозвольте встановлення. Потрібен Android 9 або новіший. [Як установити](../../guides/desktop.md#the-android-app)
+
 ## Конфіденційність закладена в основу
 
 - Кожне з’єднання зашифроване наскрізно за допомогою TLS 1.3, а кожен новий пристрій схвалює хост.
@@ -155,7 +160,7 @@
 
 ## Посібники (англійською)
 
-- Встановлення на [Windows](https://fluxdeskk.github.io/docs/install-windows/) · [macOS](https://fluxdeskk.github.io/docs/install-mac/) · [Linux](https://fluxdeskk.github.io/docs/install-linux/)
+- Встановлення на [Windows](https://fluxdeskk.github.io/docs/install-windows/) · [macOS](https://fluxdeskk.github.io/docs/install-mac/) · [Linux](https://fluxdeskk.github.io/docs/install-linux/) · [Android](../../guides/desktop.md#the-android-app)
 - [Перше підключення, крок за кроком](https://fluxdeskk.github.io/docs/getting-started/)
 - [Доступ до свого комп’ютера, коли поруч нікого немає](https://fluxdeskk.github.io/docs/unattended-access/)
 - [Підключення без переспрямування портів](https://fluxdeskk.github.io/docs/no-port-forwarding/)
@@ -165,7 +170,7 @@
 - [Розв’язання проблем](https://fluxdeskk.github.io/docs/troubleshooting/)
 - [Посібник із настільної програми](../../guides/desktop.md) · [Посібник Teams](../../guides/teams.md) · [Tailscale](../../guides/tailscale.md)
 
-## Стан версії 1.0.2
+## Стан версії 1.0.3
 
 Найбільше тестується Windows. Показ екрана Mac або комп’ютера з Linux, а також застосунок для Android перебувають на стадії попередньої версії. Перегляньте [пакети](../../guides/distribution.md) або [зберіть програму самостійно](../../guides/desktop.md#build-from-source).
 

@@ -7,7 +7,7 @@
   </a>
 </p>
 
-<h3 align="center">Windows, macOS, Linux를 위한 무료 오픈 소스 원격 데스크톱.</h3>
+<h3 align="center">Windows, macOS, Linux, Android를 위한 무료 오픈 소스 원격 데스크톱.</h3>
 
 <p align="center">12자리 코드로 다른 컴퓨터를 보고 제어하세요. 종단 간 암호화되며 계정은 필요 없습니다.</p>
 
@@ -15,6 +15,7 @@
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/windows.svg" height="44" alt="다운로드: Windows"></a>
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/macos.svg" height="44" alt="다운로드: macOS"></a>
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/linux.svg" height="44" alt="다운로드: Linux"></a>
+  <a href="https://github.com/Fluxdeskk/FluxDesk/releases/latest"><img src="../../docs/buttons/android.svg" height="44" alt="다운로드: Android"></a>
   <a href="https://fluxdeskk.github.io/"><img src="../../docs/buttons/website.svg" height="44" alt="웹사이트: fluxdeskk.github.io"></a>
 </p>
 
@@ -147,6 +148,10 @@ Claude Code, Codex, Cursor가 MCP를 통해 [FluxDesk를 조작하도록](../../
 </tr>
 </table>
 
+## Android 앱
+
+Android 휴대전화나 태블릿에서 컴퓨터를 사용하거나 휴대전화 화면을 공유하세요. 휴대전화에서 [최신 릴리스](https://github.com/Fluxdeskk/FluxDesk/releases/latest)의 파일 중 이름이 `android-arm64-v8a.apk`로 끝나는 파일을 내려받아 열고 설치를 허용하세요. Android 9 이상이 필요합니다. [설치 방법](../../guides/desktop.md#the-android-app)
+
 ## 설계부터 비공개
 
 - 모든 연결은 TLS 1.3으로 종단 간 암호화되며, 새 기기는 호스트가 승인합니다.
@@ -155,7 +160,7 @@ Claude Code, Codex, Cursor가 MCP를 통해 [FluxDesk를 조작하도록](../../
 
 ## 가이드(영어)
 
-- 설치 [Windows](https://fluxdeskk.github.io/docs/install-windows/) · [macOS](https://fluxdeskk.github.io/docs/install-mac/) · [Linux](https://fluxdeskk.github.io/docs/install-linux/)
+- 설치 [Windows](https://fluxdeskk.github.io/docs/install-windows/) · [macOS](https://fluxdeskk.github.io/docs/install-mac/) · [Linux](https://fluxdeskk.github.io/docs/install-linux/) · [Android](../../guides/desktop.md#the-android-app)
 - [첫 연결을 단계별로 알아보기](https://fluxdeskk.github.io/docs/getting-started/)
 - [아무도 없을 때 내 컴퓨터에 접속하기](https://fluxdeskk.github.io/docs/unattended-access/)
 - [포트 포워딩 없이 연결하기](https://fluxdeskk.github.io/docs/no-port-forwarding/)
@@ -165,7 +170,7 @@ Claude Code, Codex, Cursor가 MCP를 통해 [FluxDesk를 조작하도록](../../
 - [문제 해결](https://fluxdeskk.github.io/docs/troubleshooting/)
 - [데스크톱 안내서](../../guides/desktop.md) · [Teams 안내서](../../guides/teams.md) · [Tailscale](../../guides/tailscale.md)
 
-## 1.0.2의 상태
+## 1.0.3의 상태
 
 Windows가 가장 많이 테스트되었습니다. Mac 또는 Linux 컴퓨터 공유와 Android 앱은 미리보기 단계입니다. [패키지](../../guides/distribution.md)를 확인하거나 [직접 빌드](../../guides/desktop.md#build-from-source)하세요.
 

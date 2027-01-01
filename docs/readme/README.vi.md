@@ -7,7 +7,7 @@
   </a>
 </p>
 
-<h3 align="center">Phần mềm điều khiển máy tính từ xa miễn phí, mã nguồn mở cho Windows, macOS và Linux.</h3>
+<h3 align="center">Phần mềm điều khiển máy tính từ xa miễn phí, mã nguồn mở cho Windows, macOS, Linux và Android.</h3>
 
 <p align="center">Xem và điều khiển máy tính khác bằng mã 12 chữ số. Mã hóa đầu cuối, không cần tài khoản.</p>
 
@@ -15,6 +15,7 @@
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/windows.svg" height="44" alt="Tải xuống: Windows"></a>
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/macos.svg" height="44" alt="Tải xuống: macOS"></a>
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/linux.svg" height="44" alt="Tải xuống: Linux"></a>
+  <a href="https://github.com/Fluxdeskk/FluxDesk/releases/latest"><img src="../../docs/buttons/android.svg" height="44" alt="Tải xuống: Android"></a>
   <a href="https://fluxdeskk.github.io/"><img src="../../docs/buttons/website.svg" height="44" alt="Trang web: fluxdeskk.github.io"></a>
 </p>
 
@@ -147,6 +148,10 @@ Tự vận hành [máy chủ không gian làm việc](../../guides/teams.md) c�
 </tr>
 </table>
 
+## Ứng dụng Android
+
+Dùng máy tính của bạn từ điện thoại hoặc máy tính bảng Android, hoặc chia sẻ màn hình điện thoại. Trên điện thoại, tải tệp có tên kết thúc bằng `android-arm64-v8a.apk` từ [bản phát hành mới nhất](https://github.com/Fluxdeskk/FluxDesk/releases/latest), mở tệp và cho phép cài đặt. Cần Android 9 trở lên. [Cách cài đặt](../../guides/desktop.md#the-android-app)
+
 ## Riêng tư ngay từ thiết kế
 
 - Mọi kết nối đều được mã hóa đầu cuối bằng TLS 1.3, và máy chia sẻ phê duyệt từng thiết bị mới.
@@ -155,7 +160,7 @@ Tự vận hành [máy chủ không gian làm việc](../../guides/teams.md) c�
 
 ## Hướng dẫn (bằng tiếng Anh)
 
-- Cài đặt trên [Windows](https://fluxdeskk.github.io/docs/install-windows/) · [macOS](https://fluxdeskk.github.io/docs/install-mac/) · [Linux](https://fluxdeskk.github.io/docs/install-linux/)
+- Cài đặt trên [Windows](https://fluxdeskk.github.io/docs/install-windows/) · [macOS](https://fluxdeskk.github.io/docs/install-mac/) · [Linux](https://fluxdeskk.github.io/docs/install-linux/) · [Android](../../guides/desktop.md#the-android-app)
 - [Kết nối đầu tiên, từng bước một](https://fluxdeskk.github.io/docs/getting-started/)
 - [Truy cập máy tính của bạn khi không có ai ở đó](https://fluxdeskk.github.io/docs/unattended-access/)
 - [Kết nối không cần chuyển tiếp cổng](https://fluxdeskk.github.io/docs/no-port-forwarding/)
@@ -165,7 +170,7 @@ Tự vận hành [máy chủ không gian làm việc](../../guides/teams.md) c�
 - [Khắc phục sự cố](https://fluxdeskk.github.io/docs/troubleshooting/)
 - [Hướng dẫn cho máy tính](../../guides/desktop.md) · [Hướng dẫn Teams](../../guides/teams.md) · [Tailscale](../../guides/tailscale.md)
 
-## Tình trạng của 1.0.2
+## Tình trạng của 1.0.3
 
 Windows được kiểm thử nhiều nhất. Việc chia sẻ máy Mac hoặc máy Linux, cũng như ứng dụng Android, đang ở giai đoạn xem trước. Xem [các gói cài đặt](../../guides/distribution.md) hoặc [tự biên dịch](../../guides/desktop.md#build-from-source).
 

@@ -7,7 +7,7 @@
   </a>
 </p>
 
-<h3 align="center">Windows, macOS ve Linux için ücretsiz, açık kaynaklı uzak masaüstü.</h3>
+<h3 align="center">Windows, macOS, Linux ve Android için ücretsiz, açık kaynaklı uzak masaüstü.</h3>
 
 <p align="center">12 haneli bir kodla başka bir bilgisayarı görün ve denetleyin. Uçtan uca şifreli, hesap gerekmez.</p>
 
@@ -15,6 +15,7 @@
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/windows.svg" height="44" alt="İndir: Windows"></a>
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/macos.svg" height="44" alt="İndir: macOS"></a>
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/linux.svg" height="44" alt="İndir: Linux"></a>
+  <a href="https://github.com/Fluxdeskk/FluxDesk/releases/latest"><img src="../../docs/buttons/android.svg" height="44" alt="İndir: Android"></a>
   <a href="https://fluxdeskk.github.io/"><img src="../../docs/buttons/website.svg" height="44" alt="Web sitesi: fluxdeskk.github.io"></a>
 </p>
 
@@ -147,6 +148,10 @@ Uygulama 22 dil konuşur ve sisteminizin dilini izler.
 </tr>
 </table>
 
+## Android uygulaması
+
+Bilgisayarlarınızı Android telefon veya tabletten kullanın ya da telefonun ekranını paylaşın. Telefonda [en son sürümden](https://github.com/Fluxdeskk/FluxDesk/releases/latest) adı `android-arm64-v8a.apk` ile biten dosyayı indirin, açın ve yüklemeye izin verin. Android 9 veya üstü gerekir. [Nasıl yüklenir](../../guides/desktop.md#the-android-app)
+
 ## Tasarımı gereği gizli
 
 - Her bağlantı TLS 1.3 ile uçtan uca şifrelenir ve her yeni aygıtı ana bilgisayar onaylar.
@@ -155,7 +160,7 @@ Uygulama 22 dil konuşur ve sisteminizin dilini izler.
 
 ## Kılavuzlar (İngilizce)
 
-- Kurulum [Windows](https://fluxdeskk.github.io/docs/install-windows/) · [macOS](https://fluxdeskk.github.io/docs/install-mac/) · [Linux](https://fluxdeskk.github.io/docs/install-linux/)
+- Kurulum [Windows](https://fluxdeskk.github.io/docs/install-windows/) · [macOS](https://fluxdeskk.github.io/docs/install-mac/) · [Linux](https://fluxdeskk.github.io/docs/install-linux/) · [Android](../../guides/desktop.md#the-android-app)
 - [Adım adım ilk bağlantınız](https://fluxdeskk.github.io/docs/getting-started/)
 - [Başında kimse yokken bilgisayarınıza erişme](https://fluxdeskk.github.io/docs/unattended-access/)
 - [Port yönlendirme olmadan bağlanma](https://fluxdeskk.github.io/docs/no-port-forwarding/)
@@ -165,7 +170,7 @@ Uygulama 22 dil konuşur ve sisteminizin dilini izler.
 - [Sorun giderme](https://fluxdeskk.github.io/docs/troubleshooting/)
 - [Masaüstü kılavuzu](../../guides/desktop.md) · [Teams kılavuzu](../../guides/teams.md) · [Tailscale](../../guides/tailscale.md)
 
-## 1.0.2 sürümünün durumu
+## 1.0.3 sürümünün durumu
 
 En çok Windows test edildi. Mac veya Linux bilgisayar paylaşımı ile Android uygulaması önizleme aşamasında. [Paketlere](../../guides/distribution.md) bakın ya da [kendiniz derleyin](../../guides/desktop.md#build-from-source).
 

@@ -9,7 +9,7 @@
   </a>
 </p>
 
-<h3 align="center">سطح مكتب بعيد مجاني ومفتوح المصدر لأنظمة Windows وmacOS وLinux.</h3>
+<h3 align="center">سطح مكتب بعيد مجاني ومفتوح المصدر لأنظمة Windows وmacOS وLinux وAndroid.</h3>
 
 <p align="center">شاهد كمبيوترًا آخر وتحكم فيه برمز من 12 رقمًا. تشفير من طرف إلى طرف، دون الحاجة إلى حساب.</p>
 
@@ -17,6 +17,7 @@
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/windows.svg" height="44" alt="تنزيل: Windows"></a>
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/macos.svg" height="44" alt="تنزيل: macOS"></a>
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/linux.svg" height="44" alt="تنزيل: Linux"></a>
+  <a href="https://github.com/Fluxdeskk/FluxDesk/releases/latest"><img src="../../docs/buttons/android.svg" height="44" alt="تنزيل: Android"></a>
   <a href="https://fluxdeskk.github.io/"><img src="../../docs/buttons/website.svg" height="44" alt="الموقع: fluxdeskk.github.io"></a>
 </p>
 
@@ -149,6 +150,10 @@
 </tr>
 </table>
 
+## تطبيق Android
+
+استخدم أجهزة الكمبيوتر لديك من هاتف أو جهاز لوحي يعمل بنظام Android، أو شارك شاشة الهاتف. نزّل على الهاتف الملف الذي ينتهي اسمه بـ `android-arm64-v8a.apk` من [أحدث إصدار](https://github.com/Fluxdeskk/FluxDesk/releases/latest)، ثم افتحه واسمح بالتثبيت. يتطلب Android 9 أو أحدث. [طريقة التثبيت](../../guides/desktop.md#the-android-app)
+
 ## الخصوصية في صميم التصميم
 
 - كل اتصال مشفّر من طرف إلى طرف باستخدام TLS 1.3، ويوافق المضيف على كل جهاز جديد.
@@ -157,7 +162,7 @@
 
 ## أدلة (بالإنجليزية)
 
-- التثبيت على [Windows](https://fluxdeskk.github.io/docs/install-windows/) · [macOS](https://fluxdeskk.github.io/docs/install-mac/) · [Linux](https://fluxdeskk.github.io/docs/install-linux/)
+- التثبيت على [Windows](https://fluxdeskk.github.io/docs/install-windows/) · [macOS](https://fluxdeskk.github.io/docs/install-mac/) · [Linux](https://fluxdeskk.github.io/docs/install-linux/) · [Android](../../guides/desktop.md#the-android-app)
 - [اتصالك الأول خطوة بخطوة](https://fluxdeskk.github.io/docs/getting-started/)
 - [الوصول إلى جهازك عندما لا يوجد أحد أمامه](https://fluxdeskk.github.io/docs/unattended-access/)
 - [الاتصال دون إعادة توجيه المنافذ](https://fluxdeskk.github.io/docs/no-port-forwarding/)
@@ -167,7 +172,7 @@
 - [حل مشكلة](https://fluxdeskk.github.io/docs/troubleshooting/)
 - [دليل سطح المكتب](../../guides/desktop.md) · [دليل Teams](../../guides/teams.md) · [Tailscale](../../guides/tailscale.md)
 
-## حالة الإصدار 1.0.2
+## حالة الإصدار 1.0.3
 
 نظام Windows هو الأكثر اختبارًا. مشاركة جهاز Mac أو كمبيوتر بنظام Linux، وكذلك تطبيق Android، في مرحلة المعاينة. اطّلع على [الحزم](../../guides/distribution.md)، أو [ابنِه بنفسك](../../guides/desktop.md#build-from-source).
 

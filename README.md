@@ -7,7 +7,7 @@
   </a>
 </p>
 
-<h3 align="center">Free, open-source remote desktop for Windows, macOS and Linux.</h3>
+<h3 align="center">Free, open-source remote desktop for Windows, macOS, Linux and Android.</h3>
 
 <p align="center">See and control another computer with a 12-digit code. End-to-end encrypted, no account needed.</p>
 
@@ -15,6 +15,7 @@
   <a href="https://fluxdeskk.github.io/download/"><img src="docs/buttons/windows.svg" height="44" alt="Download: Windows"></a>
   <a href="https://fluxdeskk.github.io/download/"><img src="docs/buttons/macos.svg" height="44" alt="Download: macOS"></a>
   <a href="https://fluxdeskk.github.io/download/"><img src="docs/buttons/linux.svg" height="44" alt="Download: Linux"></a>
+  <a href="https://github.com/Fluxdeskk/FluxDesk/releases/latest"><img src="docs/buttons/android.svg" height="44" alt="Download: Android"></a>
   <a href="https://fluxdeskk.github.io/"><img src="docs/buttons/website.svg" height="44" alt="Website: fluxdeskk.github.io"></a>
 </p>
 
@@ -147,6 +148,10 @@ The app speaks 22 languages and follows your system.
 </tr>
 </table>
 
+## Android app
+
+Use your computers from an Android phone or tablet, or share the phone's screen. On the phone, download the file that ends in `android-arm64-v8a.apk` from the [latest release](https://github.com/Fluxdeskk/FluxDesk/releases/latest), open it and allow the installation. It needs Android 9 or newer. [How to install it](guides/desktop.md#the-android-app)
+
 ## Private by design
 
 - Every connection is encrypted end to end with TLS 1.3, and the host approves each new device.
@@ -155,7 +160,7 @@ The app speaks 22 languages and follows your system.
 
 ## Guides
 
-- Install on [Windows](https://fluxdeskk.github.io/docs/install-windows/) · [macOS](https://fluxdeskk.github.io/docs/install-mac/) · [Linux](https://fluxdeskk.github.io/docs/install-linux/)
+- Install on [Windows](https://fluxdeskk.github.io/docs/install-windows/) · [macOS](https://fluxdeskk.github.io/docs/install-mac/) · [Linux](https://fluxdeskk.github.io/docs/install-linux/) · [Android](guides/desktop.md#the-android-app)
 - [Your first connection, step by step](https://fluxdeskk.github.io/docs/getting-started/)
 - [Reach your computer when nobody is there](https://fluxdeskk.github.io/docs/unattended-access/)
 - [Connect without port forwarding](https://fluxdeskk.github.io/docs/no-port-forwarding/)
@@ -165,7 +170,7 @@ The app speaks 22 languages and follows your system.
 - [Solve a problem](https://fluxdeskk.github.io/docs/troubleshooting/)
 - [Desktop guide](guides/desktop.md) · [Teams guide](guides/teams.md) · [Tailscale](guides/tailscale.md)
 
-## State of 1.0.2
+## State of 1.0.3
 
 Windows is tested the most. Sharing a Mac or a Linux computer, and the Android app, are in preview. See the [packages](guides/distribution.md) or [build it yourself](guides/desktop.md#build-from-source).
 

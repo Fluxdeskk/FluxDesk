@@ -7,7 +7,7 @@
   </a>
 </p>
 
-<h3 align="center">适用于 Windows、macOS 和 Linux 的免费开源远程桌面。</h3>
+<h3 align="center">适用于 Windows、macOS、Linux 和 Android 的免费开源远程桌面。</h3>
 
 <p align="center">用 12 位连接码查看和控制另一台电脑。端到端加密，无需账户。</p>
 
@@ -15,6 +15,7 @@
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/windows.svg" height="44" alt="下载: Windows"></a>
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/macos.svg" height="44" alt="下载: macOS"></a>
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/linux.svg" height="44" alt="下载: Linux"></a>
+  <a href="https://github.com/Fluxdeskk/FluxDesk/releases/latest"><img src="../../docs/buttons/android.svg" height="44" alt="下载: Android"></a>
   <a href="https://fluxdeskk.github.io/"><img src="../../docs/buttons/website.svg" height="44" alt="网站: fluxdeskk.github.io"></a>
 </p>
 
@@ -147,6 +148,10 @@
 </tr>
 </table>
 
+## Android 应用
+
+用 Android 手机或平板电脑操作你的电脑，或共享手机屏幕。在手机上从[最新版本](https://github.com/Fluxdeskk/FluxDesk/releases/latest)下载文件名以 `android-arm64-v8a.apk` 结尾的文件，打开它并允许安装。需要 Android 9 或更高版本。[安装方法](../../guides/desktop.md#the-android-app)
+
 ## 注重隐私的设计
 
 - 每个连接都使用 TLS 1.3 进行端到端加密，每台新设备都由主机批准。
@@ -155,7 +160,7 @@
 
 ## 指南（英文）
 
-- 安装 [Windows](https://fluxdeskk.github.io/docs/install-windows/) · [macOS](https://fluxdeskk.github.io/docs/install-mac/) · [Linux](https://fluxdeskk.github.io/docs/install-linux/)
+- 安装 [Windows](https://fluxdeskk.github.io/docs/install-windows/) · [macOS](https://fluxdeskk.github.io/docs/install-mac/) · [Linux](https://fluxdeskk.github.io/docs/install-linux/) · [Android](../../guides/desktop.md#the-android-app)
 - [第一次连接，逐步说明](https://fluxdeskk.github.io/docs/getting-started/)
 - [无人在场时访问自己的电脑](https://fluxdeskk.github.io/docs/unattended-access/)
 - [无需端口转发即可连接](https://fluxdeskk.github.io/docs/no-port-forwarding/)
@@ -165,7 +170,7 @@
 - [解决问题](https://fluxdeskk.github.io/docs/troubleshooting/)
 - [桌面版指南](../../guides/desktop.md) · [Teams 指南](../../guides/teams.md) · [Tailscale](../../guides/tailscale.md)
 
-## 1.0.2 的现状
+## 1.0.3 的现状
 
 Windows 经过的测试最多。共享 Mac 或 Linux 电脑以及 Android 应用目前为预览版。请参阅[软件包](../../guides/distribution.md)，或[自行构建](../../guides/desktop.md#build-from-source)。
 

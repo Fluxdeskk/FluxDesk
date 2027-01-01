@@ -7,7 +7,7 @@
   </a>
 </p>
 
-<h3 align="center">Windows、macOS、Linuxに対応した、無料でオープンソースのリモートデスクトップです。</h3>
+<h3 align="center">Windows、macOS、Linux、Androidに対応した、無料でオープンソースのリモートデスクトップです。</h3>
 
 <p align="center">12桁のコードで、別のコンピューターの画面を見て操作できます。エンドツーエンドで暗号化され、アカウントは不要です。</p>
 
@@ -15,6 +15,7 @@
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/windows.svg" height="44" alt="ダウンロード: Windows"></a>
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/macos.svg" height="44" alt="ダウンロード: macOS"></a>
   <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/linux.svg" height="44" alt="ダウンロード: Linux"></a>
+  <a href="https://github.com/Fluxdeskk/FluxDesk/releases/latest"><img src="../../docs/buttons/android.svg" height="44" alt="ダウンロード: Android"></a>
   <a href="https://fluxdeskk.github.io/"><img src="../../docs/buttons/website.svg" height="44" alt="ウェブサイト: fluxdeskk.github.io"></a>
 </p>
 
@@ -147,6 +148,10 @@ Claude Code、Codex、CursorがMCPを通じて[FluxDeskを操作](../../guides/d
 </tr>
 </table>
 
+## Android版アプリ
+
+Androidのスマートフォンやタブレットからコンピューターを操作したり、スマートフォンの画面を共有したりできます。スマートフォンで[最新リリース](https://github.com/Fluxdeskk/FluxDesk/releases/latest)から名前が`android-arm64-v8a.apk`で終わるファイルをダウンロードし、開いてインストールを許可してください。Android 9以降が必要です。[インストール方法](../../guides/desktop.md#the-android-app)
+
 ## プライバシーを前提とした設計
 
 - すべての接続はTLS 1.3でエンドツーエンドに暗号化され、新しいデバイスはホストが一台ずつ承認します。
@@ -155,7 +160,7 @@ Claude Code、Codex、CursorがMCPを通じて[FluxDeskを操作](../../guides/d
 
 ## ガイド（英語）
 
-- インストール [Windows](https://fluxdeskk.github.io/docs/install-windows/) · [macOS](https://fluxdeskk.github.io/docs/install-mac/) · [Linux](https://fluxdeskk.github.io/docs/install-linux/)
+- インストール [Windows](https://fluxdeskk.github.io/docs/install-windows/) · [macOS](https://fluxdeskk.github.io/docs/install-mac/) · [Linux](https://fluxdeskk.github.io/docs/install-linux/) · [Android](../../guides/desktop.md#the-android-app)
 - [はじめての接続を順番に説明](https://fluxdeskk.github.io/docs/getting-started/)
 - [誰もいないときに自分のコンピューターに接続](https://fluxdeskk.github.io/docs/unattended-access/)
 - [ポート開放なしで接続](https://fluxdeskk.github.io/docs/no-port-forwarding/)
@@ -165,7 +170,7 @@ Claude Code、Codex、CursorがMCPを通じて[FluxDeskを操作](../../guides/d
 - [問題の解決](https://fluxdeskk.github.io/docs/troubleshooting/)
 - [デスクトップガイド](../../guides/desktop.md) · [Teamsガイド](../../guides/teams.md) · [Tailscale](../../guides/tailscale.md)
 
-## 1.0.2の状況
+## 1.0.3の状況
 
 最も多くテストされているのはWindowsです。MacやLinuxコンピューターの共有と、Android版アプリはプレビュー段階です。[パッケージ](../../guides/distribution.md)をご覧ください。[自分でビルドする](../../guides/desktop.md#build-from-source)こともできます。
 
