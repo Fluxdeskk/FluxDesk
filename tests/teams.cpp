@@ -36,7 +36,9 @@
 #include <QComboBox>
 #include <QDebug>
 #include <QDialogButtonBox>
+#include <QFontDatabase>
 #include <QFormLayout>
+#include <QGlyphRun>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
@@ -50,6 +52,7 @@
 #include <QTableWidget>
 #include <QStackedWidget>
 #include <QTemporaryDir>
+#include <QTextLayout>
 #include <QTextStream>
 #include <QTimer>
 #include <QtEndian>
@@ -996,13 +999,25 @@ void testMembers(Server &server,const QString &language) {
     request(owner,"close",{{"id",asked["id"]}});
     ws.hide();Language::use("en");
 }
+// Without a font for its letters, a language becomes a row of wide boxes that says nothing about the real width.
+bool drawable(const QString &code) {
+    static const QHash<QString,QFontDatabase::WritingSystem> letters{{"ar",QFontDatabase::Arabic},{"ur",QFontDatabase::Arabic},{"bn",QFontDatabase::Bengali},
+        {"hi",QFontDatabase::Devanagari},{"th",QFontDatabase::Thai},{"ja",QFontDatabase::Japanese},{"ko",QFontDatabase::Korean},
+        {"zh-CN",QFontDatabase::SimplifiedChinese},{"zh-TW",QFontDatabase::TraditionalChinese}};
+    if (const auto it=letters.constFind(code);it!=letters.cend() && QFontDatabase::families(*it).isEmpty()) return false;
+    QTextLayout line(tr("Members")+tr("Use Personal")+tr("Close request"),QApplication::font());
+    line.beginLayout();line.createLine();line.endLayout();
+    const auto runs=line.glyphRuns();
+    return std::none_of(runs.begin(),runs.end(),[](const QGlyphRun &run){return run.glyphIndexes().contains(0);});
+}
 // No page cuts off the words on its buttons, in any language and in the smallest window.
 void testFit(Server &server) {
     Team owner(nullptr);
     login(owner,server.url,server.key);request(owner,"directory");
-    QStringList cut;
+    QStringList cut,without;
     for (const auto &language:Language::all()) {
         check(Language::use(language.code),"language of the window");
+        if (!drawable(language.code)) {without.append(language.code);continue;}
         Workspace ws(&owner,true,nullptr);ws.resize(ws.minimumSize());ws.show();
         auto *tabs=ws.findChild<QTabWidget *>();
         check(until([&]{return tabs->isEnabled();}),"workspace in another language");
@@ -1019,7 +1034,9 @@ void testFit(Server &server) {
     }
     Language::use("en");
     for (const auto &line:cut) qWarning().noquote()<<line;
+    if (!without.isEmpty()) qInfo().noquote()<<"No fonts here to check the width of"<<without.join(", ");
     check(cut.isEmpty(),"buttons are cut off");
+    check(Language::all().size()-without.size()>=13,"hardly any language could be checked");
 }
 // The address works as people type it.
 void testServerAddress(Server &server) {
