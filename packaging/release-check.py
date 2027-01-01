@@ -29,7 +29,8 @@ def check(folder, version, form=None, signed=False):
             if found:
                 sums[found[2]] = found[1]
     problems, known, chosen = [], set(), {}
-    files = [*form["packages"].items(), *((key if key.count("-") > 2 else key+"-setup", [name]) for key, name in form.get("installers", {}).items())]
+    files = [*form["packages"].items(), *((key if key.count("-") > 2 else key+"-setup", [name]) for key, name in form.get("installers", {}).items()),
+             *((key, [name]) for key, name in form.get("phones", {}).items())]
     for key, names in files:
         names = [name.replace("{version}", version) for name in names]
         known.update(names)
@@ -69,4 +70,4 @@ if __name__ == "__main__":
         print(problem)
     if problems:
         parser.exit(1, f"{len(problems)} problem(s). Do not publish this release.\n")
-    print(f"All {len(chosen)} packages and installers of {args.version} are there under their names, with matching checksums.")
+    print(f"All {len(chosen)} packages, installers and phone apps of {args.version} are there under their names, with matching checksums.")

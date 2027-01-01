@@ -1,5 +1,5 @@
 {
-  "about": "The packages of every release and their file names. {version} is the version without a v. The first name that exists counts. The app (src/update.cpp) and the website offer these files by name, so change a name only together with them. The installers hold the same files as the package of their name. Each installer has one key, with its kind at the end where a package has several. The app updates itself from the packages, and a copy that came from an MSI or an AppImage from another one of those. release-check.py enforces the list before a release is made.",
+  "about": "The packages of every release and their file names. {version} is the version without a v. The first name that exists counts. The app (src/update.cpp) and the website offer these files by name, so change a name only together with them. The installers hold the same files as the package of their name. Each installer has one key, with its kind at the end where a package has several. The app updates itself from the packages, and a copy that came from an MSI or an AppImage from another one of those. The apps for phones come from a workflow of their own and do not update themselves. release-check.py enforces the list before a release is made.",
   "packages": {
     "windows-x64-full": ["FluxDesk-win64.zip"],
     "windows-x64-lite": ["FluxDesk-Lite-win64.zip"],
@@ -35,6 +35,9 @@
     "linux-arm64-full-rpm": "FluxDesk-{version}-full-linux-aarch64.rpm",
     "linux-arm64-lite-rpm": "FluxDesk-{version}-lite-linux-aarch64.rpm",
     "linux-arm64-full-appimage": "FluxDesk-{version}-linux-aarch64.AppImage"
+  },
+  "phones": {
+    "android-arm64": "FluxDesk-{version}-android-arm64-v8a.apk"
   },
   "others": [
     "SHA256SUMS.txt", "SHA256SUMS.txt.asc", "FluxDesk-source-{version}.zip", "FluxDesk-team-server-{version}.zip",

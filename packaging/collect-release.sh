@@ -18,7 +18,7 @@ shopt -s nullglob
 for run in $RUNS; do
     IFS=$'\t' read -r name branch commit title < <(gh run view "$run" --repo "$GITHUB_REPOSITORY" \
         --json workflowName,headBranch,headSha,displayTitle --jq '[.workflowName, .headBranch, .headSha, .displayTitle] | @tsv')
-    if [[ "$name" != "Desktop packages" || ( "$branch" != "$TAG" && "$title" != *"for a release" ) ]]; then
+    if [[ ( "$name" != "Desktop packages" && "$name" != "Android app" ) || ( "$branch" != "$TAG" && "$title" != *"for a release" ) ]]; then
         echo "Run $run ($title, $branch) did not build packages for a release" >&2; exit 1
     fi
     if [[ -z "${DRY_COMMIT:-}" ]]; then
@@ -34,7 +34,7 @@ for run in $RUNS; do
         artifact=$(basename "$dir")
         # Earlier attempts may have left failure logs on a successful rerun.
         case "$artifact" in
-            windows-*-unsigned|macos-*-local|ubuntu-*-native|ubuntu-*-rpm|ubuntu-*-appimage|ubuntu-*-flatpak) ;;
+            windows-*-unsigned|macos-*-local|ubuntu-*-native|ubuntu-*-rpm|ubuntu-*-appimage|ubuntu-*-flatpak|android-*) ;;
             *) continue ;;
         esac
         rm -rf -- "artifacts/$artifact"

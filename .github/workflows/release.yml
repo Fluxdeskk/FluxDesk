@@ -3,7 +3,7 @@ name: Collect a release
 # On a version tag: the packages of one or more runs of "Desktop packages" become a
 # draft release. So a package that failed is built again alone, not with all others:
 #
-#   gh workflow run release.yml --ref v1.0.2 -f runs="111 222"
+#   gh workflow run release.yml --ref v1.0.3 -f runs="111 222"
 on:
   workflow_dispatch:
     inputs:

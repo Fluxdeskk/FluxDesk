@@ -538,12 +538,14 @@ class Release(unittest.TestCase):
                 write(names[-1].replace("{version}","1.2.3"),names[-1].encode())
             for name in form["installers"].values():
                 write(name.replace("{version}","1.2.3"),name.encode())
+            for name in form["phones"].values():
+                write(name.replace("{version}","1.2.3"),name.encode())
             for name in form["others"][1:]:
                 write(name.replace("{version}","1.2.3"),b"other")
             write("FluxDesk-1.2.3-linux-x86_64.flatpak.sha256",b"sum")
             sums()
             problems, chosen = module.check(root,"1.2.3")
-            self.assertEqual((problems,len(chosen)),([],32))
+            self.assertEqual((problems,len(chosen)),([],33))
             # What the notes of a release promise.
             text = "\n".join(module.check(root,"1.2.3",signed=True)[0])
             self.assertEqual(text.count("is not notarized"),4)

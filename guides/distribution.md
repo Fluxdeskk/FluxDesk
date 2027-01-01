@@ -1,4 +1,4 @@
-# FluxDesk 1.0.2 packages
+# FluxDesk 1.0.3 packages
 
 Choose a package for the computer that will run it. The host and viewer can use different editions. Keep the version the same on both ends. The [desktop guide](desktop.md#start-a-session) covers pairing.
 
@@ -30,7 +30,7 @@ Weave and Lossless use the CPU. Full can try hardware H.264 when supported by th
 
 ## Build and check
 
-Start at the repository root with CMake 3.24+, a C++20 compiler, Qt 6.6+, OpenSSL 3 and stable Rust 1.91+ with Cargo. Install Python 3.11+, Node.js and the OpenSSL CLI for the full test suite. Each packaging script runs local checks and writes to `dist/1.0.2`. Run `FluxDesk --check-runtime` from the package on a clean machine to verify Qt startup, TLS 1.3 and image codecs. Exit code zero is success. This check opens no session and does not test capture or devices.
+Start at the repository root with CMake 3.24+, a C++20 compiler, Qt 6.6+, OpenSSL 3 and stable Rust 1.91+ with Cargo. Install Python 3.11+, Node.js and the OpenSSL CLI for the full test suite. Each packaging script runs local checks and writes to `dist/1.0.3`. Run `FluxDesk --check-runtime` from the package on a clean machine to verify Qt startup, TLS 1.3 and image codecs. Exit code zero is success. This check opens no session and does not test capture or devices.
 
 ### Windows
 
@@ -129,9 +129,9 @@ flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/fl
 flatpak install --user flathub org.kde.Platform//6.11 org.kde.Sdk//6.11 \
   org.freedesktop.Sdk.Extension.rust-stable//25.08 io.qt.qtwebengine.BaseApp//6.11
 bash packaging/flatpak.sh
-cd dist/1.0.2
-sha256sum -c "FluxDesk-1.0.2-linux-$(flatpak --default-arch).flatpak.sha256"
-flatpak install --user "./FluxDesk-1.0.2-linux-$(flatpak --default-arch).flatpak"
+cd dist/1.0.3
+sha256sum -c "FluxDesk-1.0.3-linux-$(flatpak --default-arch).flatpak.sha256"
+flatpak install --user "./FluxDesk-1.0.3-linux-$(flatpak --default-arch).flatpak"
 flatpak run io.github.fluxdeskk.FluxDesk --check-runtime
 flatpak run io.github.fluxdeskk.FluxDesk
 ```
@@ -157,8 +157,8 @@ It goes to `Program Files`, adds a Start menu entry and opens `flux://` links. `
 
 ```sh
 bash packaging/linux.sh && bash packaging/linux-packages.sh deb    # or rpm, and --lite for both
-sudo apt install ./FluxDesk-1.0.2-full-linux-x86_64.deb
-sudo dnf install ./FluxDesk-1.0.2-full-linux-x86_64.rpm
+sudo apt install ./FluxDesk-1.0.3-full-linux-x86_64.deb
+sudo dnf install ./FluxDesk-1.0.3-full-linux-x86_64.rpm
 ```
 
 A package uses the Qt and FFmpeg of the system, so it fits the distribution it was built on and newer versions of it. The release packages are for **Ubuntu 26.04** and for **Fedora 44 and later**. For Debian, Mint, openSUSE and others, use the AppImage or the Flatpak, or build the package there. They ask nothing, start no service and add no package source. Removing one ends access before sign-in and removes its keys. An upgrade starts its service again.
@@ -168,7 +168,7 @@ A package uses the Qt and FFmpeg of the system, so it fits the distribution it w
 ```sh
 export QT_DIR=~/Qt/6.8.3/gcc_64 CMAKE_PREFIX_PATH=~/Qt/6.8.3/gcc_64
 bash packaging/linux.sh && bash packaging/appimage.sh              # needs patchelf
-chmod +x FluxDesk-1.0.2-linux-x86_64.AppImage && ./FluxDesk-1.0.2-linux-x86_64.AppImage
+chmod +x FluxDesk-1.0.3-linux-x86_64.AppImage && ./FluxDesk-1.0.3-linux-x86_64.AppImage
 ```
 
 It opens at sign-in from where the file is, and updates that file. `flux://` links open in it once a tool such as Gear Lever or AppImageLauncher added it to the menu. Access before sign-in takes an installed copy.
@@ -223,7 +223,7 @@ In your own account, in a terminal opened with **Run as administrator**, the sam
 **Linux**, as root, for the person named in the file. With `sudo` and without `person`, it is for whoever typed that. Others can't be seen while they are signed in, as in the app:
 
 ```sh
-sudo apt install -y ./FluxDesk-1.0.2-full-linux-x86_64.deb
+sudo apt install -y ./FluxDesk-1.0.3-full-linux-x86_64.deb
 sudo FluxDesk --silent-setup setup.json
 ```
 
@@ -237,7 +237,7 @@ For more commands and the end codes, see [Set it up with commands](desktop.md#se
 
 ### iOS and Android viewer
 
-The releases have no APK yet, so it is built with the steps below. An iOS release is deferred, and these steps keep that app building.
+Releases have an APK for Android since 1.0.3. An iOS release is deferred, and the steps below keep that app building.
 
 The phone app joins invitations, opens saved computers with one tap and signs in to Teams to visit the computers and invitations there. A lost session comes back by itself. In a session it has the [touch controls](desktop.md#touch-screens), the clipboard both ways, files, messages and the microphone. On Android it can also [share the phone itself](desktop.md#share-an-android-phone), which iOS does not allow. Not in it: SSH, VNC and RDP, marks and the whiteboard, recording, camera, printing, USB devices, shared folders and running a team. CMake builds only this app for iOS and Android, from `mobile/` and the shared sources. On a Mac, `-DFLUX_MOBILE=ON` builds the same app for testing. CTest then runs `mobile-session`, `mobile-home`, `mobile-return` and `mobile-video` against a host in the same process, `mobile-computers-list`, `-devices`, `-typed`, `-nearby`, `-waking` and `-visit` for the list of computers with other devices and computers in the same process, and `mobile-hosting-input`, `-page` and `-visits` for a phone that is shared, with a made-up phone. `FluxMobileCheck -platform offscreen --shots <folder>` saves a picture of every screen, and `FluxPhoneListCheck` does the same for the list and its pages.
 
@@ -270,7 +270,7 @@ bash packaging/android.sh arm64-v8a
 
 The APK lands in `dist/<version>`. Android installs only signed apps and updates only with the same key. Without a key of yours the script uses the debug key of the computer, and the name ends in `-debugkey`. For a key of yours set `FLUX_ANDROID_KEYSTORE`, `FLUX_ANDROID_KEY_ALIAS` and `FLUX_ANDROID_KEYSTORE_PASSWORD`. Keep that key: without it nobody can update an installed app.
 
-On GitHub, run the workflow **Android app**. The APK is under Artifacts of the run, or on an existing release if you enter its tag. It signs with the secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEY_ALIAS` and `ANDROID_KEYSTORE_PASSWORD`, or with a new key each time without them. The workflow has not run yet. To install, open the APK on the phone and allow the browser or file app to install apps.
+On GitHub, run the workflow **Android app**. The APK is under Artifacts of the run. For a new release, run it with `-f collect=true` and give its number to **Collect a release** together with the other runs. It signs with the secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEY_ALIAS` and `ANDROID_KEYSTORE_PASSWORD`. Without them a release stops, and any other run signs with a new key each time. To install, see [the Android app](desktop.md#the-android-app).
 
 Video uses the phone's H.264 decoder (MediaCodec) and OpenGL ES 3, and sound its Opus decoder. Phones cannot decode the full color of Studio, so a current host sends Motion instead. An earlier host in Studio mode needs Motion or Weave chosen there. Lite hosts send Weave, which the phone decodes on its processor. `mobile/android/AndroidManifest.xml` asks for network access, the microphone, and to keep Wi-Fi awake during a session, and opens `flux://` links. Use one build directory per ABI.
 
@@ -332,7 +332,7 @@ Check the file with `python3 -I packaging/brand.py brand.json`. Then pass `-DFLU
 - `icon` is a square PNG of 64 to 1024 pixels and at most 1 MiB, without interlacing. Use 1024 pixels. A smaller icon is scaled up for the large sizes and looks soft. The build writes every size with the Python standard library, and `.icns` with `iconutil` where it exists.
 - Without an icon, the app shows its initial on the accent color and the system shows a generic icon. No FluxDesk logo is used.
 
-Use a new build directory for each brand. `packaging/mac.sh`, `linux.sh`, `windows.ps1` and `msix.ps1` read `brand/program` in the build directory and name the bundle, folders and archives after it, such as `ExampleRemote-1.0.2-mac-arm64-local.zip` and `ExampleRemote-Lite-win64.zip`. With `FLUX_BRAND_FILE` set, `packaging/flatpak.sh` builds the brand's ID and command into `ExampleRemote-<version>-linux-<arch>.flatpak`. It needs an icon next to the brand file, and `--dry-run` prints the names without building. The license, NOTICE and TRADEMARKS.md files and FluxDesk's copyright line stay in every package. The Windows service title, firewall rule group and virtual device names still say FluxDesk. Sign with your own certificates. A branded macOS app was built and run. The Windows and Linux packaging of a branded client was checked only as generated files and has not run on Windows or Linux yet. The resource script was checked with a compatible resource compiler only.
+Use a new build directory for each brand. `packaging/mac.sh`, `linux.sh`, `windows.ps1` and `msix.ps1` read `brand/program` in the build directory and name the bundle, folders and archives after it, such as `ExampleRemote-1.0.3-mac-arm64-local.zip` and `ExampleRemote-Lite-win64.zip`. With `FLUX_BRAND_FILE` set, `packaging/flatpak.sh` builds the brand's ID and command into `ExampleRemote-<version>-linux-<arch>.flatpak`. It needs an icon next to the brand file, and `--dry-run` prints the names without building. The license, NOTICE and TRADEMARKS.md files and FluxDesk's copyright line stay in every package. The Windows service title, firewall rule group and virtual device names still say FluxDesk. Sign with your own certificates. A branded macOS app was built and run. The Windows and Linux packaging of a branded client was checked only as generated files and has not run on Windows or Linux yet. The resource script was checked with a compatible resource compiler only.
 
 ### Optional built-in RDP client
 
@@ -415,8 +415,8 @@ These steps follow the documentation of iroh-relay 1.7.0. FluxDesk itself was tr
 The **Desktop packages** workflow runs only when started manually. Branch pushes, tags and pull requests leave it idle.
 
 - For a test build, open **Actions → Desktop packages → Run workflow** and choose a branch. Select one platform to retest it independently.
-- For a release, run **Desktop packages** once with **all** platforms on the version tag, for example `gh workflow run packages.yml --ref v1.0.2`. The tag must match the version in `CMakeLists.txt`. A successful run collects the packages and checksums into a draft release.
-- To build only what failed again, make the packages before the tag exists: `gh workflow run packages.yml -f platform=all -f release=true`, and after a correction the same with `platform=rpm` or another kind alone. Once each kind has succeeded, push the tag and run **Collect a release** on it with the numbers of these runs: `gh workflow run release.yml --ref v1.0.2 -f runs="111 222"`. Its log lists the files that changed after each run. A change in the code of a package means building that package again.
+- For a release, run **Desktop packages** once with **all** platforms on the version tag, for example `gh workflow run packages.yml --ref v1.0.3`. The tag must match the version in `CMakeLists.txt`. A successful run collects the packages and checksums into a draft release.
+- To build only what failed again, make the packages before the tag exists: `gh workflow run packages.yml -f platform=all -f release=true`, and after a correction the same with `platform=rpm` or another kind alone. The APK comes from `gh workflow run android.yml -f collect=true`. Once each kind has succeeded, push the tag and run **Collect a release** on it with the numbers of these runs: `gh workflow run release.yml --ref v1.0.3 -f runs="111 222"`. Its log lists the files that changed after each run. A change in the code of a package means building that package again.
 - After you publish a release, run **Update from an earlier version**, which lets the packages of the version before update themselves on Windows and on a Mac.
 
 ### Sign the Mac packages on GitHub
@@ -439,12 +439,12 @@ Keep a copy of the private key and its revocation certificate outside GitHub. Gi
 
 ### Check a download
 
-This works for every package from 1.0.2 on, on any system with GnuPG. Download the package, `SHA256SUMS.txt` and `SHA256SUMS.txt.asc` from the same release into one folder, and `packaging/release-key.asc` from this repository. For the x86_64 Flatpak of 1.0.2:
+This works for every package from 1.0.2 on, on any system with GnuPG. Download the package, `SHA256SUMS.txt` and `SHA256SUMS.txt.asc` from the same release into one folder, and `packaging/release-key.asc` from this repository. For the x86_64 Flatpak of 1.0.3:
 
 ```sh
 gpg --import release-key.asc
 gpg --verify SHA256SUMS.txt.asc SHA256SUMS.txt
-grep ' FluxDesk-1.0.2-linux-x86_64.flatpak$' SHA256SUMS.txt | sha256sum -c
+grep ' FluxDesk-1.0.3-linux-x86_64.flatpak$' SHA256SUMS.txt | sha256sum -c
 ```
 
 The second command must report a good signature from **FluxDesk Releases** with the fingerprint `6978 BBDA 54B3 FCB2 43CA  2094 75A3 E1B0 F186 1A2A`, the last one `OK`. GnuPG also warns that the key is not certified, as nobody you trust has signed it. On a Mac use `shasum -a 256 -c` instead of `sha256sum -c`.

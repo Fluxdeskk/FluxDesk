@@ -6,9 +6,9 @@ FluxDesk is made by TLK Industries.
 
 FluxDesk lets you use one computer from another and share selected displays. Two computers connect with a short code. **Personal** means FluxDesk without a team. It works across networks or on a local network, without an account. Full and Lite can also join a [self-hosted Teams workspace](teams.md).
 
-**Preparing 1.0.2**  Use the same version on both computers. See [platforms and packages](distribution.md) for tested configurations, drivers, Flatpak and signing requirements.
+**Preparing 1.0.3**  Use the same version on both computers. See [platforms and packages](distribution.md) for tested configurations, drivers, Flatpak and signing requirements.
 
-## Connection choices in 1.0.2
+## Connection choices in 1.0.3
 
 | Goal | Choose on the host | What the app contacts |
 |---|---|---|
@@ -36,7 +36,7 @@ Choose **Settings → Connection → Check now**, or **Help → Check my connect
 
 ## Connect two computers
 
-Use the same 1.0.2 release on both computers. It still connects to 1.0.1, without what is new.
+Use the same 1.0.3 release on both computers. It still connects to 1.0.2 and 1.0.1, without what is new.
 
 1. On the computer you want to use, open **Home**. Under **Share this computer**, choose what **The other person can** do, then choose **Show code**. A code with 12 digits appears.
 2. On the other computer, open **Home**, type the code under **Connect to a computer** and choose **Connect**.
@@ -538,7 +538,7 @@ Data waits for acknowledgements, about 256 KiB at a time, so a drive copies slow
 
 ### Other tools and limits
 
-Install 1.0.2 at both ends. Before inviting a viewer, open **Share → Session options**. The host can allow tools individually, add a visible watermark and set duration and inactivity limits. Viewing and listening alone count as idle. Activity includes remote input and tool messages. The watermark is applied before encoding and can increase CPU and network use. Options reset after a share.
+Install 1.0.3 at both ends. Before inviting a viewer, open **Share → Session options**. The host can allow tools individually, add a visible watermark and set duration and inactivity limits. Viewing and listening alone count as idle. Activity includes remote input and tool messages. The watermark is applied before encoding and can increase CPU and network use. Options reset after a share.
 
 The host opens **Session tools** with **Chat and tools** in the sharing window. The viewer opens **Sessions → Session tools** on the remote window. Each connection has separate tools. Use **Revoke session tools** on the host to disable them for the remaining session. This cannot erase anything already saved or prevent a viewer from using other capture software.
 
@@ -764,13 +764,13 @@ A program on the other computer may open its window on a screen that you don't s
 - programs in full screen
 - windows of programs that run as administrator, which only [administrator access](#administrator-access-on-a-windows-host) can reach
 
-If a window can't come, the viewer tells you. To see all screens, choose them on that computer under **Share → Screens**. A saved computer shows the screens that were shared when it was saved.
+This needs 1.0.3 on that computer. If a window can't come, the viewer tells you. To see all screens, choose them on that computer under **Share → Screens**. A saved computer shows the screens that were shared when it was saved.
 
 ## Administrator access on a Windows host
 
 Windows keeps the keyboard and mouse that FluxDesk passes on away from programs that run as administrator, such as installers, Device Manager or an administrator command prompt. [Access before sign-in](#access-before-sign-in) reaches them. Without it, the viewer can ask for administrator access for one session.
 
-If you click or type in such a program, the viewer tells you that Windows holds it back, and offers to ask for access.
+If you click or type in such a program, the viewer tells you that Windows holds it back, and offers to ask for access. This needs 1.0.3 on both computers.
 
 1. On the host, share **Mouse and keyboard**. Keep **FluxScreen.exe** beside FluxDesk.
 2. On the viewer, choose **Sessions → Request administrator access…**. FluxDesk asks who has the password of an administrator. Choose **Someone there**, or [type an account yourself](#with-an-account-that-you-type).
@@ -949,6 +949,16 @@ With a camera in front of you, your index finger can move the pointer. Turn on *
 | Make a fist or lower your hand | It pauses. Your mouse always goes first. |
 
 The pictures of the camera stay in memory for a moment and are never shown, saved or sent. The same page sets the speed, the steadiness, the distance for a click, the hand and the camera. It works in sessions as well. On Linux it needs X11, because Wayland lets no app move the pointer. On a Mac, FluxDesk needs **Accessibility** in the system settings. It was measured on videos of people at their webcams, not on many cameras.
+
+## The Android app
+
+Use your computers from an Android phone or tablet, or [share the phone itself](#share-an-android-phone). The app needs Android 9 or newer and a 64-bit ARM processor, which nearly all phones have. It is in preview and not on the Play Store.
+
+1. On the phone, open the [latest release](https://github.com/Fluxdeskk/FluxDesk/releases/latest) and download the file that ends in `android-arm64-v8a.apk`. It is under **Assets**.
+2. Open the file. Android asks once whether your browser may install apps. Allow it, go back and choose **Install**.
+3. Open FluxDesk and type the 12-digit code of the computer.
+
+The app does not update itself. Install the APK of a newer version over the one you have, and your settings and computers stay. Android accepts that only from the same publisher, so an app that you built yourself has to go first.
 
 ## Share an Android phone
 
@@ -1203,19 +1213,19 @@ powershell.exe -NoProfile -File packaging/windows.ps1 -VersionedArchive -Lite
 powershell.exe -NoProfile -File packaging/windows.ps1 -VersionedArchive
 ```
 
-The scripts put versioned folders and ZIPs in `dist/1.0.2` for x64 or `dist/1.0.2/arm64` for ARM64. Omitting `-VersionedArchive` writes the ZIP to `dist`.
+The scripts put versioned folders and ZIPs in `dist/1.0.3` for x64 or `dist/1.0.3/arm64` for ARM64. Omitting `-VersionedArchive` writes the ZIP to `dist`.
 
 For the installer, run `powershell.exe -NoProfile -File packaging/setup.ps1` after packaging, with `-Lite` for Lite. It needs [Inno Setup](https://jrsoftware.org/isinfo.php). For an optional MSIX package, run `powershell.exe -NoProfile -File packaging/msix.ps1` in the same developer shell. Use `-Lite` for Lite. Set `-DisplayName`, `-PublisherName` and `-Publisher` to match your deployment and certificate. Microsoft documents [MSIX packaging](https://learn.microsoft.com/en-us/windows/msix/package/create-app-package-with-makeappx-tool) and [package signing](https://learn.microsoft.com/en-us/windows/msix/package/sign-app-package-using-signtool). By default, the script produces unsigned MSIX files. Use the ZIPs for local testing.
 
 Python 3.11+, the OpenSSL command line and Node.js enable the additional CTest fixtures. The Teams tests use generated displays, a temporary server and local certificates. The console tests use in-memory fixtures. Client machines need none of these development tools.
 
-Run `python -B packaging/source-archives.py` to create the source and server ZIPs. After building both versioned portable archives and MSIX packages, run `python -B packaging/verify-release.py` from the developer shell. This verifies the files against the workspace and writes `build-info.json`, `SHA256SUMS.txt` and an unsigned `release.json` under `dist/1.0.2`.
+Run `python -B packaging/source-archives.py` to create the source and server ZIPs. After building both versioned portable archives and MSIX packages, run `python -B packaging/verify-release.py` from the developer shell. This verifies the files against the workspace and writes `build-info.json`, `SHA256SUMS.txt` and an unsigned `release.json` under `dist/1.0.3`.
 
 For a rebuild comparison use the same x64 developer environment, SDKs, Qt kit, OpenSSL, FFmpeg, Rust dependencies and MSVC 19.44 or later. Run `python -B packaging/rebuild-windows.py --work build-compare` with a new directory. It extracts the source archive twice, builds both editions and compares the unsigned project binaries of each edition against each other and the workspace. See `comparison.json` in that directory. To verify the comparison against the exact source ZIP and staged binaries and include its checksum, run `python -B packaging/verify-release.py --comparison build-compare/comparison.json`. This check covers unsigned project binaries only. Third-party builds and MSIX container bytes need separate verification.
 
 **Signing and update checks** are manual. For a signed MSIX, pass `-CertificateThumbprint` and an HTTPS `-TimestampUrl` to the MSIX script with a matching publisher and an authorized signing certificate. Verify the resulting file with `signtool.exe verify /pa package.msix` before distribution. To issue an update manifest, verify the final packages, then use `openssl dgst -sha256 -sign private.pem -out release.json.sig release.json` in a controlled signing environment. Keep the private key outside the release. Distribute the trusted public key independently.
 
-`python -B packaging/check-update.py --manifest release.json --public-key trusted-public.pem --current 1.0.2 --package FluxDesk-win64.zip` verifies a detached signature and the selected package. Use the installed version for `--current`. The manifest can also be a direct HTTPS URL with its `.sig` alongside it. The script never installs anything. The app itself uses the checksums of the GitHub release, see [updates](#updates). Local builds have no trusted publisher signature by default.
+`python -B packaging/check-update.py --manifest release.json --public-key trusted-public.pem --current 1.0.3 --package FluxDesk-win64.zip` verifies a detached signature and the selected package. Use the installed version for `--current`. The manifest can also be a direct HTTPS URL with its `.sig` alongside it. The script never installs anything. The app itself uses the checksums of the GitHub release, see [updates](#updates). Local builds have no trusted publisher signature by default.
 
 The launcher, viewer and tests share the native Qt interface. Its theme and artwork are built from `src/design.qrc`. Run `cmake --build build --target FluxIcons` and then `build/FluxIcons.exe` from the project root to rebuild the platform icon files after changing `src/brand.h`. The launcher test uses temporary settings and never connects to another device. `build/FluxLauncherCheck.exe --preview` saves local screenshots with a sample device name.
 

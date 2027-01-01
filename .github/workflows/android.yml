@@ -1,10 +1,15 @@
 name: Android app
+run-name: "Android app${{ inputs.collect && ', for a release' || '' }}"
 
-# Builds the phone app. The APK is under Artifacts of the finished run, or on
-# the release named below. The Play Store is not involved.
+# Builds the phone app. The APK is under Artifacts of the finished run, goes into a
+# new release through "Collect a release", or onto the release named below. The Play Store is not involved.
 on:
   workflow_dispatch:
     inputs:
+      collect:
+        description: Build for a release whose tag does not exist yet. "Collect a release" adds the APK to the other packages.
+        type: boolean
+        default: false
       release:
         description: Tag of an existing release, such as v1.0.2, to attach the APK to. Empty keeps it with this run.
         type: string
@@ -25,7 +30,7 @@ jobs:
     env:
       NDK: 29.0.14206865
       # Only the app of a release may count users, and only after they agree. See src/stats.h.
-      FLUX_STATS_URL: ${{ inputs.release && vars.FLUX_STATS_URL || '' }}
+      FLUX_STATS_URL: ${{ (inputs.release || inputs.collect) && vars.FLUX_STATS_URL || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -59,11 +64,15 @@ jobs:
       - name: Take the signing key
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          RELEASE: ${{ inputs.collect || inputs.release != '' }}
         run: |
           if [[ -n "$KEYSTORE" ]]; then
             umask 077
             base64 -d <<<"$KEYSTORE" > "$RUNNER_TEMP/release.keystore"
             echo "FLUX_ANDROID_KEYSTORE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+          elif [[ "$RELEASE" == true ]]; then
+            echo "A release needs the key of the versions before. Add the secrets ANDROID_KEYSTORE_BASE64, ANDROID_KEY_ALIAS and ANDROID_KEYSTORE_PASSWORD." >&2
+            exit 1
           fi
       - name: Build and check the APK
         env:
