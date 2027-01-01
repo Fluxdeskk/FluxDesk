@@ -47,7 +47,7 @@ jobs:
       - uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
         with:
           version: '6.8.3'
-          host: linux
+          host: all_os # Where Qt keeps its files for Android since 6.7, for every kind of computer.
           target: android
           arch: android_arm64_v8a
           dir: ${{ runner.temp }}/android
@@ -81,6 +81,7 @@ jobs:
         run: |
           export ANDROID_SDK_ROOT="$ANDROID_HOME" ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/$NDK" JAVA_HOME="$JAVA_HOME_17_X64"
           export QT_DIR="$(echo "$RUNNER_TEMP"/desktop/Qt/6.8.3/gcc_64)" QT_ANDROID="$(echo "$RUNNER_TEMP"/android/Qt/6.8.3/android_arm64_v8a)"
+          chmod +x "$QT_ANDROID"/bin/*
           bash packaging/android.sh arm64-v8a
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
